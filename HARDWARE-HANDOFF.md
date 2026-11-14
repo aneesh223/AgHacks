@@ -6,9 +6,9 @@ are temporary checkpoints until root confirms retirement.
 Root owns the reviewed PR, QA, and consolidation. Branch retirement and
 remote main/CI proof are recorded in TRUTH.md after observation.
 
-Team leads: Aneesh Jonnala (Technical Lead, hardware/software link),
-Aritro Bhattacharjee (Domain Lead, software/filter/gate); other
-teammates unassigned.
+Software: Aneesh Jonnala (Technical Lead) and Aritro Bhattacharjee
+(Domain Lead), filter/gate/eval. Embedded and hardware: Aarush Laddha
+and Ansh Codavalli (changed 2026-11-14).
 
 New deadlines (DESIGN): Sunday 11:00am internal submit, Sunday 12:00pm
 iKompete (title, leads, problem, approach, plus 2-minute unlisted
