@@ -164,10 +164,21 @@ nothing changes: the default `--simulate` serial bytes are pinned by sha256 to
   timeout). With `--teleop` the release only changes the state: the drive
   latch still needs the operator's resume key.
 - Hold off after a release: for 10 s (DESIGN) a sound that is still on does
-  not retrigger, reported once with a `HOLDOFF` line; a new trigger event
-  still does, so a real call that starts during continuous noise is not
-  hidden. The hold off only withholds the SEARCH to TRIGGERED input; HOLD,
-  HALT and the resume checks are unchanged.
+  not retrigger, and a new trigger event counts only after 1.0 s (DESIGN)
+  without a persistent above-ratio frame; reported once with a `HOLDOFF`
+  line. Cost: a real call that starts during continuous noise, or within
+  1.0 s of intermittent noise, waits until the hold off ends (the trigger
+  cannot re-arm in continuous noise), so it can be picked up up to 10 s late.
+- The hold off only withholds the SEARCH to TRIGGERED input; HOLD and the
+  resume checks see the unsuppressed trigger. With `--teleop` it never
+  applies while the drive is unlatched, and an accepted resume ends it, so
+  the flag never makes the base stop on sound later than without it. Tests
+  `TestTeleopStopNeverLater` compare the drive tokens tick by tick with and
+  without the flag (the review's staccato sequence and 12 random SYNTHETIC
+  audio and key sequences); this is SYNTHETIC, not a motor result.
+- `--confirm-labels` accepts only labels whose kind is animal in the labels
+  file; the frozen abstain threshold must lie in 0.5 to 0.99 (DESIGN sanity
+  bounds), otherwise the labels file is refused before any port opens.
 - Stale or silent audio during the window means HOLD as before and cancels
   the window; a late result is ignored. A second trigger during the window
   starts no second classification (counted as `ignored_triggers`).

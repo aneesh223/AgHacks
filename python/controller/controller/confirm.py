@@ -48,6 +48,7 @@ WINDOW_S = 5.0    # DESIGN, one pest-sound-m3 model window
 TIMEOUT_S = 2.0   # DESIGN, after the window's audio is due
 MAX_GAP_S = 0.25  # DESIGN, a larger hole between frames (dropped audio) is not one window
 HOLDOFF_S = 10.0  # DESIGN, after a release "sound still on" alone does not retrigger
+HOLDOFF_QUIET_S = 1.0  # DESIGN, during the hold off an event needs this long without a persistent frame
 # The insect classes pest-sound-m3 names (PestSoundLabels.json); a test keeps
 # them in the labels file and off the never-name list.
 DEFAULT_TARGETS = ("cicada", "cricket", "flying_insect", "grasshopper", "katydid")

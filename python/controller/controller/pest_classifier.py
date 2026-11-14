@@ -34,6 +34,9 @@ from .paths import REPO_ROOT
 PKG = os.path.join(REPO_ROOT, "apps", "ios", "Models", "PestSound.mlpackage")
 LABELS = os.path.join(REPO_ROOT, "apps", "ios", "Models", "PestSoundLabels.json")
 MULTICLASS_DIR = os.path.join(REPO_ROOT, "python", "pest_audio", "multiclass")
+# DESIGN sanity bounds for the frozen abstain threshold (0.69 today): below
+# 0.5 two classes could both pass; above 0.99 the model would almost never answer.
+THRESHOLD_BOUNDS = (0.5, 0.99)
 INSTALL_HINT = ("coremltools is not installed. It is optional and macOS only; install "
                 "it into the repo venv: .venv/bin/python -m pip install coremltools==9.0")
 
@@ -69,6 +72,9 @@ def validate_labels(labels):
     ab = labels.get("abstain")
     if not isinstance(ab, dict) or not (ab.get("threshold") is None or _num(ab.get("threshold"))):
         bad("abstain.threshold")
+    thr = ab.get("threshold")
+    if thr is not None and not THRESHOLD_BOUNDS[0] <= thr <= THRESHOLD_BOUNDS[1]:
+        bad("abstain.threshold %r outside %r (DESIGN)" % (thr, THRESHOLD_BOUNDS))
     nn = ab.get("never_name", [])
     if not isinstance(nn, list) or not all(isinstance(x, str) for x in nn):
         bad("abstain.never_name")
@@ -109,6 +115,7 @@ def parse_targets(text, labels):
     if not items:
         raise ClassifierUnavailable("--confirm-labels is empty")
     known = [c["label"] for c in labels["classes"]]
+    kind = {c["label"]: c["kind"] for c in labels["classes"]}
     never = set(labels["abstain"].get("never_name", [])) | set(NEVER_NAME)
     for t in items:
         if t in never:
@@ -116,6 +123,9 @@ def parse_targets(text, labels):
         if t not in known:
             raise ClassifierUnavailable("--confirm-labels: %s is not a class in %s (classes: %s)"
                                         % (t, os.path.basename(LABELS), ", ".join(known)))
+        if kind[t] != "animal":
+            raise ClassifierUnavailable("--confirm-labels: %s is not an animal class (kind %s)"
+                                        % (t, kind[t]))
     return tuple(dict.fromkeys(items))
 
 

@@ -375,6 +375,7 @@ class TestRunnerConfirm(Base):
             out = w.step()
             if out.state != TRIGGERED:
                 release = (w.clock.now(), out)
+            self.assertLess(w.clock.now(), t0 + 8.0)  # fail, never hang
         t, out = release
         self.assertEqual(out.state, SEARCH)
         self.assertGreaterEqual(t - t0, 5.0 - 1e-9)
@@ -608,15 +609,48 @@ class TestFixRound(Base):
         self.assertEqual(len(lines), 1)
         self.assertEqual(len(w.runner.trigger_events), 1)  # no new event at all
 
-    def test_new_trigger_event_during_holdoff_still_triggers(self):
+    def test_new_trigger_event_after_1_s_quiet_during_holdoff_still_triggers(self):
+        # N2: an onset after 1.0 s (DESIGN) without a persistent frame counts.
         w = self.world(FakeClassify(NOT_TARGET))
-        self.continuous(w, on_s=6.0, off_s=0.3)  # SYNTHETIC: a new onset at 10.3 s
+        self.continuous(w, on_s=6.0, off_s=1.2)  # SYNTHETIC: a new onset at 11.2 s
         self.run_to_trigger(w)
         t_rel = self.release_time(w)
-        self.assertLess(t_rel, 10.3)
-        w.run_until(10.5)
+        self.assertLess(t_rel, 10.0)
+        w.run_until(11.4)
         self.assertEqual(w.machine.state, TRIGGERED)
         self.assertLess(w.clock.now(), t_rel + HOLDOFF_S)
+
+    def test_new_trigger_event_after_short_gap_waits_for_the_holdoff_end(self):
+        # N2: a gap of 0.3 s re-arms the trigger but is not 1.0 s of quiet.
+        w = self.world(FakeClassify(NOT_TARGET))
+        self.continuous(w, on_s=6.0, off_s=0.3)  # SYNTHETIC: onsets at 10.3 s, ...
+        self.run_to_trigger(w)
+        t_rel = self.release_time(w)
+        w.run_until(t_rel + HOLDOFF_S - TICK)
+        held = [o.state for t, o in w.history if t_rel <= t < t_rel + HOLDOFF_S - 1e-9]
+        self.assertEqual(set(held), {SEARCH})
+        self.assertGreaterEqual(len(w.runner.trigger_events), 2)  # events did fire
+        w.run_until(t_rel + HOLDOFF_S + 2 * TICK)
+        self.assertEqual(w.machine.state, TRIGGERED)
+
+    def cycles_per_minute(self, on_s, off_s):
+        w = self.world(FakeClassify(NOT_TARGET))
+        self.continuous(w, on_s=on_s, off_s=off_s)
+        w.run_until(4.0 + 60.0)
+        states = [o.state for t, o in w.history if t >= 4.0]
+        entries = sum(1 for a, b in zip(states, states[1:]) if b == TRIGGERED and a != TRIGGERED)
+        entries += states[0] == TRIGGERED
+        return entries, len(w.runner.confirm_new)
+
+    def test_cycle_rate_for_bursting_and_steady_sounds(self):
+        # N2: SYNTHETIC; one minute from the onset, every window not a target.
+        for name, on_s, off_s in (("bursting 0.3 s on 0.2 s off", 0.3, 0.2),
+                                  ("steady", 100.0, 0.3)):
+            entries, lines = self.cycles_per_minute(on_s, off_s)
+            print("\nSYNTHETIC %s: %d TRIGGERED entries and %d classifier lines in 60 s"
+                  % (name, entries, lines))
+            self.assertLessEqual(entries, 5)  # one window plus a 10 s hold off each
+            self.assertGreaterEqual(entries, 3)
 
     def test_holdoff_never_delays_hold(self):
         w = self.world(FakeClassify(NOT_TARGET), pose_die_at=11.0)
@@ -669,6 +703,121 @@ class TestFixRound(Base):
         w.runner.confirm.state = "idle"
         out = w.step()
         self.assertEqual(out.state, TRIGGERED)
+
+
+class ScriptedAudio:
+    """SYNTHETIC audio whose loud frames follow loud(t) (t = frame start, s);
+    noise is seeded per frame so two worlds hear identical audio."""
+
+    def __init__(self, clock, loud, sr=16000, frame=512):
+        from controller.audio import SyntheticAudioSource
+        self.src = SyntheticAudioSource(clock, sr=sr, frame=frame)
+        self.loud = loud
+        self.src._frame = self._frame
+        self.sr, self.frame = sr, frame
+
+    def _frame(self, k):
+        t = k * self.frame / self.sr
+        n = np.arange(self.frame) + k * self.frame
+        x = 0.01 * np.random.default_rng(k).standard_normal(self.frame)
+        if self.loud(t):
+            x = x + 0.05 * np.sin(2 * np.pi * 3000.0 * n / self.sr)
+        return x.astype(np.float32)
+
+    def start(self):
+        self.src.start()
+
+    def poll(self):
+        return self.src.poll()
+
+    def stop(self):
+        self.src.stop()
+
+
+class TestTeleopStopNeverLater(Base):
+    """N1: with --teleop, the flag must never make the base stop later than
+    the same audio and keys without the flag."""
+
+    def run_pair(self, loud, keys_at, seconds, classify_seq=None):
+        from test_teleop import Keys
+        from controller.teleop import Teleop
+        runs = []
+        for flag in (False, True):
+            w = SimWorld(self.dir, seed=1, sound_at=None, enable_drive=True)
+            audio = ScriptedAudio(w.clock, loud)
+            w.runner.audio = w.audio = audio
+            audio.start()
+            if flag:
+                w.runner.confirm = Confirmer(FakeClassify(classify_seq or NOT_TARGET),
+                                             w.trigger.sr, submit=inline_submit,
+                                             model="SYNTHETIC fake")
+            keys = Keys()
+            w.runner.teleop = Teleop(w.clock)
+            w.runner.keyboard = keys
+            trace = []
+            while w.clock.now() < seconds - 1e-9:
+                keys.text = keys_at(round(w.clock.now() + w.tick_s, 2))
+                out = w.step()
+                trace.append((round(w.clock.now(), 2), out.state, w.runner.teleop.action))
+            runs.append(trace)
+        return runs
+
+    def check(self, base, flag):
+        moved = 0
+        for (t, bs, ba), (t2, fs, fa) in zip(base, flag):
+            self.assertEqual(t, t2)
+            moved += fa != "HALT"
+            if ba == "HALT" and bs != SEARCH:  # the run without the flag stops on sound
+                self.assertEqual(fa, "HALT", "t=%.2f without flag %s HALT, with flag %s %s"
+                                 % (t, bs, fs, fa))
+        return moved
+
+    @staticmethod
+    def first_halt_after(trace, t0):
+        return next(t for t, s, a in trace if t >= t0 and a == "HALT")
+
+    def test_reviewer_sequence_staccato_then_sustained_sound(self):
+        def loud(t):
+            if 4.0 <= t < 9.6:
+                return True
+            if 9.6 <= t < 12.0:  # two loud frames, two quiet: never persistence
+                return int(round((t - 9.6) / 0.032)) % 4 < 2
+            return t >= 12.0
+
+        def keys_at(t):
+            if abs(t - 11.0) < 1e-6:
+                return "r"
+            return "w" if t > 11.0 else ""
+
+        base, flag = self.run_pair(loud, keys_at, 20.0)
+        self.assertGreater(self.check(base, flag), 0)
+        hb, hf = self.first_halt_after(base, 11.1), self.first_halt_after(flag, 11.1)
+        print("\nSYNTHETIC N1 sequence: HALT at %.2f s without the flag, %.2f s with it"
+              % (hb, hf))
+        self.assertLessEqual(hf, hb)
+        self.assertLess(hb, 12.3)
+
+    def test_randomised_audio_and_keys(self):
+        moved = 0
+        for seed in range(12):
+            rng = np.random.default_rng(100 + seed)
+            edges = np.cumsum(rng.uniform(0.05, 3.0, 40))  # SYNTHETIC segments
+            mode = rng.integers(0, 3, 40)  # 0 quiet, 1 loud, 2 staccato
+
+            def loud(t, edges=edges, mode=mode):
+                i = int(np.searchsorted(edges, t))
+                m = mode[min(i, len(mode) - 1)] if t >= 2.5 else 0
+                return m == 1 or (m == 2 and int(t / 0.032) % 4 < 2)
+
+            key_seq = rng.choice(["", "w", "w", "w", "r", " ", "a"], 1000)
+
+            def keys_at(t, key_seq=key_seq):
+                return str(key_seq[int(round(t / 0.05)) % len(key_seq)])
+
+            seq = [[NOT_TARGET], [NO_CALL, NOT_TARGET], [CRICKET]][seed % 3]
+            base, flag = self.run_pair(loud, keys_at, 30.0, seq)
+            moved += self.check(base, flag)
+        self.assertGreater(moved, 0)  # the invariant was not vacuous
 
 
 class TestCli(Base):
@@ -778,6 +927,15 @@ class TestCli(Base):
                       "reason=not_a_target:cricket", out)
         self.assertNotIn("mega=TREAT", out)
 
+    def test_confirm_labels_refuses_background_classes(self):
+        import run
+        for labels in ("human", "rain,wind"):
+            code, _, err = self.call(run, ["--simulate", "--confirm-classifier",
+                                           "--confirm-labels", labels, "--seconds", "1",
+                                           "--log-dir", self.dir])
+            self.assertEqual(code, 2, labels)
+            self.assertIn("not an animal class", err)
+
     def test_live_bad_confirm_labels_exit_before_opening_port(self):
         import run
         from controller import pest_classifier, serial_link
@@ -870,7 +1028,8 @@ class TestPestClassifierLogic(unittest.TestCase):
     def test_parse_targets(self):
         pt = self.pc.parse_targets
         self.assertEqual(pt("cricket, cicada", self.labels), ("cricket", "cicada"))
-        for bad in ("deer", "cricket,wild_boar", "mosquito", "", " , "):
+        for bad in ("deer", "cricket,wild_boar", "mosquito", "", " , ", "human",
+                    "rain,wind", "cricket,other_background"):
             with self.assertRaises(self.pc.ClassifierUnavailable):
                 pt(bad, self.labels)
 
@@ -883,9 +1042,11 @@ class TestPestClassifierLogic(unittest.TestCase):
         bad_cls = dict(self.labels, classes=[{"label": "x"}])
         bad_thr = dict(self.labels, abstain=dict(self.labels["abstain"], threshold="high"))
         bad_bands = dict(self.labels, input=dict(self.labels["input"], mel_bands=[{"start": 1}]))
+        thr = [dict(self.labels, abstain=dict(self.labels["abstain"], threshold=v))
+               for v in (0.0, 0.3, 1.0, 1.5)]  # outside the DESIGN bounds 0.5 to 0.99
         texts = ["[]", "{}", "null", '{"classes": 3}', "{not json", good[:100],
                  json.dumps(no_cal), json.dumps(bad_cls), json.dumps(bad_thr),
-                 json.dumps(bad_bands)]
+                 json.dumps(bad_bands)] + [json.dumps(x) for x in thr]
         d = tempfile.mkdtemp(prefix="labels-test-")
         self.addCleanup(shutil.rmtree, d, True)
         import builtins

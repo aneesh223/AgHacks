@@ -14,10 +14,12 @@ TRIGGERED forward, NOT_CONFIRMED returns TRIGGERED to SEARCH for that tick
 (no trigger is taken on the release tick), and leaving TRIGGERED for HOLD or
 SEARCH any other way cancels the window on that same tick. A release only
 sets the machine state; teleop stays latched until the operator's resume key.
-For HOLDOFF_S after a release a sound that is still on does not retrigger
-(reported once); a new trigger event still does, and the hold off only ever
-withholds the SEARCH to TRIGGERED input: HOLD, HALT and resume checks see the
-unsuppressed trigger. Confirmation log records and console lines are queued
+For HOLDOFF_S after a release a sound that is still on does not retrigger,
+and a new trigger event does only after HOLDOFF_QUIET_S without a persistent
+frame (reported once). The hold off only withholds the SEARCH to TRIGGERED
+input, HOLD and the resume checks see the unsuppressed trigger, and it never
+applies while teleop is unlatched; an accepted resume ends it. So with teleop
+the flag never makes the base stop on sound later than without it. Confirmation log records and console lines are queued
 and written at the end of the tick, after every serial write.
 """
 
@@ -187,7 +189,9 @@ class Runner:
         fired = False
         trigger_t = None
         frames, ok = self._guard("audio", failed, self.audio.poll)
+        quiet_event = False  # an event after HOLDOFF_QUIET_S without a persistent frame
         for rx, frame in (frames or ()) if ok else ():
+            prev_above = self.trigger.last_above_rx
             ev, ok = self._guard("trigger", failed, self.trigger.process, frame, rx)
             if not ok:
                 break
@@ -196,6 +200,8 @@ class Runner:
             if ev is not None:
                 fired = True
                 trigger_t = ev.t
+                if prev_above is None or ev.t - prev_above >= confirm_mod.HOLDOFF_QUIET_S - 1e-9:
+                    quiet_event = True
                 self.trigger_events.append(ev)
                 if self.confirm is not None and self.confirm.pending:
                     self.confirm.counts["ignored_triggers"] += 1
@@ -232,8 +238,10 @@ class Runner:
             if released is not None:
                 step_fired = False
             elif (self.holdoff_until is not None and now < self.holdoff_until - 1e-9
-                  and still_on and not event_fired):
-                # Only a sound still on is withheld; it never reaches HOLD logic.
+                  and (self.teleop is None or self.teleop.latched)
+                  and step_fired and not quiet_event):
+                # Only the SEARCH to TRIGGERED input is withheld; never while
+                # teleop could be driving, and it never reaches HOLD logic.
                 step_fired = False
                 if self.machine.state == "SEARCH" and not self._holdoff_reported:
                     self._holdoff_reported = True
@@ -272,6 +280,8 @@ class Runner:
             if resume_reason is not None:
                 self.warner.warn("resume", "resume refused: " + resume_reason)
                 keys = " "
+            else:
+                self.holdoff_until = None  # the operator resumed: a sound stops at once
         drive_token = None
         if self.teleop is not None:
             drive_token = self.teleop.update(out, keys, failed=bool(failed) or booting,
