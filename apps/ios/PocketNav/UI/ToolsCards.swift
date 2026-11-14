@@ -32,19 +32,33 @@ struct ToolsDisclosureRow<Content: View, Accessory: View>: View {
             VStack(alignment: .leading, spacing: CKSpacing.md) { content() }
                 .padding(.top, CKSpacing.md)
         } label: {
-            HStack(spacing: CKSpacing.sm) {
-                CKIconBadge(systemImage: systemImage)
-                // Leading, so a wrapped title at large text keeps one left edge.
-                Text(title).font(CKFont.label).foregroundStyle(CKColor.textPrimary)
-                    .multilineTextAlignment(.leading)
-                    .fixedSize(horizontal: false, vertical: true)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                accessory()
+            // The tag (SIMULATED) never shrinks or truncates: the title wraps beside it, and when
+            // even that does not fit the tag drops under the title.
+            ViewThatFits(in: .horizontal) {
+                HStack(spacing: CKSpacing.sm) {
+                    titleLabel
+                    accessory().fixedSize()
+                }
+                VStack(alignment: .leading, spacing: CKSpacing.xs) {
+                    titleLabel
+                    accessory().fixedSize()
+                }
             }
             .frame(minHeight: 44)
         }
         .tint(CKColor.textPrimary)
         .accessibilityIdentifier(Self.identifiers[title] ?? "")
+    }
+
+    private var titleLabel: some View {
+        HStack(spacing: CKSpacing.sm) {
+            CKIconBadge(systemImage: systemImage)
+            // Leading, so a wrapped title at large text keeps one left edge.
+            Text(title).font(CKFont.label).foregroundStyle(CKColor.textPrimary)
+                .multilineTextAlignment(.leading)
+                .fixedSize(horizontal: false, vertical: true)
+                .frame(maxWidth: .infinity, alignment: .leading)
+        }
     }
 
     /// UI test identifiers for the four rows.

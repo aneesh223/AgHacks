@@ -26,6 +26,17 @@ struct ListenResultEventTests {
         #expect(ListenResultEvent.name == "listen_result")
     }
 
+    /// Same percent rule as the assistant observation and the spoken class row: a calibrated
+    /// probability short of 1 never reads as 100.
+    @Test func percentUsesTheSharedCap() {
+        #expect(message("Cricket", 0.999).hasPrefix("class=Cricket; percent=99;"))
+        #expect(message("Cricket", 0.995).hasPrefix("class=Cricket; percent=99;"))
+        #expect(message("Cricket", 0.82).hasPrefix("class=Cricket; percent=82;"))
+        for (p, shown) in [(0.0, 0), (0.004, 0), (0.005, 1), (0.5, 50), (0.994, 99), (0.9999, 99), (1.0, 100)] {
+            #expect(CalibratedPercent.shown(p) == shown, "p=\(p)")
+        }
+    }
+
     @Test func abstainSendsNoCallWithAClosedSetReason() {
         #expect(message(nil, nil, reason: "below_threshold", source: .microphone) ==
                 "class=No call; percent=none; reason=below_threshold; model=pest-sound-m3; source=microphone; not field validated")

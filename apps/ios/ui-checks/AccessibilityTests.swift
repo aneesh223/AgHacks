@@ -154,6 +154,34 @@ final class AccessibilityTests: QACase {
         audit("tools-faults")
     }
 
+    /// With a rehearsal fault on, the Rehearsal faults row carries the SIMULATED tag in full at the
+    /// default size: the clipped-text audit must not report it, and the row reads "Simulated".
+    func testFaultsRowSimulatedTagNotClipped() {
+        launch(["--initial-tab", "tools"])
+        let row = app.buttons["rowFaults"]
+        XCTAssertTrue(scrollTo(row), "Rehearsal faults row")
+        row.tap()
+        let gps = app.switches["Fail GPS"]
+        XCTAssertTrue(scrollTo(gps), "Fail GPS")
+        if (gps.value as? String) != "1" { flip(gps) }
+        XCTAssertEqual(gps.value as? String, "1", "Fail GPS on")
+        scrollTo(row)
+        XCTAssertTrue(row.label.contains("Simulated"), "row carries the SIMULATED tag: \(row.label)")
+        var clipped: [String] = []
+        try? app.performAccessibilityAudit(for: .textClipped) { issue in
+            let label = issue.element?.label ?? ""
+            if label.localizedCaseInsensitiveContains("simulated") || label.hasPrefix("Rehearsal faults") {
+                clipped.append("\(label) \(issue.element?.frame ?? .zero)")
+            }
+            return true
+        }
+        print("QA_FAULT_TAG row=\(row.label) frame=\(row.frame) clipped=\(clipped)")
+        shot("tools-faults-row-fault-on")
+        XCTAssertTrue(clipped.isEmpty, "SIMULATED tag clipped: \(clipped)")
+        flip(gps)
+        XCTAssertEqual(gps.value as? String, "0", "Fail GPS restored off")
+    }
+
     func testAssistant() {
         launch(["--initial-tab", "tools"])
         scrollTo(app.buttons["Open assistant"])
