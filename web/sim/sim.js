@@ -665,7 +665,7 @@ function createScene() {
   renderer.toneMapping = T.ACESFilmicToneMapping;
   renderer.toneMappingExposure = 1.0;
   renderer.shadowMap.enabled = true;
-  renderer.shadowMap.type = T.PCFSoftShadowMap;
+  renderer.shadowMap.type = T.PCFShadowMap; // with shadow.radius for soft, broken shade
   renderer.domElement.setAttribute('aria-hidden', 'true');
   ui.stage.insertBefore(renderer.domElement, ui.labels);
 
@@ -708,6 +708,7 @@ function createScene() {
   const sunDir = new T.Vector3(Math.sin(sunAz) * Math.cos(sunEl), Math.sin(sunEl), -Math.cos(sunAz) * Math.cos(sunEl));
   sun.castShadow = true;
   sun.shadow.mapSize.set(small ? 1024 : 2048, small ? 1024 : 2048);
+  sun.shadow.radius = small ? 3 : 4;
   sun.shadow.bias = -0.0004;
   sun.shadow.normalBias = 0.03;
   S.add(sun);
@@ -977,6 +978,7 @@ function createScene() {
     const mesh = new T.Mesh(geo, keep(new T.MeshLambertMaterial({ vertexColors: true })));
     mesh.position.y = -0.15;
     mesh.receiveShadow = true;
+    self.landuseMesh = mesh; // fallback only: hidden once the aerial loads
     groups.site.add(mesh);
   }
 
@@ -1017,7 +1019,7 @@ function createScene() {
     for (let i = 0; i < P.length / 3; i++) { uv[i * 2] = P[i * 3]; uv[i * 2 + 1] = -P[i * 3 + 2]; }
     geo.setAttribute('uv', new T.BufferAttribute(uv, 2));
     const lawnMat = keep(new T.MeshLambertMaterial({ map: tex, transparent: true, opacity: 0.92, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1 }));
-    nearFade(lawnMat, 25, 140, 0); // crisp turf near the camera, the true aerial from afar
+    nearFade(lawnMat, 25, 140, 0, true); // crisp turf near the camera, the true aerial from afar
     const mesh = new T.Mesh(geo, lawnMat);
     mesh.position.y = 0.03;
     mesh.receiveShadow = true;
@@ -1026,11 +1028,14 @@ function createScene() {
 
   // Fade a material's opacity from 1 at near metres from the camera to fmin
   // at far, so vector detail sharpens close up and the aerial rules at range.
-  function nearFade(mat, near, far, fmin) {
+  // mow: SYNTHETIC mowing stripes (1.6 m, north south) and a slow brightness
+  // drift in world space, so the 3 m turf tile does not show its rhythm.
+  function nearFade(mat, near, far, fmin, mow) {
     mat.onBeforeCompile = (sh) => {
       sh.uniforms.uFade = { value: new T.Vector3(near, far, fmin) };
-      sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying float vFadeDist;').replace('#include <project_vertex>', '#include <project_vertex>\nvFadeDist = -mvPosition.z;');
-      sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying float vFadeDist;\nuniform vec3 uFade;').replace('#include <alphamap_fragment>', '#include <alphamap_fragment>\ndiffuseColor.a *= mix(1.0, uFade.z, smoothstep(uFade.x, uFade.y, vFadeDist));');
+      sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying float vFadeDist;\nvarying vec2 vWorldXZ;').replace('#include <project_vertex>', '#include <project_vertex>\nvFadeDist = -mvPosition.z;\nvWorldXZ = (modelMatrix * vec4(transformed, 1.0)).xz;');
+      const mowing = mow ? 'diffuseColor.rgb *= (0.95 + 0.05 * sign(sin(vWorldXZ.x * 1.9635))) * (0.93 + 0.07 * sin(vWorldXZ.x * 0.31 + sin(vWorldXZ.y * 0.23) * 2.0) * sin(vWorldXZ.y * 0.27 + 1.3));\n' : '';
+      sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying float vFadeDist;\nvarying vec2 vWorldXZ;\nuniform vec3 uFade;').replace('#include <alphamap_fragment>', '#include <alphamap_fragment>\n' + mowing + 'diffuseColor.a *= mix(1.0, uFade.z, smoothstep(uFade.x, uFade.y, vFadeDist));');
     };
   }
 
@@ -1101,6 +1106,21 @@ function createScene() {
       g.fillStyle = '#9da3a6'; for (let x = 0; x < w; x += w / 3) g.fillRect(x, h * 0.3, 3, h * 0.5);
       g.fillStyle = 'rgba(0,0,0,0.18)'; g.fillRect(0, h * 0.8, w, 3);
     },
+    // Armory corner pavilion (ASSUMED after public photographs): brick with
+    // stone quoins at both edges, a stone band, one large arched window.
+    pavilion: (g, w, h) => {
+      brickField(g, 0, 0, w, h, [122, 58, 48], '#a89886', 3);
+      g.fillStyle = '#d9cfbc'; for (let yy = 0; yy < h; yy += 14) { const q = (yy / 14) % 2 ? 16 : 26; g.fillRect(0, yy, q, 11); g.fillRect(w - q, yy, q, 11); }
+      g.fillRect(0, h * 0.62, w, 9);
+      const x = w * 0.38; const ww = w * 0.24; const r = ww / 2; const top = h * 0.22; const bot = h * 0.58;
+      g.fillStyle = '#d9cfbc'; g.beginPath(); g.arc(x + r, top + r, r + 7, Math.PI, 0); g.lineTo(x + ww + 7, bot); g.lineTo(x - 7, bot); g.closePath(); g.fill();
+      g.save(); g.beginPath(); g.arc(x + r, top + r, r, Math.PI, 0); g.lineTo(x + ww, bot); g.lineTo(x, bot); g.closePath(); g.clip();
+      g.fillStyle = '#4a5560'; g.fillRect(x, top, ww, bot - top); g.strokeStyle = '#ece6da'; g.lineWidth = 2;
+      for (let kk = 1; kk < 3; kk++) { g.beginPath(); g.moveTo(x + (ww * kk) / 3, top + r); g.lineTo(x + (ww * kk) / 3, bot); g.stroke(); }
+      for (let yy = top + r; yy < bot; yy += (bot - top - r) / 3) { g.beginPath(); g.moveTo(x, yy); g.lineTo(x + ww, yy); g.stroke(); }
+      g.restore();
+      windowAt(g, w * 0.43, h * 0.7, w * 0.14, h * 0.2, { sill: '#d9cfbc', cols: 2, rows: 2 });
+    },
     // Armory wing (ASSUMED detail after public photographs): dark red brick,
     // one round-arched window per bay with a stone keystone, stone impost
     // blocks at the spring line and a stone sill.
@@ -1121,9 +1141,9 @@ function createScene() {
       g.restore();
     },
   };
-  const BAY = { armory: 5.6 };
+  const BAY = { armory: 5.6, pavilion: 19 };
   function styleTex(style) {
-    const t = keep(canvasTex(T, 256, style === 'armory' ? 320 : 256, (g, w, h) => facadeStyles[style](g, w, h)));
+    const t = keep(canvasTex(T, style === 'pavilion' ? 512 : 256, style === 'armory' || style === 'pavilion' ? 320 : 256, (g, w, h) => facadeStyles[style](g, w, h)));
     t.anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy());
     return t;
   }
@@ -1160,15 +1180,22 @@ function createScene() {
       // pale, weathered glazing as in the photographs, not dark curtain glass
       const grad = g.createLinearGradient(0, 0, 0, h); grad.addColorStop(0, '#c3cbcc'); grad.addColorStop(0.5, '#98a4a8'); grad.addColorStop(1, '#6f7b80');
       g.fillStyle = grad; g.fillRect(0, 0, w, h);
-      const n = 11; const pw = (0.8 * w) / n;
+      // Milky, weathered panes in a grid, many replaced by opaque or louvred
+      // panels, between wide concrete piers (irregular on purpose).
+      const n = 9; const pw = (0.8 * w) / n; const cols = 4; const rowH = h * 0.068;
       for (let k = 0; k < n; k++) {
         const x0 = 0.1 * w + k * pw;
-        g.fillStyle = 'rgba(235,232,222,0.9)'; for (let m = 1; m < 4; m++) g.fillRect(x0 + (pw * m) / 4 - 1.5, 0, 3, h);
-        for (let yy = y(0.13); yy > 0; yy -= h * 0.075) g.fillRect(x0, yy, pw, 2.5);
-        if (k % 3 === 1) { g.fillStyle = '#8d918f'; g.fillRect(x0 + 6, y(0.62), pw - 12, h * 0.12); g.fillStyle = 'rgba(40,40,40,0.5)'; for (let yy = y(0.62); yy < y(0.5); yy += 6) g.fillRect(x0 + 6, yy, pw - 12, 2); }
-        if (k % 4 === 2) { g.fillStyle = '#c7c9c4'; g.fillRect(x0 + 6, y(0.42), pw - 12, h * 0.1); }
+        for (let yy = y(0.13) - rowH; yy > -rowH; yy -= rowH) for (let c = 0; c < cols; c++) {
+          const px = x0 + 10 + (c * (pw - 20)) / cols; const cw = (pw - 20) / cols;
+          const roll = rng();
+          if (roll < 0.16) { g.fillStyle = '#cfccc1'; g.fillRect(px, yy, cw, rowH); }
+          else if (roll < 0.24) { g.fillStyle = '#8f9390'; g.fillRect(px, yy, cw, rowH); g.fillStyle = 'rgba(30,30,30,0.45)'; for (let ly = yy + 2; ly < yy + rowH; ly += 4) g.fillRect(px, ly, cw, 1.5); }
+          else { const v = 170 + rng() * 55; g.fillStyle = `rgb(${v - 8},${v},${v + 2})`; g.fillRect(px, yy, cw, rowH); g.fillStyle = 'rgba(255,255,255,0.18)'; g.fillRect(px, yy, cw * 0.4, rowH); }
+          g.fillStyle = '#e8e5dc'; g.fillRect(px, yy, cw, 2); g.fillRect(px, yy, 2, rowH);
+        }
       }
-      g.fillStyle = '#cfccbf'; for (let k = 0; k <= n; k += 1) g.fillRect(0.1 * w + k * pw - 7, 0, 14, h);
+      g.fillStyle = '#cfccbf'; for (let k = 0; k <= n; k += 1) g.fillRect(0.1 * w + k * pw - 11, 0, 22, h);
+      g.fillStyle = 'rgba(0,0,0,0.18)'; for (let k = 0; k <= n; k += 1) g.fillRect(0.1 * w + k * pw + 9, 0, 3, h);
       g.restore();
       g.fillStyle = '#c9c5b6'; g.fillRect(0, y(0.13), w, h * 0.13);
       g.fillStyle = 'rgba(0,0,0,0.25)'; g.fillRect(0, y(0.13), w, 3);
@@ -1177,19 +1204,19 @@ function createScene() {
   // Pale grey standing seam metal for the vault (ASSUMED after photographs):
   // seams run up the curve, with faint darker gores between trusses.
   function seamTex() {
-    const t = keep(canvasTex(T, 512, 64, (g, w, h) => {
-      g.fillStyle = '#c4c7c5'; g.fillRect(0, 0, w, h);
-      g.fillStyle = 'rgba(70,75,80,0.05)'; g.fillRect(0, 0, w * 0.5, h);
-      for (let x = 0; x < w; x += w / 16) { g.fillStyle = 'rgba(255,255,255,0.55)'; g.fillRect(x, 0, 2, h); g.fillStyle = 'rgba(40,45,50,0.30)'; g.fillRect(x + 2, 0, 2, h); }
-      for (let i = 0; i < 500; i++) { g.globalAlpha = 0.05; g.fillStyle = rng() > 0.5 ? '#000' : '#fff'; g.fillRect(rng() * w, rng() * h, 2, 2); }
-      g.globalAlpha = 1;
+    const t = keep(canvasTex(T, 512, 128, (g, w, h) => {
+      g.fillStyle = '#bfc2c0'; g.fillRect(0, 0, w, h);
+      for (let x = 0; x < w; x += w / 16) { const v = (rng() - 0.5) * 22; g.fillStyle = `rgb(${190 + v},${193 + v},${191 + v})`; g.fillRect(x, 0, w / 16, h); }
+      g.fillStyle = 'rgba(80,85,88,0.12)'; g.fillRect(0, 0, w * 0.5, h); // weathered gore between trusses
+      for (let i = 0; i < 40; i++) { g.fillStyle = 'rgba(70,72,70,0.06)'; g.fillRect(rng() * w, 0, 2 + rng() * 6, h); }
+      for (let x = 0; x < w; x += w / 16) { g.fillStyle = 'rgba(255,255,255,0.75)'; g.fillRect(x, 0, 3, h); g.fillStyle = 'rgba(30,35,40,0.45)'; g.fillRect(x + 3, 0, 3, h); }
     }));
     t.anisotropy = Math.min(16, renderer.capabilities.getMaxAnisotropy());
     return t;
   }
 
   function buildBuildings(site) {
-    const styles = ['brick', 'tan', 'limestone', 'modern', 'armory'];
+    const styles = ['brick', 'tan', 'limestone', 'modern', 'armory', 'pavilion'];
     const buckets = {};
     const bucket = (k) => (buckets[k] = buckets[k] || { p: [], n: [], u: [], c: [] });
     const push = (d, x, y, z, nx, ny, nz, u, v, t) => { d.p.push(x, y, z); d.n.push(nx, ny, nz); d.u.push(u, v); d.c.push(t.r, t.g, t.b); };
@@ -1216,9 +1243,9 @@ function createScene() {
         : b.material === 'brick' ? 'brick' : ['limestone', 'tan', 'tan', 'modern', 'limestone'][(rng() * 5) | 0]);
       const k = 0.9 + rng() * 0.16; const tint = new T.Color(k, k, k);
       const bands = h >= 4;
-      const parapet = style === 'armory' ? 1.1 : PARAPET_M; // Armory: stone cornice band
+      const parapet = style === 'armory' ? 1.1 : style === 'pavilion' ? 1.5 : PARAPET_M; // Armory: stone cornice and parapet
       const body0 = bands ? PLINTH_M : 0; const body1 = bands ? h - parapet : h;
-      const storeys = style === 'armory' ? 1 : Math.max(1, Math.round((body1 - body0) / STOREY_M));
+      const storeys = style === 'armory' || style === 'pavilion' ? 1 : Math.max(1, Math.round((body1 - body0) / STOREY_M));
       for (let i = 0; i < ring.length; i++) {
         const a = ring[i]; const c = ring[(i + 1) % ring.length];
         const dx = c[0] - a[0]; const dn = c[1] - a[1]; const len = Math.hypot(dx, dn);
@@ -1248,7 +1275,7 @@ function createScene() {
           push(capD, e, h, -n, 0, 1, 0, ...(inAerial && !b.style ? core.aerialUV(e, n, site.imagery) : [e / 8, n / 8]), roofTint);
         }
       }
-      if (b.roof && b.roof.shape === 'barrel') { addVault(b, bucket('seam'), bucket('lunette'), white); addArmoryDetails(b); }
+      if (b.roof && b.roof.shape === 'barrel') { addVault(b, bucket('seam'), bucket('lunette'), white); addArchFrames(b, bucket('concrete')); addArmoryDetails(b); }
     }
     const order = Object.keys(buckets);
     if (!order.length) return;
@@ -1264,6 +1291,7 @@ function createScene() {
       geo.addGroup(start, count, i); start += count;
       if (o === 'roofAerial') { const m = keep(new T.MeshLambertMaterial({ vertexColors: true, color: col(0x9d9a92) })); self.aerialRoofMat = m; return m; } // aerial map set on load
       if (o === 'roofPlain') return keep(new T.MeshLambertMaterial({ vertexColors: true }));
+      if (o === 'concrete') return keep(new T.MeshStandardMaterial({ vertexColors: true, color: col(0xd9d6ca), roughness: 0.95, side: T.DoubleSide }));
       if (o === 'seam') return keep(new T.MeshStandardMaterial({ vertexColors: true, map: seamTex(), roughness: 0.55, metalness: 0.35 }));
       const map = styles.includes(o) ? styleTex(o) : o === 'lunette' ? lunetteTex(self.vaultHalf, self.vaultRise) : stoneTex(o === 'parapet');
       return keep(new T.MeshStandardMaterial({ vertexColors: true, map, roughness: 0.92, metalness: 0, side: o === 'lunette' ? T.DoubleSide : T.FrontSide }));
@@ -1286,7 +1314,7 @@ function createScene() {
     if (!(r.pavilion_m > b.height_m) || !(r.pavilion_len_m > 0) || !(r.pavilion_depth_m > 0)) return [];
     const o = 0.15; const L = r.pavilion_len_m; const D = r.pavilion_depth_m;
     return [[e0 - o, n0 - o], [e1 - L, n0 - o], [e0 - o, n1 - D], [e1 - L, n1 - D]].map(([e, n]) => ({
-      polygon: [[e, n], [e + L + o, n], [e + L + o, n + D + o], [e, n + D + o]], height_m: r.pavilion_m, style: 'armory', name: '',
+      polygon: [[e, n], [e + L + o, n], [e + L + o, n + D + o], [e, n + D + o]], height_m: r.pavilion_m, style: 'pavilion', name: '',
     }));
   }
   // ASSUMED barrel vault over the hall inside the brick wing, springing from
@@ -1331,6 +1359,34 @@ function createScene() {
       }
     });
   }
+  // Deep concrete arch frames at both vault ends (ASSUMED after public
+  // photographs): a band about 3.4 m wide standing 0.9 m proud of the
+  // glazing, with its inner reveal, following the vault's segmental arc.
+  function addArchFrames(b, d) {
+    const { e0, e1, n0, n1, r } = armoryBox(b);
+    if (r.axis !== 'east') return; // the Armory's vault runs east; only that case is modelled
+    const mid = (n0 + n1) / 2; const half = (n1 - n0) / 2 - (r.inset_m || 0);
+    const R = (half * half + r.rise_m ** 2) / (2 * r.rise_m); const ch = b.height_m - (R - r.rise_m);
+    const Ri = R - 3.4; const th0 = Math.asin(Math.min(1, half / R)); const k = 40; const depth = 0.9;
+    const t = col(0xffffff);
+    const P = (ax, rad, th) => { const yy = Math.max(b.height_m, ch + rad * Math.cos(th)); return [ax, yy, -(mid + rad * Math.sin(th))]; };
+    const tri = (A, B, C) => {
+      const u = [B[0] - A[0], B[1] - A[1], B[2] - A[2]]; const v = [C[0] - A[0], C[1] - A[1], C[2] - A[2]];
+      const nx = u[1] * v[2] - u[2] * v[1]; const ny = u[2] * v[0] - u[0] * v[2]; const nz = u[0] * v[1] - u[1] * v[0]; const l = Math.hypot(nx, ny, nz) || 1;
+      for (const q of [A, B, C]) { d.p.push(q[0], q[1], q[2]); d.n.push(nx / l, ny / l, nz / l); d.u.push(0, 0); d.c.push(t.r, t.g, t.b); }
+    };
+    const quad4 = (A, B, C, D) => { tri(A, B, C); tri(A, C, D); };
+    for (const [wall, out] of [[e0, -1], [e1, 1]]) {
+      const front = wall + out * depth;
+      for (let i = 0; i < k; i++) {
+        const a = -th0 + (2 * th0 * i) / k; const c = -th0 + (2 * th0 * (i + 1)) / k;
+        quad4(P(front, Ri, a), P(front, R, a), P(front, R, c), P(front, Ri, c)); // face
+        quad4(P(wall, Ri, a), P(front, Ri, a), P(front, Ri, c), P(wall, Ri, c)); // inner reveal
+        quad4(P(wall, R, a), P(front, R, a), P(front, R, c), P(wall, R, c)); // top, under the roof edge
+      }
+    }
+  }
+
   // Entrances and the flagpole (ASSUMED after public photographs): an arched
   // doorway at the middle of the west wall and of the south wall, and a
   // flagpole on the west lawn in front of the west door.
@@ -1350,6 +1406,10 @@ function createScene() {
     const geo = keep(new T.PlaneGeometry(6.4, 6.4)); geo.translate(0, 0.9 + 3.2, 0); // above the stone base course
     const west = new T.Mesh(geo, mat); west.position.set(e0 - 0.08, 0, -(n0 + n1) / 2); west.rotation.y = -Math.PI / 2; groups.buildings.add(west);
     const south = new T.Mesh(geo, mat); south.position.set((e0 + e1) / 2, 0, -(n0 - 0.08)); groups.buildings.add(south);
+    // SYNTHETIC paved apron in front of the west door: it also covers a dark
+    // leaning-roof artefact the aerial leaves on the entrance walk.
+    const apron = new T.Mesh(keep(new T.PlaneGeometry(18, 6)), keep(new T.MeshLambertMaterial({ color: col(0xc9c4b8), polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -3 })));
+    apron.rotation.x = -Math.PI / 2; apron.position.set(e0 - 9, 0.05, -(n0 + n1) / 2); apron.receiveShadow = true; groups.buildings.add(apron);
     const pole = new T.Mesh(keep(new T.CylinderGeometry(0.06, 0.1, 12, 8)), keep(new T.MeshStandardMaterial({ color: col(0xd8d8d4), roughness: 0.4, metalness: 0.6 })));
     pole.position.set(e0 - 9, 6, -((n0 + n1) / 2 + 4)); pole.castShadow = true; groups.buildings.add(pole);
   }
@@ -1364,7 +1424,7 @@ function createScene() {
     const w = im.east - im.west; const h = im.north - im.south;
     const fade = keep(canvasTex(T, 256, 256, (g, cw, ch) => {
       g.fillStyle = '#000'; g.fillRect(0, 0, cw, ch);
-      const m = 10;
+      const m = 40; // about 90 m soft edge into the town ground
       for (let i = 0; i < m; i++) { const a = (i + 1) / m; g.fillStyle = `rgb(${255 * a},${255 * a},${255 * a})`; g.fillRect(i, i, cw - 2 * i, ch - 2 * i); }
     }, false));
     new T.TextureLoader().load(im.file, (tex) => {
@@ -1383,6 +1443,7 @@ function createScene() {
       plane.receiveShadow = true;
       plane.renderOrder = -1;
       groups.site.add(plane);
+      if (self.landuseMesh) self.landuseMesh.visible = false;
       state.imageryOk = true;
       renderAttribution();
       invalidate();
@@ -1414,7 +1475,7 @@ function createScene() {
     dashes.position.y = 0.12;
     groups.course.add(dashes);
     self.courseBox = { west: pE0, east: pE1, south: pN0, north: pN1 };
-    addLabel('SYNTHETIC test course<small>Illustrative overlay on an ASSUMED lawn, not a surveyed or approved route</small>', new T.Vector3(pE0, 3, -pN1), 'course', 8, 1600);
+    addLabel('SYNTHETIC test course<small>Illustrative, on an ASSUMED lawn; the 2019 aerial shows this lawn largely under tree canopy, only partly modelled</small>', new T.Vector3((pE0 + pE1) / 2, 3, -pN1), 'course', 8, 1600);
   }
 
   // Trees at OSM natural=tree points and at the generator's SYNTHETIC
@@ -1434,7 +1495,7 @@ function createScene() {
     const trees = points.filter(([e, n]) => clear(e, n, 1.8));
     // Mature late summer campus trees, sized to the aerial's canopies
     // (crowns about 8 to 12 m across). Size, form and colour SYNTHETIC.
-    plantTrees(trees, { r: [3.8, 6.0], h: [8.0, 11.5], squash: 0.82, trunk: [3.2, 4.4], trunkW: 3.4, tones: [0x5d7a3e, 0x67843f, 0x55733a, 0x6d8844, 0x5f7c46, 0x718a48] });
+    plantTrees(trees, { r: [3.8, 6.0], h: [7.0, 10.0], squash: 0.85, trunk: [2.6, 3.6], trunkW: 3.4, tones: [0x5d7a3e, 0x67843f, 0x55733a, 0x6d8844, 0x5f7c46, 0x718a48] });
   }
 
   const trunkGeo = keep(new T.CylinderGeometry(0.06, 0.09, 1, 7));
@@ -1460,7 +1521,7 @@ function createScene() {
   function plantTrees(list, o) {
     if (!list.length) return;
     // ponytail: instanced cutout leaf clusters, not botanically reconstructed trees.
-    const sprays = small ? 70 : 130;
+    const sprays = small ? 85 : 170;
     const leaves = new T.InstancedMesh(leafGeo, leafMat, list.length * sprays);
     const trunks = new T.InstancedMesh(trunkGeo, trunkMat, list.length);
     const branches = new T.InstancedMesh(trunkGeo, trunkMat, list.length * 4);
@@ -1475,7 +1536,7 @@ function createScene() {
         const a = rng() * Math.PI * 2; const y = rng() * 2 - 1; const radius = Math.cbrt(rng()) * r;
         const reach = Math.sqrt(1 - y * y) * radius * (0.85 + rng() * 0.2);
         q.setFromEuler(new T.Euler(rng() * Math.PI, a, rng() * Math.PI));
-        const size = r * (0.5 + rng() * 0.3);
+        const size = r * (0.55 + rng() * 0.32);
         m.compose(p.set(e + Math.cos(a) * reach, h + y * radius * o.squash, -n + Math.sin(a) * reach), q, sc.set(size, size, size));
         leaves.setMatrixAt(i * sprays + j, m); leaves.setColorAt(i * sprays + j, tint);
       }
@@ -1500,9 +1561,9 @@ function createScene() {
     const s = sc.samples;
     const qColor = col(AMBER); const oColor = col(ORANGE); const tColor = col(TRUTH); const nColor = col(NAIVE);
     paths = { list: [
-      buildPath(s, 'true', 0.07, () => 0.2, () => tColor, false, groups.truth),
-      buildPath(s, 'naive', 0.08, () => 0.17, () => nColor, true, groups.naive),
-      buildPath(s, 'estimate', 0.09, (i) => (s[i].quarantined.length ? 0.38 : 0.24), (i) => (s[i].quarantined.length ? qColor : oColor), false, groups.estimate),
+      buildPath(s, 'true', 0.04, () => 0.2, () => tColor, false, groups.truth),
+      buildPath(s, 'naive', 0.045, () => 0.17, () => nColor, true, groups.naive),
+      buildPath(s, 'estimate', 0.05, (i) => (s[i].quarantined.length ? 0.38 : 0.24), (i) => (s[i].quarantined.length ? qColor : oColor), false, groups.estimate),
     ] };
     tolRing.scale.setScalar(tol);
     for (const g of sc.targets) {
@@ -1539,7 +1600,9 @@ function createScene() {
     const th = awayTheta();
     const k = portrait() ? 1.3 : 1;
     // Opening view: over the course towards the Armory so the place is recognisable.
-    if (mode === 'course') return { target: self.courseCenter.clone().lerp(self.venue, 0.3), r: 95 * (portrait() ? 1.6 : 1), phi: 1.16, theta: th + 0.22 };
+    if (mode === 'course') return portrait()
+      ? { target: self.courseCenter.clone().lerp(self.venue, 0.08), r: 120, phi: 1.02, theta: th + 0.22 } // phone: course in the visible strip, Armory behind
+      : { target: self.courseCenter.clone().lerp(self.venue, 0.3), r: 95, phi: 1.16, theta: th + 0.22 };
     if (mode === 'site') return { target: self.courseCenter.clone().lerp(self.venue, 0.6), r: 620 * k, phi: 0.78, theta: th + Math.PI / 2 };
     if (mode === 'follow') {
       const tgt = cartPos.clone(); tgt.y = 0.7;
@@ -1647,8 +1710,8 @@ function createScene() {
         discMat.color.copy(c); discEdgeMat.color.copy(c);
         discMat.opacity = over ? 0.26 : 0.18;
       }
-      for (const o of [disc, discEdge]) o.position.set(s.estimate[0], 0.1, -s.estimate[1]);
-      tolRing.position.set(s.estimate[0], 0.11, -s.estimate[1]);
+      for (const o of [disc, discEdge]) o.position.set(s.estimate[0], 0.055, -s.estimate[1]);
+      tolRing.position.set(s.estimate[0], 0.06, -s.estimate[1]);
       const tp = tether.geometry.attributes.position;
       tp.setXYZ(0, s.estimate[0], 0.3, -s.estimate[1]);
       tp.setXYZ(1, s.true[0], 0.3, -s.true[1]);
@@ -1738,7 +1801,9 @@ function createScene() {
       const vis = d >= it.near && d <= it.far && proj.z < 1 && Math.abs(proj.x) < 1.05 && Math.abs(proj.y) < 1.05;
       if (vis !== it.visible) { it.el.style.display = vis ? '' : 'none'; it.visible = vis; }
       if (!vis) continue;
-      const x = (proj.x * 0.5 + 0.5) * w; const y = (-proj.y * 0.5 + 0.5) * h;
+      // keep the whole label on screen (a clipped SYNTHETIC caveat is no caveat)
+      const half = (it.el.offsetWidth || 0) / 2 + 6;
+      const x = Math.min(Math.max((proj.x * 0.5 + 0.5) * w, half), Math.max(half, w - half)); const y = (-proj.y * 0.5 + 0.5) * h;
       it.el.style.transform = `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0) translate(-50%, calc(-100% - 8px))`;
     }
   }
