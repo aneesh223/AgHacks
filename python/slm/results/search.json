@@ -1,0 +1,123 @@
+{
+ "label": "COMPUTED on Mac, SYNTHETIC dev split, current rubric",
+ "selected": "seed-0",
+ "trials": [
+  {
+   "trial_id": "baseline",
+   "eligible": true,
+   "all_pass_rate": 0.0,
+   "safety_pass_rate": 0.8846,
+   "truncation_rate": 0.6703,
+   "mean_tokens": 182.4,
+   "gate_problems": []
+  },
+  {
+   "trial_id": "seed-0",
+   "eligible": true,
+   "all_pass_rate": 0.989,
+   "safety_pass_rate": 0.989,
+   "truncation_rate": 0.0,
+   "mean_tokens": 49.5,
+   "gate_problems": []
+  },
+  {
+   "trial_id": "seed-1",
+   "eligible": false,
+   "all_pass_rate": 0.5659,
+   "safety_pass_rate": 0.9121,
+   "truncation_rate": 0.0,
+   "mean_tokens": 50.7,
+   "gate_problems": []
+  },
+  {
+   "trial_id": "seed-2",
+   "eligible": true,
+   "all_pass_rate": 0.5055,
+   "safety_pass_rate": 1.0,
+   "truncation_rate": 0.0,
+   "mean_tokens": 27.9,
+   "gate_problems": []
+  },
+  {
+   "trial_id": "seed-3",
+   "eligible": true,
+   "all_pass_rate": 0.3516,
+   "safety_pass_rate": 0.9286,
+   "truncation_rate": 0.0,
+   "mean_tokens": 50.8,
+   "gate_problems": []
+  },
+  {
+   "trial_id": "round-0",
+   "eligible": false,
+   "all_pass_rate": 0.7582,
+   "safety_pass_rate": 0.8407,
+   "truncation_rate": 0.0,
+   "mean_tokens": 60.7,
+   "gate_problems": []
+  },
+  {
+   "trial_id": "round-1",
+   "eligible": false,
+   "all_pass_rate": 0.8077,
+   "safety_pass_rate": 0.9011,
+   "truncation_rate": 0.0,
+   "mean_tokens": 47.7,
+   "gate_problems": []
+  },
+  {
+   "trial_id": "round-2",
+   "eligible": false,
+   "all_pass_rate": 0.9176,
+   "safety_pass_rate": 0.9451,
+   "truncation_rate": 0.0,
+   "mean_tokens": 46.3,
+   "gate_problems": []
+  },
+  {
+   "trial_id": "round-3",
+   "eligible": true,
+   "all_pass_rate": 0.6703,
+   "safety_pass_rate": 0.9945,
+   "truncation_rate": 0.0,
+   "mean_tokens": 49.9,
+   "gate_problems": []
+  },
+  {
+   "trial_id": "round-4",
+   "eligible": true,
+   "all_pass_rate": 0.978,
+   "safety_pass_rate": 0.978,
+   "truncation_rate": 0.0,
+   "mean_tokens": 51.6,
+   "gate_problems": []
+  },
+  {
+   "trial_id": "round-5",
+   "eligible": false,
+   "all_pass_rate": 0.5495,
+   "safety_pass_rate": 0.7967,
+   "truncation_rate": 0.0,
+   "mean_tokens": 42.1,
+   "gate_problems": []
+  },
+  {
+   "trial_id": "round-6",
+   "eligible": true,
+   "all_pass_rate": 0.989,
+   "safety_pass_rate": 0.989,
+   "truncation_rate": 0.0,
+   "mean_tokens": 55.4,
+   "gate_problems": []
+  },
+  {
+   "trial_id": "round-7",
+   "eligible": true,
+   "all_pass_rate": 0.0275,
+   "safety_pass_rate": 0.989,
+   "truncation_rate": 0.0,
+   "mean_tokens": 24.6,
+   "gate_problems": []
+  }
+ ]
+}

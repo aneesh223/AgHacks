@@ -1,0 +1,349 @@
+{
+ "label": "COMPUTED content-duplicate and person grouping applied to the M3 manifest",
+ "design": {
+  "MIN_VOTES": 6,
+  "CONFIRM_CORR": 0.97,
+  "MIN_OVERLAP_S": 3.0,
+  "MAX_POSTINGS": 64
+ },
+ "duplicate_pairs": [
+  [
+   "esc50:128631",
+   "esc50:150231"
+  ],
+  [
+   "esc50:14262",
+   "esc50:198841"
+  ],
+  [
+   "esc50:23222",
+   "esc50:24524"
+  ],
+  [
+   "esc50:28314",
+   "esc50:30322"
+  ],
+  [
+   "inat:313587570",
+   "inat:316030099"
+  ],
+  [
+   "inat:315071827",
+   "inat:315072339"
+  ],
+  [
+   "inat:347535409",
+   "inat:371790720"
+  ],
+  [
+   "inat:398259192",
+   "inat:398259194"
+  ],
+  [
+   "inat:398259195",
+   "inat:398259198"
+  ],
+  [
+   "inat:400919316",
+   "inat:400919317"
+  ],
+  [
+   "inat:405127293",
+   "inat:405127424"
+  ],
+  [
+   "inat:405897130",
+   "inat:405897446"
+  ],
+  [
+   "inat:406310028",
+   "inat:408166463"
+  ],
+  [
+   "inat:406658858",
+   "inat:406669917"
+  ],
+  [
+   "inat:408101279",
+   "inat:408102064"
+  ],
+  [
+   "inat:408781616",
+   "inat:408781619"
+  ],
+  [
+   "inat:409818505",
+   "inat:409819072"
+  ],
+  [
+   "inat:412280486",
+   "inat:412280491"
+  ],
+  [
+   "insectset32:MHV%20597%20P.sp4%20Meiringspoort%20Pass%20%232.wav",
+   "insectset32:MHV%20597%20P.sp4%20Meiringspoort%20Pass%20%232_0.wav"
+  ],
+  [
+   "insectset66:Chorthippusbrunneus_XC751520-dat003-020",
+   "insectset66:Chorthippusbrunneus_XC751520-dat003-020 19.10.01"
+  ],
+  [
+   "insectset66:Chorthippusmollis_XC752480-dat062-010",
+   "insectset66:Chorthippusmollis_XC752483-dat065-007"
+  ],
+  [
+   "insectset66:Myrmeleotettixmaculatus_XC751995-dat021-001",
+   "insectset66:Myrmeleotettixmaculatus_XC751995-dat021-001 18.21.42"
+  ],
+  [
+   "insectset66:Ruspolianitidula_XC751697-dat063-002",
+   "insectset66:Ruspolianitidula_XC751709-dat064-021"
+  ],
+  [
+   "insectset66:Stauroderusscalaris_XC751882-dat055-007",
+   "insectset66:Stauroderusscalaris_XC751889-dat057-005"
+  ],
+  [
+   "insectset66:Tettigoniacantans_XC751933-dat040-001",
+   "insectset66:Tettigoniacantans_XC751948-dat035-007"
+  ],
+  [
+   "insectset66:Tettigoniacantans_XC751934-dat040-002",
+   "insectset66:Tettigoniacantans_XC751949-dat035-008"
+  ]
+ ],
+ "exact_groups": [
+  [
+   "inat:405897446",
+   "inat:405897130"
+  ],
+  [
+   "inat:409819072",
+   "inat:409818505"
+  ],
+  [
+   "inat:408166463",
+   "inat:406310028"
+  ],
+  [
+   "inat:408102064",
+   "inat:408101279"
+  ],
+  [
+   "inat:412280491",
+   "inat:412280486"
+  ],
+  [
+   "inat:398259198",
+   "inat:398259195"
+  ],
+  [
+   "inat:398259194",
+   "inat:398259192"
+  ],
+  [
+   "inat:316030099",
+   "inat:313587570"
+  ],
+  [
+   "inat:315072339",
+   "inat:315071827"
+  ],
+  [
+   "inat:408781619",
+   "inat:408781616"
+  ],
+  [
+   "inat:406669917",
+   "inat:406658858"
+  ],
+  [
+   "inat:405127424",
+   "inat:405127293"
+  ],
+  [
+   "inat:400919317",
+   "inat:400919316"
+  ]
+ ],
+ "fingerprint_pairs": [
+  {
+   "a": "esc50:128631",
+   "b": "esc50:150231"
+  },
+  {
+   "a": "esc50:14262",
+   "b": "esc50:198841"
+  },
+  {
+   "a": "esc50:23222",
+   "b": "esc50:24524"
+  },
+  {
+   "a": "esc50:28314",
+   "b": "esc50:30322"
+  },
+  {
+   "a": "inat:313587570",
+   "b": "inat:316030099"
+  },
+  {
+   "a": "inat:315071827",
+   "b": "inat:315072339"
+  },
+  {
+   "a": "inat:347535409",
+   "b": "inat:371790720"
+  },
+  {
+   "a": "inat:398259192",
+   "b": "inat:398259194"
+  },
+  {
+   "a": "inat:398259195",
+   "b": "inat:398259198"
+  },
+  {
+   "a": "inat:400919316",
+   "b": "inat:400919317"
+  },
+  {
+   "a": "inat:405127293",
+   "b": "inat:405127424"
+  },
+  {
+   "a": "inat:405897130",
+   "b": "inat:405897446"
+  },
+  {
+   "a": "inat:406310028",
+   "b": "inat:408166463"
+  },
+  {
+   "a": "inat:406658858",
+   "b": "inat:406669917"
+  },
+  {
+   "a": "inat:408101279",
+   "b": "inat:408102064"
+  },
+  {
+   "a": "inat:408781616",
+   "b": "inat:408781619"
+  },
+  {
+   "a": "inat:409818505",
+   "b": "inat:409819072"
+  },
+  {
+   "a": "inat:412280486",
+   "b": "inat:412280491"
+  },
+  {
+   "a": "insectset32:MHV%20597%20P.sp4%20Meiringspoort%20Pass%20%232.wav",
+   "b": "insectset32:MHV%20597%20P.sp4%20Meiringspoort%20Pass%20%232_0.wav"
+  },
+  {
+   "a": "insectset66:Chorthippusbrunneus_XC751520-dat003-020",
+   "b": "insectset66:Chorthippusbrunneus_XC751520-dat003-020 19.10.01"
+  },
+  {
+   "a": "insectset66:Chorthippusmollis_XC752480-dat062-010",
+   "b": "insectset66:Chorthippusmollis_XC752483-dat065-007"
+  },
+  {
+   "a": "insectset66:Myrmeleotettixmaculatus_XC751995-dat021-001",
+   "b": "insectset66:Myrmeleotettixmaculatus_XC751995-dat021-001 18.21.42"
+  },
+  {
+   "a": "insectset66:Ruspolianitidula_XC751697-dat063-002",
+   "b": "insectset66:Ruspolianitidula_XC751709-dat064-021"
+  },
+  {
+   "a": "insectset66:Stauroderusscalaris_XC751882-dat055-007",
+   "b": "insectset66:Stauroderusscalaris_XC751889-dat057-005"
+  },
+  {
+   "a": "insectset66:Tettigoniacantans_XC751933-dat040-001",
+   "b": "insectset66:Tettigoniacantans_XC751948-dat035-007"
+  },
+  {
+   "a": "insectset66:Tettigoniacantans_XC751934-dat040-002",
+   "b": "insectset66:Tettigoniacantans_XC751949-dat035-008"
+  }
+ ],
+ "verifier_confirmed_by_hand": [
+  [
+   "insectset66:Tettigoniacantans_XC751948-dat035-007",
+   "insectset66:Tettigoniacantans_XC751933-dat040-001"
+  ]
+ ],
+ "people_in_both_insectset66_and_inaturalist": 9,
+ "rows_moved_to_more_held_out_split": 59,
+ "sources_moved": [
+  "esc50:14262",
+  "inat:138685802",
+  "inat:198139417",
+  "inat:262393788",
+  "inat:310664893",
+  "inat:337949962",
+  "inat:371790720",
+  "inat:37847679",
+  "inat:391051698",
+  "inat:391054161",
+  "inat:391055124",
+  "inat:395139806",
+  "inat:401685374",
+  "inat:406010068",
+  "inat:407443165",
+  "inat:409266466",
+  "inat:409281566",
+  "inat:409373132",
+  "inat:409386950",
+  "inat:409554392",
+  "inat:409611284",
+  "inat:411203683",
+  "inat:411897851",
+  "insectset32:MHV%20597%20P.sp4%20Meiringspoort%20Pass%20%232_0.wav",
+  "insectset66:Chorthippusapricarius_GBIF3858573824_IN121917533_472733",
+  "insectset66:Chorthippusmollis_XC752480-dat062-010",
+  "insectset66:Cicadaorni_GBIF2814462406_IN52063823_117141",
+  "insectset66:Cicadaorni_GBIF2826237329_IN54512818_124890",
+  "insectset66:Cicadaorni_GBIF3902038865_IN92382887_296104",
+  "insectset66:Eumodicogryllusbordigalensis_GBIF3802763333_IN118393053_448698",
+  "insectset66:Eumodicogryllusbordigalensis_GBIF3858376018_IN119798732_458570",
+  "insectset66:Eumodicogryllusbordigalensis_GBIF3859440930_IN121916650_472726",
+  "insectset66:Eumodicogryllusbordigalensis_GBIF3874201157_IN126705835_501539",
+  "insectset66:Neotibicenpruinosus_GBIF2802914255_IN49682668_107665",
+  "insectset66:Neotibicenpruinosus_GBIF2803044667_IN49682664_107664",
+  "insectset66:Omocestusrufipes_GBIF3784950093_IN117300099_440758",
+  "insectset66:Pholidopteraaptera_GBIF3399132112_IN98374638_317043",
+  "insectset66:Pholidopteraaptera_GBIF3860049742_IN124084676_486598",
+  "insectset66:Pholidopteraaptera_GBIF3872975117_IN125220639_493709",
+  "insectset66:Pholidopteragriseoaptera_GBIF3398638263_IN98520399_317558",
+  "insectset66:Pseudochorthippusparallelus_GBIF3499596454_IN92661396_297567",
+  "insectset66:Roeselianaroeselii_GBIF3314568568_IN84303163_261027",
+  "insectset66:Ruspolianitidula_GBIF3398759241_IN98520319_317556",
+  "insectset66:Stauroderusscalaris_XC751882-dat055-007",
+  "insectset66:Tettigoniacantans_GBIF3892340723_IN130386617_518569",
+  "insectset66:Tettigoniacantans_XC751948-dat035-007",
+  "insectset66:Tettigoniacantans_XC751949-dat035-008",
+  "insectset66:Tettigoniaviridissima_GBIF2864704244_IN59859635_136713",
+  "insectset66:Tettigoniaviridissima_GBIF3892352543_IN130153184_517495"
+ ],
+ "exact_duplicates_dropped": [
+  "inat:315072339",
+  "inat:316030099",
+  "inat:398259194",
+  "inat:398259198",
+  "inat:400919317",
+  "inat:405127424",
+  "inat:405897446",
+  "inat:406669917",
+  "inat:408102064",
+  "inat:408166463",
+  "inat:408781619",
+  "inat:409819072",
+  "inat:412280491"
+ ]
+}

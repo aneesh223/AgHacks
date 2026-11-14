@@ -1,0 +1,192 @@
+# OpenRover port: what changed, how to run it, what is and is not verified
+
+Written Sat Nov 14, 2026 for teammates picking up the phone app after the port.
+Every number carries its label. Nothing here is a field result, a treatment
+authorization or a validated accuracy claim.
+
+## What the port is
+
+The iPhone app (`apps/ios`, display name OpenRover) was rebuilt around four tabs
+and a pushed assistant page, reusing the design system and phone modules of the
+earlier OpenCane project (see Provenance). On top of that it gained laptop
+pairing by QR code, a 21 class sound classifier on Listen, and a rewritten
+local assistant.
+
+| Tab | What it does |
+|---|---|
+| Run | Role (Brain or Anchor), start and stop capture, position uncertainty, guidance word, source tiles. |
+| Sense | LiDAR lanes (left, center, right), nearest distance, advisory line, obstacle haptics, camera height. |
+| Listen | Record 10 s or a chirp probe, show the classifier result or "No call", hand the result to the assistant. |
+| Tools | Laptop address and "Scan laptop code", assistant, log, this phone, diagnostics, rehearsal faults, about. |
+
+## Build and run
+
+```bash
+tools/ios/sync_sources.sh                 # registers sources and bundled models in the Xcode target
+xcodebuild -project apps/ios/PocketNav.xcodeproj -scheme PocketNav \
+  -destination 'generic/platform=iOS' -derivedDataPath /private/tmp/openrover-derived \
+  CODE_SIGNING_ALLOWED=NO build           # proves compile only
+python3 apps/ios/check_packaging.py /private/tmp/openrover-derived/Build/Products/Debug-iphoneos/PocketNav.app
+```
+
+The committed `project.pbxproj` is the synced one. After adding or removing a
+Swift file or a bundled model, rerun the sync script and commit its output in
+the same change. The signing team is never written into the project; pass it on
+the command line.
+
+Launch arguments (debug and test aids; the last five exist only in simulator builds):
+`--initial-tab <run|sense|listen|tools>`, `--auto-start-capture`, `--assistant-smoke`,
+`--simulated-lanes`, `--simulated-audio <confident|abstained|unsaved>`,
+`--classify-file <audio file>`, `--open-assistant`, `--reset-laptop`.
+
+`tools/ios/screenshots.sh <simulator-udid> <built app> <output dir>` captures
+every tab in dark, light and the largest text size.
+
+## Pair the phone with the laptop
+
+1. On the laptop: `python3 apps/ios/receiver.py`. It prints a QR code and the
+   link `openrover://pair?host=<host>&port=<port>`. On a phone hotspot pass
+   `--advertise-host <address the phone can reach>`; `--no-qr` hides the code.
+2. On the phone: Tools, "Scan laptop code", or scan with the Camera app. Confirm
+   on the sheet. The address and port persist across launches.
+3. Start capture on Run. The pill reads "Laptop connected" and the receiver
+   writes a run file.
+
+The link format is fixed by `apps/ios/pairing-checks/contract-fixtures.json`,
+checked from both the Python and the Swift side. Pairing is refused while a
+capture is recording.
+
+## Checks
+
+Linux CI runs the Python side (`.github/workflows/checks.yml`). The native
+checks below are macOS only and are not in CI.
+
+```bash
+(cd apps/ios/Logic && swift test)                                   # lane math, readiness, cues, pairing link
+(cd apps/ios && python3 -m unittest test_pairing_qr test_receiver_trust)
+sh apps/ios/pest-sound-checks/run.sh                                # Swift classifier against the Python reference
+xcrun swiftc apps/ios/PocketNav/Models.swift apps/ios/PocketNav/HealthMonitor.swift \
+  apps/ios/health-checks/main.swift -o /private/tmp/health-check && /private/tmp/health-check
+xcrun swiftc apps/ios/PocketNav/LocalAssistantPolicy.swift apps/ios/assistant-checks/main.swift \
+  -o /private/tmp/policy-check && /private/tmp/policy-check
+(cd python/slm && python3 -m unittest test_scorer test_observation test_build_eval test_invariants \
+  test_guard test_pipeline test_composed test_fixtures_current)
+```
+
+`apps/ios/health-checks/gate_check.py` shows what the laptop controller's DEMO
+gate decides for the health records the phone sends; its header gives the
+command. UI tests: `apps/ios/ui-checks/README.md` (44 XCUITests, simulator only).
+
+Results on the assembled tree, Sat Nov 14, all COMPUTED on one Mac:
+159 Swift logic tests, 13 pairing tests and 15 receiver trust tests (Python 3.11
+and 3.14), 214 controller tests and 65 contract checks, 100 assistant Python
+tests, 56 sound model tests, the sound check at 492 checks with 0 failures, the
+assistant policy check at 199 guard and 902 answer fixtures, 44 observation
+fixtures. The UI suite passes 44 of 44 on the final build in the simulator, run with
+the real receiver.
+
+## What is verified and what is not
+
+Verified in the simulator or on the Mac (COMPUTED, not hardware):
+- Tabs, capture start and stop from every tab, role lock while recording, ten
+  rapid start and stop cycles, background and relaunch during a capture.
+- Pairing end to end against the real `receiver.py` on the same Mac, including
+  the confirm, invalid link and scanner unavailable sheets.
+- The sound classifier in Swift matches the Python reference, and the real
+  model runs inside the app on audio files through the simulator file input.
+- The health stream: before any source reports, GPS, VIO and LiDAR are streamed
+  as quarantined with an uncertainty of 10 m (DESIGN placeholder), and the
+  controller's DEMO gate answers STOP or HOLD on every such record.
+
+Observed once on the phone, on a build from before the minimal pass and the
+later fixes (PROVED for that build only): a 21.7 s capture with scene depth on,
+depth confidence 84 to 86 percent, readiness after 1.7 s, no crash.
+
+UNTESTED on hardware for the current build: LiDAR lanes against known objects,
+ground rejection at the real mount height, haptic feel, the microphone path,
+the sound classifier on a real capture, the assistant model on the phone,
+camera scanning of the laptop code, UWB ranging, two phones together, battery
+and heat.
+
+## Sound classifier (Listen)
+
+`pest-sound-m3`, 21 classes, bundled as `apps/ios/Models/PestSound.mlpackage`.
+Model card with every number and its label: `python/pest_audio/multiclass/README.md`.
+
+- Trained and tested on public recordings only. Field performance UNMEASURED.
+  Non-commercial demo use only (training data licences).
+- COMPUTED on held-out public recordings with the app's own windowing (4812
+  windows, 1527 recordings): accuracy 0.860 (95 percent interval 0.843 to
+  0.875), macro F1 0.779. It names a class on 0.766 of windows and is right
+  0.959 of the time when it does. An independent rerun reproduced these.
+- It abstains below a calibrated probability of 0.69 (frozen on validation).
+  Deer and wild boar are never named. Eleven named classes are below 0.95
+  precision when it answers; the card lists them.
+- Known failure, COMPUTED by the independent verifier: on a held-out set of
+  315 non-animal sounds it named an animal or insect 10 times, mostly
+  amplitude-modulated band noise called katydid (8 of 20). On plain noise it
+  usually says "Other background" instead of abstaining.
+- A capture that fails the integrity check always shows "No call".
+- Ants, rodents and mosquitoes are not supported: too few independent sources.
+
+## Local assistant
+
+The assistant no longer accepts typed text. An independent red-team showed that
+typed text could make the on-device model say an infestation was confirmed or
+turn a STOP into GO (8 critical failures in 217 attacks, COMPUTED on a Mac over
+SYNTHETIC inputs). What ships instead:
+
+- The observation is read-only and always comes from `AssistantObservation.format`
+  (class names from the bundled label list only, a closed set of reasons).
+- The app writes the result sentence, the "not field validated" caveat and the
+  guidance sentence itself. The model contributes only the last sentence, and
+  only if it equals one of 15 reviewed sentences in
+  `python/slm/next_check_sentences.txt`; otherwise a fixed sentence is shown
+  and the card carries a FIXED NEXT CHECK pill.
+- COMPUTED on a Mac over SYNTHETIC inputs with the pinned model: no critical or
+  major answer shown on three red-team sets, the development and held-out sets
+  and fresh sets read once. The model mostly picks one of three sentences, so it
+  adds little; that is a known limit, not a defect.
+- Phone behaviour of this version is UNMEASURED.
+
+Details and every result: `python/slm/README.md`.
+
+## Provenance of reused code
+
+The design system and several phone modules come from the OpenCane repository
+(`aritroBh/OpenCane`, commit `fe86e10835d5c15e4cc69f3ab00c7734947b9502`,
+committed October 4, 2026, before this event). This is pre-event source reuse,
+authorized by the repository owner, and is not presented as written at this
+event; no eligibility claim is made. `docs/design/OPENCANE-REFERENCE.md` holds
+the audit.
+
+- Imported verbatim, then edited: `apps/ios/PocketNav/UI/Theme.swift`,
+  `apps/ios/PocketNav/UI/TabBar.swift`.
+- Ported or adapted from OpenCane modules (each file's header names its source):
+  `apps/ios/Logic/Sources/RoverLogic/` (`LaneMath`, `LaneReport`, `DepthReadiness`,
+  `CueDecider`, `CuePatterns`, `NearHold`, `BlindShare`),
+  `apps/ios/PocketNav/Depth/DepthLanes.swift`, `apps/ios/PocketNav/Haptics/ORHaptics.swift`,
+  `apps/ios/PocketNav/ContentView.swift`, and the lane, source and layout
+  components under `apps/ios/PocketNav/UI/Components/`.
+- The sound model starts from the EfficientAT pretrained weights (MIT repository);
+  the training data sources and licences are in `python/pest_audio/multiclass/sources.json`.
+
+## Open points for the team
+
+- Controller owners: the DEMO gate reads only `sigma_m` and the quarantined
+  list. It never reads the phone's `recommendation`, and it ignores
+  `simulated_dead`, so a rehearsal fault on LiDAR with real GPS and VIO still
+  gives TREAT. The phone now protects the pre-data case from its side; the gate
+  rule itself is yours to decide. `docs/INTERFACES.md` stays PROPOSED.
+- Five short licensed audio clips (0.9 MB, CC0 or CC BY, notices in
+  `apps/ios/pest-sound-checks/fixtures/NOTICE.md`) are committed so the sound
+  check exercises the real audio path. If the team reads "no raw data in git"
+  as covering test fixtures, move them out and set `PEST_SOUND_FIXTURES`.
+- The app is portrait only: the cart mount is portrait and the landscape layout
+  did not fit while recording. Lane math uses the camera transform, not the
+  screen orientation; this is UNTESTED on the phone.
+- The first data from a source now shows UNUSED for about 2 s (the existing
+  good-evidence wait) before it reads OK.
+- The OpenPencil file `docs/design/openrover.fig` matches the minimal pass; later
+  changes (the FILE tag, the read-only assistant page, portrait only) are not
+  drawn in it yet.

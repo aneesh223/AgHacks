@@ -1,0 +1,143 @@
+{
+ "label": "COMPUTED from the saved frozen M3 test outputs; rules unchanged; app windows",
+ "headline": {
+  "accuracy": 0.8595,
+  "balanced_accuracy": 0.8201,
+  "macro_f1": 0.779,
+  "coverage": 0.7662,
+  "selective_accuracy": 0.9588,
+  "n_answered": 3687,
+  "n_windows": 4812,
+  "n_source_ids": 1527,
+  "bootstrap_95_by_source_id": {
+   "accuracy": [
+    0.8429,
+    0.8751
+   ],
+   "balanced_accuracy": [
+    0.7873,
+    0.8467
+   ],
+   "macro_f1": [
+    0.7388,
+    0.8013
+   ],
+   "coverage": [
+    0.7456,
+    0.7864
+   ],
+   "selective_accuracy": [
+    0.9473,
+    0.9686
+   ]
+  }
+ },
+ "reported_before": {
+  "accuracy": 0.8595,
+  "balanced_accuracy": 0.8201,
+  "macro_f1": 0.779,
+  "coverage": 0.7662,
+  "selective_accuracy": 0.9588,
+  "n_answered": 3687,
+  "bootstrap_95_by_file_row": {
+   "accuracy": [
+    0.8444,
+    0.8748
+   ],
+   "balanced_accuracy": [
+    0.795,
+    0.8436
+   ],
+   "macro_f1": [
+    0.7458,
+    0.8025
+   ],
+   "coverage": [
+    0.7471,
+    0.785
+   ],
+   "selective_accuracy": [
+    0.9487,
+    0.9672
+   ]
+  }
+ },
+ "insectset66_by_recordist": {
+  "recordist_also_in_training": {
+   "accuracy": 0.9251,
+   "balanced_accuracy": 0.9437,
+   "macro_f1": 0.9318,
+   "coverage": 0.9067,
+   "selective_accuracy": 0.9615,
+   "n_answered": 1429,
+   "n_windows": 1576,
+   "n_source_ids": 319,
+   "bootstrap_95_by_source_id": {
+    "accuracy": [
+     0.8951,
+     0.9503
+    ],
+    "balanced_accuracy": [
+     0.9227,
+     0.9612
+    ],
+    "macro_f1": [
+     0.9042,
+     0.956
+    ],
+    "coverage": [
+     0.8812,
+     0.9289
+    ],
+    "selective_accuracy": [
+     0.9361,
+     0.982
+    ]
+   }
+  },
+  "recordist_not_in_training": {
+   "accuracy": 0.9167,
+   "balanced_accuracy": 0.8452,
+   "macro_f1": 0.7902,
+   "coverage": 0.8611,
+   "selective_accuracy": 0.9656,
+   "n_answered": 465,
+   "n_windows": 540,
+   "n_source_ids": 124,
+   "bootstrap_95_by_source_id": {
+    "accuracy": [
+     0.878,
+     0.9505
+    ],
+    "balanced_accuracy": [
+     0.7763,
+     0.9097
+    ],
+    "macro_f1": [
+     0.6913,
+     0.8709
+    ],
+    "coverage": [
+     0.8151,
+     0.9049
+    ],
+    "selective_accuracy": [
+     0.9344,
+     0.989
+    ]
+   }
+  },
+  "note": "InsectSet66 test windows only; recordists matched by normalised name"
+ },
+ "post_training_duplicate_scan": {
+  "design": {
+   "MIN_VOTES": 6,
+   "CONFIRM_CORR": 0.97,
+   "MIN_OVERLAP_S": 0.7,
+   "MAX_POSTINGS": 64
+  },
+  "cross_split_pairs": [],
+  "test_source_ids_removed": [],
+  "headline_without_them": "unchanged: no cross-split pair touches test"
+ }
+}

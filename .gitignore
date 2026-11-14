@@ -54,6 +54,8 @@ secrets/
 data/
 !apps/ios/Models/InsectActivity.mlpackage/Data/
 !apps/ios/Models/InsectActivity.mlpackage/Data/**
+!apps/ios/Models/PestSound.mlpackage/Data/
+!apps/ios/Models/PestSound.mlpackage/Data/**
 */data/
 # Scaffold model weights at the repo root only. Small trained
 # checkpoints already committed under python/forecaster/models/ and
@@ -129,6 +131,9 @@ docs/verification/logs/
 !python/pest_audio/models/esc50_local/cnn_seed0.pt
 !python/pest_audio/models/esc50_local/cnn_seed1.pt
 !python/pest_audio/models/esc50_local/cnn_seed2.pt
+
+# SwiftPM build output
+.build/
 
 # Vercel project link and pulled settings (local only)
 .vercel/

@@ -1,6 +1,6 @@
 # BiteCount Auto working checklist
 
-Current scope: OpenRover phone installation/model verification, a simpler native mobile workflow inspired by OpenCane, judge showcase and detailed UIUC rehearsal.
+Current scope: OpenRover phone installation/model verification, the four tab native app ported from OpenCane with laptop pairing, sound classification and the local assistant, judge showcase and detailed UIUC rehearsal.
 Root owns signing/device installation, cross-track QA, context and Git.
 Phone worker owns apps/ios; website worker owns web/showcase; reconstruction
 worker owns web/sim. Arduino work belongs to the hardware teammates.
@@ -44,11 +44,14 @@ has passed. Unchecked work remains active or explicitly blocked.
 
 - [x] Verify current main, phone installation/model generation and native UI fixes before the wider port.
 - [x] Locate Claude's active isolated port and preserve its source worktrees.
-- [ ] Claude-owned port: actual OpenCane UI/module imports, source provenance, role-aware depth/haptics and independent checks. Track details in `/Users/aritro/Downloads/openrover-port/PORT-CHECKLIST.md`.
-- [ ] Reconcile that port with current main, preserve the checksum/cancellation/idle-close fixes and benchmark limits, rerun native checks and review before integration.
+- [x] Port: OpenCane UI and module imports with source provenance, role-aware depth and haptics, laptop pairing by QR code, the 21 class sound classifier, the composed local assistant, 44 simulator UI tests, independent review. Details and evidence: `docs/verification/OPENROVER-PORT.md`.
+- [x] Reconcile the port with current main: main had not changed `apps/ios` since the port's base, so the checksum, cancellation and idle-close fixes carry over; the native checks were rerun on the assembled tree (see TRUTH.md).
+- [ ] Install the assembled build on the phone and repeat the physical checks: lanes against known objects, ground rejection at the mount height, haptic feel, microphone capture and a real classifier result, the assistant model, camera scan of the laptop code, UWB with two phones.
+- [ ] Controller owners: decide whether the DEMO gate should read the phone's recommendation and treat rehearsal faults as blocking (see the open points in `docs/verification/OPENROVER-PORT.md`).
+- [ ] Bring `docs/design/openrover.fig` up to the final app (FILE tag, read-only assistant page, portrait only).
 
-These are active local branches, distinct from the verified remote-main handoff.
-No claim that the unfinished direct port is installed or published.
+Simulator and Mac checks are COMPUTED evidence only; nothing above is a
+hardware result until the physical checks are observed.
 
 ## Setup and collaboration
 

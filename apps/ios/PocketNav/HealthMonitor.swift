@@ -36,15 +36,19 @@ enum HealthState: String {
 }
 
 struct SourceStatus {
-    var state: HealthState = .ok
-    var score: Double = 1.0   // 0.0 to 1.0, 1.0 is perfect
+    // A source that has not reported real data this run is not usable: it streams as
+    // quarantined with score 0 (a state the laptop controller accepts) and keeps the detail
+    // "no data yet", which the phone UI shows as NO DATA. Its first real data enters through
+    // the normal reintegration wait (2.0 s of good evidence), like any quarantined source.
+    var state: HealthState = .quarantined
+    var score: Double = 0.0   // 0.0 to 1.0, 1.0 is perfect
     var detail: String = "no data yet"
     var badSince: Double?     // t_mono when the bad band started, nil if not bad
     var goodSince: Double?    // t_mono when the good band started, nil if not good
     // Last real measurement, kept while a source is simulated dead so
     // removing the toggle re-scores from real data, not from the
     // forced zero. Not part of the streamed record.
-    var lastRealScore: Double = 1.0
+    var lastRealScore: Double = 0.0
     var lastRealDetail: String = "no data yet"
 
     var asRecord: SourceHealth {
@@ -88,6 +92,13 @@ final class HealthMonitor: ObservableObject {
     /// Uses the live GPS accuracy radius instead when GPS is healthy.
     static let baseSigmaNoVIOM: Double = 2.0
 
+    /// Streamed sigma_m (m) while there is no position evidence (no real, unforced GPS or VIO
+    /// data): DESIGN placeholder, not a measurement. Equal to `gpsBadAccM`, the accuracy that
+    /// already scores zero; with the DEMO gate's 2.45 radial factor it is about 24.5 m err95,
+    /// far outside the 5.0 m tolerance, so no consumer can read it as a usable fix even
+    /// without the quarantine list. Never 0, which would read as certainty.
+    static let noEvidenceSigmaM: Double = gpsBadAccM
+
     /// Sigma below this recommends GO.
     static let goBelowSigmaM: Double = 0.15
     /// Sigma below this recommends SLOW; at or above, STOP.
@@ -98,7 +109,7 @@ final class HealthMonitor: ObservableObject {
     @Published private(set) var gps = SourceStatus()
     @Published private(set) var vio = SourceStatus()
     @Published private(set) var lidar = SourceStatus()
-    @Published private(set) var sigmaM: Double = 0.0
+    @Published private(set) var sigmaM: Double = HealthMonitor.noEvidenceSigmaM
     @Published private(set) var recommendation: String = "stop"
     /// Sources forced dead by the rehearsal toggles. The UI always
     /// labels these SIMULATED. Physical kills need no toggle: they show
@@ -106,8 +117,13 @@ final class HealthMonitor: ObservableObject {
     /// re-scores immediately so a toggle takes effect at once instead
     /// of waiting for the next measurement.
     @Published var simulatedDead: Set<SourceKind> = [] {
-        didSet { rescoreAll() }
+        didSet {
+            rescoreAll()
+            if simulatedDead != oldValue { onSimulatedDeadChange?(simulatedDead) }
+        }
     }
+    /// Called after the forced set changes, so the run log can record it (DemoController).
+    var onSimulatedDeadChange: ((Set<SourceKind>) -> Void)?
 
     var quarantined: [SourceKind] {
         SourceKind.allCases.filter { status(for: $0).state == .quarantined }
@@ -124,6 +140,18 @@ final class HealthMonitor: ObservableObject {
     private var lastGPSMono: Double?
     private var lastGPSAccM: Double?
 
+    /// Sources that have delivered at least one real measurement this
+    /// run. A source that never reported is not evidence, so it cannot
+    /// supply the base sigma (its default status is ok with score 1.0).
+    private var reported: Set<SourceKind> = []
+
+    /// True once GPS or VIO has delivered a real measurement this run and is not forced dead by
+    /// a rehearsal toggle. Without it there is no position estimate: the UI shows "--" and the
+    /// sigma is a placeholder, never a number to show (a forced fault cannot create evidence).
+    var hasPositionEvidence: Bool {
+        [SourceKind.gps, .vio].contains { reported.contains($0) && !simulatedDead.contains($0) }
+    }
+
     func status(for kind: SourceKind) -> SourceStatus {
         switch kind {
         case .gps: return gps
@@ -135,6 +163,7 @@ final class HealthMonitor: ObservableObject {
     /// GPS update. hAccM is CoreLocation horizontalAccuracy in meters.
     /// Negative accuracy means an invalid fix and scores zero.
     func updateGPS(hAccM: Double, tMono: Double) {
+        reported.insert(.gps)
         lastGPSMono = tMono
         lastGPSAccM = hAccM
         let score: Double
@@ -161,6 +190,7 @@ final class HealthMonitor: ObservableObject {
     /// - trackingState: "normal", "limited", or "not_available".
     /// - reason: the ARKit limited reason string, or nil.
     func updateVIO(trackingState: String, reason: String?, tMono: Double) {
+        reported.insert(.vio)
         let score: Double
         let detail: String
         switch trackingState {
@@ -190,6 +220,7 @@ final class HealthMonitor: ObservableObject {
     /// The score is the fraction itself: a blank wall or sun glare
     /// collapses it, and the collapse is the signal.
     func updateLiDAR(fractionMedHigh: Double, valid: Bool, tMono: Double) {
+        reported.insert(.lidar)
         let score = valid ? fractionMedHigh : 0
         let detail = valid
             ? String(format: "depth conf %.0f%% med/high", fractionMedHigh * 100)
@@ -208,16 +239,22 @@ final class HealthMonitor: ObservableObject {
         refreshUncertainty(tMono: tMono)
     }
 
-    /// Reset all state for a new run.
+    /// Reset all state for a new run. Rehearsal faults are kept (they belong to the operator, not
+    /// the run) and re-applied at once, so a fault set before capture holds from the first sample.
     func reset() {
         gps = SourceStatus()
         vio = SourceStatus()
         lidar = SourceStatus()
-        sigmaM = 0
+        sigmaM = Self.noEvidenceSigmaM
         recommendation = "stop"
         distanceSinceAnchorM = 0
         lastGPSMono = nil
         lastGPSAccM = nil
+        reported = []
+        let now = ProcessInfo.processInfo.systemUptime
+        for kind in SourceKind.allCases where simulatedDead.contains(kind) {
+            applyScore(kind, score: 0, detail: "", tMono: now)
+        }
     }
 
     // MARK: Snapshot for the stream
@@ -237,10 +274,15 @@ final class HealthMonitor: ObservableObject {
     /// Re-apply the current stored scores, used when the simulated-dead
     /// set changes so toggles take effect immediately. A source that
     /// was simulated dead and is now live re-enters through the normal
-    /// hysteresis: it stays quarantined until 2.0 s of good evidence.
+    /// hysteresis: it stays quarantined until 2.0 s of good evidence. A source that has not
+    /// reported this run goes back to its fresh status, exactly as if it had never been forced.
     private func rescoreAll() {
         let now = ProcessInfo.processInfo.systemUptime
         for kind in SourceKind.allCases {
+            if !simulatedDead.contains(kind) && !reported.contains(kind) {
+                setStatus(kind, SourceStatus())
+                continue
+            }
             let s = status(for: kind)
             applyScore(kind, score: s.lastRealScore, detail: s.lastRealDetail, tMono: now)
         }
@@ -312,12 +354,20 @@ final class HealthMonitor: ObservableObject {
     /// COMPUTED heuristic, not a proved bound. Base sigma comes from
     /// the best live source; the drift term grows with distance since
     /// the last anchor and is reset by a good GPS fix or checkpoint.
+    /// With no real, unforced measurement from VIO or GPS the sigma is the no-evidence
+    /// placeholder and the call is stop.
     private func refreshUncertainty(tMono: Double) {
+        guard hasPositionEvidence else {
+            sigmaM = Self.noEvidenceSigmaM
+            recommendation = "stop"
+            return
+        }
         let drift = min(Self.driftPerMeter * distanceSinceAnchorM, Self.maxDriftM)
+        let vioReported = reported.contains(.vio)
         let base: Double
-        if vio.state == .ok {
+        if vioReported, vio.state == .ok {
             base = Self.baseSigmaVIOOkM
-        } else if vio.state == .degraded {
+        } else if vioReported, vio.state == .degraded {
             base = Self.baseSigmaVIODegradedM
         } else if gps.state == .ok, let acc = lastGPSAccM, acc >= 0 {
             base = max(acc, 0.5)

@@ -1,0 +1,76 @@
+{
+  "note": "Pairing contract version 1 fixtures (SYNTHETIC). The laptop must emit every accept entry exactly and refuse every reject entry; the phone must parse every accept url to the same host and port and refuse every reject entry. Read by apps/ios/test_pairing_qr.py and by apps/ios/Logic/Tests/RoverLogicTests/PairingContractTests.swift.",
+  "accept": [
+    {
+      "host": "192.168.1.20",
+      "port": 8765,
+      "url": "openrover://pair?host=192.168.1.20&port=8765"
+    },
+    {
+      "host": "10.0.0.5",
+      "port": 1,
+      "url": "openrover://pair?host=10.0.0.5&port=1"
+    },
+    {
+      "host": "172.20.10.2",
+      "port": 65535,
+      "url": "openrover://pair?host=172.20.10.2&port=65535"
+    },
+    {
+      "host": "Laptop-7.local",
+      "port": 8765,
+      "url": "openrover://pair?host=Laptop-7.local&port=8765"
+    },
+    {
+      "host": "localhost",
+      "port": 8765,
+      "url": "openrover://pair?host=localhost&port=8765"
+    },
+    {
+      "host": "laptop.local.",
+      "port": 8765,
+      "url": "openrover://pair?host=laptop.local.&port=8765"
+    },
+    {
+      "host": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+      "port": 80,
+      "url": "openrover://pair?host=aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb&port=80"
+    }
+  ],
+  "reject_hosts": [
+    "",
+    "a b",
+    "a/b",
+    "a@b",
+    "a:b",
+    "::1",
+    "[::1]",
+    "a?x=y",
+    "a&x=y",
+    "a#b",
+    "a%b",
+    "256.1.2.3",
+    "123",
+    "10.0.0",
+    "10.0.0.5.",
+    "1.2.3.4.5",
+    "a..b",
+    ".a",
+    "..",
+    "caf\u00e9.local",
+    "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+  ],
+  "reject_ports": [
+    "0",
+    "65536",
+    "-1",
+    "+80",
+    "80a",
+    "",
+    " 80",
+    "80 ",
+    "1e3",
+    "8765.0",
+    "99999999"
+  ]
+}

@@ -25,12 +25,10 @@ authorized OpenCane UI and phone-module reuse. Record every imported file's
 pinned pre-event provenance and event-rule disclosure; never relabel it as
 written at this event or certify eligibility. Keep existing validated actions
 and review imported assumptions before integration. Scope/QA is on the checklist.
-Claude is separately orchestrating the direct port in the active local
-`/Users/aritro/Downloads/openrover-port` worktree; its PORT-CHECKLIST.md records
-track ownership. Preserve that work and its sibling worktrees. The verified
-main checkpoint is separate until the port builds, passes independent checks
-and reconciles current main fixes. Only main was published remotely at this
-handoff. Do not delete active worktrees or merge unfinished port modules.
+The direct port is assembled in the change that carries this sentence: it was
+rebuilt on top of main, builds, and passed independent review and checks.
+`docs/verification/OPENROVER-PORT.md` records what changed, how to run it,
+what is verified in the simulator and what remains UNTESTED on hardware.
 Root owns signing, device installation, shared context and Git. Hardware
 teammates own Arduino changes. Follow WORKING_TODO.md, preserve teammate
 changes and the intentional pre-event scaffold deletion. Work only on an
@@ -68,7 +66,7 @@ supersede older schedule and done-at-noon wording.
 
 | Path | Owns |
 |---|---|
-| `apps/ios/` | Canonical iOS path. PocketNav Xcode project (UWB Swift sources are linked into the target), `receiver.py` (pose receiver) plus `test_receiver_trust.py`, `uwb/`, `acoustic/` Swift. |
+| `apps/ios/` | Canonical iOS path. PocketNav Xcode project, display name OpenRover (UWB Swift sources are linked into the target), `receiver.py` (pose receiver) plus `test_receiver_trust.py`, `pairing_qr.py` plus `test_pairing_qr.py` (laptop pairing code), `Logic/` (RoverLogic Swift package: lane math, readiness, cues, pairing link), `Models/` (bundled Core ML packages), `uwb/`, `acoustic/` Swift, and the macOS-only checks `health-checks/`, `assistant-checks/`, `pest-sound-checks/`, `pairing-checks/`, `ui-checks/`. Start with `docs/verification/OPENROVER-PORT.md`. |
 | `firmware/arduino/mega_sonar/mega_sonar.ino` | Canonical Mega sonar sketch. `firmware/arduino/bridge.py` is the Mac USB bridge. |
 | `firmware/esp32cam/esp32cam/esp32cam.ino` | ESP32-CAM sketch: Wi-Fi AP, MJPEG, sonar API. |
 | `python/pocketnav/` | Package `pocketnav/`: `fusion` (filter), `health` (quarantine), `gate` (TREAT/HOLD/STOP), `faults`, `challenge1` (scored eval), `organizer` (CSV loader), `navigation`. Drivers: `run_challenge1.py`, `run.py`, `run_nav.py`. |
@@ -316,17 +314,27 @@ a signed build and a physical phone. The UWB sources are now linked
 into the target; the unsigned build result is summarized by root in
 `docs/verification/SETUP-STATUS.md`.
 
-Native navigation/idle-sheet regressions use the SDK-only standalone runner
-under `apps/ios/ui-checks/`. Follow its README to install the app on a dedicated
-simulator first. It never starts capture, loads a model or emits sound. It is
-a local macOS check, not Linux CI or physical sensor validation.
+Native UI regressions use the SDK-only standalone runner under
+`apps/ios/ui-checks/` (44 XCUITests). Follow its README to install the app on a
+dedicated simulator first. It starts and stops captures in the simulator, where
+there is no LiDAR, microphone, GPS or UWB, and it never loads the language
+model. It is a local macOS check, not Linux CI or physical sensor validation.
+After adding or removing a Swift file or a bundled model, run
+`tools/ios/sync_sources.sh` and commit the synced `project.pbxproj` with the
+change; never write a signing team into the project.
 
 Local model and acoustic checks are documented in
 `docs/verification/LOCAL-MODEL.md`; phone pair setup and physical checks are
 in `docs/verification/PHONE-PAIRING.md`. Native conversion uses optional
-`coremltools==9.0` on macOS and is not part of Linux CI. The bundled acoustic
-model's operational output is always uncertain. The separately installed
-Qwen model accepts text observations only and has no treatment authority.
+`coremltools==9.0` on macOS and is not part of Linux CI. The older bundled
+binary acoustic model's operational output is always uncertain. The 21 class
+sound classifier on Listen (`pest-sound-m3`) names a class only above its frozen
+threshold, is trained and tested on public recordings only, and its field
+performance is UNMEASURED; read its model card in
+`python/pest_audio/multiclass/README.md` before quoting any number. The
+separately installed Qwen model never sees typed text: the app composes the
+answer from its own formatted observation and the model supplies only a final
+sentence drawn from a reviewed list. It has no treatment authority.
 Keep downloaded weights outside Git. Check a built bundle with
 `python3 apps/ios/check_packaging.py /absolute/path/PocketNav.app` before
 installing. Installed development profiles, app launch and actual model

@@ -10,7 +10,14 @@ final class AudioBench: ObservableObject {
     @Published private(set) var needsSave = false
     @Published private(set) var analyzing = false
     @Published private(set) var diagnostic = "No on-device diagnostic yet."
-    @Published private(set) var assistantObservation = ""
+    /// When the current capture began recording (nil otherwise). Drives the Listen elapsed time.
+    @Published private(set) var startedAt: Date?
+    /// True while a chirp capture is the active or last mode; Listen words the pill from it.
+    @Published private(set) var chirpMode = false
+    /// Classifier outcome for the last completed capture (spec 4.5.3 and 4.5.4).
+    @Published private(set) var result: ORAudioResult?
+    /// True only for the simulator `--simulated-audio unsaved` fixture.
+    @Published private(set) var simulatedUnsaved = false
     private var generation: UUID?
     private var engine: AVAudioEngine?
     private var player: AVAudioPlayerNode?
@@ -21,7 +28,21 @@ final class AudioBench: ObservableObject {
     private var ownsSession = false
     private var tapInstalled = false
     private var emitted = false
-    private var chirpMode = false
+
+    init() {
+#if targetEnvironment(simulator)
+        let args = ProcessInfo.processInfo.arguments
+        if let i = args.firstIndex(of: "--simulated-audio"), args.indices.contains(i + 1), args[i + 1] == "unsaved" {
+            needsSave = true; simulatedUnsaved = true
+            status = "Save failed. Samples retained in memory. Retry save: SIMULATED fixture."
+        } else if let path = PestSoundFileInput.path() {
+            classifyFile(URL(fileURLWithPath: path))
+        } else if let fixture = ORAudioResult.simulatedFixture() {
+            result = fixture
+            diagnostic = "SIMULATED fixture. Not a real capture."
+        }
+#endif
+    }
     private var rate = 0.0
     private var duration = 0.0
     private var targetFrames = 0
@@ -33,7 +54,7 @@ final class AudioBench: ObservableObject {
         generation = id
         active = true
         status = "Requesting microphone"
-        files = []; diagnostic = "No on-device diagnostic yet."; assistantObservation = ""
+        files = []; diagnostic = "No on-device diagnostic yet."; result = nil
         AVAudioApplication.requestRecordPermission { [weak self] allowed in
             DispatchQueue.main.async {
                 guard let self = self, self.generation == id else { return }
@@ -146,6 +167,7 @@ final class AudioBench: ObservableObject {
             observe(AVAudioSession.mediaServicesWereResetNotification, id: id, reason: "audio_services_reset")
             observe(UIApplication.willResignActiveNotification, id: id, reason: "app_inactive")
             try audio.start()
+            startedAt = Date()
             status = chirp ? "Recording chirp. DESIGN cap 2 s." : "Recording ambient. DESIGN cap 10 s."
             detail = "\(Int(rate)) Hz actual, mono export. \(routeDescription(session))"
             // DESIGN timeout protects a silent/stalled tap; completion normally uses sample count.
@@ -197,6 +219,7 @@ final class AudioBench: ObservableObject {
             ownsSession = false
         }
         active = false
+        startedAt = nil
         guard var value = samples?.close(id: id) else { status = "Stopped"; return }
         samples = nil
         if let reason = reason { value.reasons.append(reason) }
@@ -205,6 +228,14 @@ final class AudioBench: ObservableObject {
         guard !value.samples.isEmpty else { status = "Stopped. No audio samples saved."; return }
         pending = value; needsSave = true
         save()
+    }
+
+    /// Operator-confirmed discard of samples that could not be saved. Drops the pending samples and
+    /// clears `needsSave`. Files already saved are left alone and nothing is written.
+    func discardPending() {
+        guard needsSave, !active else { return }
+        pending = nil; needsSave = false; simulatedUnsaved = false
+        status = "Discarded unsaved audio samples."
     }
 
     func save() {
@@ -248,7 +279,8 @@ final class AudioBench: ObservableObject {
         analyzing = true; diagnostic = "Running local Core ML diagnostic..."
         let sampleRate = rate
         var reasons = value.reasons
-        if chirpMode { reasons.append("echo_probe_outside_activity_scope") }
+        let chirp = chirpMode
+        if chirp { reasons.append("echo_probe_outside_activity_scope") }
         DispatchQueue.global(qos: .userInitiated).async { [weak self] in
             let result: OnDeviceAudioResult
             do {
@@ -257,6 +289,18 @@ final class AudioBench: ObservableObject {
             } catch {
                 result = OnDeviceAudioResult(rawInsectScore: nil, reason: "model_load_failed: " + error.localizedDescription)
             }
+            // The multi-class classifier runs on the same samples. The binary diagnostic and its
+            // saved diagnostic.json stay exactly as they were. A chirp is never classified.
+            var pest: PestSoundResult?
+            var pestFailure: String?
+            if !chirp {
+                do { pest = try PestSoundClassifier().classify(samples: value.samples, sampleRate: sampleRate) }
+                catch { pestFailure = "model_load_failed: " + error.localizedDescription }
+            }
+            let outcome = ORAudioResult.make(classifier: pest, classifierFailure: pestFailure,
+                                             integrityReasons: value.reasons,
+                                             rawInsectScore: result.rawInsectScore, chirp: chirp,
+                                             captureSeconds: Double(value.samples.count) / sampleRate)
             let encoded = try? JSONEncoder().encode(result)
             var savedURL: URL?
             var saveError: String?
@@ -268,81 +312,51 @@ final class AudioBench: ObservableObject {
             DispatchQueue.main.async {
                 guard let self = self else { return }
                 self.analyzing = false
+                self.result = outcome
+#if targetEnvironment(simulator)
+                if let name = self.fileSourceName { self.markFileResult(name) }
+#endif
                 self.diagnostic = "Operational decision: uncertain. " + result.reason
                 if let score = result.rawInsectScore {
                     self.diagnostic += String(format: " Raw diagnostic score %.6f; NOT a calibrated probability or species ID.", score)
                 }
-                self.assistantObservation = "CAPTURED audio diagnostic, not field validated.\n"
-                    + (encoded.flatMap { String(data: $0, encoding: .utf8) } ?? "decision: uncertain; diagnostic serialization unavailable")
-                    + "\nLocalization gate is unknown here. Summarize limits and next evidence checks."
                 if let url = savedURL { self.files.append(url) }
                 if let error = saveError { self.diagnostic += " Diagnostic save failed: " + error }
             }
         }
     }
 
+#if targetEnvironment(simulator)
+    /// `--classify-file`: the name of the file whose samples were analyzed, never a capture.
+    private var fileSourceName: String?
+
+    /// Simulator only: decode a real audio file and send its samples through the same
+    /// post-capture analysis a microphone capture gets. Nothing is recorded or saved as a capture.
+    private func classifyFile(_ url: URL) {
+        do {
+            let input = try PestSoundFileInput.load(url)
+            let folder = FileManager.default.temporaryDirectory
+                .appendingPathComponent("ClassifyFile-\(UUID().uuidString)", isDirectory: true)
+            try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+            fileSourceName = url.lastPathComponent
+            rate = input.sampleRate; chirpMode = false
+            files = [url]  // "Share audio" shares the classified file; analysis adds diagnostic.json
+            status = "Idle. FILE input \(url.lastPathComponent) in the simulator, not a microphone capture."
+            detail = "FILE \(input.samples.count) samples at \(Int(input.sampleRate)) Hz. Not a field measurement."
+            analyze(value: AudioBenchSamples.Snapshot(samples: input.samples), folder: folder)
+        } catch {
+            status = "FILE input failed: \(error.localizedDescription)"
+        }
+    }
+
+    private func markFileResult(_ name: String) {
+        result?.fileSource = name
+        diagnostic = "FILE input " + name + ". " + diagnostic
+    }
+#endif
+
     private enum CaptureError: LocalizedError {
         case message(String)
         var errorDescription: String? { if case .message(let value) = self { return value }; return nil }
-    }
-}
-
-struct AudioBenchView: View {
-    @StateObject private var bench = AudioBench()
-    @Environment(\.dismiss) private var dismiss
-    @State private var confirmDiscard = false
-    @State private var assistantPresented = false
-
-    var body: some View {
-        NavigationStack {
-            Form {
-                Section {
-                    Text("Range UNMEASURED").font(.headline)
-                    Text("Raw capture plus local acoustic diagnostic. Operational output remains uncertain. No range, species ID, training, fusion or treatment authority. Physical phone behavior UNTESTED.")
-                    Text("Use LOW device volume. The high frequency probe may be audible. Built-in microphone and speaker only. Disconnect external audio.")
-                }
-                Section("Explicit capture") {
-                    Button("Record ambient (DESIGN 10 s)") { bench.start(chirp: false) }
-                        .disabled(bench.active || bench.needsSave || bench.analyzing).frame(minHeight: 44)
-                    Button("Capture chirp (DESIGN 2 s)") { bench.start(chirp: true) }
-                        .disabled(bench.active || bench.needsSave || bench.analyzing).frame(minHeight: 44)
-                    Button("Stop", role: .destructive) { bench.stop() }
-                        .disabled(!bench.active).frame(minHeight: 44)
-                }
-                Section("Capture status") {
-                    Text(bench.status)
-                    Text(bench.detail).font(.caption).textSelection(.enabled)
-                    Text(bench.diagnostic).font(.caption).textSelection(.enabled)
-                    if bench.analyzing { ProgressView() }
-                    if !bench.assistantObservation.isEmpty {
-                        Button("Explain this uncertain observation locally") { assistantPresented = true }
-                            .disabled(bench.active || bench.analyzing)
-                    }
-                    if bench.needsSave {
-                        Button("Retry save") { bench.save() }.frame(minHeight: 44)
-                    }
-                    if !bench.files.isEmpty {
-                        ShareLink(items: bench.files) { Label("Share capture + diagnostic", systemImage: "square.and.arrow.up") }
-                            .frame(minHeight: 44)
-                    }
-                }
-            }
-            .navigationTitle("Audio bench")
-            .toolbar {
-                ToolbarItem(placement: .confirmationAction) {
-                    Button("Done") {
-                        bench.stop(reason: "sheet_closed")
-                        if bench.needsSave { confirmDiscard = true } else { dismiss() }
-                    }
-                }
-            }
-            .interactiveDismissDisabled(bench.active || bench.needsSave)
-            .confirmationDialog("Discard unsaved audio samples?", isPresented: $confirmDiscard, titleVisibility: .visible) {
-                Button("Discard unsaved samples", role: .destructive) { dismiss() }
-                Button("Keep and retry save", role: .cancel) {}
-            }
-        }
-        .sheet(isPresented: $assistantPresented) { LocalAssistantView(observations: bench.assistantObservation) }
-        .onDisappear { bench.stop(reason: "sheet_closed") }
     }
 }

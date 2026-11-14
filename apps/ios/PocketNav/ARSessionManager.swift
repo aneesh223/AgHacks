@@ -77,6 +77,10 @@ final class ARSessionManager: NSObject, ObservableObject, ARSessionDelegate {
     @Published private(set) var meshEnabled = false
     @Published private(set) var markerNames: [String] = []
 
+    /// OpenRover: obstacle lanes, depth readiness and cues from the scene depth map
+    /// (Depth/DepthLanes.swift). Main thread only; fed from the delegate callbacks below.
+    let depthLanes = DepthLanes()
+
     // MARK: Callbacks (all invoked on the main queue)
 
     /// Emitted at most every 0.1 s while running.
@@ -113,6 +117,7 @@ final class ARSessionManager: NSObject, ObservableObject, ARSessionDelegate {
     override init() {
         super.init()
         session.delegate = self
+        depthLanes.onEvent = { [weak self] name, message in self?.emitEvent(name, message) }
     }
 
     // MARK: Start / stop
@@ -159,6 +164,11 @@ final class ARSessionManager: NSObject, ObservableObject, ARSessionDelegate {
         if ARWorldTrackingConfiguration.supportsFrameSemantics(.sceneDepth) {
             config.frameSemantics.insert(.sceneDepth)
             sceneDepthEnabled = true
+            // OpenRover: the lanes prefer the temporally smoothed map (less flicker); depth
+            // health above keeps reading the raw `sceneDepth`.
+            if ARWorldTrackingConfiguration.supportsFrameSemantics(.smoothedSceneDepth) {
+                config.frameSemantics.insert(.smoothedSceneDepth)
+            }
         } else {
             sceneDepthEnabled = false
             emitEvent("scene_depth_unsupported",
@@ -191,11 +201,13 @@ final class ARSessionManager: NSObject, ObservableObject, ARSessionDelegate {
             self.depthHealth = .unavailable
             self.isRunning = true
         }
+        depthLanes.start()
         session.run(config, options: [.resetTracking, .removeExistingAnchors])
     }
 
     func pause() {
         session.pause()
+        depthLanes.stop()
         DispatchQueue.main.async {
             self.isRunning = false
             self.statusMessage = "Paused"
@@ -204,6 +216,7 @@ final class ARSessionManager: NSObject, ObservableObject, ARSessionDelegate {
 
     func stop() {
         session.pause()
+        depthLanes.stop()
         DispatchQueue.main.async {
             self.isRunning = false
             self.statusMessage = "Stopped"
@@ -241,6 +254,8 @@ final class ARSessionManager: NSObject, ObservableObject, ARSessionDelegate {
     // MARK: ARSessionDelegate
 
     func session(_ session: ARSession, didUpdate frame: ARFrame) {
+        // OpenRover lanes: own 10 Hz gate; copies the depth buffers and returns at once.
+        depthLanes.ingest(frame)
         // Throttle to 10 Hz by ARKit frame timestamp.
         if lastEmittedFrameTime >= 0 && frame.timestamp - lastEmittedFrameTime < Self.samplePeriodS {
             return
@@ -334,11 +349,13 @@ final class ARSessionManager: NSObject, ObservableObject, ARSessionDelegate {
 
     func sessionWasInterrupted(_ session: ARSession) {
         DispatchQueue.main.async { self.statusMessage = "Session interrupted" }
+        DispatchQueue.main.async { self.depthLanes.sessionInterrupted() }
         emitEvent("session_interrupted", "ARKit session interrupted (call, alert, or app switch).")
     }
 
     func sessionInterruptionEnded(_ session: ARSession) {
         DispatchQueue.main.async { self.statusMessage = "Running" }
+        DispatchQueue.main.async { self.depthLanes.sessionResumed() }
         emitEvent("session_interruption_ended", "ARKit session resumed after interruption.")
     }
 

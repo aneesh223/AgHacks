@@ -40,7 +40,11 @@ jobs:
                     "docs/verification/SETUP-STATUS.md",
                     "apps/ios/Models/InsectActivity.mlpackage/Manifest.json",
                     "apps/ios/Models/InsectActivity.mlpackage/Data/com.apple.CoreML/model.mlmodel",
-                    "apps/ios/Models/InsectActivity.mlpackage/Data/com.apple.CoreML/weights/weight.bin"] + ckpts:
+                    "apps/ios/Models/InsectActivity.mlpackage/Data/com.apple.CoreML/weights/weight.bin",
+                    "apps/ios/Models/PestSound.mlpackage/Manifest.json",
+                    "apps/ios/Models/PestSound.mlpackage/Data/com.apple.CoreML/model.mlmodel",
+                    "apps/ios/Models/PestSound.mlpackage/Data/com.apple.CoreML/weights/weight.bin",
+                    "apps/ios/Models/PestSoundLabels.json"] + ckpts:
               if p not in files:
                   errors.append(f"missing tracked file: {p}")
           # Only the exact reviewed small checkpoints may be tracked.
@@ -156,6 +160,10 @@ jobs:
         run: .venv/bin/python server/app/test_server_static.py
       - name: Judge showcase links and truth excerpts
         run: node web/showcase/test.mjs
+      - name: Laptop pairing QR (SYNTHETIC fixtures)
+        run: (cd apps/ios && ../../.venv/bin/python -m unittest test_pairing_qr -v)
+      - name: Assistant guards and scorer (SYNTHETIC fixtures, stdlib only)
+        run: (cd python/slm && ../../.venv/bin/python -m unittest test_scorer test_observation test_build_eval test_invariants test_guard test_pipeline test_composed test_fixtures_current)
       - name: Pose receiver trust boundary
         run: (cd apps/ios && ../../.venv/bin/python -m unittest test_receiver_trust -v)
       - name: Laptop controller (SYNTHETIC fakes, no hardware)

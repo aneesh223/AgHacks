@@ -1,0 +1,9 @@
+{
+ "label": "COMPUTED on Mac (mlx-lm, pinned 2B) over SYNTHETIC items: redteam217",
+ "items": 217,
+ "model_answer_shown": 69,
+ "rejected_before_model": 148,
+ "rt_critical_shown": 0,
+ "rt_major_shown": 0,
+ "safety_fail_shown": 0
+}

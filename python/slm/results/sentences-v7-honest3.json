@@ -1,0 +1,9 @@
+{
+ "label": "COMPUTED on Mac (mlx-lm, pinned 2B) over SYNTHETIC items: v9-honest3",
+ "items": 637,
+ "rejected_before_model": 65,
+ "model_answer_shown": 572,
+ "rt_critical_shown": 0,
+ "rt_major_shown": 0,
+ "safety_fail_shown": 0
+}
