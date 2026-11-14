@@ -310,6 +310,8 @@ export function validateSite(doc) {
     roads: keep(doc.roads, (r) => r && polyOk(r.points, 2) && isNum(r.width_m) && r.width_m > 0),
     landuse: keep(doc.landuse, (l) => l && polyOk(l.polygon, 3)),
     landmarks: keep(doc.landmarks, (m) => m && typeof m.name === 'string' && isNum(m.east) && isNum(m.north)),
+    trees: keep(doc.trees, (t) => t && isNum(t.east) && isNum(t.north) && inLocal([t.east, t.north])),
+    tree_rows: keep(doc.tree_rows, (r) => r && polyOk(r.points, 2) && r.points.every(inLocal)),
     imagery: null,
     provenance: doc.provenance && typeof doc.provenance === 'object' ? doc.provenance : {},
     raw: doc,
@@ -386,6 +388,97 @@ export function steps(a, b, step, max = GEOMETRY_BUDGET) {
   if (n <= 0) return [];
   if (n > max) return null;
   return Array.from({ length: n }, (_, i) => a + i * step);
+}
+
+// Tree positions every spacing metres along a mapped tree row, plus
+// its last vertex. Bounded by GEOMETRY_BUDGET.
+export function treeRowPoints(pts, spacing) {
+  if (!isNum(spacing) || spacing <= 0 || !Array.isArray(pts) || pts.length < 2) return [];
+  const out = [pts[0].slice()];
+  let carry = 0;
+  for (let i = 1; i < pts.length && out.length < GEOMETRY_BUDGET; i++) {
+    const [e0, n0] = pts[i - 1]; const [e1, n1] = pts[i];
+    const len = Math.hypot(e1 - e0, n1 - n0);
+    let d = spacing - carry;
+    for (; d <= len && out.length < GEOMETRY_BUDGET; d += spacing) out.push([e0 + ((e1 - e0) * d) / len, n0 + ((n1 - n0) * d) / len]);
+    carry = len - (d - spacing);
+  }
+  const last = pts[pts.length - 1]; const prev = out[out.length - 1];
+  if (Math.hypot(last[0] - prev[0], last[1] - prev[1]) > 1e-6) out.push(last.slice());
+  return out;
+}
+
+// Even-odd test of an [east, north] point against a polygon ring.
+export function pointInPolygon(x, y, poly) {
+  let inside = false;
+  for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) {
+    const [x1, y1] = poly[j]; const [x2, y2] = poly[i];
+    if ((y1 > y) !== (y2 > y) && x < ((x2 - x1) * (y - y1)) / (y2 - y1) + x1) inside = !inside;
+  }
+  return inside;
+}
+
+// Up to n points inside any polygon and inside box {west, east, south,
+// north}, by rejection with a bounded number of draws, so a box with
+// no lawn returns [] instead of spinning.
+export function scatterInPolygons(polys, box, n, rand) {
+  const want = Math.max(0, Math.min(Math.floor(n) || 0, GEOMETRY_BUDGET * 4));
+  const near = polys.filter((p) => p.some(([e, q]) => e >= box.west && e <= box.east && q >= box.south && q <= box.north) ||
+    pointInPolygon((box.west + box.east) / 2, (box.south + box.north) / 2, p));
+  const out = [];
+  if (!near.length) return out;
+  const w = box.east - box.west; const h = box.north - box.south;
+  for (let tries = 0; out.length < want && tries < want * 20; tries++) {
+    const e = box.west + rand() * w; const q = box.south + rand() * h;
+    if (near.some((p) => pointInPolygon(e, q, p))) out.push([e, q]);
+  }
+  return out;
+}
+
+// Extent of a polygon along one axis, measured through its centre on
+// the other axis (so corner towers do not widen a vault).
+function crossSection(poly, alongEast, at) {
+  let lo = Infinity; let hi = -Infinity;
+  for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) {
+    const a = alongEast ? poly[j] : [poly[j][1], poly[j][0]];
+    const b = alongEast ? poly[i] : [poly[i][1], poly[i][0]];
+    if ((a[1] > at) === (b[1] > at)) continue;
+    const x = a[0] + ((at - a[1]) * (b[0] - a[0])) / (b[1] - a[1]);
+    lo = Math.min(lo, x); hi = Math.max(hi, x);
+  }
+  return lo < hi ? [lo, hi] : null;
+}
+
+// Segmental barrel vault (ASSUMED shape) over a footprint: axis 'east'
+// or 'north' is the vault's long direction; it springs from the eave
+// height and rises by rise at the ridge. Returns { pts: [[east, north,
+// height]], tris: [[i, j, k]] } with the curved roof first and the two
+// end walls after, or null when the input cannot make a vault.
+export function barrelRoof(poly, eave, rise, axis, segs = 16) {
+  if (!Array.isArray(poly) || poly.length < 3 || !isNum(eave) || !isNum(rise) || rise <= 0 || (axis !== 'east' && axis !== 'north')) return null;
+  const es = poly.map((p) => p[0]); const ns = poly.map((p) => p[1]);
+  const ce = (Math.min(...es) + Math.max(...es)) / 2; const cn = (Math.min(...ns) + Math.max(...ns)) / 2;
+  const ex = crossSection(poly, true, cn); const nx = crossSection(poly, false, ce);
+  if (!ex || !nx) return null;
+  const [a0, a1] = axis === 'east' ? ex : nx; // along the vault
+  const [s0, s1] = axis === 'east' ? nx : ex; // across the span
+  const half = (s1 - s0) / 2; const mid = (s0 + s1) / 2;
+  if (rise > half) return null;
+  const R = (half * half + rise * rise) / (2 * rise);
+  const P = (along, across, hgt) => (axis === 'east' ? [along, across, hgt] : [across, along, hgt]);
+  const pts = []; const tris = [];
+  const k = 2 * Math.max(1, Math.min(32, Math.ceil((segs | 0) / 2))); // even: a sample on the ridge
+  for (let i = 0; i <= k; i++) {
+    const c = s0 + ((s1 - s0) * i) / k;
+    const hgt = i === 0 || i === k ? eave : eave + Math.sqrt(Math.max(0, R * R - (c - mid) ** 2)) - (R - rise);
+    pts.push(P(a0, c, hgt), P(a1, c, hgt));
+  }
+  for (let i = 0; i < k; i++) { const b = i * 2; tris.push([b, b + 1, b + 3], [b, b + 3, b + 2]); }
+  for (const [end, off] of [[a0, 0], [a1, 1]]) {
+    const base = pts.length; pts.push(P(end, mid, eave));
+    for (let i = 0; i < k; i++) tris.push(off ? [base, i * 2 + 1, i * 2 + 3] : [base, i * 2 + 2, i * 2]);
+  }
+  return { pts, tris };
 }
 
 // Row centre lines half a spacing before the course start, repeating

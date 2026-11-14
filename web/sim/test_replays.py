@@ -71,13 +71,38 @@ class SiteTests(unittest.TestCase):
             self.assertGreater(r["width_m"], 0)
         self.assertEqual(list(finite_numbers(self.site)), [])
 
-    def test_venue_building_is_real_osm_way(self):
-        ids = {b["id"] for b in self.site["buildings"]}
-        self.assertIn("way/138383881", ids)
-        venue = [m for m in self.site["landmarks"] if "John Deere" in m["name"]]
-        self.assertEqual(len(venue), 1)
-        # Vertex mean of an L-shaped footprint vs Nominatim area centroid.
-        self.assertLess(math.hypot(venue[0]["east"], venue[0]["north"]), 15.0)
+    def test_armory_building_is_real_osm_way(self):
+        ids = {b["id"]: b for b in self.site["buildings"]}
+        self.assertIn(f"way/{gen.SITE_WAY}", ids)
+        armory = ids[f"way/{gen.SITE_WAY}"]
+        self.assertEqual(armory["name"], "Armory")
+        # The drill hall roof is an ASSUMED barrel vault, labelled as such.
+        self.assertEqual(armory["roof"]["shape"], "barrel")
+        self.assertIn("ASSUMED", armory["roof"]["source"])
+        site = [m for m in self.site["landmarks"] if m["name"].startswith("Armory")]
+        self.assertEqual(len(site), 1)
+        # Vertex mean of the footprint vs the Nominatim centroid origin.
+        self.assertLess(math.hypot(site[0]["east"], site[0]["north"]), 15.0)
+
+    def test_origin_is_the_configured_site(self):
+        self.assertEqual({k: self.prov["origin"][k] for k in ("lat", "lon")},
+                         gen.ORIGIN)
+        self.assertIn(f"way/{gen.SITE_WAY}", self.prov["origin"]["source"])
+        lawn = self.prov["test_lawn"]
+        self.assertEqual(lawn["label"], "ASSUMED")
+        self.assertEqual(lawn["osm_id"], f"way/{gen.COURSE_LAWN_WAY}")
+
+    def test_osm_trees_are_outside_buildings(self):
+        trees = self.site["trees"]
+        self.assertGreater(sum(t["id"].startswith("node/") for t in trees), 10)
+        polys = [b["polygon"] for b in self.site["buildings"]]
+        for t in trees:
+            if t["id"].startswith("node/"):
+                self.assertEqual(t["source"], "OSM natural=tree")
+            else:
+                self.assertTrue(t["source"].startswith("SYNTHETIC"), t)
+            self.assertFalse(any(point_in_polygon(t["east"], t["north"], p)
+                                 for p in polys), t)
 
     def test_imagery_matches_file(self):
         im = self.site["imagery"]
@@ -141,15 +166,22 @@ class ReplayTests(unittest.TestCase):
             self.assertGreaterEqual(s["fault"]["start_s"], gen.CALIB_END_S)
             self.assertLess(s["fault"]["end_s"], t_end - 30.0)
 
-    def test_course_in_farmland_and_about_100m(self):
+    def test_course_inside_chosen_lawn_and_about_100m(self):
         healthy = self.rep["scenarios"][0]["samples"]
         pts = [x["true"] for x in healthy]
         length = sum(math.dist(a, b) for a, b in zip(pts, pts[1:]))
         self.assertTrue(90.0 <= length <= 115.0, length)
-        farms = [l["polygon"] for l in self.site["landuse"]
-                 if l["kind"] == "farmland"]
-        for e, n in pts:
-            self.assertTrue(any(point_in_polygon(e, n, p) for p in farms))
+        lawn = [l for l in self.site["landuse"]
+                if l["id"] == f"way/{gen.COURSE_LAWN_WAY}"]
+        self.assertEqual(len(lawn), 1, "chosen lawn polygon missing")
+        self.assertEqual(lawn[0]["kind"], "grass")
+        _t, full = gen.course_positions()  # every 10 Hz point, not just 1 Hz
+        for e, n in list(full[:, :2]) + pts:
+            self.assertTrue(point_in_polygon(e, n, lawn[0]["polygon"]),
+                            (e, n))
+        for g in self.rep["scenarios"][0]["targets"]:
+            self.assertTrue(point_in_polygon(g["east"], g["north"],
+                                             lawn[0]["polygon"]), g)
 
     def test_deterministic_export(self):
         a = gen.dumps(gen.build_replays())

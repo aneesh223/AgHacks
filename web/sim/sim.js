@@ -290,17 +290,20 @@ async function loadAll() {
   invalidate();
 }
 
+// The landmark the scene is built around (generate_replays.py SITE).
+const SITE_RE = /^armory\b/i;
+
 function originOf() {
   return (state.site && state.site.origin) || (state.replays && state.replays.origin) || null;
 }
 
 function renderSiteLabel() {
   const o = originOf();
-  const venue = state.site && state.site.landmarks.find((m) => /john deere|info tech/i.test(m.name));
+  const site = state.site && state.site.landmarks.find((m) => SITE_RE.test(m.name));
   const parts = [];
   if (o) parts.push(`<span class="num">${o.lat.toFixed(5)}, ${o.lon.toFixed(5)}</span> origin`);
-  if (venue) parts.push(`at ${esc(venue.name)}, Research Park, UIUC`);
-  parts.push('course in South Farms is SYNTHETIC');
+  if (site) parts.push(`at the ${esc(site.name)}`);
+  parts.push('course on the west lawn is SYNTHETIC; lawn choice ASSUMED');
   if (state.siteNote) parts.push(esc(state.siteNote));
   ui.siteLabel.innerHTML = parts.join(' &middot; ');
   ui.siteLabel.title = ui.siteLabel.textContent;
@@ -314,7 +317,7 @@ function renderAttribution() {
   else if (im && state.imageryOk) bits.push('Imagery: USDA, USGS The National Map, historical NAIP, not current crop condition.');
   const osm = state.site && state.site.provenance.osm;
   bits.push(osm && osm.attribution ? `Map data ${esc(osm.attribution)}.` : 'Map data (c) OpenStreetMap contributors, ODbL.');
-  if (state.site) bits.push('Heights/facades ASSUMED. Vegetation SYNTHETIC.');
+  if (state.site) bits.push('Heights, Armory vault and facades ASSUMED. Tree positions OSM or SYNTHETIC; grass detail and tree forms SYNTHETIC.');
   ui.attrib.innerHTML = bits.join(' ');
 }
 
@@ -661,7 +664,7 @@ function createScene() {
   const HAZE = 0xdcd8cc;
   const S = new T.Scene();
   S.background = new T.Color(HAZE);
-  S.fog = new T.Fog(HAZE, 900, 7000); // fog mixes after output encoding in r128, so raw sRGB
+  S.fog = new T.Fog(HAZE, 700, 4200); // fog mixes after output encoding in r128, so raw sRGB
 
   const camera = new T.PerspectiveCamera(small ? 50 : 38, 1, 0.5, 20000);
   const controls = new T.OrbitControls(camera, renderer.domElement);
@@ -669,7 +672,7 @@ function createScene() {
   controls.dampingFactor = 0.08;
   controls.maxPolarAngle = Math.PI * 0.47;
   controls.minDistance = 2;
-  controls.maxDistance = 4500;
+  controls.maxDistance = 2600;
   controls.zoomSpeed = 0.9;
 
   // Sky dome: raw sRGB gradient, follows the camera.
@@ -917,15 +920,20 @@ function createScene() {
       self.siteBuilt = true;
       if (grid) { groups.site.remove(grid); grid = null; }
       buildLanduse(site);
+      buildLawn(site);
       buildRoads(site);
       buildBuildings(site);
       buildImagery(site);
+      self.site = site;
       for (const lm of site.landmarks) {
         if (/^SYNTHETIC/i.test(lm.name)) continue;
-        addLabel(esc(lm.name), new T.Vector3(lm.east, 14, -lm.north), 'landmark', 0, 5200);
+        const b = site.buildings.find((x) => x.name && lm.name.startsWith(x.name));
+        const top = b ? b.height_m + ((b.roof && b.roof.rise_m) || 0) + 6 : 14;
+        addLabel(esc(lm.name.replace(/ \(.*\)$/, '')), new T.Vector3(lm.east, top, -lm.north), 'landmark', 0, 3200);
       }
-      const v = site.landmarks.find((m) => /john deere|info tech/i.test(m.name));
+      const v = site.landmarks.find((m) => SITE_RE.test(m.name));
       if (v) self.venue.set(v.east, 0, -v.north);
+      if (self.courseBuilt) buildVegetation();
     } else if (!grid) {
       grid = new T.GridHelper(3000, 60, col(0x5d5a4c), col(0x77735f));
       grid.position.y = -0.2;
@@ -936,6 +944,7 @@ function createScene() {
   self.buildCourse = (replays) => {
     self.courseBuilt = true;
     buildCourse(replays);
+    if (self.site) buildVegetation();
   };
 
   function buildLanduse(site) {
@@ -952,6 +961,45 @@ function createScene() {
     const geo = keep(mergeColored(T, list));
     const mesh = new T.Mesh(geo, keep(new T.MeshLambertMaterial({ vertexColors: true })));
     mesh.position.y = -0.15;
+    mesh.receiveShadow = true;
+    groups.site.add(mesh);
+  }
+
+  // SYNTHETIC grass detail on mapped grass: a tiling blade texture laid
+  // over the aerial so lawns read as grass at cart height; from above
+  // it averages to a light tint and the photo still shows through.
+  const GRASS_KINDS = new Set(['grass', 'meadow', 'village_green', 'recreation_ground', 'park']);
+  const lawnPolys = [];
+  function buildLawn(site) {
+    const list = [];
+    for (const l of site.landuse) {
+      if (!GRASS_KINDS.has(l.kind)) continue;
+      lawnPolys.push(l.polygon);
+      try {
+        const g = new T.ShapeGeometry(new T.Shape(l.polygon.map(([e, n]) => new T.Vector2(e, n))));
+        g.rotateX(-Math.PI / 2);
+        list.push({ geo: g, color: col(0xffffff) });
+      } catch (err) { /* skip a degenerate polygon */ }
+    }
+    if (!list.length) return;
+    const tex = keep(canvasTex(T, 256, 256, (g, w, h) => {
+      g.fillStyle = '#4f6a2c'; g.fillRect(0, 0, w, h);
+      const tones = ['#3f5a22', '#5f7d34', '#6f8c3c', '#465f26', '#7e9446', '#57702e'];
+      for (let i = 0; i < 5200; i++) {
+        const x = rng() * w; const y = rng() * h; const len = 3 + rng() * 7; const a = -Math.PI / 2 + (rng() - 0.5) * 0.9;
+        g.strokeStyle = tones[(rng() * tones.length) | 0]; g.globalAlpha = 0.55 + rng() * 0.4; g.lineWidth = 1 + rng();
+        g.beginPath(); g.moveTo(x, y); g.lineTo(x + Math.cos(a) * len, y + Math.sin(a) * len); g.stroke();
+      }
+      g.globalAlpha = 1;
+    }));
+    tex.repeat.set(1 / 2.5, 1 / 2.5); // UVs in metres; one tile per 2.5 m
+    tex.anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy());
+    const geo = keep(mergeColored(T, list));
+    const P = geo.attributes.position.array; const uv = new Float32Array((P.length / 3) * 2);
+    for (let i = 0; i < P.length / 3; i++) { uv[i * 2] = P[i * 3]; uv[i * 2 + 1] = -P[i * 3 + 2]; }
+    geo.setAttribute('uv', new T.BufferAttribute(uv, 2));
+    const mesh = new T.Mesh(geo, keep(new T.MeshLambertMaterial({ map: tex, transparent: true, opacity: 0.5, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1 })));
+    mesh.position.y = 0.03;
     mesh.receiveShadow = true;
     groups.site.add(mesh);
   }
@@ -980,11 +1028,13 @@ function createScene() {
     const sides = { p: [], n: [], u: [], c: [] };
     const wallTints = [0xf1ece2, 0xe6dfd1, 0xdcd6ca, 0xd2cab9, 0xebe6dc].map(col);
     const roofTints = [0xbab4a7, 0xa8a296, 0xc6bfb0, 0x9f9b92, 0xb3ab9a].map(col);
+    const brick = col(0xb48a74);
     for (const b of site.buildings) {
       let g;
       try { g = new T.ExtrudeGeometry(new T.Shape(b.polygon.map(([e, n]) => new T.Vector2(e, n))), { depth: b.height_m, bevelEnabled: false }); } catch (err) { continue; }
       const P = g.attributes.position.array; const N = g.attributes.normal.array; const U = g.attributes.uv.array;
-      const wall = wallTints[(rng() * wallTints.length) | 0]; const roof = roofTints[(rng() * roofTints.length) | 0];
+      const base = wallTints[(rng() * wallTints.length) | 0]; const roof = roofTints[(rng() * roofTints.length) | 0];
+      const wall = b.material === 'brick' ? brick : base; // OSM building:material
       const inAerial = b.polygon.every(([e, n]) => core.aerialUV(e, n, site.imagery));
       for (const grp of g.groups) {
         const isCap = grp.materialIndex === 0;
@@ -1001,6 +1051,7 @@ function createScene() {
         }
       }
       g.dispose();
+      if (b.roof && b.roof.shape === 'barrel') addVault(b, inAerial ? aerialCaps : caps, sides, inAerial ? col(0xffffff) : roof, wall, site.imagery);
     }
     if (!caps.p.length && !aerialCaps.p.length && !sides.p.length) return;
     const geo = keep(new T.BufferGeometry());
@@ -1042,6 +1093,35 @@ function createScene() {
     groups.buildings.add(mesh);
     const edges = new T.LineSegments(keep(new T.EdgesGeometry(geo, 35)), keep(new T.LineBasicMaterial({ color: col(0x2f2e2b), transparent: true, opacity: 0.3 })));
     groups.buildings.add(edges);
+  }
+
+  // ASSUMED barrel vault (generate_replays.py BARREL_ROOFS) in the same
+  // pre-rotation frame as ExtrudeGeometry: x east, y north, z up. Each
+  // triangle is wound to face away from the vault's centre line.
+  function addVault(b, roofOut, wallOut, roofTint, wallTint, imagery) {
+    const v = core.barrelRoof(b.polygon, b.height_m, b.roof.rise_m, b.roof.axis, 24);
+    if (!v) return;
+    const es = b.polygon.map((q) => q[0]); const ns = b.polygon.map((q) => q[1]);
+    const c = new T.Vector3((Math.min(...es) + Math.max(...es)) / 2, (Math.min(...ns) + Math.max(...ns)) / 2, b.height_m - b.roof.rise_m * 4);
+    const A = new T.Vector3(); const B = new T.Vector3(); const C = new T.Vector3(); const nrm = new T.Vector3(); const out = new T.Vector3();
+    const nRoof = v.tris.length / 2; // curved strip first, then the two end walls
+    const alongEast = b.roof.axis === 'east';
+    v.tris.forEach((t, i) => {
+      const curved = i < nRoof;
+      let [ia, ib, ic] = t;
+      A.fromArray(v.pts[ia]); B.fromArray(v.pts[ib]); C.fromArray(v.pts[ic]);
+      nrm.subVectors(B, A).cross(out.subVectors(C, A)).normalize();
+      const away = A.clone().add(B).add(C).divideScalar(3).sub(c);
+      if (curved) { if (alongEast) away.x = 0; else away.y = 0; } else { away.z = 0; if (alongEast) away.y = 0; else away.x = 0; }
+      if (nrm.dot(away) < 0) { [ib, ic] = [ic, ib]; nrm.negate(); }
+      const d = curved ? roofOut : wallOut; const tint = curved ? roofTint : wallTint;
+      for (const k of [ia, ib, ic]) {
+        const [e, n, h] = v.pts[k];
+        d.p.push(e, n, h); d.n.push(nrm.x, nrm.y, nrm.z);
+        d.u.push(...(curved && imagery && core.aerialUV(e, n, imagery) ? core.aerialUV(e, n, imagery) : curved ? [e, n] : [alongEast ? n : e, h]));
+        d.c.push(tint.r, tint.g, tint.b);
+      }
+    });
   }
 
   function buildImagery(site) {
@@ -1093,48 +1173,71 @@ function createScene() {
     }
     const cE = (minE + maxE) / 2; const cN = (minN + maxN) / 2;
     self.courseCenter.set(cE, 0, -cN);
-    const info = (replays.provenance && replays.provenance.course) || {};
-    const spacing = Number.isFinite(info.row_spacing_m) ? info.row_spacing_m : 5;
-    const n0 = Array.isArray(info.start_east_north_m) && Number.isFinite(info.start_east_north_m[1]) ? info.start_east_north_m[1] : minN;
+    self.truths = truths;
 
-    // SYNTHETIC plot ground: mown alleys, soil strips under tree rows.
-    const pE0 = minE - 5; const pE1 = maxE + 5; const pN0 = minN - 4.5; const pN1 = maxN + 4.5;
-    const pw = pE1 - pE0; const ph = pN1 - pN0;
-    const ppm = Math.min(24, 1024 / Math.max(pw, ph));
-    const rows = [];
-    for (let n = n0 - spacing / 2; n <= pN1; n += spacing) if (n >= pN0) rows.push(n);
-    const plotTex = keep(canvasTex(T, Math.round(pw * ppm), Math.round(ph * ppm), (g, w, h) => {
-      g.fillStyle = '#7a7646'; g.fillRect(0, 0, w, h);
-      for (let y = 0; y < h; y += ppm * 1.2) { g.fillStyle = (Math.round(y / (ppm * 1.2)) % 2) ? 'rgba(255,240,200,0.06)' : 'rgba(0,0,0,0.05)'; g.fillRect(0, y, w, ppm * 1.2); }
-      for (const n of rows) { const y = (pN1 - n) * ppm; g.fillStyle = '#5f4d37'; g.fillRect(0, y - ppm * 0.8, w, ppm * 1.6); }
-      const tones = ['#6c6a3f', '#8a8551', '#9a8d5c', '#5f5b38'];
-      for (let i = 0; i < w * h * 0.02; i++) { g.globalAlpha = 0.35; g.fillStyle = tones[(rng() * tones.length) | 0]; g.fillRect(rng() * w, rng() * h, 1 + rng() * 2, 1 + rng() * 2); }
-      g.globalAlpha = 1;
-    }, false));
-    const plot = new T.Mesh(keep(new T.PlaneGeometry(pw, ph)), keep(new T.MeshStandardMaterial({ map: plotTex, bumpMap: plotTex, bumpScale: 0.025, roughness: 1, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1 })));
-    plot.rotation.x = -Math.PI / 2;
-    plot.position.set((pE0 + pE1) / 2, 0.08, -(pN0 + pN1) / 2);
-    plot.receiveShadow = true;
-    groups.course.add(plot);
-
-    // Dashed boundary marks the overlay as illustrative.
+    // Dashed boundary marks the overlay as illustrative; the ground inside
+    // is the mapped lawn itself (aerial plus grass detail), not a plot.
+    const pE0 = minE - 4; const pE1 = maxE + 4; const pN0 = minN - 4; const pN1 = maxN + 4;
     const dashGeo = keep(dashedRect(T, pE0, pE1, pN0, pN1, 1.4, 0.9, 0.2));
     const dashes = new T.Mesh(dashGeo, basic(TRUTH));
     dashes.position.y = 0.12;
     groups.course.add(dashes);
-    addLabel('SYNTHETIC test course<small>Illustrative overlay, not a surveyed route or a real planting</small>', new T.Vector3(pE0, 3, -pN1), 'course', 8, 2600);
+    self.courseBox = { west: pE0, east: pE1, south: pN0, north: pN1 };
+    addLabel('SYNTHETIC test course<small>Illustrative overlay on an ASSUMED lawn, not a surveyed or approved route</small>', new T.Vector3(pE0, 3, -pN1), 'course', 8, 1600);
+  }
 
-    // SYNTHETIC canopy rows between lanes, kept clear of every recorded path.
-    const clear = (e, n, r) => truths.every((p) => (p[0] - e) ** 2 + (p[1] - n) ** 2 > r * r);
-    const shrubs = []; const big = [];
-    for (const n of rows) for (let e = minE - 1.5; e <= maxE + 1.5; e += 2.3) {
-      const je = e + (rng() - 0.5) * 0.4; const jn = n + (rng() - 0.5) * 0.3;
-      if (clear(je, jn, 1.7)) shrubs.push([je, jn]);
-    }
-    for (let e = pE0 - 6; e <= pE1 + 6; e += 5.5) if (rng() > 0.12) big.push([e + (rng() - 0.5) * 1.5, pN1 + 7 + (rng() - 0.5) * 1.5]);
-    for (let n = pN0 - 2; n <= pN1 + 4; n += 5.5) if (rng() > 0.12) big.push([pE0 - 7 + (rng() - 0.5) * 1.5, n]);
-    plantTrees(shrubs, { r: [0.85, 1.15], h: [1.45, 1.8], squash: 0.85, trunk: [0.9, 1.1], tones: [0x56663a, 0x4d5e36, 0x5f6d3c, 0x687040, 0x7a763e] });
-    plantTrees(big, { r: [2.3, 3.3], h: [5.2, 7.2], squash: 1.12, trunk: [4.2, 5.4], trunkW: 2.4, tones: [0x8a6a2a, 0x9b5d2a, 0x6e6a35, 0xa07a35, 0x7b4f2a, 0x5e6436, 0xb08a3e] });
+  // Trees at OSM natural=tree points and at the generator's SYNTHETIC
+  // canopy points, plus SYNTHETIC grass tufts on the lawn around the
+  // course. Built once both the site and the course are loaded, so no
+  // trunk stands in a recorded path.
+  let vegetationBuilt = false;
+  function buildVegetation() {
+    if (vegetationBuilt || !self.site || !self.truths) return;
+    vegetationBuilt = true;
+    const truths = self.truths;
+    const clear = (e, n, r) => truths.every((q) => (q[0] - e) ** 2 + (q[1] - n) ** 2 > r * r);
+    const points = self.site.trees.map((t) => [t.east, t.north]);
+    for (const r of self.site.tree_rows) points.push(...core.treeRowPoints(r.points, 8));
+    const trees = points.filter(([e, n]) => clear(e, n, 4));
+    plantTrees(trees, { r: [2.6, 4.2], h: [6.2, 9.0], squash: 0.9, trunk: [3.6, 5.0], trunkW: 2.6, tones: [0x51632f, 0x5c6c34, 0x6a7238, 0x7d7a3a, 0x8a6a2a, 0x9b5d2a, 0x5e6436] });
+    if (self.courseBox) plantTufts(self.courseBox);
+  }
+
+  // ponytail: crossed alpha quads; a few thousand near the course is
+  // enough to read as lawn at cart height without a phone frame drop.
+  function plantTufts(box) {
+    const pad = 16;
+    const area = { west: box.west - pad, east: box.east + pad, south: box.south - pad, north: box.north + pad };
+    const spots = core.scatterInPolygons(lawnPolys, area, small ? 7000 : 18000, rng);
+    if (!spots.length) return;
+    const tuftTex = keep(canvasTex(T, 64, 64, (g, w, h) => {
+      g.fillStyle = '#000'; g.fillRect(0, 0, w, h);
+      for (let i = 0; i < 26; i++) {
+        const x = w * (0.15 + rng() * 0.7); const lean = (rng() - 0.5) * w * 0.35; const top = h * (0.05 + rng() * 0.45);
+        const shade = Math.round(150 + rng() * 105);
+        g.strokeStyle = `rgb(${shade},${shade},${shade})`; g.lineWidth = 1.5 + rng() * 1.5;
+        g.beginPath(); g.moveTo(x, h); g.quadraticCurveTo(x + lean * 0.3, h * 0.6, x + lean, top); g.stroke();
+      }
+    }, false));
+    const quad = new T.PlaneGeometry(1, 1); quad.translate(0, 0.5, 0);
+    const cross = quad.clone(); cross.rotateY(Math.PI / 2);
+    const geo = keep(mergeColored(T, [{ geo: quad, color: col(0xffffff) }, { geo: cross, color: col(0xffffff) }]));
+    const P = geo.attributes.position.array; const uv = new Float32Array((P.length / 3) * 2);
+    for (let i = 0; i < P.length / 3; i++) { uv[i * 2] = P[i * 3] - P[i * 3 + 2] + 0.5; uv[i * 2 + 1] = P[i * 3 + 1]; }
+    geo.setAttribute('uv', new T.BufferAttribute(uv, 2));
+    // Unlit: a lit double sided quad turns black on its back face.
+    const mat = keep(new T.MeshBasicMaterial({ alphaMap: tuftTex, alphaTest: 0.35, side: T.DoubleSide, color: col(0xffffff) }));
+    const im = new T.InstancedMesh(geo, mat, spots.length);
+    const m = new T.Matrix4(); const q = new T.Quaternion(); const sc = new T.Vector3(); const pp = new T.Vector3(); const up = new T.Vector3(0, 1, 0);
+    const tones = [0x5d7a34, 0x6b8a3a, 0x7a9442, 0x667f36, 0x8a9a4c, 0x94985a].map(col);
+    spots.forEach(([e, n], i) => {
+      q.setFromAxisAngle(up, rng() * Math.PI);
+      const s = 0.1 + rng() * 0.1; // mown lawn: tufts about 0.06 to 0.2 m tall (SYNTHETIC)
+      m.compose(pp.set(e, 0, -n), q, sc.set(s * 1.6, s * (0.6 + rng() * 0.4), s * 1.6));
+      im.setMatrixAt(i, m); im.setColorAt(i, tones[(rng() * tones.length) | 0]);
+    });
+    im.receiveShadow = true;
+    groups.course.add(im);
   }
 
   const trunkGeo = keep(new T.CylinderGeometry(0.06, 0.09, 1, 7));
@@ -1158,7 +1261,7 @@ function createScene() {
   function plantTrees(list, o) {
     if (!list.length) return;
     // ponytail: instanced cutout leaf clusters, not botanically reconstructed trees.
-    const sprays = 170;
+    const sprays = small ? 80 : 150;
     const leaves = new T.InstancedMesh(leafGeo, leafMat, list.length * sprays);
     const trunks = new T.InstancedMesh(trunkGeo, trunkMat, list.length);
     const branches = new T.InstancedMesh(trunkGeo, trunkMat, list.length * 4);
@@ -1237,16 +1340,16 @@ function createScene() {
     const th = awayTheta();
     const k = portrait() ? 1.3 : 1;
     if (mode === 'course') return { target: self.courseCenter.clone(), r: 56 * (portrait() ? 2.05 : 1), phi: 0.92, theta: th + 0.65 };
-    if (mode === 'site') return { target: self.courseCenter.clone().lerp(self.venue, 0.5), r: 1850 * k, phi: 0.5, theta: th + Math.PI / 2 };
+    if (mode === 'site') return { target: self.courseCenter.clone().lerp(self.venue, 0.6), r: 620 * k, phi: 0.78, theta: th + Math.PI / 2 };
     if (mode === 'follow') {
       const tgt = cartPos.clone(); tgt.y = 0.7;
       return { target: tgt, r: 7.5 * k, phi: 1.08, theta: Math.atan2(-Math.cos(self.yaw), Math.sin(self.yaw)) + 0.45 };
     }
     if (mode === 'intro') {
       const mid = self.courseCenter.clone().lerp(self.venue, 0.45);
-      return { target: mid, r: 2300 * k, phi: 0.42, theta: th - 0.9 };
+      return { target: mid, r: 900 * k, phi: 0.42, theta: th - 0.9 };
     }
-    return { target: self.courseCenter.clone().lerp(self.venue, 0.12), r: 360 * k, phi: 1.17, theta: th + 0.05 };
+    return { target: self.courseCenter.clone().lerp(self.venue, 0.22), r: 230 * k, phi: 0.5, theta: th + 0.05 };
   }
   function applyPose(p) {
     controls.target.copy(p.target);

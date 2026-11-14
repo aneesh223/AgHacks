@@ -7,12 +7,12 @@ Two steps, run from the repo root:
     # Offline: run the real pocketnav engine, write replays.json.
     .venv/bin/python web/sim/generate_replays.py replays
 
-Frame: local east/north metres about ORIGIN (the John Deere
-Technology Innovation Center, 2021 S First St, Research Park),
-using pocketnav.navigation.latlon_to_enu. Heights are ASSUMED
-unless OSM carries a height tag. The push-cart course is
-SYNTHETIC and illustrative: not a surveyed or approved route and
-not a citrus planting at UIUC.
+Frame: local east/north metres about ORIGIN (the University of
+Illinois Armory, 505 East Armory Avenue, Champaign), using
+pocketnav.navigation.latlon_to_enu. Heights are ASSUMED unless OSM
+carries a height tag. The push-cart course is SYNTHETIC and
+illustrative: not a surveyed or approved route. Its lawn is an
+ASSUMED choice until the owner confirms the test area.
 """
 
 from __future__ import annotations
@@ -56,19 +56,25 @@ from pocketnav.fusion import FilterConfig  # noqa: E402
 from pocketnav.gate import INTERVAL_MULTIPLIER, GateConfig, apply_gate, decide_gate  # noqa: E402
 from pocketnav.navigation import enu_to_latlon, latlon_to_enu  # noqa: E402
 
-# Venue: OSM Nominatim centroid of way 138383881, Info Tech Center
-# (Z3), 2021 South First Street. Not the old handoff map origin.
-ORIGIN = {"lat": 40.0889119, "lon": -88.2393319}
-VENUE_WAY = 138383881
+# THE SITE SETTING. Move the scene by editing SITE: the origin is the
+# OSM Nominatim centroid of the site building's way, and every extent
+# below is in local metres about it. Field test area (owner request):
+# the lawns next to the University of Illinois Armory, 505 East Armory
+# Avenue, Champaign.
+SITE = {"name": "Armory", "way": 138183432,
+        "lat": 40.1047599, "lon": -88.2319514,
+        "address": "505 East Armory Avenue, Champaign, Illinois"}
+ORIGIN = {"lat": SITE["lat"], "lon": SITE["lon"]}
+SITE_WAY = SITE["way"]
 OVERPASS_URL = "https://overpass-api.de/api/interpreter"
-OVERPASS_BBOX = (40.0760, -88.2560, 40.0980, -88.2230)  # S, W, N, E
+OVERPASS_HALF_M = 450.0  # DESIGN: OSM context reaches past the imagery
 USGS_EXPORT = ("https://basemap.nationalmap.gov/arcgis/rest/services/"
                "USGSImageryOnly/MapServer/export")
-# Aerial footprint, local metres (DESIGN): venue plus the farmland
-# south and east of it. 2000 px tall is about 0.8 m per pixel,
-# near the 1 m NAIP source resolution.
-AERIAL_ENU = {"west": -400.0, "east": 1200.0, "south": -1200.0, "north": 400.0}
-AERIAL_HEIGHT_PX = 2000
+# Aerial footprint, local metres (DESIGN): the Armory, its lawns and
+# the neighbouring blocks. 2048 px over 600 m is about 0.3 m per
+# pixel north/south; the service resamples its own source.
+AERIAL_ENU = {"west": -300.0, "east": 300.0, "south": -300.0, "north": 300.0}
+AERIAL_HEIGHT_PX = 2048
 
 # Road widths by OSM highway class (ASSUMED, not surveyed).
 ROAD_WIDTH_M = {
@@ -78,17 +84,32 @@ ROAD_WIDTH_M = {
 }
 LEVEL_HEIGHT_M = 3.5  # ASSUMED storey height
 DEFAULT_HEIGHT_M = 6.0  # ASSUMED when OSM has no height or levels
+# The Armory is a long-span arched drill hall. OSM tags only
+# building:levels (walls come from that); OSM has no roof shape or
+# height, so the barrel vault rise is ASSUMED, not surveyed.
+BARREL_ROOFS = {
+    138183432: {"shape": "barrel", "axis": "east", "rise_m": 9.0,
+                "source": "ASSUMED: barrel vault, rise 9 m over the walls, "
+                          "axis along the long side; OSM has no roof tags"},
+}
 LANDMARK_WAYS = {
-    138383881: "John Deere Technology Innovation Center (Info Tech Center Z3)",
-    164298046: "Experimental Round Barns",
-    899034633: "State Farm Center",
-    852071451: "Agronomy Seed House",
+    138183432: "Armory (University of Illinois, 505 E Armory Ave)",
+    137367434: "Huff Hall",
+    138183417: "Ice Arena",
+    1112153050: "Business Instructional Facility",
 }
 
+# The test lawn: ASSUMED until the owner confirms it. OSM landuse=grass
+# way 1442948307 is the largest mapped grass polygon directly beside
+# the Armory (its west lawn on Fourth Street, about 2190 m2, split from
+# the other lawn pieces by two diagonal footpaths).
+COURSE_LAWN_WAY = 1442948307
 # SYNTHETIC course (DESIGN geometry, illustrative only): 4 rows of
-# 20 m along east, 5 m apart, joined by semicircle turns, inside OSM
-# farmland way 230397137 east of the venue. About 103.6 m.
-COURSE_START = (700.0, -300.0)
+# 20 m, 5 m apart, joined by semicircle turns. About 103.6 m. The rows
+# run north (COURSE_AXIS) because the west lawn is long north/south and
+# about 34 m wide at most; the row rules are unchanged.
+COURSE_START = (-110.5, -6.0)
+COURSE_AXIS = "north"
 ROW_M, ROW_SPACING_M, N_ROWS = 20.0, 5.0, 4
 SPEED_M_S = 0.5  # DESIGN push-cart walking pace
 CALIB_END_S = 60.0  # healthy lead-in that sizes the filter, never scored
@@ -139,12 +160,22 @@ def enu(lat, lon):
 # ---------------------------------------------------------------- site
 
 
+def overpass_bbox() -> tuple[float, float, float, float]:
+    """S, W, N, E about ORIGIN, rounded to 1e-4 degrees."""
+    s, w = enu_to_latlon(-OVERPASS_HALF_M, -OVERPASS_HALF_M,
+                         ORIGIN["lat"], ORIGIN["lon"])
+    n, e = enu_to_latlon(OVERPASS_HALF_M, OVERPASS_HALF_M,
+                         ORIGIN["lat"], ORIGIN["lon"])
+    return tuple(round(float(v), 4) for v in (s, w, n, e))
+
+
 def fetch_overpass() -> dict:
-    s, w, n, e = OVERPASS_BBOX
+    s, w, n, e = overpass_bbox()
     box = f"({s},{w},{n},{e})"
     q = ("[out:json][timeout:60];(way[\"building\"]" + box +
          ";way[\"highway\"~\"^(" + "|".join(ROAD_WIDTH_M) + ")$\"]" + box +
-         ";way[\"landuse\"]" + box + ";way[\"natural\"]" + box + ";);out geom;")
+         ";way[\"landuse\"]" + box + ";way[\"natural\"]" + box +
+         ";node[\"natural\"=\"tree\"]" + box + ";);out geom;")
     req = urllib.request.Request(
         OVERPASS_URL, data=urllib.parse.urlencode({"data": q}).encode(),
         headers={"User-Agent": "bitecount-sim/0.1"})
@@ -166,22 +197,44 @@ def building_height(tags):
         return DEFAULT_HEIGHT_M, "ASSUMED: default, no OSM height or levels"
 
 
+def point_in_polygon(x, y, poly):
+    inside = False
+    for (x1, y1), (x2, y2) in zip(poly, poly[1:] + poly[:1]):
+        if (y1 > y) != (y2 > y) and x < (x2 - x1) * (y - y1) / (y2 - y1) + x1:
+            inside = not inside
+    return inside
+
+
 def site_geometry(osm: dict) -> dict:
     buildings, roads, landuse, landmarks = [], [], [], []
+    trees, tree_rows = [], []
     for el in osm["elements"]:
         tags, geom = el.get("tags", {}), el.get("geometry") or []
+        if el["type"] == "node":
+            if tags.get("natural") == "tree":
+                trees.append({"id": f"node/{el['id']}",
+                              **dict(zip(("east", "north"),
+                                         enu(el["lat"], el["lon"]))),
+                              "source": "OSM natural=tree"})
+            continue
         pts = [enu(p["lat"], p["lon"]) for p in geom]
         closed = len(pts) >= 4 and geom[0] == geom[-1]
         if "building" in tags and closed:
             h, src = building_height(tags)
-            buildings.append({"id": f"way/{el['id']}",
-                              "name": tags.get("name", ""),
-                              "polygon": pts[:-1], "height_m": round(h, 1),
-                              "height_source": src})
+            b = {"id": f"way/{el['id']}", "name": tags.get("name", ""),
+                 "polygon": pts[:-1], "height_m": round(h, 1),
+                 "height_source": src}
+            if tags.get("building:material"):
+                b["material"] = tags["building:material"]  # OSM tag
+            if el["id"] in BARREL_ROOFS:
+                b["roof"] = dict(BARREL_ROOFS[el["id"]])
+            buildings.append(b)
         elif tags.get("highway") in ROAD_WIDTH_M and len(pts) >= 2:
             roads.append({"name": tags.get("name", ""),
                           "class": tags["highway"], "points": pts,
                           "width_m": ROAD_WIDTH_M[tags["highway"]]})
+        elif tags.get("natural") == "tree_row" and len(pts) >= 2:
+            tree_rows.append({"id": f"way/{el['id']}", "points": pts})
         elif ("landuse" in tags or "natural" in tags) and closed:
             landuse.append({"kind": tags.get("landuse") or tags["natural"],
                             "id": f"way/{el['id']}", "polygon": pts[:-1]})
@@ -196,8 +249,59 @@ def site_geometry(osm: dict) -> dict:
                               "not an approved route)",
                       "east": COURSE_START[0], "north": COURSE_START[1],
                       "source": "DESIGN"})
+    # A mapped tree point inside a mapped footprint is a mapping slip
+    # (or a courtyard tree we cannot place); never draw it in a roof.
+    polys = [b["polygon"] for b in buildings]
+    trees = [t for t in trees if not any(
+        point_in_polygon(t["east"], t["north"], p) for p in polys)]
     return {"buildings": buildings, "roads": roads, "landuse": landuse,
-            "landmarks": landmarks}
+            "trees": trees, "tree_rows": tree_rows, "landmarks": landmarks}
+
+
+# SYNTHETIC trees (DESIGN rule): OSM maps few of the trees around the
+# Armory that the aerial shows. On mapped grass within CANOPY_RADIUS_M of
+# the origin, test a CANOPY_STEP_M grid; plant a SYNTHETIC tree where the
+# 4 m mean aerial colour reads as leaf canopy (green clearly above red
+# and blue, not bright). A heuristic on historical imagery: positions
+# are not surveyed and are not individual trees.
+CANOPY_RADIUS_M = 230.0
+CANOPY_STEP_M = 8.0
+
+
+def canopy_trees(geo: dict, imagery: dict, rgb: np.ndarray) -> list[dict]:
+    h, w, _ = rgb.shape
+    mpp = (imagery["east"] - imagery["west"]) / w
+    k = max(1, int(2.0 / mpp))
+    polys = [b["polygon"] for b in geo["buildings"]]
+    out = []
+    for lu in geo["landuse"]:
+        if lu["kind"] != "grass":
+            continue
+        poly = lu["polygon"]
+        es = [q[0] for q in poly]
+        ns = [q[1] for q in poly]
+        e0 = math.floor(min(es) / CANOPY_STEP_M) * CANOPY_STEP_M
+        n0 = math.floor(min(ns) / CANOPY_STEP_M) * CANOPY_STEP_M
+        for e in np.arange(e0, max(es), CANOPY_STEP_M):
+            for n in np.arange(n0, max(ns), CANOPY_STEP_M):
+                e, n = round(float(e), 1), round(float(n), 1)
+                if math.hypot(e, n) > CANOPY_RADIUS_M:
+                    continue
+                if not point_in_polygon(e, n, poly):
+                    continue
+                if any(point_in_polygon(e, n, b) for b in polys):
+                    continue
+                x = int((e - imagery["west"]) / (imagery["east"] - imagery["west"]) * w)
+                y = int((imagery["north"] - n) / (imagery["north"] - imagery["south"]) * h)
+                if not (k <= x < w - k and k <= y < h - k):
+                    continue
+                r, g, b = rgb[y - k:y + k + 1, x - k:x + k + 1].reshape(-1, 3).mean(0)
+                lum = (r + g + b) / 3
+                if g > r + 4 and g > b + 12 and 45 < lum < 125:
+                    out.append({"id": f"synthetic/{len(out)}", "east": e,
+                                "north": n, "source": "SYNTHETIC: aerial "
+                                "canopy heuristic on " + lu["id"]})
+    return out
 
 
 def fetch_aerial() -> tuple[bytes, dict]:
@@ -248,22 +352,41 @@ def build_site(osm: dict, osm_fetched_utc: str) -> None:
                "attribution": attribution + " (public domain)",
                "source": "USGS The National Map USGSImageryOnly MapServer "
                          "export (NAIP, CONUS)"}
+    with Image.open(ASSETS / "aerial.jpg") as img:
+        rgb = np.asarray(img.convert("RGB"), dtype=float)
+    geo["trees"] += canopy_trees(geo, imagery, rgb)
     osm_prov = {
         "source": OVERPASS_URL, "license": "ODbL 1.0",
         "attribution": "(c) OpenStreetMap contributors, ODbL",
-        "bbox_s_w_n_e": list(OVERPASS_BBOX), "fetched_utc": osm_fetched_utc,
+        "bbox_s_w_n_e": list(overpass_bbox()), "fetched_utc": osm_fetched_utc,
         "osm_base_timestamp": osm.get("osm3s", {}).get("timestamp_osm_base"),
         "n_buildings": len(geo["buildings"]), "n_roads": len(geo["roads"]),
         "n_landuse": len(geo["landuse"]),
+        "n_trees_osm": sum(t["id"].startswith("node/") for t in geo["trees"]),
+        "n_tree_rows": len(geo["tree_rows"]),
         "derivation": "closed ways to polygons, others to polylines, "
                       "projected with pocketnav latlon_to_enu, 0.1 m rounding",
     }
     prov = {
         "origin": {**ORIGIN, "crs": "WGS84",
-                   "source": "OSM Nominatim centroid of way/138383881 "
-                             "(Info Tech Center Z3, 2021 South First Street); "
-                             "venue address per researchpark.illinois.edu "
-                             "John Deere Technology Innovation Center page"},
+                   "source": f"OSM Nominatim centroid of way/{SITE_WAY} "
+                             f"({SITE['name']}, {SITE['address']}), "
+                             "looked up 2026-11-14"},
+        "test_lawn": {
+            "label": "ASSUMED",
+            "osm_id": f"way/{COURSE_LAWN_WAY}",
+            "kind": "landuse=grass",
+            "choice": "Largest mapped grass polygon directly beside the "
+                      "Armory: the west lawn on Fourth Street, split by two "
+                      "diagonal footpaths into this piece and smaller ones "
+                      "(way/1442948306, way/1442948309, way/1442948318, "
+                      "way/1442948322). The owner asked for the grassy area "
+                      "near the Armory but has not said which lawn; this is "
+                      "ASSUMED until the owner confirms it.",
+            "other_adjacent_grass": "OSM maps the Armory surroundings as "
+                                    "many small landuse=grass strips, "
+                                    "way/1442948306 to way/1442948334.",
+        },
         "frame": "local east/north metres, spherical ENU about origin "
                  "(pocketnav.navigation.latlon_to_enu, R 6371000 m)",
         "osm": osm_prov,
@@ -276,17 +399,31 @@ def build_site(osm: dict, osm_fetched_utc: str) -> None:
                               "2017 to 2021 CONUS sources). Geographic "
                               "reference only, not current crop condition."},
         "heights": "ASSUMED unless height_source is OSM height tag",
+        "roofs": "Flat unless a building carries roof; the Armory barrel "
+                 "vault rise is ASSUMED (OSM has no roof tags)",
+        "trees": "Trees with a node id are OSM natural=tree positions "
+                 "(ODbL); trees with a synthetic id are SYNTHETIC, placed "
+                 f"on a {CANOPY_STEP_M:g} m grid on mapped grass where the "
+                 "historical aerial reads as canopy. Every tree's size and "
+                 "structure is SYNTHETIC",
         "road_widths": "ASSUMED by OSM highway class",
-        "course": "SYNTHETIC illustrative overlay, not a surveyed or "
-                  "approved route, not a citrus planting at UIUC",
-        "context": "Illinois South Farms research facilities: "
-                   "https://cropsci.illinois.edu/research/research-centers-programs",
+        "course": "SYNTHETIC illustrative overlay on an ASSUMED lawn, not "
+                  "a surveyed or approved route, not a citrus planting at "
+                  "UIUC",
+        "rendering": "Historical aerial projected onto mapped roof caps; "
+                     "heights, the Armory vault and facades ASSUMED unless "
+                     "source tagged; flat terrain; no photogrammetry or "
+                     "surveyed roof structure. Grass detail and tufts on "
+                     "mapped grass, and the size and form of every tree, "
+                     "are SYNTHETIC. Cart geometry DESIGN.",
     }
     site = {"origin": dict(ORIGIN), **geo, "imagery": imagery,
             "provenance": {"osm": osm_prov, "imagery_sha256":
                            prov["imagery"]["sha256"],
                            "heights": prov["heights"],
                            "road_widths": prov["road_widths"],
+                           "roofs": prov["roofs"], "trees": prov["trees"],
+                           "test_lawn": prov["test_lawn"],
                            "course": prov["course"]}}
     (ASSETS / "site.json").write_text(json.dumps(site, separators=(",", ":"),
                                                  allow_nan=False) + "\n")
@@ -315,6 +452,8 @@ def course_positions() -> tuple[np.ndarray, np.ndarray]:
             a = (u - ROW_M) / r  # 0..pi through the turn
             x = (ROW_M + r * math.sin(a)) if fwd else -r * math.sin(a)
             y = y0 + r - r * math.cos(a)
+        if COURSE_AXIS == "north":  # rows along north, offsets along east
+            x, y = y, x
         pos[i, 0] = COURSE_START[0] + x
         pos[i, 1] = COURSE_START[1] + y
     return times, pos
@@ -501,11 +640,14 @@ def build_replays() -> dict:
             "course": {"label": "SYNTHETIC", "start_east_north_m":
                        list(COURSE_START), "rows": N_ROWS, "row_m": ROW_M,
                        "row_spacing_m": ROW_SPACING_M,
+                       "row_axis": COURSE_AXIS,
                        "length_m": round(length, 1), "speed_m_s": SPEED_M_S,
                        "duration_s": round(float(times[-1]), 1),
-                       "note": "Illustrative overlay inside OSM farmland "
-                               "way/230397137. Not a surveyed or approved "
-                               "route, not a citrus planting at UIUC."},
+                       "note": "Illustrative overlay inside OSM grass "
+                               f"way/{COURSE_LAWN_WAY} beside the Armory "
+                               "(lawn choice ASSUMED until the owner "
+                               "confirms). Not a surveyed or approved route, "
+                               "not a citrus planting at UIUC."},
             "design": {"tolerance_m": cfg.tolerance_m,
                        "interval_multiplier": INTERVAL_MULTIPLIER,
                        "relocalize_wait_s": cfg.relocalize_wait_s,
@@ -535,7 +677,7 @@ def build_replays() -> dict:
                            "SYNTHETIC course position every "
                            f"{TARGET_EVERY_S:g} s after the lead-in.",
             "validation": "No physical validation. Not run on a cart, "
-                          "phone, or UIUC field.",
+                          "phone, or UIUC field or lawn.",
         },
         "scenarios": [scenario_record(k, cfg) for k in range(len(SCENARIOS))],
     }
