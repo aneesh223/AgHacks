@@ -70,7 +70,7 @@ so every time it was not sure."
 - UWB ranges phone to phone, never to a sound, and on LiDAR phones the metres
   are not on screen, only a "UWB ranging" pill (`SensePage.swift` lines 38 to
   39 and 374 to 378). It stays out of the main cut.
-- A signed build of `main` at `258f9f0` is installed on the iPhone 17 Pro Max (PROVED once, Sat 11:44) and has never been launched, so the gates need no cable unless a reinstall is needed. `main` has since gained two capture fixes (pull request 24: screen awake while recording, stop only on a real route change); a phone gets them only with a fresh install.
+- A signed build of `main` at `258f9f0` is installed on the iPhone 17 Pro Max (PROVED once, Sat 11:44) and has never been launched, so the gates need no cable unless a reinstall is needed. `main` has since gained two capture fixes (pull request 24: screen awake while recording, stop only on a real route change); a phone gets them only with a fresh install. The second phone (reported as an iPhone 16 Pro) has a never launched signed build of `a541cfe`, bundle ID `com.pocketnav.demo.aneesh` (PROVED once, Sat 16:37), without those fixes and without the assistant model.
   Microphone capture, a real classifier result, the assistant on the phone,
   camera scan of the laptop code and LiDAR lanes are UNTESTED (TRUTH.md, same section).
 - No pesticide advice. The assistant was red-teamed so it never confirms an
@@ -281,7 +281,7 @@ states "Listen named cricket in N of M takes".
 
 | Item | Role and notes | Charge or bring |
 |---|---|---|
-| iPhone 17 Pro Max | Brain on the cart, portrait. Only handset with a signed OpenRover install on record. The printed mount fits the 16 Pro size (`phone_mount.scad` line 15): use a clamp | 100 percent, power bank |
+| iPhone 17 Pro Max | Brain on the cart, portrait. Signed OpenRover install on record (the second phone also has one, see section 2). The printed mount fits the 16 Pro size (`phone_mount.scad` line 15): use a clamp | 100 percent, power bank |
 | Second iPhone | Reported as a 16 Pro by the owner; TRUTH.md "Current team checkpoint" says the second handset's identity is unverified. G0: read Settings, General, About and record it. B-camera at S; backup AirDrop target; Anchor only after the UWB check | 100 percent |
 | MacBook on the cart, USB microphone with wind cover | Receiver, controller or `try_mic.py`, Mega USB, run logs; the bench trigger used a USB mic | 100 percent, charger |
 | Mega 2560 plus HC-SR04 | Needed by the live controller; F1 first | long USB-B cable |

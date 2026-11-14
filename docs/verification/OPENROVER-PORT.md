@@ -49,7 +49,7 @@ xcrun devicectl device install app --device <phone udid> \
   /private/tmp/openrover-second/Build/Products/Debug-iphoneos/PocketNav.app
 ```
 
-UNTESTED: nobody has run this yet. The app has no entitlements beyond the
+Build and install PROVED once (Sat Nov 14, `main` at `a541cfe` on the second phone, reported as an iPhone 16 Pro; see `TRUTH.md`). The build also needed Xcode's Metal Toolchain (`xcodebuild -downloadComponent MetalToolchain`). Trusting the developer profile, launch and the assistant model copy stay UNTESTED. The app has no entitlements beyond the
 debug one, so a free personal team can sign it; trust the developer on the
 phone under Settings, General, VPN and Device Management. The pairing link
 (`openrover://pair`), the receiver, Listen and its bundled sound model do not
