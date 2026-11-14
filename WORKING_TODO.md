@@ -11,7 +11,7 @@ Read TRUTH.md and AGENTS.md first; FULL-CONTEXT.md is historical.
 
 - [x] Verify prior main and CI before starting this wave.
 - [x] Rename the installed mobile app OpenRover; signed build/install/normal launch pass.
-- [x] Find the user's OpenCane GitHub reference; use design inspiration only, no pre-event code reuse.
+- [x] Find the user's OpenCane GitHub reference. Earlier main checkpoint used design inspiration; the later directly authorized module port is tracked separately below.
 - [x] Create editable OpenPencil OpenRover Run/Listen/Tools design and original icon.
 - [x] Implement simpler native task navigation while preserving capture/role/permission controls; signed build and physical update install pass.
 - [x] Independently review native source and actual target-simulator normal/dark/largest-text layouts.
@@ -39,6 +39,16 @@ This is the execution checklist. Detailed commands and evidence go in
 docs/verification/SETUP-STATUS.md; measured claims go in TRUTH.md.
 Checked means the stated check was observed, not that hardware or production
 has passed. Unchecked work remains active or explicitly blocked.
+
+## Direct OpenCane port handoff
+
+- [x] Verify current main, phone installation/model generation and native UI fixes before the wider port.
+- [x] Locate Claude's active isolated port and preserve its source worktrees.
+- [ ] Claude-owned port: actual OpenCane UI/module imports, source provenance, role-aware depth/haptics and independent checks. Track details in `/Users/aritro/Downloads/openrover-port/PORT-CHECKLIST.md`.
+- [ ] Reconcile that port with current main, preserve the checksum/cancellation/idle-close fixes and benchmark limits, rerun native checks and review before integration.
+
+These are active local branches, distinct from the verified remote-main handoff.
+No claim that the unfinished direct port is installed or published.
 
 ## Setup and collaboration
 

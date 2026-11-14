@@ -20,8 +20,17 @@ Current handoff: the reviewed consolidation is on `main`; its CI passed.
 The user authorized native audio capture, local model support, judge showcase
 and detailed UIUC rendering. These additions require their own review/checks.
 The user additionally authorized a native OpenRover workflow redesign using
-OpenPencil and OpenCane as a visual reference. Reuse this project's existing
-actions; do not import pre-event app code. Its explicit scope/QA is on the checklist.
+OpenPencil and OpenCane as a visual reference. The user subsequently explicitly
+authorized OpenCane UI and phone-module reuse. Record every imported file's
+pinned pre-event provenance and event-rule disclosure; never relabel it as
+written at this event or certify eligibility. Keep existing validated actions
+and review imported assumptions before integration. Scope/QA is on the checklist.
+Claude is separately orchestrating the direct port in the active local
+`/Users/aritro/Downloads/openrover-port` worktree; its PORT-CHECKLIST.md records
+track ownership. Preserve that work and its sibling worktrees. The verified
+main checkpoint is separate until the port builds, passes independent checks
+and reconciles current main fixes. Only main was published remotely at this
+handoff. Do not delete active worktrees or merge unfinished port modules.
 Root owns signing, device installation, shared context and Git. Hardware
 teammates own Arduino changes. Follow WORKING_TODO.md, preserve teammate
 changes and the intentional pre-event scaffold deletion. Work only on an

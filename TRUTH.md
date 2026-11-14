@@ -8,6 +8,11 @@
 - PROVED remote inventory: only main was present after the push; local working changes for this follow-up are documentation only. This handoff records the verified code checkpoint rather than claiming to verify its own future documentation commit.
 - Remaining UNTESTED: primary iPhone 16 Pro physical operation/model budget, regular iPhone 17 Anchor pairing and taped UWB accuracy, microphone/speaker/haptic behavior, manual loaded-model Stop/Unload, Arduino uploads and bench calibration. The acoustic operational policy remains uncertain. No measured held-out localization result was changed by this app work.
 
+## Concurrent direct OpenCane port
+
+- PROVED local observation: a separate Claude-orchestrated worktree exists at `/Users/aritro/Downloads/openrover-port`, with its own PORT-CHECKLIST.md and sibling logic/audio worktrees. An observed port commit `69cc79ab24b9f7b5a2438786f7099fb193cb6741` imports the older OpenCane Theme and TabBar; this is pre-event source reuse, not fresh event-generated code. The user explicitly authorized this reuse in the later instructions. Provenance/disclosure and independent review remain required; no eligibility certification is made.
+- That direct port is in progress and unmerged. Main's verified installed app and tests above remain a separate checkpoint. Its no-import statement below describes the earlier main checkpoint only. Preserve active worktrees and reconcile current main fixes before any future merge. Remote inventory at the published handoff contained only main.
+
 ## Mobile, local model and showcase update
 
 This checkpoint supersedes earlier wireframe/unsigned-only status. Device launch,
