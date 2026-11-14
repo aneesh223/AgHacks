@@ -100,6 +100,13 @@ def fmt(label, t, out):
         label, t, out.state, out.mega_cmd, drive, "; ".join(out.reasons) or "-")
 
 
+def live_status_key(out):
+    """What makes the live loop print a new line. The reasons are part of it, so the line on
+    screen never names a hold reason that no longer applies (the event log still records state,
+    command and drive changes only)."""
+    return (out.state, out.mega_cmd, out.drive, tuple(out.reasons))
+
+
 def print_confirm(label, runner):
     for line in runner.confirm_new:
         print(line, flush=True)
@@ -246,7 +253,7 @@ def live(args, keyboard=None):
             out = runner.tick()
             if runner.confirm is not None:
                 print_confirm("UNTESTED", runner)
-            key = (out.state, out.mega_cmd, out.drive)
+            key = live_status_key(out)
             if key != last:
                 print(fmt("UNTESTED", clock.now(), out), flush=True)
                 last = key
