@@ -34,6 +34,30 @@ Swift file or a bundled model, rerun the sync script and commit its output in
 the same change. The signing team is never written into the project; pass it on
 the command line.
 
+Installing on a second phone from another Mac: an app ID belongs to one Apple
+developer team, and `com.pocketnav.demo` is registered to the team that made
+the first install. Another team signs it by overriding the bundle ID on the
+command line only (the repo is not changed), with the phone connected:
+
+```bash
+xcodebuild -project apps/ios/PocketNav.xcodeproj -scheme PocketNav -configuration Debug \
+  -destination 'id=<phone udid>' -derivedDataPath /private/tmp/openrover-second \
+  -allowProvisioningUpdates -allowProvisioningDeviceRegistration \
+  DEVELOPMENT_TEAM=<your team id> CODE_SIGN_STYLE=Automatic \
+  PRODUCT_BUNDLE_IDENTIFIER=com.pocketnav.demo.<your name> build
+xcrun devicectl device install app --device <phone udid> \
+  /private/tmp/openrover-second/Build/Products/Debug-iphoneos/PocketNav.app
+```
+
+UNTESTED: nobody has run this yet. The app has no entitlements beyond the
+debug one, so a free personal team can sign it; trust the developer on the
+phone under Settings, General, VPN and Device Management. The pairing link
+(`openrover://pair`), the receiver, Listen and its bundled sound model do not
+depend on the bundle ID. The assistant does: its model folder (about 1.75 GB,
+COMPUTED, outside git, `docs/verification/LOCAL-MODEL.md`) must be copied into
+that app's own container, so without it the assistant card cannot load and the
+video uses the Listen card for that shot.
+
 Launch arguments (debug and test aids; the last five exist only in simulator builds):
 `--initial-tab <run|sense|listen|tools>`, `--auto-start-capture`, `--assistant-smoke`,
 `--simulated-lanes`, `--simulated-audio <confident|abstained|unsaved>`,
@@ -112,6 +136,10 @@ ground rejection at the real mount height, haptic feel, the microphone path,
 the sound classifier on a real capture, the assistant model on the phone,
 camera scanning of the laptop code, UWB ranging, two phones together, battery
 and heat, and the `listen_result` event reaching the laptop from the phone.
+UNTESTED on the phone: the screen stays awake (Auto-Lock off) while a Run capture records and the
+earlier setting returns when it stops (`ScreenAwake` in RoverLogic, applied in `DemoController`).
+UNTESTED on the phone: the audio bench keeps recording through a route notification whose route is
+unchanged, and still stops with `route_changed` when the route differs (`AudioBenchPolicy.routeChangeStop`).
 
 ## Sound classifier (Listen)
 

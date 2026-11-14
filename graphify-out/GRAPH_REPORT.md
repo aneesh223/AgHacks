@@ -1,15 +1,15 @@
-# Graph Report - final-docs  (2026-11-14)
+# Graph Report - cfh  (2026-11-14)
 
 ## Corpus Check
 - cluster-only mode — file stats not available
 
 ## Summary
-- 6776 nodes · 15194 edges · 339 communities (273 shown, 66 thin omitted)
-- Extraction: 91% EXTRACTED · 9% INFERRED · 0% AMBIGUOUS · INFERRED: 1350 edges (avg confidence: 0.87)
+- 7008 nodes · 15857 edges · 334 communities (257 shown, 77 thin omitted)
+- Extraction: 91% EXTRACTED · 9% INFERRED · 0% AMBIGUOUS · INFERRED: 1466 edges (avg confidence: 0.87)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `258f9f08`
+- Built from commit: `1befd5d4`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -23,6 +23,7 @@
 - Community 6
 - Community 7
 - Community 8
+- Community 9
 - Community 10
 - Community 11
 - Community 12
@@ -290,14 +291,12 @@
 - Community 301
 - Community 302
 - Community 303
-- Community 304
 - Community 309
 - Community 310
 - Community 311
 - Community 312
 - Community 313
 - Community 314
-- Community 315
 - Community 316
 - Community 317
 - Community 318
@@ -308,24 +307,19 @@
 - Community 323
 - Community 324
 - Community 325
-- Community 326
 - Community 327
 - Community 328
 - Community 329
-- Community 330
-- Community 332
-- Community 333
-- Community 334
 
 ## God Nodes (most connected - your core abstractions)
-1. `FakeClock` - 79 edges
-2. `SimWorld` - 67 edges
-3. `CodingKeys` - 64 edges
-4. `StateMachine` - 62 edges
+1. `FakeClock` - 81 edges
+2. `SimWorld` - 73 edges
+3. `StateMachine` - 66 edges
+4. `CodingKeys` - 64 edges
 5. `FakeMega` - 58 edges
-6. `DemoController` - 48 edges
-7. `GateConfig` - 47 edges
-8. `fresh_inputs()` - 46 edges
+6. `fresh_inputs()` - 49 edges
+7. `DemoController` - 48 edges
+8. `GateConfig` - 47 edges
 9. `TestTeleopRunner` - 45 edges
 10. `createScene()` - 45 edges
 
@@ -334,153 +328,157 @@
   docs/INTEGRATION.md → python/pocketnav/pocketnav/navigation.py
 - `End to end run on demo data, 28 of 28 checks pass` --references--> `Navigator`  [INFERRED]
   docs/INTEGRATION.md → python/pocketnav/pocketnav/navigation.py
-- `Protocol A: one-phone echo (after a capture path exists)` --references--> `analyze()`  [INFERRED]
-  docs/AUDIO-CALIBRATION.md → python/jar/jar_counter.py
-- `Rules for every recording` --references--> `calibrate()`  [INFERRED]
-  docs/AUDIO-CALIBRATION.md → python/push/acoustic/echo_ranging.py
-- `Rules for every recording` --references--> `estimate_range()`  [INFERRED]
-  docs/AUDIO-CALIBRATION.md → python/push/acoustic/echo_ranging.py
+- `What each piece is` --references--> `apply_gate()`  [INFERRED]
+  web/sim/README.md → python/pocketnav/pocketnav/gate.py
+- `What each piece is` --references--> `decide_gate()`  [INFERRED]
+  web/sim/README.md → python/pocketnav/pocketnav/gate.py
+- `Test matrix` --references--> `synth_signal()`  [INFERRED]
+  AGENTS.md → python/jar/jar_counter.py
 
 ## Import Cycles
 - None detected.
 
-## Communities (339 total, 66 thin omitted)
+## Communities (334 total, 77 thin omitted)
 
 ### Community 0 - "Community 0"
-Cohesion: 0.05
-Nodes (35): CartEvent, captureStarted, captureStopped, guidanceChanged, .kind, sourceQuarantined, sourceRecovered, CueDecider (+27 more)
+Cohesion: 0.04
+Nodes (29): main(), write(), build(), main(), main(), num(), input_error(), is_formatted_observation() (+21 more)
 
 ### Community 1 - "Community 1"
 Cohesion: 0.06
-Nodes (18): horizontal_error(), _run_odometry_trace(), run_trace(), run_filter(), ComplementaryFilter, FilterConfig, TestFilterCovarianceIsotropic, TestOdometryTrace (+10 more)
+Nodes (77): analyzeJar(), classifyWingbeat(), getForecast(), postAudio(), postJson(), analyzeClip(), clearMap(), connectSource() (+69 more)
 
 ### Community 2 - "Community 2"
-Cohesion: 0.10
-Nodes (22): Config, SonarReading, Stamped, StateMachine, bearing(), fresh_inputs(), gate(), TestL5ReplyFreshness (+14 more)
+Cohesion: 0.05
+Nodes (35): CartEvent, captureStarted, captureStopped, guidanceChanged, .kind, sourceQuarantined, sourceRecovered, CueDecider (+27 more)
 
 ### Community 3 - "Community 3"
 Cohesion: 0.05
-Nodes (23): _parse(), _bounded_int(), _check_depth(), encode_decision_reply(), encode_drive(), encode_heartbeat(), encode_host(), encode_sonar() (+15 more)
+Nodes (31): LaneBandMode, metric, rows, LaneGrid, LaneMath, LaneReading, .displayDistance, .displayNumber (+23 more)
 
 ### Community 4 - "Community 4"
-Cohesion: 0.16
-Nodes (6): main(), leave_one_team_out(), _make_ridge(), _metrics(), train_final_models(), write_metrics_markdown()
+Cohesion: 0.15
+Nodes (8): main(), to_model_matrix(), leave_one_team_out(), _make_gbm(), _make_ridge(), _metrics(), train_final_models(), write_metrics_markdown()
 
 ### Community 5 - "Community 5"
-Cohesion: 0.14
-Nodes (15): _envelope_ok(), _source_ok(), validate_gate(), validate_health(), validate_pose(), _vec(), is_num(), _check_bearing() (+7 more)
+Cohesion: 0.15
+Nodes (14): _envelope_ok(), _source_ok(), validate_health(), validate_pose(), _vec(), is_int(), is_num(), _check_bearing() (+6 more)
 
 ### Community 6 - "Community 6"
-Cohesion: 0.07
-Nodes (23): LaneBandMode, metric, rows, LaneGrid, LaneMath, LaneReading, .displayDistance, .displayNumber (+15 more)
+Cohesion: 0.05
+Nodes (17): SimWorld, hash_tree(), TestFrozen, CrawlingPhone, MicFeeder, QuietBootMega, TestBootWait, TestLatePhoneDataIsStale (+9 more)
 
 ### Community 7 - "Community 7"
-Cohesion: 0.05
-Nodes (9): SyntheticAudioSource, TestRecoverWithContinuousSound, TestBridgeImport, fixture_rows(), make_row(), ManifestChecks, SyntheticTrainSmoke, write_synthetic_dataset() (+1 more)
+Cohesion: 0.04
+Nodes (22): fake_harness(), load_vectors(), main(), run_check(), serial_harness(), FakeClock, FakeMega, FakeTransport (+14 more)
 
 ### Community 8 - "Community 8"
+Cohesion: 0.17
+Nodes (7): fresh(), oracle_treat_allowed(), st_ok(), latlon_to_enu(), homing_trial(), main(), TestHoming
+
+### Community 9 - "Community 9"
 Cohesion: 0.08
-Nodes (12): _clamp(), gps_score(), HealthConfig, HealthMonitor, HealthState, lidar_score(), SourceHealth, vio_score() (+4 more)
+Nodes (11): Models (DESIGN), ExportSelection, make_data_dir(), run_main(), fake_train(), evaluate(), load_manifest(), main() (+3 more)
 
 ### Community 10 - "Community 10"
-Cohesion: 0.17
-Nodes (7): count_file(), count_impulses(), evaluate(), load_wav(), main(), run_validation(), spectrogram_png()
+Cohesion: 0.05
+Nodes (18): encode_decision_reply(), encode_drive(), encode_heartbeat(), encode_host(), encode_sonar(), match_host_content(), _mega_line(), MegaMessage (+10 more)
 
 ### Community 11 - "Community 11"
-Cohesion: 0.06
-Nodes (30): candidates(), main(), notice(), write_all(), write_logmel(), write_notice(), write_pcm(), write_pcm_abstain() (+22 more)
+Cohesion: 0.12
+Nodes (18): Config, SonarReading, StateMachine, bearing(), fresh_inputs(), gate(), TestL5ReplyFreshness, TestReviewMinors (+10 more)
 
 ### Community 12 - "Community 12"
 Cohesion: 0.05
-Nodes (17): SimWorld, hash_tree(), TestFrozen, CrawlingPhone, QuietBootMega, TestBootWait, TestLatePhoneDataIsStale, TestSimWorld (+9 more)
+Nodes (31): candidates(), main(), notice(), write_all(), write_logmel(), write_notice(), write_pcm(), write_pcm_abstain() (+23 more)
 
 ### Community 13 - "Community 13"
-Cohesion: 0.07
-Nodes (23): LocalAssistantEngine, LocalAssistantState, LocalAssistantView, .body, .detailsCard, .isEmpty, .isMetrics, .isSample (+15 more)
+Cohesion: 0.05
+Nodes (43): GuidanceLevel, go, slow, stop, TimeoutReason, depthMissing, depthUnsteady, trackingLimitedDepthLive (+35 more)
 
 ### Community 14 - "Community 14"
 Cohesion: 0.06
-Nodes (34): ORStatRow, .body, .labelText, .valueText, CKRowDivider, CKToggleRow, PhoneHardware, .profile (+26 more)
+Nodes (20): AudioBench, .result, CaptureError, .errorDescription, message, AudioBenchPolicy, AudioBenchSamples, Snapshot (+12 more)
 
 ### Community 15 - "Community 15"
+Cohesion: 0.09
+Nodes (13): _run_odometry_trace(), run_filter(), ComplementaryFilter, FilterConfig, TestFilterCovarianceIsotropic, TestFusion, apply_direction_fix(), apply_range_update() (+5 more)
+
+### Community 16 - "Community 16"
+Cohesion: 0.11
+Nodes (12): _client_frame(), _is_num(), _is_opt_bool(), lan_ip(), main(), PocketNavServer, run_server(), RunWriter (+4 more)
+
+### Community 18 - "Community 18"
+Cohesion: 0.07
+Nodes (23): LocalAssistantEngine, LocalAssistantState, LocalAssistantView, .body, .detailsCard, .isEmpty, .isMetrics, .isSample (+15 more)
+
+### Community 20 - "Community 20"
 Cohesion: 0.07
 Nodes (12): uwbDirectionToWorld(), UWBEDMStatus, UWBMeasurement, UWBQuality, degraded, high, unavailable, UWBQualityEstimator (+4 more)
 
-### Community 16 - "Community 16"
-Cohesion: 0.10
-Nodes (12): lan_ip(), main(), make_handler(), do_GET(), do_POST(), _reject(), _send_json(), run_server() (+4 more)
-
-### Community 18 - "Community 18"
-Cohesion: 0.05
-Nodes (13): MicAudioSource, MicUnavailable, Clock, FakeClock, MonotonicClock, TestClock, TestStrictJson, FakeSoundDevice (+5 more)
-
-### Community 20 - "Community 20"
-Cohesion: 0.12
-Nodes (12): _client_frame(), _is_num(), _is_opt_bool(), lan_ip(), main(), PocketNavServer, run_server(), RunWriter (+4 more)
-
 ### Community 21 - "Community 21"
+Cohesion: 0.07
+Nodes (12): Target, apply_gate(), decide_gate(), err95_m(), GateConfig, TestApplyGate, TestDecideGate, TestErr95 (+4 more)
+
+### Community 22 - "Community 22"
 Cohesion: 0.07
 Nodes (9): PairingLink, Accept, link(), loadPairingFixtures(), PairingContractTests, PairingFixtures, link(), PairingLinkTests (+1 more)
 
-### Community 22 - "Community 22"
-Cohesion: 0.09
-Nodes (10): FakeMega, NoBootReply, NoWatchdog, PingRaises, TrimsSpaces, decisions(), lines(), TestFakeMega (+2 more)
-
 ### Community 24 - "Community 24"
-Cohesion: 0.04
-Nodes (53): CodingKeys, accel, altM, appVersion, checkpointID, count, courseDeg, depthHealth (+45 more)
+Cohesion: 0.09
+Nodes (13): LaneConfig, LaneGeometry, .pitchDownDeg, distances(), LaneMathTests, leftThirdConfidence(), portraitBuffer(), Box (+5 more)
 
 ### Community 25 - "Community 25"
 Cohesion: 0.04
-Nodes (41): calibrate_sigma(), calibration_coverage(), detection_latency(), false_quarantines(), _first_onset(), onset_cause(), quarantine_onsets(), run_scenario() (+33 more)
+Nodes (38): calibrate_sigma(), calibration_coverage(), detection_latency(), drop_loop_closures(), false_quarantines(), _first_onset(), onset_cause(), quarantine_onsets() (+30 more)
 
 ### Community 26 - "Community 26"
 Cohesion: 0.05
-Nodes (15): Accelerate, CancellationCheck, require(), check(), RoverLogicInfo, ListenResultEventTests, message(), AVFoundation (+7 more)
+Nodes (15): CancellationCheck, require(), check(), ListenResultEvent, ListenSource, file, microphone, simulated (+7 more)
 
 ### Community 27 - "Community 27"
-Cohesion: 0.06
-Nodes (15): fake_harness(), load_vectors(), main(), run_check(), serial_harness(), FakeTransport, SerialTransport, SerialUnavailable (+7 more)
+Cohesion: 0.07
+Nodes (42): ORStatRow, .body, .labelText, .valueText, NoLidarCard, .body, .uwbValue, SenseContent (+34 more)
 
 ### Community 28 - "Community 28"
-Cohesion: 0.07
-Nodes (18): run_with_models.sh script, WINGBEAT_SIDECAR_URL, Handler, local_lan_ip(), main(), make_self_signed_cert(), sidecar_alive(), main() (+10 more)
+Cohesion: 0.04
+Nodes (53): CodingKeys, accel, altM, appVersion, checkpointID, count, courseDeg, depthHealth (+45 more)
 
 ### Community 29 - "Community 29"
 Cohesion: 0.15
 Nodes (8): Commands (repo root), web/sim data: UIUC site and SYNTHETIC replays, here, irregular, replays(), ORIGIN, replayPath, sample()
 
 ### Community 30 - "Community 30"
-Cohesion: 0.07
-Nodes (7): Keys, write(), TestTeleopRunner, send(), write(), sleep(), start()
+Cohesion: 0.08
+Nodes (12): odometry_healthy(), _clamp(), gps_score(), HealthConfig, HealthMonitor, HealthState, lidar_score(), SourceHealth (+4 more)
 
 ### Community 31 - "Community 31"
-Cohesion: 0.07
-Nodes (23): main(), make_placeholder(), count_audio(), _dms_to_deg(), ffprobe_json(), ingest(), iso(), latlon_to_enu() (+15 more)
+Cohesion: 0.10
+Nodes (17): _dms_to_deg(), ffprobe_json(), ingest(), iso(), load_sidecar(), log(), main(), make_video_poster() (+9 more)
 
 ### Community 32 - "Community 32"
-Cohesion: 0.08
-Nodes (5): BadAnswers, GoodAnswers, RedTeamHoles, ReviewHoles, run()
+Cohesion: 0.07
+Nodes (10): Keys, write(), TestTeleopRunner, send(), write(), start(), world(), world() (+2 more)
 
 ### Community 33 - "Community 33"
-Cohesion: 0.10
-Nodes (6): DemoController, .logFileURL, .role, .serverHost, .serverPort, LocalLogger
+Cohesion: 0.07
+Nodes (17): SyntheticStream, JsonlFileFeed, RecordFeed, ScriptedBearingFeed, ScriptedFeed, ScriptedGateFeed, validate_bearing(), TestJsonlFileFeed (+9 more)
 
 ### Community 35 - "Community 35"
 Cohesion: 0.10
-Nodes (15): check_series(), estimate_yaw_offset(), load_gt(), load_odom_bag(), main(), odom_on_gt_grid(), parse_args(), rot2() (+7 more)
+Nodes (6): DemoController, .logFileURL, .role, .serverHost, .serverPort, LocalLogger
 
 ### Community 37 - "Community 37"
-Cohesion: 0.07
-Nodes (15): build(), main(), num(), input_error(), is_formatted_observation(), _line_ok(), name_ok(), Guard (+7 more)
+Cohesion: 0.10
+Nodes (15): check_series(), estimate_yaw_offset(), load_gt(), load_odom_bag(), main(), odom_on_gt_grid(), parse_args(), rot2() (+7 more)
 
 ### Community 38 - "Community 38"
 Cohesion: 0.05
 Nodes (42): 0:00 to 0:20, ASK, Aritro, 0:20 to 0:50, DATA, the jars live, Phone 1 (16 Pro), 0:50 to 1:10, MODEL, the 3D map, laptop, 1:10 to 2:05, THE SCORED CORE, the gate and the eval, laptop, 1. The localization core: the integrity layer (the hero), 2:05 to 3:55, INSIGHT and DECISION, the queue, the drive, and judge picks the kill, 2. The decision gate: TREAT / HOLD / STOP (the scored core), 3:55 to 4:20, THE RECEIPT, the treatment ledger, teammate on the laptop (+34 more)
 
 ### Community 39 - "Community 39"
-Cohesion: 0.06
-Nodes (29): .page, ORCapabilityRow, .nameText, .pill, .locked, RunGPSPill, .body, RunLaptopPill (+21 more)
+Cohesion: 0.10
+Nodes (15): build(), _ctx(), main(), _ranked(), _res(), _ascii_lower(), format_observation(), _name() (+7 more)
 
 ### Community 40 - "Community 40"
 Cohesion: 0.09
@@ -488,51 +486,51 @@ Nodes (19): build_index(), collect_files(), is_skipped_dir(), main(), python_sym
 
 ### Community 41 - "Community 41"
 Cohesion: 0.07
-Nodes (13): assert_disjoint(), drop_exact_duplicates(), leaks(), source_counts(), supported_classes(), BootstrapGroupingTest, CommittedManifestTest, ComparisonPoolTest (+5 more)
+Nodes (13): EnergyTrigger, MicAudioSource, MicUnavailable, TriggerEvent, MonotonicClock, format_result(), TestClock, FakeSoundDevice (+5 more)
 
 ### Community 42 - "Community 42"
 Cohesion: 0.11
 Nodes (17): BiteCount Auto integration, Contract decisions, D1. The map3d hotspot contract is the single source of truth, D2. The caution ring is S_p at the operating speed, 1.70 m, D3. Dispatch is the task authority on the live path, D4. One frame origin for the whole system, D5. Treatment area is the pin uncertainty circle, D6. Inhibit transport for the weekend is HTTP POST (+9 more)
 
 ### Community 43 - "Community 43"
-Cohesion: 0.14
-Nodes (19): atomic_write_bytes(), attribution_key(), _check_url(), fetch(), job(), fetch_tree(), git_blob_sha1(), http_get() (+11 more)
+Cohesion: 0.11
+Nodes (25): aggregate_by_source(), choose_threshold(), class_weights(), clip_prediction_rows(), clip_quality_reason(), cnn_scores(), create_new_out_dir(), decision_counts() (+17 more)
 
 ### Community 44 - "Community 44"
-Cohesion: 0.09
-Nodes (26): GuidanceLevel, go, slow, stop, TimeoutReason, depthMissing, depthUnsteady, trackingLimitedDepthLive (+18 more)
+Cohesion: 0.08
+Nodes (5): BadAnswers, GoodAnswers, RedTeamHoles, ReviewHoles, run()
 
 ### Community 45 - "Community 45"
-Cohesion: 0.12
-Nodes (13): Configuration, DepthReadiness, DepthReadinessState, interrupted, off, ready, stale, timedOut (+5 more)
+Cohesion: 0.10
+Nodes (43): announce(), applyScenario(), buildTargets(), buildTimeline(), buildImagery(), updateInstruments(), currentSample(), esc() (+35 more)
 
 ### Community 46 - "Community 46"
 Cohesion: 0.06
-Nodes (28): Data flow, with file paths and endpoints, enu_to_latlon(), Hotspot, HotspotError, HotspotList, HotspotStatus, latlon_to_enu(), load_hotspot_list() (+20 more)
+Nodes (27): Data flow, with file paths and endpoints, enu_to_latlon(), Hotspot, HotspotError, HotspotList, HotspotStatus, load_hotspot_list(), load_hotspots_with_fallback() (+19 more)
 
 ### Community 47 - "Community 47"
-Cohesion: 0.14
-Nodes (8): PhoneFileFeed, pose(), TempDir, TestPhoneFileFeed, TestL3TruncateRegrow, TestM1BoundedPoll, nested(), TestNestingDepth
+Cohesion: 0.06
+Nodes (29): ORCapabilityRow, .body, .nameText, .pill, .body, .locked, .body, CKCard (+21 more)
 
 ### Community 48 - "Community 48"
-Cohesion: 0.12
-Nodes (10): _ascii_lower(), format_observation(), _name(), _pct(), _reason(), _shown(), Named, NotNamed (+2 more)
+Cohesion: 0.13
+Nodes (5): Base, FakeClassify, ManualSubmit, TestFixRound, TestRunnerConfirm
 
 ### Community 49 - "Community 49"
 Cohesion: 0.06
 Nodes (34): A1. "Mankin showed in 2000 that you cannot tell species apart by feeding sound. Your whole idea is 26 years old and already disproven.", A2. "Bick already built this. She has a patent, a startup, and 27 species. What did two freshmen add?", A3. "Your phone cannot hear through soil. Soil attenuates sound at 600 dB per meter. Your whole pitch is physically impossible.", A4. "A crunch is a crunch. How do you know the impulses you count are insects and not the building settling, or the fan, or someone bumping the table?", A5. "Insects are not active all the time. Mankin said activity is highly variable. Your counter will read zero half the time even when the jar is infested.", A6. "Your wingbeat accuracy of 89 to 97 percent is from lab recordings. In a real greenhouse with fans running, what is your accuracy?", B1. "A-SPIDS already does your jar mode, with 100 percent detection and zero false alarms, published in 2026. You rebuilt it worse, on a phone.", B2. "HumBug already built a phone mosquito app in 2021. Your wingbeat mode is a five-year-old idea." (+26 more)
 
 ### Community 50 - "Community 50"
-Cohesion: 0.07
-Nodes (25): .body, .idle, .stopButton, .laneText, .body, .nameText, CKBigButton, .body (+17 more)
+Cohesion: 0.13
+Nodes (13): Configuration, DepthReadiness, DepthReadinessState, interrupted, off, ready, stale, timedOut (+5 more)
 
 ### Community 51 - "Community 51"
-Cohesion: 0.12
-Nodes (23): drop_loop_closures(), build_replays(), build_site(), building_height(), canopy_trees(), course_positions(), dumps(), engine_run() (+15 more)
+Cohesion: 0.08
+Nodes (19): aligned_corr(), band_energy(), band_matrix(), confirmed(), _features(), find(), frame_overlap_s(), secondary_pairs() (+11 more)
 
 ### Community 52 - "Community 52"
-Cohesion: 0.09
-Nodes (17): _expect(), Result, run_all(), run_drive(), expect(), record(), run_host_vectors(), run_parser_vectors() (+9 more)
+Cohesion: 0.16
+Nodes (4): Confirmer, inline_submit(), Verdict, TestConfirmerUnit
 
 ### Community 53 - "Community 53"
 Cohesion: 0.06
@@ -543,80 +541,80 @@ Cohesion: 0.10
 Nodes (33): Stream schema, canvasTex(), createScene(), addArchFrames(), addArmoryDetails(), addLabel(), addVault(), applyPose() (+25 more)
 
 ### Community 55 - "Community 55"
-Cohesion: 0.10
-Nodes (13): JsonlFileFeed, RecordFeed, ScriptedBearingFeed, ScriptedFeed, ScriptedGateFeed, validate_bearing(), TestJsonlFileFeed, TestScriptedFeeds (+5 more)
+Cohesion: 0.07
+Nodes (14): PairingCoordinator, PairingPromptView, .body, .page, .title, PocketNavApp, .body, ToolsField (+6 more)
 
 ### Community 56 - "Community 56"
 Cohesion: 0.09
-Nodes (11): detect_beeps(), homing_trial(), main(), make_chirp(), simulate_two_way_ranging(), interval(), TestChirp, TestDetection (+3 more)
+Nodes (17): .page, ORFlowLayout, ORPage, .body, Row, RunGPSPill, .body, RunLaptopPill (+9 more)
 
 ### Community 58 - "Community 58"
-Cohesion: 0.06
-Nodes (23): expectations(), main(), main(), main(), extra_flags(), main(), ask(), feedback() (+15 more)
+Cohesion: 0.04
+Nodes (29): expectations(), main(), main(), extra_flags(), main(), ask(), feedback(), main() (+21 more)
 
 ### Community 59 - "Community 59"
-Cohesion: 0.15
-Nodes (12): calibrate_consistency(), ConsistencyConfig, ConsistencyMonitor, odometry_healthy(), replay_consistency(), calibrated_cfg(), flag_events(), line_streams() (+4 more)
+Cohesion: 0.10
+Nodes (8): DepthCopy, .confidentFraction, DepthLanes, .cameraHeightCm, Stats, ARKit, NearbyInteraction, simd
 
 ### Community 60 - "Community 60"
 Cohesion: 0.07
 Nodes (28): Battery and thermal, BiteCount Auto: three-phone distributed architecture, Build order NOW, Saturday, in priority order, Build order, Saturday, in priority order (SUPERSEDED, kept for history; current order is in the new sections above), Check first, Saturday, 30 minutes, Cut rule, Failure modes NOW, and the fallback, Failure modes per phone, and the fallback (SUPERSEDED, kept for history; current failure modes are in the new sections above) (+20 more)
 
 ### Community 61 - "Community 61"
-Cohesion: 0.14
-Nodes (10): main(), write(), fetch_entry(), fetch_range(), fetch_range_fresh(), get_central_directory(), main(), NoRedirect (+2 more)
+Cohesion: 0.10
+Nodes (19): generate_aruco(), generate_stdlib(), _is_asymmetric(), main(), make_pattern(), _png_chunk(), render_png(), _rotated() (+11 more)
 
 ### Community 62 - "Community 62"
-Cohesion: 0.11
-Nodes (21): answered_mask(), app_logits(), bootstrap(), full_metrics(), main(), mix(), per_source(), source_groups() (+13 more)
+Cohesion: 0.04
+Nodes (53): band_limit(), gain_db(), mix_at_snr(), mix_without_clipping(), phone_bandwidth(), power(), synthetic_wind(), time_shift() (+45 more)
 
 ### Community 63 - "Community 63"
 Cohesion: 0.12
 Nodes (6): ARSessionManager, Capabilities, CheckpointDetection, FrameSample, simd_quatf, .jsonArray
 
 ### Community 64 - "Community 64"
-Cohesion: 0.10
-Nodes (11): _make_gbm(), checked_answer(), composed(), _composed(), _facts(), model_input(), next_check_ok(), one_line() (+3 more)
+Cohesion: 0.16
+Nodes (11): calibrate_consistency(), ConsistencyConfig, ConsistencyMonitor, replay_consistency(), calibrated_cfg(), flag_events(), line_streams(), mask() (+3 more)
 
 ### Community 65 - "Community 65"
-Cohesion: 0.09
-Nodes (6): build(), main(), public_files(), PublishedHTML, References, StaticBuildTests
+Cohesion: 0.12
+Nodes (3): main(), public_files(), PublishedHTML
 
 ### Community 66 - "Community 66"
-Cohesion: 0.12
-Nodes (32): announce(), applyScenario(), buildTimeline(), updateInstruments(), currentSample(), FAULT_WORDS, faultLabel(), fmtM() (+24 more)
+Cohesion: 0.14
+Nodes (4): decisions(), lines(), TestFakeMega, TestDriveDevice
 
 ### Community 67 - "Community 67"
 Cohesion: 0.07
 Nodes (26): 10. UWB via NearbyInteraction, 11. NFC ground checkpoints via CoreNFC, 12. BLE beacons as landmarks, 13. Neural Engine plus CoreML on-device inference, 14. SoundAnalysis on-device sound classification, 15. Vision framework on-device ML, 16. Object Capture and photogrammetry on iOS, 17. WeatherKit sun position data for the sun compass (+18 more)
 
 ### Community 68 - "Community 68"
-Cohesion: 0.22
-Nodes (9): Bibliography, Completed local run, Executive summary, Illinois pest audio: evidence, local training, and limits, Introduction, Limitations and counterevidence, Methodology appendix, Recommendations (+1 more)
+Cohesion: 0.13
+Nodes (15): Bibliography, Completed local run, ESC-50: a useful immediate benchmark with restricted scope, Executive summary, Illinois crop relevance and the missing species labels, Illinois pest audio: evidence, local training, and limits, InsectSound1000: actual pest audio, specialized laboratory hardware, Introduction (+7 more)
 
 ### Community 69 - "Community 69"
-Cohesion: 0.12
-Nodes (12): LaneGeometry, .pitchDownDeg, Sample, blind, rejected, valid, Box, lanes() (+4 more)
+Cohesion: 0.10
+Nodes (5): HostScheduler, Runner, RateLimitedWarn, TestWorldProperties, TestScheduler
 
 ### Community 70 - "Community 70"
 Cohesion: 0.14
-Nodes (14): HealthMonitor, .hasPositionEvidence, .quarantined, .simulatedDead, HealthState, degraded, ok, quarantined (+6 more)
+Nodes (20): active_task(), check_arrival_bound(), complete_task(), dispatch_task(), find_task(), _finite_number(), fresh_state(), handle_arrival() (+12 more)
 
 ### Community 71 - "Community 71"
-Cohesion: 0.18
-Nodes (6): closed_by_server(), connect(), envelope(), frame(), frame_header(), ReceiverTrustTest
+Cohesion: 0.12
+Nodes (23): build_replays(), build_site(), building_height(), canopy_trees(), course_positions(), dumps(), engine_run(), engine_setup() (+15 more)
 
 ### Community 72 - "Community 72"
-Cohesion: 0.09
-Nodes (7): demo_gate_message(), TestDemoGate, decide_gate(), err95_m(), TestDecideGate, TestErr95, TestGpsQuarantineRule
+Cohesion: 0.14
+Nodes (14): HealthMonitor, .hasPositionEvidence, .quarantined, .simulatedDead, HealthState, degraded, ok, quarantined (+6 more)
 
 ### Community 73 - "Community 73"
 Cohesion: 0.11
 Nodes (6): check(), HardwareSerial, baud, out, main(), Print
 
 ### Community 74 - "Community 74"
-Cohesion: 0.12
-Nodes (16): build(), _close(), _confident(), _context(), main(), _make(), _pool(), _ranked() (+8 more)
+Cohesion: 0.18
+Nodes (6): closed_by_server(), connect(), envelope(), frame(), frame_header(), ReceiverTrustTest
 
 ### Community 75 - "Community 75"
 Cohesion: 0.09
@@ -627,8 +625,8 @@ Cohesion: 0.10
 Nodes (20): 0:00 to 0:25, ASK, Aritro, 0:25 to 1:05, DATA, the jars live, Phone 1, 1:05 to 1:40, MODEL, the 3D map, laptop, 1:40 to 2:20, MODEL at scale, the South Farms sim, laptop, 2:20 to 3:20, INSIGHT and DECISION, the queue and the drive, 3:20 to 4:00, DECISION, the spray inhibit moment, the showstopper, 4:00 to 4:25, ORDER and the receipt, teammate on the laptop, 4:25 to 4:55, DEPLOYMENT and the honesty slide (+12 more)
 
 ### Community 77 - "Community 77"
-Cohesion: 0.08
-Nodes (20): NoDepthReason, interrupted, laneNotSeen, noFrame, notReady, off, stale, .text (+12 more)
+Cohesion: 0.11
+Nodes (20): activity_fraction(), build_order_cards(), build_tasks(), compute_order(), compute_savings(), cost_per_m2_usd(), finalize_activity(), load_products() (+12 more)
 
 ### Community 78 - "Community 78"
 Cohesion: 0.13
@@ -644,23 +642,23 @@ Nodes (18): Connecting to the phone, full chain, Expected signal quality, How it
 
 ### Community 83 - "Community 83"
 Cohesion: 0.09
-Nodes (11): HostScheduler, corrupt(), fresh(), oracle_treat_allowed(), st_ok(), random_inputs(), stamp(), RandomTransport (+3 more)
+Nodes (17): AppRouter, ContentView, .body, .bottomBars, .showsCaptureBar, .title, CKTabBar, .body (+9 more)
 
 ### Community 84 - "Community 84"
 Cohesion: 0.11
 Nodes (10): { chromium }, fixture, map3d, require, evidence, html, ids, root (+2 more)
 
 ### Community 86 - "Community 86"
-Cohesion: 0.11
-Nodes (12): TestCost, TestGate, TestMockPath, TestParseFix, build_prompt(), call_vlm(), cost_usd(), encode_image_b64() (+4 more)
+Cohesion: 0.13
+Nodes (4): FuzzParity, ObservationCheck, AssistantContext, AssistantObservation
 
 ### Community 87 - "Community 87"
-Cohesion: 0.33
-Nodes (5): BLOCKED in this checkout, Mac local training and evaluation (when inputs exist), Non-biological control probe (SYNTHETIC, Nov 13), What would fix this (needs data and a re-evaluation), Wingbeat noise robustness and retraining plan
+Cohesion: 0.20
+Nodes (7): input_check(), BLOCKED in this checkout, Mac local training and evaluation (when inputs exist), Non-biological control probe (SYNTHETIC, Nov 13), What would fix this (needs data and a re-evaluation), Wingbeat noise robustness and retraining plan, TestInputCheck
 
 ### Community 88 - "Community 88"
-Cohesion: 0.16
-Nodes (19): transition(), active_task(), complete_task(), dispatch_task(), find_task(), fresh_state(), handle_arrival(), handle_nav_failure() (+11 more)
+Cohesion: 0.08
+Nodes (18): ORClassRow, .body, .spoken, ORMeter, .body, ORGuidance, .fill, go (+10 more)
 
 ### Community 89 - "Community 89"
 Cohesion: 0.29
@@ -671,16 +669,16 @@ Cohesion: 0.12
 Nodes (17): Files, Finding 1: the 95 percent interval is miscalibrated by 5x, Finding 2: the gate TREATed a target 55 m off, Finding 3: the naive gap is GPS weighting, not quarantine, Finding 4: silent corruption is not detected, Finding 5: the tolerance does most of the work, Finding 6: loop closures help during outage, not calibration, Finding 7: odometry alone treats nothing, correctly (+9 more)
 
 ### Community 91 - "Community 91"
-Cohesion: 0.09
-Nodes (16): AppRouter, ContentView, .body, .showsCaptureBar, .title, CKTabBar, .body, RootTab (+8 more)
+Cohesion: 0.11
+Nodes (8): detect_beeps(), make_chirp(), simulate_two_way_ranging(), interval(), TestChirp, TestDetection, TestInputBounds, TestTwoWayRanging
 
 ### Community 92 - "Community 92"
 Cohesion: 0.12
 Nodes (15): Prior art the judges might name, Sources, The single strongest piggyback, Thread 10: The need testimony, pest economics and decision context, Thread 1: FRESH under-canopy navigation, the direct Challenge 1 lineage, Thread 2: TerraSentia at industrial scale, Thread 3: Camiletti, hotspot mapping plus the ROI decision, Thread 4: Driggs-Campbell, robot fleets and graceful degradation (+7 more)
 
 ### Community 93 - "Community 93"
-Cohesion: 0.25
-Nodes (7): Decision card design: spray this, skip that, save this much, Demo script beat (30 seconds), Dollar math, Inputs, Product logic (the honesty rule), Recommendation logic, Worked example (SYNTHETIC pest inputs)
+Cohesion: 0.14
+Nodes (10): Decision card design: spray this, skip that, save this much, Demo script beat (30 seconds), Dollar math, Inputs, Product logic (the honesty rule), Recommendation logic, Worked example (SYNTHETIC pest inputs), load_model() (+2 more)
 
 ### Community 94 - "Community 94"
 Cohesion: 0.12
@@ -688,7 +686,7 @@ Nodes (15): Ask, 0:00 to 0:30, BiteCount Auto demo script, Automation Challenge 
 
 ### Community 95 - "Community 95"
 Cohesion: 0.13
-Nodes (4): FuzzParity, ObservationCheck, AssistantContext, AssistantObservation
+Nodes (16): build(), _close(), _confident(), _context(), main(), _make(), _pool(), _ranked() (+8 more)
 
 ### Community 96 - "Community 96"
 Cohesion: 0.13
@@ -727,7 +725,7 @@ Cohesion: 0.14
 Nodes (13): 3D map view (pins, error rings, detail panel), BiteCount app: Decide tab, BiteCount app: Listen tab, BiteCount app: Map tab, Design-before-code rule, Design tool note, Dispatch: Activity tab, Dispatch: Ledger tab (the output) (+5 more)
 
 ### Community 105 - "Community 105"
-Cohesion: 0.14
+Cohesion: 0.15
 Nodes (14): Lane, center, left, .name, right, distances(), LaneGeometryTests, lanes() (+6 more)
 
 ### Community 106 - "Community 106"
@@ -747,16 +745,16 @@ Cohesion: 0.15
 Nodes (12): BiteCount Auto: full context to get everything started, Hardware (confirmed), Open questions needing Aritro, Rules that do not bend, Saturday plan (from docs/BUILD-PLAN.md), The event, The final idea, The repo (+4 more)
 
 ### Community 110 - "Community 110"
-Cohesion: 0.22
-Nodes (9): Organizer-data column map (fill in at 9pm Friday), Swapping in organizer data at 9pm Friday, excel_to_date(), load_agc2_weekly(), load_organizer_weekly(), _load_team_climate(), _load_weather(), _to_num() (+1 more)
+Cohesion: 0.32
+Nodes (6): excel_to_date(), load_agc2_weekly(), load_organizer_weekly(), _load_team_climate(), _load_weather(), _to_num()
 
 ### Community 111 - "Community 111"
-Cohesion: 0.29
-Nodes (5): Canonical feature schema, Identifiers and target, Model features (enter the yield model), Pest features (do NOT enter the yield model), add_pest_features()
+Cohesion: 0.15
+Nodes (8): Canonical feature schema, Identifiers and target, Model features (enter the yield model), Organizer-data column map (fill in at 9pm Friday), Pest features (do NOT enter the yield model), Swapping in organizer data at 9pm Friday, add_pest_features(), _window_agg()
 
 ### Community 112 - "Community 112"
-Cohesion: 0.06
-Nodes (13): MultiHeadAttentionPooling, ConcurrentSEBlock, InvertedResidual, InvertedResidualConfig, SqueezeExcitation, MN, mobilenet_v3(), _mobilenet_v3() (+5 more)
+Cohesion: 0.16
+Nodes (4): cnn_out_size(), collapse_dim(), CollapseDim, make_divisible()
 
 ### Community 113 - "Community 113"
 Cohesion: 0.15
@@ -843,16 +841,16 @@ Cohesion: 0.18
 Nodes (10): Activity levels and thresholds, Alignment limits (read before claiming precision), Coordinate frame: ENU, File, Hotspot JSON contract, BiteCount Auto, One hotspot, Optional fields, Required fields (+2 more)
 
 ### Community 134 - "Community 134"
-Cohesion: 0.12
-Nodes (5): DepthCopy, .confidentFraction, DepthLanes, .cameraHeightCm, Stats
+Cohesion: 0.08
+Nodes (19): .laneText, .nameText, CKBigButton, .body, .icon, .rowLabel, .tileLabel, CKBigButtonStyle (+11 more)
 
 ### Community 135 - "Community 135"
 Cohesion: 0.27
 Nodes (4): Current reality, Immediate division of work, Run and query, Software handoff
 
 ### Community 136 - "Community 136"
-Cohesion: 0.20
-Nodes (9): Alignment limits, honestly, BiteCount Auto 3D pest map (LOCATE module), Drop in new media, Files, Run the map, Sidecar JSON (optional), Stage checklist (Sunday morning), Tips for the survey (read before walking out) (+1 more)
+Cohesion: 0.10
+Nodes (15): Test matrix, impulse_burst(), make_background(), pink_noise(), synth_signal(), Alignment limits, honestly, BiteCount Auto 3D pest map (LOCATE module), Drop in new media (+7 more)
 
 ### Community 137 - "Community 137"
 Cohesion: 0.20
@@ -871,20 +869,20 @@ Cohesion: 0.20
 Nodes (9): Contract reconciliation (read this before integrating), Directory map, Honesty rules (non-negotiable), PocketNav: BiteCount Auto DISPATCH module (Automation Challenge 1), Quick start, Still owed Friday night (from the demo script checklist), The 9pm organizer swap, Verified results (reproduced by the parent, not just reported) (+1 more)
 
 ### Community 141 - "Community 141"
-Cohesion: 0.11
-Nodes (11): build_decision_card(), recommend_action(), render_card_text(), tomato_price_eur_kg(), treatment_cost_eur(), to_model_matrix(), run_pest_scenario(), load_model() (+3 more)
+Cohesion: 0.16
+Nodes (10): CuePatterns, HapticEvent, HapticPattern, .totalDuration, Kind, continuous, transient, c() (+2 more)
 
 ### Community 142 - "Community 142"
 Cohesion: 0.11
-Nodes (23): flashImpulse(), frameLoop(), renderSessionSummary(), stopSession(), updateLiveStats(), zoneLevel(), activityLevel(), bandEnergy() (+15 more)
+Nodes (12): lan_ip(), main(), make_handler(), do_GET(), do_POST(), _reject(), _send_json(), run_server() (+4 more)
 
 ### Community 143 - "Community 143"
-Cohesion: 0.09
-Nodes (22): aggregate_by_source(), choose_threshold(), class_weights(), clip_prediction_rows(), clip_quality_reason(), cnn_scores(), create_new_out_dir(), decision_counts() (+14 more)
+Cohesion: 0.11
+Nodes (5): PhoneFeedBase, ScriptedPhoneFeed, demo_gate_message(), DemoGateFeed, health()
 
 ### Community 144 - "Community 144"
-Cohesion: 0.15
-Nodes (28): connectSource(), disconnectSource(), drawSpectrogramColumn(), ensureAudioContext(), fitCanvas(), handleFile(), heatColor(), init() (+20 more)
+Cohesion: 0.17
+Nodes (8): EchoConfig, _envelope(), make_echo_chirp(), measure_echo_delay(), measure_events(), _sidelobe_level(), simulate_echo_recording(), TestMeasure
 
 ### Community 145 - "Community 145"
 Cohesion: 0.22
@@ -903,20 +901,20 @@ Cohesion: 0.22
 Nodes (8): BiteCount Auto dispatch, Demo script (Sunday, 3 minutes), Files, Honesty rules enforced here, Run it, Verified prices (PROVED, retrieved 2026-11-13), What is still owed, What it does
 
 ### Community 149 - "Community 149"
-Cohesion: 0.13
-Nodes (19): build_order_cards(), build_tasks(), can_transition(), compute_order(), compute_savings(), cost_per_m2_usd(), tier_for_pressure(), approx() (+11 more)
+Cohesion: 0.09
+Nodes (9): cases, els, FakeAudioContext, getElementById(), identify(), makeEl(), node(), settle() (+1 more)
 
 ### Community 151 - "Community 151"
-Cohesion: 0.14
-Nodes (12): NullFeed, DemoGateFeed, Teleop, fmt(), ignore_signals(), install_signal_handlers(), interrupt_handler(), live() (+4 more)
+Cohesion: 0.08
+Nodes (19): thread_submit(), NullFeed, validate_gate(), SerialTransport, SerialUnavailable, confirm_summary(), fmt(), ignore_signals() (+11 more)
 
 ### Community 152 - "Community 152"
-Cohesion: 0.16
-Nodes (10): CuePatterns, HapticEvent, HapticPattern, .totalDuration, Kind, continuous, transient, c() (+2 more)
+Cohesion: 0.08
+Nodes (4): LocationManager, MotionManager, CoreLocation, CoreMotion
 
 ### Community 153 - "Community 153"
-Cohesion: 0.17
-Nodes (5): LaneConfig, distances(), LaneMathTests, leftThirdConfidence(), portraitBuffer()
+Cohesion: 0.22
+Nodes (5): PhoneFileFeed, pose(), TempDir, TestPhoneFileFeed, TestL3TruncateRegrow
 
 ### Community 154 - "Community 154"
 Cohesion: 0.25
@@ -939,8 +937,8 @@ Cohesion: 0.25
 Nodes (7): 0. Source of truth and reconciliation note, 1. Hotspot list: web/map3d/hotspots.json, 2. Route ordering (navigation module, internal), 3. Arrival confirmation (navigation module), 4. Spray handoff event: python/pocketnav/spray_events.jsonl, 5. What the navigation module never claims, Hotspot contract: map module to navigation module to dispatch module
 
 ### Community 159 - "Community 159"
-Cohesion: 0.22
-Nodes (8): Audio calibration and physical test protocol, Comfort and safety, Current state of each piece, iOS audio session facts we rely on (and what they do not give), Protocol B: two-phone peer ranging (after ChirpHoming is built), Roles (DESIGN), Synthetic dry run (runnable now, proves only the plumbing), Three different things called "acoustic ranging"
+Cohesion: 0.07
+Nodes (22): Audio calibration and physical test protocol, Comfort and safety, Current state of each piece, iOS audio session facts we rely on (and what they do not give), Protocol A: one-phone echo (after a capture path exists), Protocol B: two-phone peer ranging (after ChirpHoming is built), Roles (DESIGN), Rules for every recording (+14 more)
 
 ### Community 160 - "Community 160"
 Cohesion: 0.25
@@ -980,19 +978,19 @@ Nodes (5): Arduino and ESP32-CAM, Hardware and phone handoff, Phones, Report bac
 
 ### Community 171 - "Community 171"
 Cohesion: 0.09
-Nodes (17): PestSoundFileTag, .body, .observationCard, ORClassRow, .body, .spoken, ORMeter, .body (+9 more)
+Nodes (4): ModelAndPolicyChecks, QualityGuardChecks, tone(), WaveformAndFeatureChecks
 
 ### Community 172 - "Community 172"
 Cohesion: 0.33
 Nodes (5): CUT from the entry: dispatch Orders and Savings UI, Integration bridge: rewired to this repo, Layout, Ports, server/
 
 ### Community 173 - "Community 173"
-Cohesion: 0.08
-Nodes (5): .bottomBars, LocationManager, MotionManager, CoreLocation, CoreMotion
+Cohesion: 0.13
+Nodes (7): ORHaptics, .obstacleHapticsOn, ORHapticTest, clear, near, stop, CoreHaptics
 
 ### Community 174 - "Community 174"
-Cohesion: 0.10
-Nodes (19): .body, ORNotice, .body, ListenActionLabel, .body, ListenPage, .analyzingCard, .body (+11 more)
+Cohesion: 0.13
+Nodes (4): listen, ListenTests, .explain, .inputs
 
 ### Community 175 - "Community 175"
 Cohesion: 0.40
@@ -1003,460 +1001,392 @@ Cohesion: 0.40
 Nodes (4): After merge, Gate 1: adversarial review by a second agent, Gate 2: QA suite green, Review checklist
 
 ### Community 177 - "Community 177"
-Cohesion: 0.11
-Nodes (6): _add(), load_bridge(), load_gate(), Runner, Inputs, RateLimitedWarn
-
-### Community 178 - "Community 178"
-Cohesion: 0.13
-Nodes (6): EnergyTrigger, TriggerEvent, SyntheticStream, make(), run(), TestTrigger
-
-### Community 179 - "Community 179"
-Cohesion: 0.13
-Nodes (14): check_splits(), input_check(), load_models(), main(), make_control(), names_species(), _norm(), run_probe() (+6 more)
-
-### Community 180 - "Community 180"
-Cohesion: 0.11
-Nodes (20): NoLidarCard, .body, .uwbValue, SenseContent, .body, .hero, .lanes, .liveReport (+12 more)
-
-### Community 181 - "Community 181"
-Cohesion: 0.13
-Nodes (4): listen, ListenTests, .explain, .inputs
-
-### Community 182 - "Community 182"
 Cohesion: 0.17
 Nodes (6): Base, TestMegaSilent, _accept(), TestNoBearing, TestSensorDeath, TestSoundToApproach
 
-### Community 183 - "Community 183"
-Cohesion: 0.31
-Nodes (10): api_get(), candidates(), clean(), count_rodents(), download(), insectset66_obs(), main(), out_dir() (+2 more)
+### Community 178 - "Community 178"
+Cohesion: 0.17
+Nodes (4): TestCli, make(), run(), TestTrigger
 
-### Community 187 - "Community 187"
-Cohesion: 0.09
-Nodes (4): ModelAndPolicyChecks, QualityGuardChecks, tone(), WaveformAndFeatureChecks
+### Community 179 - "Community 179"
+Cohesion: 0.15
+Nodes (6): estimate_range(), _cal(), _synth_refs(), TestCalibrationAndRange, train(), TestCalibrationTrust
 
-### Community 188 - "Community 188"
-Cohesion: 0.14
-Nodes (7): alive(), free_port(), LauncherTests, Map3dServedTests, _up(), wait_for(), WingbeatE2EBlockedTests
+### Community 180 - "Community 180"
+Cohesion: 0.12
+Nodes (7): Accelerate, OnDeviceAudioError, OnDeviceAudioFeatures, Parameters, OnDeviceAudioModel, OnDeviceAudioResult, CoreML
 
-### Community 189 - "Community 189"
-Cohesion: 0.16
-Nodes (10): _calibration_problem(), _count(), EchoConfig, _envelope(), _fit(), make_echo_chirp(), measure_events(), _real() (+2 more)
-
-### Community 190 - "Community 190"
-Cohesion: 0.13
-Nodes (6): ORHaptics, .obstacleHapticsOn, ORHapticTest, clear, near, stop
-
-### Community 191 - "Community 191"
-Cohesion: 0.19
-Nodes (4): NearHold, NearHoldConfig, grid(), NearHoldTests
-
-### Community 192 - "Community 192"
+### Community 181 - "Community 181"
 Cohesion: 0.24
 Nodes (3): .line, Facts, LocalAssistantPolicy
 
-### Community 193 - "Community 193"
-Cohesion: 0.14
-Nodes (6): AudioBench, .result, CaptureError, .errorDescription, message, .unsavedCard
+### Community 182 - "Community 182"
+Cohesion: 0.12
+Nodes (8): ORCaptureBar, .idle, .recLabel, .stopButton, ORSplitRow, Layout, row, tile
 
-### Community 194 - "Community 194"
+### Community 183 - "Community 183"
+Cohesion: 0.05
+Nodes (33): convert_sequence(), load_occlusions(), main(), occlusion_at(), api_get(), candidates(), clean(), count_rodents() (+25 more)
+
+### Community 187 - "Community 187"
 Cohesion: 0.11
 Nodes (24): runs-on, steps, jobs, cpu-ml, repo, suites, name, on (+16 more)
 
-### Community 195 - "Community 195"
+### Community 188 - "Community 188"
+Cohesion: 0.14
+Nodes (12): _expect(), Result, run_all(), run_drive(), expect(), record(), run_host_vectors(), run_parser_vectors() (+4 more)
+
+### Community 189 - "Community 189"
+Cohesion: 0.14
+Nodes (8): calibrate(), _calibration_problem(), _count(), _event_delay(), _fit(), _read_wav(), _real(), _result()
+
+### Community 190 - "Community 190"
+Cohesion: 0.13
+Nodes (12): ClassifierUnavailable, load(), load_labels(), logits_fn(), load_reference(), mel_basis_from_labels(), _num(), parse_targets() (+4 more)
+
+### Community 191 - "Community 191"
+Cohesion: 0.14
+Nodes (7): alive(), free_port(), LauncherTests, Map3dServedTests, _up(), wait_for(), WingbeatE2EBlockedTests
+
+### Community 192 - "Community 192"
 Cohesion: 0.09
 Nodes (12): auditTrace(), barrelRoof(), calibration(), count(), crossSection(), GEOMETRY_BUDGET, gpsOut(), HEAD_INDEX (+4 more)
 
+### Community 193 - "Community 193"
+Cohesion: 0.20
+Nodes (4): NearHold, NearHoldConfig, grid(), NearHoldTests
+
+### Community 194 - "Community 194"
+Cohesion: 0.10
+Nodes (16): PestSoundFileTag, .body, .observationCard, ORSimTag, .rowForm, .tileForm, .unsavedTag, ListenResultBody (+8 more)
+
+### Community 195 - "Community 195"
+Cohesion: 0.13
+Nodes (7): Coordinator, LaptopScannerSheet, .body, QRScanner, ORNotice, .body, VisionKit
+
 ### Community 197 - "Community 197"
 Cohesion: 0.13
-Nodes (6): Harness, LineReader, TestLineReader, _drive_deadman(), read(), _drive_reply()
+Nodes (8): TestCost, TestGate, TestMockPath, TestParseFix, cost_usd(), parse_fix(), place_from_image(), should_call_vlm()
 
 ### Community 199 - "Community 199"
-Cohesion: 0.17
-Nodes (6): _Base, _export(), _run(), TestMalformedMetadata, TestSequence01Caveat, TestUnknownInputLabels
+Cohesion: 0.14
+Nodes (6): Harness, LineReader, TestLineReader, _drive_deadman(), read(), _drive_reply()
 
 ### Community 200 - "Community 200"
 Cohesion: 0.06
-Nodes (31): main(), main(), find_kitti_poses(), load_kitti_poses(), SensorStreams, SynthesisConfig, synthesize_sensors(), synthetic_trajectory() (+23 more)
+Nodes (34): main(), main(), horizontal_error(), run_trace(), find_kitti_poses(), load_kitti_poses(), SensorStreams, SynthesisConfig (+26 more)
 
 ### Community 201 - "Community 201"
-Cohesion: 0.13
-Nodes (6): OnDeviceAudioError, OnDeviceAudioFeatures, Parameters, OnDeviceAudioModel, OnDeviceAudioResult, CoreML
-
-### Community 202 - "Community 202"
-Cohesion: 0.12
-Nodes (9): get_model(), build(), LogitsOnly, main(), _band(), clip(), generate(), _logu() (+1 more)
-
-### Community 203 - "Community 203"
-Cohesion: 0.15
-Nodes (4): PhoneFeedBase, ScriptedPhoneFeed, health(), TestRM1RejectedClears
-
-### Community 204 - "Community 204"
-Cohesion: 0.11
-Nodes (6): finite_numbers(), GroundTruthIsolationTests, load(), point_in_polygon(), ReplayTests, SiteTests
-
-### Community 205 - "Community 205"
-Cohesion: 0.11
-Nodes (11): PairingCoordinator, PairingPromptView, .body, .page, .title, PocketNavApp, .body, ORPage (+3 more)
-
-### Community 206 - "Community 206"
 Cohesion: 0.10
 Nodes (16): Prompt, confirm, .id, invalid, ORLaneGrid, .body, ORLaneTile, .body (+8 more)
 
-### Community 207 - "Community 207"
-Cohesion: 0.13
-Nodes (18): ORSource, .id, .spoken, ORSourceRow, .body, ORSourceState, degraded, .fill (+10 more)
+### Community 202 - "Community 202"
+Cohesion: 0.16
+Nodes (3): Output, Teleop, TestTeleopLogic
 
-### Community 208 - "Community 208"
-Cohesion: 0.21
-Nodes (10): Abstain, Calibration, ClassEntry, CoreMLSpec, PestSoundClassifier, .modelVersion, PestSoundLabels, PestSoundPrediction (+2 more)
-
-### Community 209 - "Community 209"
+### Community 203 - "Community 203"
 Cohesion: 0.14
 Nodes (5): ConnectionState, connected, connecting, disconnected, StreamClient
 
-### Community 210 - "Community 210"
-Cohesion: 0.16
-Nodes (4): ORCaptureBar, .recLabel, .recording, ORSplitRow
-
-### Community 211 - "Community 211"
-Cohesion: 0.12
-Nodes (13): ORGuidance, .fill, go, slow, stop, .word, ORGuidanceBadge, .body (+5 more)
-
-### Community 212 - "Community 212"
+### Community 204 - "Community 204"
 Cohesion: 0.17
 Nodes (5): SyntheticPhone, TestSyntheticPhone, FileWriter, newer(), TestRejectionKeepsStreamOrder
 
-### Community 213 - "Community 213"
-Cohesion: 0.16
-Nodes (11): adapt_file(), adapt_hotspot(), arrival_within_tolerance(), Check, e2e_run(), consume_outbox(), http_json(), level_tier_consistent() (+3 more)
+### Community 205 - "Community 205"
+Cohesion: 0.13
+Nodes (14): decide(), load_data_manifest(), load_model(), load_wingbeat_cnn_class(), read_logistic_json(), sha256_file(), _strict_json_load(), wave() (+6 more)
 
-### Community 214 - "Community 214"
+### Community 206 - "Community 206"
+Cohesion: 0.16
+Nodes (5): _Base, _run(), TestMalformedMetadata, TestSequence01Caveat, TestUnknownInputLabels
+
+### Community 207 - "Community 207"
+Cohesion: 0.17
+Nodes (10): check_splits(), load_models(), main(), names_species(), run_probe(), _score(), summarize(), TestModelSmoke (+2 more)
+
+### Community 208 - "Community 208"
+Cohesion: 0.23
+Nodes (9): Abstain, Calibration, ClassEntry, CoreMLSpec, PestSoundClassifier, .modelVersion, PestSoundLabels, PestSoundPrediction (+1 more)
+
+### Community 209 - "Community 209"
 Cohesion: 0.31
 Nodes (12): CheckpointRecord, DepthHealth, Envelope, EventRecord, GPSRecord, HealthRecord, IMURecord, MessageType (+4 more)
 
-### Community 215 - "Community 215"
+### Community 210 - "Community 210"
+Cohesion: 0.14
+Nodes (16): ORSource, .id, .spoken, ORSourceRow, .body, ORSourceState, degraded, .fill (+8 more)
+
+### Community 211 - "Community 211"
 Cohesion: 0.14
 Nodes (7): body(), check(), HangingProtocol, hangingSession(), json(), next(), resp()
+
+### Community 212 - "Community 212"
+Cohesion: 0.18
+Nodes (17): animate(), buildList(), buildScene(), copyWaypoint(), fallbackCopy(), el(), fmtTime(), latToTileY() (+9 more)
+
+### Community 213 - "Community 213"
+Cohesion: 0.13
+Nodes (5): finite_numbers(), load(), point_in_polygon(), ReplayTests, SiteTests
+
+### Community 214 - "Community 214"
+Cohesion: 0.17
+Nodes (5): Chirp, ChirpRanging, detectBeeps(), rangeFromIntervals(), .recording
+
+### Community 215 - "Community 215"
+Cohesion: 0.13
+Nodes (4): SyntheticAudioSource, ScriptedAudio, TestL2Signals, fake_mic()
 
 ### Community 216 - "Community 216"
 Cohesion: 0.11
 Nodes (14): append_log(), find_serial_port(), handle_line(), main(), make_handler(), do_GET(), _send_json(), _send_status_page() (+6 more)
 
 ### Community 217 - "Community 217"
-Cohesion: 0.15
-Nodes (9): excluded_pool(), later_pairs(), main(), run(), main(), sha256(), ml_dir(), runs_dir() (+1 more)
-
-### Community 218 - "Community 218"
-Cohesion: 0.23
-Nodes (3): measure_echo_delay(), simulate_echo_recording(), TestMeasure
-
-### Community 219 - "Community 219"
-Cohesion: 0.18
-Nodes (17): animate(), buildList(), buildScene(), copyWaypoint(), fallbackCopy(), el(), fmtTime(), latToTileY() (+9 more)
-
-### Community 220 - "Community 220"
-Cohesion: 0.13
-Nodes (12): buildTargets(), buildImagery(), self, esc(), fetchJson(), loadAll(), renderAttribution(), renderDataOnlySummary() (+4 more)
-
-### Community 221 - "Community 221"
-Cohesion: 0.19
-Nodes (11): generate_aruco(), generate_stdlib(), _is_asymmetric(), main(), make_pattern(), _png_chunk(), render_png(), _rotated() (+3 more)
-
-### Community 222 - "Community 222"
-Cohesion: 0.23
-Nodes (5): Band, PestSoundError, PestSoundFrontend, PestSoundInputSpec, Resample
-
-### Community 224 - "Community 224"
-Cohesion: 0.10
-Nodes (19): band_limit(), gain_db(), mix_at_snr(), mix_without_clipping(), phone_bandwidth(), power(), synthetic_wind(), time_shift() (+11 more)
-
-### Community 225 - "Community 225"
-Cohesion: 0.17
-Nodes (10): ORRoleChoice, .body, .tiles, .roleCard, UWBRole, anchor, brain, .deviceId (+2 more)
-
-### Community 226 - "Community 226"
-Cohesion: 0.16
-Nodes (11): aligned_corr(), band_energy(), band_matrix(), confirmed(), _features(), find(), frame_overlap_s(), secondary_pairs() (+3 more)
-
-### Community 228 - "Community 228"
 Cohesion: 0.13
 Nodes (4): load(), oracle_host_ok(), TestDocsAndDashes, TestVectorFile
 
-### Community 230 - "Community 230"
-Cohesion: 0.09
-Nodes (5): missing_invariants(), main(), RoverLLMOptimizer, RoverTrialRunner, Invariants
+### Community 218 - "Community 218"
+Cohesion: 0.16
+Nodes (7): build_decision_card(), recommend_action(), render_card_text(), tomato_price_eur_kg(), treatment_cost_eur(), run_pest_scenario(), load_resid_std()
 
-### Community 231 - "Community 231"
-Cohesion: 0.18
-Nodes (4): Chirp, ChirpRanging, detectBeeps(), rangeFromIntervals()
-
-### Community 233 - "Community 233"
+### Community 219 - "Community 219"
 Cohesion: 0.28
 Nodes (11): check(), Fixture, listedNames(), LogmelFixture, observation(), PcmFixture, Probe, Ranked (+3 more)
 
-### Community 234 - "Community 234"
+### Community 220 - "Community 220"
 Cohesion: 0.18
-Nodes (4): Coordinator, LaptopScannerSheet, .body, QRScanner
+Nodes (10): ORRoleChoice, .body, .tiles, .roleCard, UWBRole, anchor, brain, .deviceId (+2 more)
 
-### Community 236 - "Community 236"
-Cohesion: 0.16
-Nodes (11): load_data_manifest(), load_model(), load_wingbeat_cnn_class(), read_logistic_json(), sha256_file(), _strict_json_load(), checked_features(), export() (+3 more)
+### Community 221 - "Community 221"
+Cohesion: 0.12
+Nodes (10): _parse(), _bounded_int(), _check_depth(), _finite_float(), _no_constant(), _no_dupes(), strict_loads(), TestStrictJson (+2 more)
 
-### Community 237 - "Community 237"
-Cohesion: 0.16
-Nodes (6): main(), _read_wav(), TestCli, TestCliTrust, TestConfig, TestDocs
+### Community 222 - "Community 222"
+Cohesion: 0.15
+Nodes (13): attribution_key(), _check_url(), fetch(), job(), fetch_tree(), git_blob_sha1(), http_get(), _is_int() (+5 more)
 
-### Community 238 - "Community 238"
-Cohesion: 0.22
-Nodes (3): AudioBenchPolicy, AudioBenchSamples, Snapshot
+### Community 224 - "Community 224"
+Cohesion: 0.18
+Nodes (5): main(), TestCli, TestCliTrust, TestConfig, TestDocs
 
-### Community 239 - "Community 239"
-Cohesion: 0.14
-Nodes (6): AugmentMelSTFT, app_windows(), center_window(), FrontendTest, SynthTest, tone()
-
-### Community 240 - "Community 240"
-Cohesion: 0.17
-Nodes (4): calibrate(), _event_delay(), _synth_refs(), TestCalibrationTrust
-
-### Community 241 - "Community 241"
-Cohesion: 0.21
-Nodes (8): load_ensemble(), load_model(), main(), predict_wav(), build_parser(), _classify_in(), decode_to_wav(), main()
-
-### Community 243 - "Community 243"
+### Community 225 - "Community 225"
 Cohesion: 0.17
 Nodes (4): PairingTests, .host, .port, .use
 
-### Community 244 - "Community 244"
+### Community 226 - "Community 226"
+Cohesion: 0.29
+Nodes (3): _check_verdict(), ConfirmResult, record()
+
+### Community 228 - "Community 228"
 Cohesion: 0.12
 Nodes (15): CodingKeys, direction, distanceM, edmActive, edmLocalSupported, edmPeerSupported, edmRequested, horizontalAngle (+7 more)
 
-### Community 245 - "Community 245"
-Cohesion: 0.21
-Nodes (6): load_wav_mono(), logmel_window(), mel_batch(), windows_from_audio(), main(), dominant_frequency()
-
-### Community 246 - "Community 246"
+### Community 230 - "Community 230"
 Cohesion: 0.20
-Nodes (6): Test matrix, impulse_burst(), make_background(), pink_noise(), synth_signal(), Tests
+Nodes (7): build_parser(), _classify_in(), decode_to_wav(), dominant_frequency(), Handler, log(), main()
 
-### Community 247 - "Community 247"
+### Community 231 - "Community 231"
+Cohesion: 0.23
+Nodes (7): Stamped, corrupt(), random_inputs(), stamp(), TestCoreFaults, make(), nan_pose()
+
+### Community 234 - "Community 234"
+Cohesion: 0.21
+Nodes (5): InvertedResidualConfig, MN, mobilenet_v3(), _mobilenet_v3(), _mobilenet_v3_conf()
+
+### Community 236 - "Community 236"
+Cohesion: 0.21
+Nodes (5): fixture_rows(), make_row(), ManifestChecks, SyntheticTrainSmoke, write_synthetic_dataset()
+
+### Community 237 - "Community 237"
+Cohesion: 0.34
+Nodes (5): Band, PestSoundError, PestSoundFrontend, PestSoundInputSpec, Resample
+
+### Community 238 - "Community 238"
 Cohesion: 0.25
-Nodes (9): _clauses(), _mentions(), _negated_at(), _nonnegated(), _numbers_grounded(), _pct_stated(), score(), _sentences() (+1 more)
+Nodes (4): ORAudioResult, .displayedClasses, .isConfident, .reasonWords
 
-### Community 248 - "Community 248"
-Cohesion: 0.14
-Nodes (7): cases, els, getElementById(), identify(), makeEl(), settle(), store
-
-### Community 249 - "Community 249"
+### Community 239 - "Community 239"
 Cohesion: 0.14
 Nodes (3): ExploreTests, ShellTests, XCTest
 
-### Community 251 - "Community 251"
+### Community 240 - "Community 240"
+Cohesion: 0.19
+Nodes (9): feature_code_sha256(), logmel(), prepare_waveform(), prepared_features(), to_mono(), waveform_features(), frontend_parameters(), NativeFrontendTests (+1 more)
+
+### Community 241 - "Community 241"
+Cohesion: 0.23
+Nodes (4): loop(), main(), TestLoopClip, write()
+
+### Community 242 - "Community 242"
+Cohesion: 0.18
+Nodes (4): _add(), load_bridge(), load_gate(), TestBridgeImport
+
+### Community 243 - "Community 243"
+Cohesion: 0.14
+Nodes (13): author, description, name, path, author, description, name, path (+5 more)
+
+### Community 244 - "Community 244"
+Cohesion: 0.14
+Nodes (13): author, description, name, path, author, description, name, path (+5 more)
+
+### Community 245 - "Community 245"
 Cohesion: 0.16
-Nodes (4): LiveHarness, fake_serial(), TempDir, TestLiveSignals
+Nodes (9): load_wav_mono(), logmel_window(), mel_batch(), windows_from_audio(), load_ensemble(), load_model(), main(), predict_wav() (+1 more)
 
-### Community 252 - "Community 252"
-Cohesion: 0.20
-Nodes (3): CVFilter, main(), simulate_cv()
-
-### Community 253 - "Community 253"
-Cohesion: 0.14
-Nodes (13): author, description, name, path, author, description, name, path (+5 more)
-
-### Community 254 - "Community 254"
-Cohesion: 0.14
-Nodes (13): author, description, name, path, author, description, name, path (+5 more)
-
-### Community 255 - "Community 255"
-Cohesion: 0.20
-Nodes (8): Attribution, Commands (from the repo root), Data (fetch), Decision policy (DESIGN), Features (DESIGN), pest_audio: broad insect acoustic presence screen, Retained evidence, Run protocol
-
-### Community 256 - "Community 256"
-Cohesion: 0.07
-Nodes (28): apply_dedup_and_people(), build(), esc50(), inat(), insectset32(), insectset66(), librispeech(), person_name() (+20 more)
-
-### Community 257 - "Community 257"
-Cohesion: 0.27
-Nodes (3): ORAudioResult, .isConfident, .reasonWords
-
-### Community 258 - "Community 258"
-Cohesion: 0.24
-Nodes (5): ORFlowLayout, Row, Layout, row, tile
-
-### Community 259 - "Community 259"
+### Community 246 - "Community 246"
 Cohesion: 0.21
 Nodes (3): json_nests_deeper_than(), PocketNavHandler, summarize()
 
-### Community 261 - "Community 261"
+### Community 247 - "Community 247"
+Cohesion: 0.12
+Nodes (11): missing_invariants(), _clauses(), _mentions(), _negated_at(), _nonnegated(), _numbers_grounded(), _pct_stated(), score() (+3 more)
+
+### Community 249 - "Community 249"
 Cohesion: 0.18
 Nodes (5): SenseTests, .decrement, .hapticsToggle, .increment, .stepperValueElement
 
-### Community 262 - "Community 262"
-Cohesion: 0.14
-Nodes (8): Protocol A: one-phone echo (after a capture path exists), Rules for every recording, analyze(), bandpass(), binned_envelope(), detect(), resample_to_48k(), rolling_threshold()
-
-### Community 263 - "Community 263"
+### Community 250 - "Community 250"
 Cohesion: 0.24
 Nodes (5): Boom, raiser(), TestL1TickGuards, inject(), undo()
 
-### Community 264 - "Community 264"
-Cohesion: 0.32
-Nodes (3): estimate_range(), _cal(), TestCalibrationAndRange
+### Community 251 - "Community 251"
+Cohesion: 0.22
+Nodes (3): ConcurrentSEBlock, InvertedResidual, SqueezeExcitation
 
-### Community 266 - "Community 266"
-Cohesion: 0.26
-Nodes (10): feature_code_sha256(), infer_file(), logmel(), prepare_waveform(), prepared_features(), read_audio(), to_mono(), wave() (+2 more)
+### Community 252 - "Community 252"
+Cohesion: 0.22
+Nodes (6): bandpass(), make_control(), _norm(), _dbfs(), TestBandpass, TestControls
 
-### Community 267 - "Community 267"
-Cohesion: 0.08
-Nodes (16): convert_sequence(), load_occlusions(), main(), occlusion_at(), main(), _formatter_line(), main(), honest() (+8 more)
-
-### Community 268 - "Community 268"
+### Community 253 - "Community 253"
 Cohesion: 0.29
 Nodes (3): classify(), CleanupTests, tone_wav()
 
-### Community 270 - "Community 270"
+### Community 254 - "Community 254"
 Cohesion: 0.33
 Nodes (12): api(), esc(), ledger, LEGACY_DETAIL_KEYS, post(), refresh(), render(), renderLedger() (+4 more)
 
-### Community 271 - "Community 271"
+### Community 255 - "Community 255"
+Cohesion: 0.15
+Nodes (10): split_rows(), Attribution, Commands (from the repo root), Data (fetch), Decision policy (DESIGN), Features (DESIGN), pest_audio: broad insect acoustic presence screen, Retained evidence (+2 more)
+
+### Community 256 - "Community 256"
+Cohesion: 0.08
+Nodes (28): apply_dedup_and_people(), build(), esc50(), inat(), insectset32(), insectset66(), librispeech(), person_name() (+20 more)
+
+### Community 257 - "Community 257"
 Cohesion: 0.22
 Nodes (6): call(), check(), Dom, find_chrome(), free_port(), main()
 
-### Community 272 - "Community 272"
-Cohesion: 0.24
-Nodes (5): evaluate(), load_manifest(), main(), MelDataset, train_one_seed()
+### Community 260 - "Community 260"
+Cohesion: 0.29
+Nodes (3): TestTeleopStopNeverLater, keys_at(), loud()
 
-### Community 273 - "Community 273"
-Cohesion: 0.18
-Nodes (5): decide(), operational_decision(), ConversionBoundaryTests, NativeFrontendTests, NativeModelTests
+### Community 261 - "Community 261"
+Cohesion: 0.27
+Nodes (10): _cache_path(), cache_provenance(), canonical_json(), features_for_rows(), load_feature_cache(), manifest_rows_sha256(), sha256_bytes(), _versions() (+2 more)
+
+### Community 262 - "Community 262"
+Cohesion: 0.21
+Nodes (6): main(), make_placeholder(), count_audio(), latlon_to_enu(), level_for_rate(), poisson_ci_95()
+
+### Community 263 - "Community 263"
+Cohesion: 0.27
+Nodes (8): check(), dms_rational(), local_dt(), main(), make_photo(), set_mtime(), tree_snapshot(), write_synth_wav()
+
+### Community 264 - "Community 264"
+Cohesion: 0.27
+Nodes (4): record(), recordJSON(), require(), SourcesOnly
+
+### Community 266 - "Community 266"
+Cohesion: 0.25
+Nodes (3): ToolsTests, .host, .port
+
+### Community 267 - "Community 267"
+Cohesion: 0.05
+Nodes (33): main(), main(), build_prompt(), call_vlm(), encode_image_b64(), main(), _formatter_line(), main() (+25 more)
+
+### Community 268 - "Community 268"
+Cohesion: 0.29
+Nodes (3): RunTests, .anchor, .brain
+
+### Community 272 - "Community 272"
+Cohesion: 0.27
+Nodes (11): checkCourse(), checkOrigin(), DECISIONS, inLocal(), isPt(), polyOk(), reasonText(), resolveLoad() (+3 more)
 
 ### Community 274 - "Community 274"
 Cohesion: 0.27
-Nodes (10): _cache_path(), cache_provenance(), canonical_json(), features_for_rows(), load_feature_cache(), manifest_rows_sha256(), sha256_bytes(), _versions() (+2 more)
+Nodes (3): ate_metrics(), rpe_metrics(), TestMetrics
 
 ### Community 275 - "Community 275"
 Cohesion: 0.40
 Nodes (5): AgHacks, Current modules, Data (in `data/`, gitignored, never committed), Mobile and hardware quickstart, Setup
-
-### Community 276 - "Community 276"
-Cohesion: 0.21
-Nodes (3): esc50_class(), insect_class(), TaxonomyTest
 
 ### Community 277 - "Community 277"
 Cohesion: 0.40
 Nodes (5): Acoustic, noise, and simulation boundaries, Current localization evidence, Current team checkpoint and organizer clarification, Local software, mobile, and hardware evidence, New local insect-activity training
 
 ### Community 278 - "Community 278"
-Cohesion: 0.23
-Nodes (3): ate_metrics(), rpe_metrics(), TestMetrics
-
-### Community 279 - "Community 279"
-Cohesion: 0.27
-Nodes (4): record(), recordJSON(), require(), SourcesOnly
-
-### Community 280 - "Community 280"
-Cohesion: 0.25
-Nodes (3): ToolsTests, .host, .port
-
-### Community 281 - "Community 281"
-Cohesion: 0.29
-Nodes (3): RunTests, .anchor, .brain
-
-### Community 283 - "Community 283"
-Cohesion: 0.25
-Nodes (4): train(), ExportSelection, make_data_dir(), run_main()
-
-### Community 284 - "Community 284"
-Cohesion: 0.29
-Nodes (5): rank(), eligible(), Coverage, Selection, summary()
-
-### Community 285 - "Community 285"
-Cohesion: 0.24
-Nodes (9): analyzeJar(), classifyWingbeat(), getForecast(), postAudio(), postJson(), el(), renderDecide(), formatMoney() (+1 more)
-
-### Community 286 - "Community 286"
-Cohesion: 0.27
-Nodes (11): checkCourse(), checkOrigin(), DECISIONS, inLocal(), isPt(), polyOk(), reasonText(), resolveLoad() (+3 more)
-
-### Community 287 - "Community 287"
-Cohesion: 0.22
-Nodes (5): ListenResultEvent, ListenSource, file, microphone, simulated
-
-### Community 288 - "Community 288"
-Cohesion: 0.31
-Nodes (3): score_decisions(), GateDecision, TestScoreDecisions
-
-### Community 289 - "Community 289"
-Cohesion: 0.38
-Nodes (10): clearMap(), loadDemoMap(), renderMap(), renderZoneDetail(), saveSessionToZone(), saveSprayedDate(), saveZones(), toast() (+2 more)
-
-### Community 290 - "Community 290"
 Cohesion: 0.27
 Nodes (4): Handler, order_cards(), savings(), state_snapshot()
 
-### Community 291 - "Community 291"
+### Community 279 - "Community 279"
 Cohesion: 0.22
 Nodes (10): faultPhase(), isNum(), niceScale(), recoveryInfo(), rowCenters(), stepClock(), steps(), targetStateAt() (+2 more)
 
-### Community 309 - "Community 309"
-Cohesion: 0.48
-Nodes (5): build(), _ctx(), main(), _ranked(), _res()
+### Community 289 - "Community 289"
+Cohesion: 0.38
+Nodes (3): emitted_goals(), fingerprint(), RunE2ETests
 
-### Community 310 - "Community 310"
-Cohesion: 0.29
-Nodes (7): analyzeClip(), identifyWingbeat(), recordClip(), renderJarResult(), renderWingbeatResult(), formatHz(), ratePerMinute()
-
-### Community 311 - "Community 311"
+### Community 290 - "Community 290"
 Cohesion: 0.29
 Nodes (6): buildCommand, framework, headers, installCommand, outputDirectory, trailingSlash
 
-### Community 312 - "Community 312"
+### Community 291 - "Community 291"
 Cohesion: 0.33
 Nodes (7): clampTime(), findSegment(), headingAt(), headingEN(), lerpPt(), sampleAt(), seekClock()
 
-### Community 313 - "Community 313"
+### Community 292 - "Community 292"
 Cohesion: 0.33
 Nodes (7): buildLanduse(), buildLawn(), buildPath(), buildRoads(), nearFade(), mergeColored(), ribbonGeometry()
 
-### Community 315 - "Community 315"
-Cohesion: 0.33
-Nodes (6): ESC-50: a useful immediate benchmark with restricted scope, Illinois crop relevance and the missing species labels, InsectSound1000: actual pest audio, specialized laboratory hardware, Larger biodiversity datasets: promising, but not substitute crop labels, Main analysis, USDA Bug Bytes: useful evidence of modality differences
+### Community 310 - "Community 310"
+Cohesion: 0.40
+Nodes (4): atomic_write_bytes(), write_inference_card(), write_json(), write_logistic_json()
+
+### Community 313 - "Community 313"
+Cohesion: 0.50
+Nodes (3): can_transition(), transition(), test_transitions()
 
 ### Community 316 - "Community 316"
-Cohesion: 0.33
-Nodes (3): Models (DESIGN), fake_train(), WingbeatCNN
-
-### Community 320 - "Community 320"
 Cohesion: 0.83
 Nodes (3): restore(), run(), run_matrix.sh script
 
-### Community 324 - "Community 324"
+### Community 319 - "Community 319"
 Cohesion: 0.83
 Nodes (3): say_miss(), say_ok(), setup.sh script
 
-### Community 325 - "Community 325"
+### Community 320 - "Community 320"
 Cohesion: 1.00
 Nodes (3): capture_set(), screenshots.sh script, shot()
 
 ## Knowledge Gaps
 - **301 isolated node(s):** `PackageDescription`, `clear`, `obstacleCenter`, `obstacleLeft`, `obstacleRight` (+296 more)
-  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 2579 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
-- **66 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
+  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 2643 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
+- **77 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
-- **Why does `web/sim data: UIUC site and SYNTHETIC replays` connect `Community 29` to `Community 200`?**
-  _High betweenness centrality (0.333) - this node is a cross-community bridge._
+- **Why does `simd_float4x4` connect `Community 120` to `Community 209`, `Community 59`?**
+  _High betweenness centrality (0.320) - this node is a cross-community bridge._
 - **What connects `PackageDescription`, `clear`, `obstacleCenter` to the rest of the system?**
   _301 weakly-connected nodes found - possible documentation gaps or missing edges._
 - **Should `Community 0` be split into smaller, more focused modules?**
-  _Cohesion score 0.05246913580246913 - nodes in this community are weakly interconnected._
-- **Why does `simd_float4x4` connect `Community 120` to `Community 214`, `Community 134`?**
-  _High betweenness centrality (0.329) - this node is a cross-community bridge._
+  _Cohesion score 0.04004884004884005 - nodes in this community are weakly interconnected._
 - **Should `Community 1` be split into smaller, more focused modules?**
-  _Cohesion score 0.06260406260406261 - nodes in this community are weakly interconnected._
+  _Cohesion score 0.06128702757916241 - nodes in this community are weakly interconnected._
 - **Should `Community 2` be split into smaller, more focused modules?**
-  _Cohesion score 0.10287081339712918 - nodes in this community are weakly interconnected._
+  _Cohesion score 0.051425213047311194 - nodes in this community are weakly interconnected._
 - **Should `Community 3` be split into smaller, more focused modules?**
-  _Cohesion score 0.0494458653026428 - nodes in this community are weakly interconnected._
+  _Cohesion score 0.04995004995004995 - nodes in this community are weakly interconnected._
+- **Should `Community 4` be split into smaller, more focused modules?**
+  _Cohesion score 0.1471861471861472 - nodes in this community are weakly interconnected._

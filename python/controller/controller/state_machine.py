@@ -19,6 +19,8 @@ Rules, in order:
 2. HOLD is left only after hold_exit_s of every core input fresh, into
    SEARCH.
 3. SEARCH to TRIGGERED on an audio trigger.
+   PROPOSED opt in (Inputs.await_confirm, set only by --confirm-classifier):
+   while True, TRIGGERED, APPROACH and ARRIVED all emit TRIGGERED and HOLD.
 4. TRIGGERED to APPROACH only with a fresh bearing of confidence at least
    bearing_min_conf. Otherwise stay TRIGGERED: no direction is invented.
 5. APPROACH turns toward the bearing sign; a bearing below the
@@ -92,6 +94,7 @@ class Inputs:
     sonar: Optional[Stamped] = None        # Stamped(SonarReading)
     bearing: Optional[Stamped] = None      # Stamped(bearing record)
     gate: Optional[Stamped] = None         # Stamped(gate record)
+    await_confirm: bool = False            # PROPOSED opt in: trigger not yet confirmed
 
 
 @dataclass(frozen=True)
@@ -292,6 +295,12 @@ class StateMachine:
                 return self._emit(TRIGGERED, "HOLD", self._drive("stop"),
                                   ["audio trigger"], now)
             return self._emit(SEARCH, "HOLD", self._drive("stop"), [], now)
+
+        if inp.await_confirm is True:
+            # PROPOSED --confirm-classifier: no approach, arrival or TREAT
+            # until the classifier confirms the trigger.
+            return self._emit(TRIGGERED, "HOLD", self._drive("stop"),
+                              ["waiting for classifier confirmation"], now)
 
         if self.state == TRIGGERED:
             if not self._bearing_ok(inp, now):

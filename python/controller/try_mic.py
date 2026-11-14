@@ -11,6 +11,11 @@ sounddevice (not in requirements.txt):
 
 --synthetic runs the same trigger on SYNTHETIC audio on a FakeClock
 (no microphone) and labels its lines SYNTHETIC.
+
+--confirm-classifier (PROPOSED) classifies the 5.0 s (DESIGN) after each
+trigger with the committed pest-sound-m3 Core ML model (needs coremltools)
+and prints one result line per window. Live results are UNTESTED; with
+--synthetic the audio, and so the result, is SYNTHETIC.
 """
 
 import argparse
@@ -26,6 +31,7 @@ if HERE not in sys.path:
 from controller.audio import (EnergyTrigger, MicAudioSource,  # noqa: E402
                               MicUnavailable, SyntheticAudioSource)
 from controller.clock import FakeClock, MonotonicClock  # noqa: E402
+from controller.confirm import format_result  # noqa: E402
 
 # DESIGN: frames captured in the first WARMUP_S after the stream opens are
 # dropped before the trigger sees them. On Sat Nov 14 the MacBook Air built-in
@@ -61,7 +67,13 @@ def main(argv=None):
                         "(DESIGN default %.2f)" % WARMUP_S)
     p.add_argument("--synthetic", action="store_true",
                    help="SYNTHETIC audio on a FakeClock, no microphone")
+    p.add_argument("--confirm-classifier", action="store_true",
+                   help="PROPOSED: classify 5.0 s after each trigger with pest-sound-m3")
+    p.add_argument("--confirm-labels", default=None,
+                   help="comma separated target labels (default: the insect classes)")
     args = p.parse_args(sys.argv[1:] if argv is None else argv)
+    if args.confirm_labels is not None and not args.confirm_classifier:
+        p.error("--confirm-labels needs --confirm-classifier")
     if args.warmup >= args.seconds:
         # Dropping every frame would print "0 silent frames" for a dead mic.
         p.error("--warmup must be shorter than --seconds")
@@ -72,6 +84,21 @@ def main(argv=None):
     else:
         label, clock = "UNTESTED", MonotonicClock()
         src = MicAudioSource(clock, device=_device(args.device))
+    conf = None
+    if args.confirm_classifier:
+        from controller import pest_classifier
+        from controller.confirm import Confirmer, inline_submit, thread_submit
+        try:
+            targets = pest_classifier.resolve_targets(args.confirm_labels)
+            clf = pest_classifier.load()
+        except pest_classifier.ClassifierUnavailable as e:
+            print("error: --confirm-classifier: %s" % e, file=sys.stderr)
+            return 2
+        print("%s classifier %s loaded in %.2f s (COMPUTED, this machine)" % (
+            label, clf.model, clf.load_s), flush=True)
+        # A FakeClock run is instant, so SYNTHETIC classifies inline.
+        conf = Confirmer(clf, src.sr, submit=inline_submit if args.synthetic else thread_submit,
+                         model=clf.model, targets=targets)
     try:
         src.start()
     except MicUnavailable as e:
@@ -98,9 +125,24 @@ def main(argv=None):
                     continue
                 processed += 1
                 ev = trig.process(frame, rx)
+                if conf is not None:
+                    conf.feed(rx, frame)
                 if ev:
                     print("%s trigger t=%.2f s ratio=%.1f" % (label, ev.t - t0, ev.ratio),
                           flush=True)
+                    if conf is not None:
+                        if conf.pending:
+                            conf.counts["ignored_triggers"] += 1
+                        else:
+                            conf.cancel(rx, "")  # clears an earlier confirmation
+                            conf.start(ev.t)
+            if conf is not None:
+                now = clock.now()
+                res = conf.poll(now)
+                if res is None and conf.pending and not trig.fresh(now):
+                    res = conf.cancel(now, "audio stale")
+                if res is not None:
+                    print(format_result(label, now - t0, res), flush=True)
             if not trig.fresh(clock.now()) and clock.now() - t0 > trig.stale_s:
                 print("%s audio stale: no frame for over %.1f s" % (label, trig.stale_s),
                       flush=True)
@@ -108,6 +150,14 @@ def main(argv=None):
         pass
     finally:
         src.stop()
+    if conf is not None:
+        res = conf.cancel(clock.now(), "run ended")
+        if res is not None:
+            print(format_result(label, clock.now() - t0, res), flush=True)
+        c = conf.counts
+        print("%s confirmations: confirmed=%d not_confirmed=%d cancelled=%d "
+              "ignored_triggers=%d" % (label, c["CONFIRMED"], c["NOT_CONFIRMED"],
+                                       c["CANCELLED"], c["ignored_triggers"]), flush=True)
     print("%s done: %d events, %d silent frames, %d bad frames, "
           "%d warm-up frames discarded, %d frames processed" % (
               label, trig.events, trig.silent_frames, trig.bad_frames,
