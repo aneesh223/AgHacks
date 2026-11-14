@@ -16,12 +16,15 @@ for (const line of evidence.split('\n').filter(l => l.startsWith('- '))) assert(
 assert(evidence.includes('Frozen threshold is null') && evidence.includes('Practical targeting utility'));
 assert(!/[\u2013\u2014]/.test(html + readFileSync(root + 'styles.css', 'utf8')), 'Authored dash rule');
 const script = readFileSync(root + 'showcase.js', 'utf8');
-const dispatchHref = href => {
+const onHost = href => {
   const link = { href: '#dispatch-help' };
-  new Function('location', 'document', script)({ href }, { getElementById: () => link });
-  return link.href;
+  const hero = { href: '/', firstChild: { textContent: 'Try phone web app ' } };
+  new Function('location', 'document', script)({ href }, { getElementById: id => ({ 'dispatch-link': link, 'hero-action': hero })[id] });
+  return { dispatch: link.href, hero: hero.href, label: hero.firstChild.textContent };
 };
-assert.equal(dispatchHref('https://192.168.1.20:8000/showcase/'), 'http://192.168.1.20:8001/dispatch.html');
-assert.equal(dispatchHref('http://localhost:8000/showcase/'), 'http://localhost:8001/dispatch.html');
-assert.equal(dispatchHref('https://example.vercel.app/showcase/'), '#dispatch-help', 'A hosted copy has no laptop behind it and must keep the connection details link');
+assert(html.includes('id="hero-action"'), 'The hero action needs its id for the hosted copy');
+assert.deepEqual(onHost('https://192.168.1.20:8000/showcase/'), { dispatch: 'http://192.168.1.20:8001/dispatch.html', hero: '/', label: 'Try phone web app ' });
+assert.equal(onHost('http://localhost:8000/showcase/').dispatch, 'http://localhost:8001/dispatch.html');
+assert.deepEqual(onHost('https://example.vercel.app/showcase/'), { dispatch: '#dispatch-help', hero: '/sim/', label: 'Open the rehearsal ' },
+  'A hosted copy has no laptop behind it: keep the connection details link and lead with the rehearsal');
 console.log('Showcase links, anchors, structure, source excerpts, and authored punctuation pass.');

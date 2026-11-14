@@ -28,10 +28,17 @@ REDIRECT = '''<!doctype html>
 <p><a href="/showcase/">Continue to the showcase</a></p></html>
 '''
 NOTICE = '''<!doctype html>
-<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width">
-<title>Phone web app</title><main><h1>Phone web app</h1>
-<p>The phone web app runs from the laptop server during the live demo.
-It is not hosted here; <a href="/showcase/">return to the showcase</a>.</p></main></html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#183e32"><title>Phone web app | BiteCount Auto</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M16 29V12M16 20C2 20 2 6 2 6s14 0 14 14M16 15C16 2 30 2 30 2s0 13-14 13' fill='none' stroke='%23183e32' stroke-width='3'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="/showcase/styles.css"></head><body>
+<header class="masthead wrap"><a class="brand" href="/showcase/" aria-label="BiteCount Auto showcase">BITECOUNT <span>AUTO</span></a></header>
+<main class="intro wrap"><p class="eyebrow">Phone web app</p>
+<h1 style="font-size:clamp(2.65rem,4.5vw,4.7rem);margin-block:28px 23px">It runs from the laptop.</h1>
+<p>The phone web app runs from the laptop server during the live demo, so it is not hosted here.
+The field rehearsal runs anywhere.</p>
+<div class="actions" style="margin-top:38px"><a class="button" href="/sim/">Open the rehearsal <span aria-hidden="true">&#8599;</span></a>
+<a class="text-link" href="/showcase/">Back to the showcase</a></div></main></body></html>
 '''
 
 

@@ -87,6 +87,8 @@ class StaticBuildTests(unittest.TestCase):
         self.assertIn("laptop server during the live demo", notice)
         self.assertIn("not hosted here", notice)
         self.assertIn('href="/showcase/"', notice)
+        self.assertIn('href="/showcase/styles.css"', notice)
+        self.assertIn('href="/sim/"', notice)
         again = subprocess.run([sys.executable, str(SCRIPT), "--out", str(self.out)],
                                cwd=ROOT, capture_output=True, text=True)
         self.assertEqual(again.returncode, 0, again.stderr)
