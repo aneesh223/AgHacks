@@ -13,6 +13,9 @@ only point here. TRUTH.md is the only place numbers live.
    evidence, kept separate from physical validation.
 5. `PLAN.md`: execution plan. `FULL-CONTEXT.md` is dated historical
    context only; it cannot override current decisions or evidence.
+6. `docs/DEMO-PLAN.md`: the PROPOSED plan for the Sunday demo video
+   (beats, what is implemented for each, shot list, roles, schedule,
+   fallbacks). It quotes TRUTH.md; it never overrides it.
 
 ## Current scope and exit check
 
