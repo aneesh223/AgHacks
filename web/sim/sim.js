@@ -317,7 +317,7 @@ function renderAttribution() {
   else if (im && state.imageryOk) bits.push('Imagery: USDA NAIP 2019 via USGS, historical.');
   const osm = state.site && state.site.provenance.osm;
   bits.push(osm && osm.attribution ? `Map data ${esc(osm.attribution)}.` : 'Map data (c) OpenStreetMap contributors, ODbL.');
-  if (state.site) bits.push('Heights, facades, Armory form ASSUMED. Trees (OSM or aerial placed), turf, summer light SYNTHETIC.');
+  if (state.site) bits.push('Heights, facades, Armory form ASSUMED. Trees (OSM or aerial placed), turf, mowing stripes, west door walk, summer light SYNTHETIC. The aerial shows the course lawn mostly under tree canopy.');
   ui.attrib.innerHTML = bits.join(' ');
 }
 
@@ -1410,7 +1410,7 @@ function createScene() {
     const south = new T.Mesh(geo, mat); south.position.set((e0 + e1) / 2, 0, -(n0 - 0.08)); groups.buildings.add(south);
     // SYNTHETIC paved apron in front of the west door: it also covers a dark
     // leaning-roof artefact the aerial leaves on the entrance walk.
-    const apron = new T.Mesh(keep(new T.PlaneGeometry(18, 6)), keep(new T.MeshLambertMaterial({ color: col(0xc9c4b8), polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -3 })));
+    const apron = new T.Mesh(keep(new T.PlaneGeometry(18, 6)), keep(new T.MeshLambertMaterial({ color: col(0xa8a397), polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -3 })));
     apron.rotation.x = -Math.PI / 2; apron.position.set(e0 - 9, 0.05, -(n0 + n1) / 2); apron.receiveShadow = true; groups.buildings.add(apron);
     const pole = new T.Mesh(keep(new T.CylinderGeometry(0.06, 0.1, 12, 8)), keep(new T.MeshStandardMaterial({ color: col(0xd8d8d4), roughness: 0.4, metalness: 0.6 })));
     pole.position.set(e0 - 9, 6, -((n0 + n1) / 2 + 4)); pole.castShadow = true; groups.buildings.add(pole);
@@ -1794,8 +1794,21 @@ function createScene() {
 
   const proj = new T.Vector3();
   let cartLabel = null;
+  // Panels a label must not sit under, in stage pixels.
+  const panelEls = ['.topbar', '#mission', '#legend', '#transport', '#attrib', '.instruments', '#errorCard'].map((q) => document.querySelector(q)).filter(Boolean);
+  function panelRects() {
+    const st = ui.stage.getBoundingClientRect();
+    const out = [];
+    for (const el of panelEls) {
+      if (el.hidden || el.offsetParent === null) continue;
+      const r = el.getBoundingClientRect();
+      if (r.width && r.height) out.push({ left: r.left - st.left, top: r.top - st.top, right: r.right - st.left, bottom: r.bottom - st.top });
+    }
+    return out;
+  }
   function updateLabels() {
     const w = ui.stage.clientWidth; const h = ui.stage.clientHeight;
+    const panels = panelRects(); const view = { left: 0, top: 0, right: w, bottom: h };
     if (!cartLabel && paths) cartLabel = addLabel('Cart', cartPos, 'cart', 140, 99999);
     for (const it of labelItems) {
       const d = camera.position.distanceTo(it.pos);
@@ -1803,10 +1816,11 @@ function createScene() {
       const vis = d >= it.near && d <= it.far && proj.z < 1 && Math.abs(proj.x) < 1.05 && Math.abs(proj.y) < 1.05;
       if (vis !== it.visible) { it.el.style.display = vis ? '' : 'none'; it.visible = vis; }
       if (!vis) continue;
-      // keep the whole label on screen (a clipped SYNTHETIC caveat is no caveat)
-      const half = (it.el.offsetWidth || 0) / 2 + 6;
-      const x = Math.min(Math.max((proj.x * 0.5 + 0.5) * w, half), Math.max(half, w - half)); const y = (-proj.y * 0.5 + 0.5) * h;
-      it.el.style.transform = `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0) translate(-50%, calc(-100% - 8px))`;
+      // keep the whole label on screen and off every panel (a covered
+      // SYNTHETIC caveat is no caveat); hide it if there is no room
+      const at = core.placeLabel({ x: (proj.x * 0.5 + 0.5) * w, y: (-proj.y * 0.5 + 0.5) * h - 8, w: it.el.offsetWidth || 0, h: it.el.offsetHeight || 0 }, panels, view);
+      if (!at) { it.el.style.display = 'none'; it.visible = false; continue; }
+      it.el.style.transform = `translate3d(${at.x.toFixed(1)}px, ${(at.y + 8).toFixed(1)}px, 0) translate(-50%, calc(-100% - 8px))`;
     }
   }
 
