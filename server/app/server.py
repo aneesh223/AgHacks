@@ -44,7 +44,7 @@ import time
 import urllib.error
 import urllib.request
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
-from urllib.parse import urlparse
+from urllib.parse import unquote, urlparse
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 CERT_FILE = os.path.join(HERE, "cert.pem")
@@ -116,6 +116,31 @@ def make_self_signed_cert():
 class Handler(SimpleHTTPRequestHandler):
     def __init__(self, *args, **kwargs):
         super().__init__(*args, directory=HERE, **kwargs)
+
+    def send_head(self):
+        # Shared GET/HEAD boundary. Check symlink targets as well as decoded URLs.
+        decoded = unquote(urlparse(self.path).path)
+        if "\x00" in decoded:
+            self.send_error(403, "Invalid file path")
+            return None
+        target = self.translate_path(self.path)
+        if os.path.isdir(target):
+            for index in ("index.html", "index.htm"):
+                candidate = os.path.join(target, index)
+                if os.path.isfile(candidate):
+                    target = candidate
+                    break
+        paths = (decoded, os.path.realpath(target))
+        if any(part.startswith(".") or os.path.splitext(part)[1].lower()
+               in {".pem", ".key", ".p12", ".pfx"}
+               for path in paths for part in path.replace("\\", "/").split("/") if part):
+            self.send_error(403, "Private file access denied")
+            return None
+        return super().send_head()
+
+    def list_directory(self, path):
+        self.send_error(403, "Directory listing disabled")
+        return None
 
     def log_message(self, fmt, *args):
         sys.stderr.write("[bitecount] %s\n" % (fmt % args))

@@ -63,7 +63,7 @@ body {
 .label::after {
   content: ""; position: absolute; left: 50%; bottom: -7px; width: 1px; height: 6px; background: rgba(21, 23, 26, 0.55);
 }
-.label.course { background: rgba(21, 23, 26, 0.82); color: #fffaf0; border-color: transparent; font-weight: 600; }
+.label.course { background: rgba(21, 23, 26, 0.82); color: #fffaf0; border-color: transparent; font-weight: 600; max-width: 220px; white-space: normal; }
 .label.course small { display: block; font-weight: 500; opacity: 0.8; }
 .label.target { font-family: var(--mono); font-size: 10.5px; padding: 2px 5px; }
 .label.target[data-state="TREAT"] { background: var(--treat-bg); color: var(--treat); }
@@ -172,7 +172,7 @@ select {
 .decision[data-decision="STOP"] { background: var(--stop-bg); color: var(--stop); }
 .decision-subnote { margin: 6px 0 0; font-size: 11px; line-height: 1.35; color: inherit; opacity: 0.85; }
 .cal-warning { margin-top: 8px; padding: 8px 10px; border-radius: 6px; background: rgba(21, 23, 26, 0.08); border: 1px solid var(--line-2); }
-.cal-badge-row { display: flex; align-items: center; justify-content: space-between; gap: 6px; margin-bottom: 4px; }
+.cal-badge-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px; margin-bottom: 4px; }
 .cal-badge { font-family: var(--mono); font-size: 10px; font-weight: 700; letter-spacing: 0.04em; padding: 2px 6px; border-radius: 4px; background: var(--ink); color: #fff; white-space: nowrap; }
 .cal-badge.overconfident { background: var(--stop); color: #fff; }
 .cal-badge.calibrated { background: var(--treat); color: #fff; }
@@ -307,7 +307,7 @@ select {
   border-radius: 5px;
   box-shadow: 0 1px 3px rgba(16, 18, 20, 0.1);
   pointer-events: none;
-  max-width: fit-content;
+  max-width: calc(100% - 344px - 330px - 2 * var(--gap));
 }
 
 .error-card { position: absolute; left: 50%; top: 40%; transform: translate(-50%, -50%); width: min(440px, calc(100% - 32px)); padding: 18px 20px; }
@@ -362,11 +362,11 @@ select {
   .more { display: none; }
   .transport.open .more { display: flex; }
   .semantics { flex-basis: 100%; }
-  .instruments { right: var(--gap); bottom: calc(var(--sheet-h, 220px) + var(--gap)); }
+  .instruments { right: var(--gap); bottom: calc(var(--sheet-h, 220px) + 60px); }
   .compass { padding: 5px 8px; gap: 8px; }
   .north { width: 26px; height: 26px; }
   .coord { display: none; }
-  .attrib { left: var(--gap); right: auto; bottom: calc(var(--sheet-h, 220px) + 8px); font-size: 10px; padding: 3px 7px; }
+  .attrib { left: var(--gap); right: var(--gap); max-width: none; bottom: calc(var(--sheet-h, 220px) + 8px); font-size: 9px; padding: 3px 7px; }
   .mission.open + .legend + .instruments, .mission.open ~ .attrib { display: none; }
 }
 

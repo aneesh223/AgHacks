@@ -16,14 +16,21 @@ only point here. TRUTH.md is the only place numbers live.
 
 ## Current scope and exit check
 
-Current handoff: the reviewed consolidation is merged into `main`, and the temporary branches are retired. Hardware and software owners now coordinate through this sole central branch and the checklist.
-Next action: verify the actual remote CI outcome, then run the listed phone and Arduino bench checks. Record a task owner and exit check before editing. Preserve teammate
-changes and the intentional pre-event scaffold deletion. No new features
-until this consolidation is complete. Work only on the current checklist
-item and owned module; record its runnable exit check before editing.
-Exit check: reviewed changes are present on remote main, CI status is
-reported from an actual run, and temporary branches are retired only after
-all teammate commits are accounted for. Physical tests remain separate.
+Current handoff: the reviewed consolidation is on `main`; its CI passed.
+The user authorized native audio capture, local model support, judge showcase
+and detailed UIUC rendering. These additions require their own review/checks.
+The user additionally authorized a native OpenRover workflow redesign using
+OpenPencil and OpenCane as a visual reference. Reuse this project's existing
+actions; do not import pre-event app code. Its explicit scope/QA is on the checklist.
+Root owns signing, device installation, shared context and Git. Hardware
+teammates own Arduino changes. Follow WORKING_TODO.md, preserve teammate
+changes and the intentional pre-event scaffold deletion. Work only on an
+owned checklist item with a runnable exit check. No model/feature expansion
+while the current install and verification gates remain open.
+Exit check: updated app installs and launches on the identified handset,
+local model loading/generation is measured separately, changed modules pass
+independent review, and reviewed work reaches remote main. A fresh install
+does not prove microphone capture, ranging, thermal stability or field use.
 
 ## What we intend vs what is implemented
 
@@ -65,6 +72,7 @@ supersede older schedule and done-at-noon wording.
 | `server/integration-bridge/` | E2E runner, being rewired off the cut PocketGuard. |
 | `web/map3d/` | Canonical 3D map, `ingest.py`, hotspot contract. |
 | `web/sim/` | UIUC simulation (SYNTHETIC replays), separate from the measured score. See "Simulation" below. |
+| `web/showcase/` | Judge website, actual renderer still, evidence excerpts checked against TRUTH.md. Served canonically through `server/app/showcase`. |
 | `datasets/` | Fetch and convert scripts only. No raw data in git. |
 | `docs/design/` | OpenPencil designs (`bitecount.fig` plus PNG and SVG exports; `simulation.fig` in progress). Editable designs, not implemented UI. |
 | `tools/codeindex/` | Stdlib code index, the search fallback. |
@@ -103,6 +111,9 @@ not keep retrying blocked model calls. Earlier AGY command capability was
 verified with session-scoped permissions; no global config was changed.
 OpenCode has no configured model. No plan may assume a paid API or
 remaining quota from an installed CLI/model name.
+OmniRoute's local service answered health/catalog requests, but actual
+inference probes failed across the tested routes. Service health is not
+usable model access. Do not expose keys or bypass provider challenges.
 
 - Implement with a local tool that actually responds.
 - Review with a different agent than the author.
@@ -190,6 +201,8 @@ eval and none is a gate result:
 .venv/bin/python tools/codeindex/test_codeindex.py
 (cd web/map3d && ../../.venv/bin/python tests/test_ingest.py)
 (cd server/app && ../../.venv/bin/python test_launch.py)
+.venv/bin/python server/app/test_server_static.py
+node web/showcase/test.mjs
 (cd apps/ios && ../../.venv/bin/python -m unittest test_receiver_trust -v)
 (cd datasets/citrusfarm && ../../.venv/bin/python -m unittest test_convert_citrusfarm -v)
 (cd server/integration-bridge && ../../.venv/bin/python test_run_e2e.py)
@@ -288,6 +301,22 @@ a signed build and a physical phone. The UWB sources are now linked
 into the target; the unsigned build result is summarized by root in
 `docs/verification/SETUP-STATUS.md`.
 
+Native navigation/idle-sheet regressions use the SDK-only standalone runner
+under `apps/ios/ui-checks/`. Follow its README to install the app on a dedicated
+simulator first. It never starts capture, loads a model or emits sound. It is
+a local macOS check, not Linux CI or physical sensor validation.
+
+Local model and acoustic checks are documented in
+`docs/verification/LOCAL-MODEL.md`; phone pair setup and physical checks are
+in `docs/verification/PHONE-PAIRING.md`. Native conversion uses optional
+`coremltools==9.0` on macOS and is not part of Linux CI. The bundled acoustic
+model's operational output is always uncertain. The separately installed
+Qwen model accepts text observations only and has no treatment authority.
+Keep downloaded weights outside Git. Check a built bundle with
+`python3 apps/ios/check_packaging.py /absolute/path/PocketNav.app` before
+installing. Installed development profiles, app launch and actual model
+inference must each be observed; compilation cannot establish them.
+
 Arduino. Reported runtime prerequisites on the Mac (Fri Nov 13):
 `arduino:avr` 1.8.8 and `esp32:esp32` 3.3.11 are installed (from
 `arduino-cli core list`). The Mega sketch path is
@@ -366,16 +395,21 @@ main quickstarts. CitrusFarm is REQUIRED PRIMARY per
 `docs/evidence/organizer-clarification.png`; earlier stand-in wording is
 superseded. Live hardware is allowed; NCSA access remains unverified and
 unused. Event-code provenance needs author confirmation, not an eligibility
-certification. Aneesh is Technical Lead for the hardware/software link;
-Aritro is Domain Lead for software/filter/gate; other assignments are open.
+certification. Aneesh is Technical Lead on software with Aritro (Domain Lead). Aarush and
+Ansh own embedded/hardware. Use the newest team table in TRUTH.md.
 
 DESIGN primary target: iPhone 16 Pro. Current user test handset: iPhone 17
 Pro Max; second reported handset: iPhone 17 Pro, identity to verify. Select
 Brain for the cart and Anchor for the fixed phone explicitly, with runtime
 capability checks; do not infer roles from LiDAR. The role fix has passed
-independent native and unsigned-build review; signed install and two-phone
-physical operation remain UNTESTED. Optional phone audio bench work is
-paused. Training runs on the Mac; phones capture and test.
+independent native and build review. The signed app is installed and launched
+under the requested display name OpenRover; the internal project/bundle ID is
+unchanged. A real model smoke initially refused memory preflight; the verified hash-buffer
+retention fix then passed actual on-phone loading/generation. The exact
+SYNTHETIC benchmark and its truncation/measurement limits are in
+`docs/verification/phone-local-model.json`. Follow TRUTH.md for the latest observed device result. Two-phone
+operation and physical audio behavior remain UNTESTED. Training runs on the
+Mac; phones capture and test. Audio bench is implemented, not paused at wireframe.
 
 Hardware priority remains pending: laptop-driven decision LEDs, boot HOLD,
 and watchdog return to HOLD. Agree the serial contract and verify the real

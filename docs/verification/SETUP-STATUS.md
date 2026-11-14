@@ -1,8 +1,8 @@
 # Local setup and verification status
 
-This records local milestone execution. Root is consolidating reviewed
-work into main; remote commit and CI status need actual observation in
-TRUTH.md. Physical-device checks are separate from this Mac's checks. The live execution checklist is [WORKING_TODO.md](../../WORKING_TODO.md).
+This records local milestone execution. Prior consolidation and remote CI passed;
+the new mobile/model/showcase update requires its own remote checkpoint.
+Current measured claims and device status are in TRUTH.md. Physical-device checks are separate from this Mac's checks. The live execution checklist is [WORKING_TODO.md](../../WORKING_TODO.md).
 
 ## Reproducible local environment
 
@@ -68,10 +68,15 @@ See [the phone setup steps](../../apps/ios/BUILD.md).
 
 Explicit Brain/cart and Anchor/fixed selection with runtime capability
 checks passed independent native checks, unsigned build, and review. This
-does not prove signed install or two-phone operation. Optional phone audio
-bench work is paused at wireframe stage.
+does not prove two-phone operation. The implemented optional raw audio bench
+and separate always-uncertain CoreML diagnostic passed software/build review.
 
-Signed install, phone reachability, actual UWB/ARKit compatibility,
+The original signed app installed and launched. The newer model update installed
+initially met an iOS signing/trust rejection. Fresh installation/model restore
+succeeded after user deletion and a later launch retry passed. The renamed
+OpenRover build installed and launched. Its first actual model smoke refused
+available-memory preflight; inference remains UNMEASURED pending the hash-buffer fix.
+Phone reachability, actual UWB/ARKit compatibility,
 speaker/microphone calibration, sonar accuracy, UART wiring, and FTDI
 availability remain UNTESTED until physically observed.
 
@@ -94,7 +99,8 @@ availability remain UNTESTED until physically observed.
   existing diagnostic settings are not retuned after seeing results.
 - GitHub branch push access is verified. Repository administration is
   unavailable to the current actor, so branch-protection enforcement
-  requires the owner. No enforcement or remote green CI is claimed yet.
+  requires the owner. No branch-protection enforcement is claimed. Prior main CI passed; remote
+  CI for the new checkpoint remains pending.
   The pre-consolidation GitHub API inspection returned no registered
   workflows or runs; the Actions permissions endpoint was unavailable to
   this actor. This does not establish that Actions are disabled. The
@@ -112,3 +118,48 @@ of the temporary handoffs. GitHub Actions run 43567024304 completed SUCCESS
 on code merge 002447973cd22637da069ae0b580845d090404b9; repo, suites and
 cpu-ml jobs passed. Physical-device evidence remains separate. The exact
 run link and limitations are in TRUTH.md.
+
+## Current mobile/model/showcase verification
+
+The signed model update compiles with the pinned native MLX runtime and passes
+strict packaging/signature checks. Installation and launch are separate: the
+current iOS security rejection must be resolved before recording device model
+performance. See [local model handoff](LOCAL-MODEL.md) and
+[phone pairing and manual QA](PHONE-PAIRING.md). Never infer microphone, UWB,
+memory or thermal behavior from build success. Root owns the physical phone.
+
+New static-server boundary and showcase checks pass and are added to Linux CI.
+CoreML conversion/native checks remain macOS-only. The static server denies
+private paths and listings while canonical map/sim/showcase symlinks remain
+servable. Both actual HTTP and HTTPS checks passed after owned-server restart.
+
+The judge site is served at `/showcase/`, and detailed UIUC rehearsal at `/sim/`.
+Independent and root desktop/mobile browser QA passed scenarios, controls, retry
+paths and WebGL fallback. The renderer still was refreshed from the actual new
+scene. Neither this geographic rehearsal nor generated fault traces establish
+field accuracy; the frozen CitrusFarm evidence is unchanged.
+
+## Observed OpenRover model run
+
+The pooled-checksum repair passed independent regression review and was signed,
+installed and launched on the actual handset after it was unlocked. The local
+Qwen model loaded and generated text from the explicit SYNTHETIC sample.
+[The durable benchmark](phone-local-model.json) retains the exact output,
+length stop, measured generation metrics and memory categories. This proves
+one text-generation runtime path, not acoustic quality, complete responses,
+sustained speed, total app RAM or physical field performance. Earlier memory
+refusal is historical and remains in the ledger with its repair evidence.
+
+A new native Run/Listen/Tools layout and editable OpenPencil screens are active
+user-authorized work; their review/build/device gates remain on the checklist.
+
+## Final native UI gate
+
+The standalone SDK-only runner under `apps/ios/ui-checks/` passed from its
+checked-in path. It verifies tab navigation, role selection, separate host/port
+editing, keyboard dismissal, idle audio controls and never-loaded assistant
+dismissal. The last case reproduced a simulator abort before the nil-model
+MLX-cache guard, then passed. These tests deliberately do not start sensors,
+record/emit audio or load a model. Actual device model runtime has its own
+artifact. Final signed OpenRover build, physical installation and normal launch
+passed. Source review found no remaining critical finding.

@@ -157,7 +157,7 @@ final class DemoController: ObservableObject {
             markerNames: caps.markerNames,
             imuHz: MotionManager.requestedHz,
             poseStreamHz: 1.0 / ARSessionManager.samplePeriodS,
-            note: "ARKit is Apple's VIO. Team contribution is the fusion layer, health monitor, and evaluation harness. Phone LiDAR range 5 m. Phone GPS 0.5-1.8 m open sky, far worse than RTK. Phone accuracy does not transfer to a robot."
+            note: "ARKit is Apple's VIO. Team contribution is the fusion layer, health monitor, and evaluation harness. Phone accuracy, useful depth range and calibration are UNMEASURED for this run. Phone results do not establish robot accuracy or treatment authorization."
         )
         emit(startRecord)
 

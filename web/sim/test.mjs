@@ -22,6 +22,16 @@ function test(name, fn) {
 
 const ORIGIN = { lat: 40.0889119, lon: -88.2393319 };
 
+test('aerial roof UV matches east/north bounds without mirroring or edge clamping', () => {
+  const extent = { west: -20, east: 80, south: -30, north: 170 };
+  assert.deepEqual(core.aerialUV(-20, -30, extent), [0, 0]);
+  assert.deepEqual(core.aerialUV(80, 170, extent), [1, 1]);
+  assert.deepEqual(core.aerialUV(30, 70, extent), [0.5, 0.5]);
+  assert.equal(core.aerialUV(81, 70, extent), null);
+  assert.equal(core.aerialUV(0, -31, extent), null);
+  assert.equal(core.aerialUV(0, 0, { ...extent, east: -20 }), null);
+});
+
 function sample(t, e, extra = {}) {
   return {
     t,

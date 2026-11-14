@@ -1,71 +1,174 @@
-// ContentView.swift
-// PocketNav iOS demo app
-//
-// Health UI: the stage-facing screen. From the back row a judge must
-// be able to read three things: the uncertainty number, which sources
-// are alive, and whether the system says go, slow, or stop.
-//
-// Layout, top to bottom:
-// 1. Live camera preview (aim the phone, see the hand-over-lens kill).
-// 2. Big uncertainty readout: sigma in meters plus GO / SLOW / STOP.
-// 3. Per-source health bars: GPS, VIO, LiDAR, with quarantine badges.
-// 4. Run stats: trajectory length, checkpoints, tracking, depth, mesh.
-// 5. SIMULATED kill toggles for rehearsal (always labeled SIMULATED).
-// 6. Stream controls: laptop host, port, connection state.
-// 7. Start / Stop and the log file share button.
-//
-// The SIMULATED toggles exist only for rehearsal. The real stage
-// moments are physical: hand over the lens, cloth canopy over the
-// cart, blank wall for LiDAR. A simulated kill must never be
-// presented as a real sensor failure.
-
+// OpenRover task navigation. Controllers own capture, role locks and model policy.
 import ARKit
 import SwiftUI
 
 struct ContentView: View {
     @EnvironmentObject var controller: DemoController
+    @State private var audioBenchPresented = false
+    @State private var localAssistantPresented = false
+
+    @FocusState private var connectionFieldFocused: Bool
 
     var body: some View {
-        ScrollView {
-            VStack(alignment: .leading, spacing: 16) {
-                header
-                cameraPreview
-                uncertaintyCard
-                healthBars
-                runStats
-                killToggles
-                streamControls
-                roleControls
-                runControls
-                logSection
-                honestyFooter
+        TabView {
+            NavigationStack {
+                runPage
+                    .safeAreaInset(edge: .bottom) { runControls }
+                    .navigationTitle("OpenRover")
+                    .navigationBarTitleDisplayMode(.inline)
+                    .toolbar {
+                        ToolbarItemGroup(placement: .keyboard) {
+                            Spacer()
+                            Button("Done") { connectionFieldFocused = false }
+                        }
+                    }
             }
-            .padding()
+            .tabItem { Label("Run", systemImage: "location.fill") }
+
+            NavigationStack {
+                listenPage
+                    .safeAreaInset(edge: .bottom) {
+                        if controller.isRecording { runControls }
+                    }
+                    .navigationTitle("Listen")
+            }
+            .tabItem { Label("Listen", systemImage: "waveform") }
+
+            NavigationStack {
+                toolsPage
+                    .safeAreaInset(edge: .bottom) {
+                        if controller.isRecording { runControls }
+                    }
+                    .navigationTitle("Tools")
+            }
+            .tabItem { Label("Tools", systemImage: "slider.horizontal.3") }
+        }
+        .sheet(isPresented: $audioBenchPresented) { AudioBenchView() }
+        .sheet(isPresented: $localAssistantPresented) { LocalAssistantView() }
+        .sensoryFeedback(.selection, trigger: controller.role)
+        .sensoryFeedback(.start, trigger: controller.isRecording) { _, recording in recording }
+        .sensoryFeedback(.stop, trigger: controller.isRecording) { _, recording in !recording }
+        .task {
+            if ProcessInfo.processInfo.arguments.contains("--assistant-smoke") { localAssistantPresented = true }
         }
     }
 
-    // MARK: - Header
-
-    private var header: some View {
-        VStack(alignment: .leading, spacing: 2) {
-            Text("PocketNav")
-                .font(.largeTitle.bold())
-            Text("Degradation-aware localization integrity layer")
-                .font(.subheadline)
-                .foregroundStyle(.secondary)
-            Text(controller.isRecording
-                 ? "RUNNING: \(controller.runID)"
-                 : "Idle. Enter the laptop IP, then tap Start.")
-                .font(.system(.caption, design: .monospaced))
-                .foregroundStyle(controller.isRecording ? .red : .secondary)
+    private var runPage: some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: 20) {
+                VStack(alignment: .leading, spacing: 8) {
+                    Text(controller.isRecording ? "Recording" : "Prepare a capture")
+                        .font(.largeTitle.bold())
+                    Text(controller.isRecording
+                         ? "A local log is recording. Check source and connection status below."
+                         : "Choose this phone's role. Connect a laptop if you want to stream.")
+                        .font(.body)
+                        .foregroundStyle(.secondary)
+                }
+                if controller.isRecording {
+                    uncertaintyCard
+                    cameraPreview
+                    healthBars
+                    DisclosureGroup("Capture setup") {
+                        roleControls
+                        streamControls
+                    }
+                } else {
+                    roleControls
+                    DisclosureGroup {
+                        streamControls
+                    } label: {
+                        VStack(alignment: .leading, spacing: 4) {
+                            Text("Laptop connection (optional)").font(.headline)
+                            Text(controller.serverHost.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+                                 ? "Local log only"
+                                 : "Configured: \(controller.serverHost)")
+                                .font(.subheadline)
+                                .foregroundStyle(.secondary)
+                        }
+                        .frame(minHeight: 44)
+                    }
+                    .padding()
+                    .background(Color(.secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: 16))
+                    Label("Experimental capture. Not treatment authorization.", systemImage: "info.circle")
+                        .font(.subheadline)
+                        .foregroundStyle(.secondary)
+                }
+            }
+            .padding(20)
         }
+        .background(Color(.systemGroupedBackground))
+        .scrollDismissesKeyboard(.interactively)
+    }
+
+    private var listenPage: some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: 24) {
+                Image(systemName: "waveform.circle")
+                    .font(.largeTitle)
+                    .accessibilityHidden(true)
+                Text("Capture audio")
+                    .font(.largeTitle.bold())
+                Text("Record ambient sound or capture a chirp probe. Permission, recording and save status appear in the audio bench.")
+                    .font(.body)
+                    .foregroundStyle(.secondary)
+                Button { audioBenchPresented = true } label: {
+                    Label("Open audio bench", systemImage: "mic")
+                        .font(.headline)
+                        .frame(maxWidth: .infinity, minHeight: 52)
+                }
+                .buttonStyle(.borderedProminent)
+                Text("Experimental acoustic checks are not calibrated field range. Audio activity is not pest species identification.")
+                    .font(.subheadline)
+                    .foregroundStyle(.secondary)
+            }
+            .padding(20)
+        }
+        .background(Color(.systemGroupedBackground))
+    }
+
+    private var toolsPage: some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: 20) {
+                logSection
+                VStack(alignment: .leading, spacing: 12) {
+                    Text("Local assistant").font(.title2.bold())
+                    Text("Explain text observations on this phone. No treatment authority. Model status is shown after opening.")
+                        .foregroundStyle(.secondary)
+                    Button { localAssistantPresented = true } label: {
+                        Label("Open local assistant", systemImage: "text.bubble")
+                            .font(.headline)
+                            .frame(maxWidth: .infinity, minHeight: 52)
+                    }
+                    .buttonStyle(.borderedProminent)
+                    .disabled(controller.isRecording)
+                    if controller.isRecording {
+                        Text("Stop capture before loading the local assistant.")
+                            .font(.subheadline)
+                            .foregroundStyle(.secondary)
+                    }
+                }
+                .padding()
+                .background(Color(.secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: 16))
+                DisclosureGroup("Run diagnostics") { runStats }
+                    .padding()
+                    .background(Color(.secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: 16))
+                DisclosureGroup("Rehearsal faults (SIMULATED)") { killToggles }
+                    .padding()
+                    .background(Color(.secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: 16))
+                DisclosureGroup("About these estimates") { honestyFooter.padding(.top, 8) }
+                    .padding()
+            }
+            .padding(20)
+        }
+        .background(Color(.systemGroupedBackground))
     }
 
     // MARK: - Camera preview
 
     private var cameraPreview: some View {
         ARPreviewView(session: controller.arManager.session)
-            .frame(height: 220)
+            .frame(height: 180)
             .clipShape(RoundedRectangle(cornerRadius: 12))
             .overlay(
                 RoundedRectangle(cornerRadius: 12)
@@ -78,28 +181,27 @@ struct ContentView: View {
     private var uncertaintyCard: some View {
         let sigma = controller.health.sigmaM
         let rec = controller.health.recommendation
-        return VStack(alignment: .leading, spacing: 4) {
-            Text("POSITION UNCERTAINTY (1-SIGMA, COMPUTED)")
-                .font(.caption.bold())
+        return VStack(alignment: .leading, spacing: 8) {
+            Text("Position estimate").font(.headline)
+            Text(String(format: "%.2f m", sigma))
+                .font(.largeTitle.bold())
+                .monospacedDigit()
+            Text("COMPUTED / one-sigma heuristic")
+                .font(.subheadline)
                 .foregroundStyle(.secondary)
-            HStack(alignment: .firstTextBaseline, spacing: 12) {
-                Text(String(format: "%.2f m", sigma))
-                    .font(.system(size: 54, weight: .bold, design: .monospaced))
-                Text(rec.uppercased())
-                    .font(.title.bold())
-                    .foregroundStyle(.white)
-                    .padding(.horizontal, 14)
-                    .padding(.vertical, 6)
-                    .background(recommendationColor(rec))
-                    .clipShape(RoundedRectangle(cornerRadius: 8))
+            HStack {
+                Image(systemName: "circle.fill")
+                    .foregroundStyle(recommendationColor(rec))
+                    .accessibilityHidden(true)
+                Text("Source guidance: \(rec.uppercased())").font(.headline)
             }
-            Text("Heuristic from live sources plus drift since last anchor. Not a proved bound.")
-                .font(.caption)
+            Text("Not a validated error bound or treatment authorization.")
+                .font(.subheadline)
                 .foregroundStyle(.secondary)
         }
         .padding()
-        .background(Color(.secondarySystemBackground))
-        .clipShape(RoundedRectangle(cornerRadius: 12))
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(Color(.secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: 16))
     }
 
     private func recommendationColor(_ rec: String) -> Color {
@@ -114,7 +216,7 @@ struct ContentView: View {
 
     private var healthBars: some View {
         VStack(alignment: .leading, spacing: 10) {
-            Text("SOURCE HEALTH")
+            Text("Source health")
                 .font(.caption.bold())
                 .foregroundStyle(.secondary)
             HealthBarRow(
@@ -143,7 +245,7 @@ struct ContentView: View {
             }
         }
         .padding()
-        .background(Color(.secondarySystemBackground))
+        .background(Color(.secondarySystemGroupedBackground))
         .clipShape(RoundedRectangle(cornerRadius: 12))
     }
 
@@ -187,7 +289,7 @@ struct ContentView: View {
                 .foregroundStyle(.secondary)
         }
         .padding()
-        .background(Color(.secondarySystemBackground))
+        .background(Color(.secondarySystemGroupedBackground))
         .clipShape(RoundedRectangle(cornerRadius: 12))
     }
 
@@ -221,7 +323,7 @@ struct ContentView: View {
             Toggle("SIMULATED: LiDAR dead", isOn: simulatedBinding(for: .lidar))
         }
         .padding()
-        .background(Color(.secondarySystemBackground))
+        .background(Color(.secondarySystemGroupedBackground))
         .clipShape(RoundedRectangle(cornerRadius: 12))
     }
 
@@ -242,14 +344,18 @@ struct ContentView: View {
 
     private var streamControls: some View {
         VStack(alignment: .leading, spacing: 10) {
-            Text("LAPTOP STREAM (WEBSOCKET)")
-                .font(.caption.bold())
+            Text("Laptop connection")
+                .font(.headline)
                 .foregroundStyle(.secondary)
             HStack {
-                Text("Laptop IP")
-                TextField("192.168.1.100", text: $controller.serverHost)
+                Text("Address")
+                TextField("Laptop address (optional)", text: $controller.serverHost)
                     .textFieldStyle(.roundedBorder)
-                    .keyboardType(.decimalPad)
+                    .accessibilityLabel("Laptop address, optional")
+                    .keyboardType(.URL)
+                    .focused($connectionFieldFocused)
+                    .frame(minHeight: 44)
+                    .disabled(controller.isRecording)
                     .autocorrectionDisabled()
                     .textInputAutocapitalization(.never)
             }
@@ -257,29 +363,31 @@ struct ContentView: View {
                 Text("Port")
                 TextField("8765", text: $controller.serverPort)
                     .textFieldStyle(.roundedBorder)
+                    .accessibilityLabel("Receiver port")
                     .keyboardType(.numberPad)
+                    .focused($connectionFieldFocused)
+                    .frame(minHeight: 44)
+                    .disabled(controller.isRecording)
             }
-            HStack {
-                Text("Stream:")
-                Text(controller.stream.state.rawValue.uppercased())
-                    .bold()
-                    .foregroundStyle(controller.stream.state == .connected ? .green : .orange)
-                Spacer()
-                Text("\(controller.stream.messagesSent) sent")
-                    .font(.system(.caption, design: .monospaced))
+            VStack(alignment: .leading, spacing: 4) {
+                Text("Stream: \(controller.stream.state.rawValue.uppercased())")
+                    .font(.subheadline.bold())
+                Text("\(controller.stream.messagesSent) messages sent")
+                    .font(.subheadline)
+                    .monospacedDigit()
                     .foregroundStyle(.secondary)
             }
             if let error = controller.stream.lastError {
                 Text("Stream error: \(error)")
-                    .font(.caption)
+                    .font(.subheadline)
                     .foregroundStyle(.red)
             }
-            Text("Run receiver.py on the laptop first; it prints the IP to type here. The local log keeps every record even if Wi-Fi drops.")
-                .font(.caption)
+            Text("Optional: leave the address blank to record only on this phone. To stream, start receiver.py on the laptop and use its address. The local log is kept if Wi-Fi drops.")
+                .font(.subheadline)
                 .foregroundStyle(.secondary)
         }
         .padding()
-        .background(Color(.secondarySystemBackground))
+        .background(Color(.secondarySystemGroupedBackground))
         .clipShape(RoundedRectangle(cornerRadius: 12))
     }
 
@@ -287,74 +395,95 @@ struct ContentView: View {
 
     private var roleControls: some View {
         VStack(alignment: .leading, spacing: 8) {
-            Text("UWB ROLE")
-                .font(.caption.bold())
+            Text("This phone")
+                .font(.headline)
                 .foregroundStyle(.secondary)
             Picker("UWB Role", selection: $controller.role) {
                 ForEach(UWBRole.allCases, id: \.self) { role in
                     Text(role.title).tag(role)
                 }
             }
-            .pickerStyle(.segmented)
+            .pickerStyle(.menu)
+            .frame(minHeight: 44)
             .disabled(controller.isRecording)
             Text(controller.role == .brain
-                 ? "Brain (cart): posts device_id brain, reads peer anchor."
-                 : "Anchor (fixed): posts device_id anchor, reads peer brain.")
-                .font(.caption)
+                 ? "Brain: travels on the cart. Choose Anchor on the fixed phone."
+                 : "Anchor: stays fixed. Choose Brain on the cart phone.")
+                .font(.subheadline)
+                .foregroundStyle(.secondary)
+            Text(controller.isRecording ? "Role is locked during capture." : "Role locks while recording.")
+                .font(.subheadline)
+                .foregroundStyle(.secondary)
+            Text(ARWorldTrackingConfiguration.supportsFrameSemantics(.sceneDepth)
+                 ? "This phone supports scene depth. Capability is not an accuracy result."
+                 : "Scene depth is not available on this phone.")
+                .font(.subheadline)
+                .foregroundStyle(.secondary)
+            Text("DESIGN pairing: iPhone 16 Pro as Brain, regular iPhone 17 as Anchor. Select roles manually. UWB needs the laptop token relay.")
+                .font(.subheadline)
                 .foregroundStyle(.secondary)
         }
         .padding()
-        .background(Color(.secondarySystemBackground))
-        .clipShape(RoundedRectangle(cornerRadius: 12))
+        .background(Color(.secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: 16))
     }
 
     // MARK: - Run controls
 
     private var runControls: some View {
-        HStack(spacing: 12) {
-            Button(action: { controller.startRun() }) {
-                Label("Start run", systemImage: "record.circle")
-                    .frame(maxWidth: .infinity)
+        Group {
+            if controller.isRecording {
+                Button(role: .destructive, action: { controller.stopRun() }) {
+                    Label("Stop capture", systemImage: "stop.fill")
+                        .font(.headline)
+                        .frame(maxWidth: .infinity, minHeight: 52)
+                }
+                .buttonStyle(.borderedProminent)
+                .tint(.red)
+                .accessibilityIdentifier("stopCapture")
+            } else {
+                Button(action: { controller.startRun() }) {
+                    Label("Start capture", systemImage: "record.circle")
+                        .font(.headline)
+                        .frame(maxWidth: .infinity, minHeight: 52)
+                }
+                .buttonStyle(.borderedProminent)
+                .accessibilityIdentifier("startCapture")
             }
-            .buttonStyle(.borderedProminent)
-            .disabled(controller.isRecording)
-            Button(action: { controller.stopRun() }) {
-                Label("Stop run", systemImage: "stop.circle")
-                    .frame(maxWidth: .infinity)
-            }
-            .buttonStyle(.bordered)
-            .tint(.red)
-            .disabled(!controller.isRecording)
         }
+        .padding(.horizontal, 20)
+        .padding(.vertical, 12)
+        .background(.bar)
     }
 
     // MARK: - Log file
 
     private var logSection: some View {
         VStack(alignment: .leading, spacing: 6) {
-            Text("LOCAL LOG (BACKUP)")
-                .font(.caption.bold())
+            Text("Capture log")
+                .font(.headline)
                 .foregroundStyle(.secondary)
             Text(controller.logFileName)
-                .font(.system(.caption, design: .monospaced))
-            Text("\(controller.recordsWritten) records written")
-                .font(.caption)
+                .font(.subheadline)
+                .textSelection(.enabled)
+            Text(controller.logFileURL == nil ? "No capture yet. Start from Run." : "\(controller.recordsWritten) records written")
+                .font(.subheadline)
                 .foregroundStyle(.secondary)
             if let url = controller.logFileURL {
                 ShareLink(item: url) {
                     Label("Share log file", systemImage: "square.and.arrow.up")
+                        .frame(minHeight: 44)
                 }
             }
         }
         .padding()
-        .background(Color(.secondarySystemBackground))
+        .background(Color(.secondarySystemGroupedBackground))
         .clipShape(RoundedRectangle(cornerRadius: 12))
     }
 
     // MARK: - Honesty footer
 
     private var honestyFooter: some View {
-        Text("ARKit is Apple's VIO; this team did not build a SLAM system. Contribution: fusion layer, health monitor, evaluation harness. Phone LiDAR range 5 m. Phone GPS 0.5-1.8 m open sky, far worse than RTK. Phone accuracy does not transfer to a robot.")
+        Text("ARKit provides phone visual-inertial tracking. This app's source scores and position estimate are experimental, not a validated error bound. They do not establish robot accuracy or authorize treatment.")
             .font(.caption)
             .foregroundStyle(.secondary)
     }
@@ -383,10 +512,10 @@ struct HealthBarRow: View {
                 }
                 Text(status.state.rawValue.uppercased())
                     .font(.caption.bold())
-                    .foregroundStyle(.white)
+                    .foregroundStyle(.primary)
                     .padding(.horizontal, 6)
                     .padding(.vertical, 2)
-                    .background(stateColor)
+                    .background(stateColor.opacity(0.18))
                     .clipShape(RoundedRectangle(cornerRadius: 4))
             }
             GeometryReader { geo in

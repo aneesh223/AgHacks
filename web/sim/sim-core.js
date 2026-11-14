@@ -481,3 +481,10 @@ export function resolveLoad(prev, siteRes, repRes) {
     retry: !replays || !site,
   };
 }
+// Historical aerial pixels projected onto OSM roofs; extent is local ENU metres.
+export function aerialUV(east, north, extent) {
+  if (!extent || ![east, north, extent.west, extent.east, extent.south, extent.north].every(Number.isFinite)) return null;
+  const w = extent.east - extent.west; const h = extent.north - extent.south;
+  if (w <= 0 || h <= 0 || east < extent.west || east > extent.east || north < extent.south || north > extent.north) return null;
+  return [(east - extent.west) / w, (north - extent.south) / h];
+}

@@ -142,9 +142,10 @@
         </select>
       </label>
       <div class="seg" role="group" aria-label="Camera">
-        <button type="button" class="btn seg-btn" data-cam="overhead" aria-pressed="true">Overhead</button>
+        <button type="button" class="btn seg-btn" data-cam="course" aria-pressed="true">Course</button>
         <button type="button" class="btn seg-btn" data-cam="follow" aria-pressed="false">Follow</button>
-        <button type="button" class="btn seg-btn" data-cam="course" aria-pressed="false">Course</button>
+        <button type="button" class="btn seg-btn" data-cam="overhead" aria-pressed="false">Overhead</button>
+        <button type="button" class="btn seg-btn" data-cam="site" aria-pressed="false" title="Research Park venue and South Farms geographic context">Site</button>
       </div>
       <fieldset class="layers">
         <legend>Layers</legend>
@@ -177,7 +178,8 @@
     <p><strong>What this is.</strong> A SIMULATION replay of a push cart crossing a SYNTHETIC test course placed in the University of Illinois South Farms, near the John Deere Technology Innovation Center in Research Park. The course, the trees on it, every sensor input, and every fault are SYNTHETIC. It is not a surveyed or approved route and does not claim any crop grows there.</p>
     <p><strong>Replay semantics.</strong> The positions, 95% error, quarantine set, and TREAT / HOLD / STOP decisions were recorded from the actual Python pocketnav filter and gate run offline. This page only plays those recordings back; it never recomputes a decision. Positions are interpolated between recorded samples for smooth motion; every readout holds the last recorded sample. During HOLD, the cart continues along its recorded trajectory rather than physically stopping and waiting in place. The first-attempt gate preview assumes 0 holds used, whereas the target ledger below records actual retries and final STOP. Choosing a scenario restarts its recording. Faults are not injected live.</p>
     <p><strong>IMU drift.</strong> The replay has no independent IMU stream. The IMU drift scenario adds a drift ramp to the propagation increments.</p>
-    <p><strong>Geography.</strong> Aerial imagery is historical USDA NAIP orthoimagery from USGS The National Map, a geographic reference and not current crop condition. Buildings and roads come from OpenStreetMap; building heights are ASSUMED unless tagged. There is no photogrammetry or survey here.</p>
+    <p><strong>Geography.</strong> Aerial imagery is historical USDA NAIP orthoimagery from USGS The National Map, a geographic reference and not current crop condition. Buildings and roads come from OpenStreetMap. Historical aerial pixels are projected onto mapped roof footprints; heights and facade detail are ASSUMED unless source tagged. Terrain is flat. There is no photogrammetry or survey here. The cart is DESIGN geometry and all added vegetation is SYNTHETIC.</p>
+    <p><strong>Site context.</strong> <a href="https://researchpark.illinois.edu/wp-content/uploads/2019/08/ResearchParkUpdatedMap2.0.pdf" target="_blank" rel="noopener">Illinois Research Park's official map</a> places John Deere at 2021 South First Street. <a href="https://cropsci.illinois.edu/research/research-centers-programs" target="_blank" rel="noopener">Illinois Crop Sciences</a> identifies South Farms as row-crop research south of campus. Use Site to see the venue and nearby agricultural geography together. The exact illustrative parcel is not an approved testing location; current crop condition, permission, and a safe route need an on-site check. No citrus planting at UIUC is claimed.</p>
     <p><strong>Labels.</strong> SYNTHETIC: generated input or engine output on generated input. DESIGN: an operating setting, such as the 5.0 m tolerance. ASSUMED: estimated geometry. COMPUTED: derived on this page from recorded values.</p>
     <p><strong>Not shown here.</strong> Physical sensor proof, organizer data validation, or a cart run at UIUC. Nothing on this page is a field measurement.</p>
     <h3>Controls</h3>

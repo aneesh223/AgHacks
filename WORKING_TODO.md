@@ -1,10 +1,38 @@
 # BiteCount Auto working checklist
 
-Current scope: consolidate the existing reviewed work into main. Owner:
-root. Next action: affected QA, independent review, and the reviewed PR.
-Exit check: observe remote main containing all teammate commits, report
-actual CI, then retire temporary branches. No new features in this phase.
-Read current TRUTH.md and AGENTS.md first; FULL-CONTEXT.md is historical.
+Current scope: OpenRover phone installation/model verification, a simpler native mobile workflow inspired by OpenCane, judge showcase and detailed UIUC rehearsal.
+Root owns signing/device installation, cross-track QA, context and Git.
+Phone worker owns apps/ios; website worker owns web/showcase; reconstruction
+worker owns web/sim. Arduino work belongs to the hardware teammates.
+No new feature beyond these tracks without recording a scope and exit check.
+Read TRUTH.md and AGENTS.md first; FULL-CONTEXT.md is historical.
+
+## Active parallel wave
+
+- [x] Verify prior main and CI before starting this wave.
+- [x] Rename the installed mobile app OpenRover; signed build/install/normal launch pass.
+- [x] Find the user's OpenCane GitHub reference; use design inspiration only, no pre-event code reuse.
+- [x] Create editable OpenPencil OpenRover Run/Listen/Tools design and original icon.
+- [x] Implement simpler native task navigation while preserving capture/role/permission controls; signed build and physical update install pass.
+- [x] Independently review native source and actual target-simulator normal/dark/largest-text layouts.
+- [x] Verify native roles, connection-field focus, tabs and idle sheets through SDK-only XCTest.
+- [x] Reproduce and fix never-loaded assistant dismissal crash; native regression passes.
+- [x] Run the final relocatable native UI harness from its checked-in path; both tests pass.
+- [x] Check OmniRoute service and real inference; service is healthy but no working upstream route is verified.
+- [x] Implement native ambient/chirp capture bench; unsigned build and independent policy checks pass.
+- [x] Sign, install and launch the original audio-bench build on the connected phone.
+- [x] Build/sign/package the local-model update and install it on the phone.
+- [x] Complete fresh installation after user deletion and restore the local model files.
+- [x] Resolve updated app launch: a later retry succeeded; OpenRover rename build/install/normal launch also succeeded. Earlier rejection cause is undetermined.
+- [x] Fix verified hash-buffer retention without weakening memory guards; signed phone model load/generation succeeds and independent benchmark review passes.
+- [x] Measure actual on-phone model loading/generation with a SYNTHETIC observation and save durable benchmark.
+- [ ] Check physical manual Stop/Unload, microphone capture and two-phone ranging separately.
+- [x] Verify Apple capabilities and document the Brain/Anchor pair and physical QA protocol.
+- [x] Implement editable OpenPencil showcase design and judge website; independent website review passes.
+- [x] Close confirmed preview-server private-file exposure; synthetic regressions and live HTTP/HTTPS denial checks pass.
+- [x] Finish high-detail UIUC visual reconstruction and full browser QA.
+- [x] Cross-review settled phone/reconstruction/server changes and run affected checks; fix canceled-stream completion bug.
+- [ ] Refresh TRUTH, checklist and Graphify, fetch/pull teammate updates, then push reviewed main.
 
 This is the execution checklist. Detailed commands and evidence go in
 docs/verification/SETUP-STATUS.md; measured claims go in TRUTH.md.
@@ -24,8 +52,8 @@ has passed. Unchecked work remains active or explicitly blocked.
 - [x] Build an initial actual Graphify structural graph and run queries/diagnostics.
 - [x] Refresh codeindex and Graphify after source changes; verify role and audio inference queries. Parser/parallel-edge limits remain documented.
 - [x] Finalize reproducible CI checks and verify added commands, YAML, shell syntax, and repository checks locally.
-- [ ] Observe the actual remote CI outcome after consolidation; local green is not remote proof.
-- [ ] Consolidate through a reviewed PR into main, preserve teammate commits, and verify branch retirement.
+- [x] Observe successful remote CI on the prior main checkpoint; new work needs its own run.
+- [x] Consolidate through a reviewed PR into main, preserve teammate commits, and verify branch retirement.
 - [x] Complete independent whole-change review, merge the reviewed PR into main, and retire the temporary branches.
 
 ## Localization core
@@ -52,9 +80,10 @@ has passed. Unchecked work remains active or explicitly blocked.
 - [x] Finish local-author receiver input-boundary and UWB restart/token lifecycle fixes and independent module checks.
 - [x] Notify Aritro that phone staging is ready and start owned receiver/relay services.
 - [x] Add explicit Brain/cart and Anchor/fixed roles with runtime capability checks; independent native and unsigned-build review passed.
-- [ ] Signed phone installation, actual UWB/acoustic checks, sonar tape test, and FTDI confirmation. Hardware remains UNTESTED until observed.
+- [x] Observe signed baseline phone installation and launch. Updated build launch is a separate active gate above.
+- [ ] Actual UWB/acoustic checks, sonar tape test, and FTDI confirmation. Hardware remains UNTESTED until observed.
 - [ ] Agree laptop/Mega decision serial contract and implement decision LEDs, boot HOLD, and watchdog HOLD; verify on real hardware.
-- [ ] Optional phone audio bench remains paused at wireframe stage.
+- [x] Implement optional raw audio bench and separate always-uncertain CoreML diagnostic; native/build/review checks pass. Physical operation remains unchecked above.
 
 ## App pipeline and QA
 

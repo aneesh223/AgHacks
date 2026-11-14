@@ -346,3 +346,20 @@ and JSON say INVALID integrity. An empty capture is never
 offered for sharing. Every capture starts only on an explicit
 tap. The probe amplitude, durations, and band are DESIGN values.
 Physical behavior on a phone is UNTESTED.
+
+Audio bench save and interruption behavior: start controls stay disabled
+while a permission request, capture, or unsaved capture is pending. Stop
+also cancels a pending permission request. Interrupted or manually stopped
+captures retain their partial raw samples with INVALID integrity. If a
+save fails, `Retry save` keeps the bounded samples in memory until the
+operator retries; dismissing shows a confirmation before discarding unsaved
+samples. Successful captures remain in the app's Documents/AudioBench
+folder under unique capture identifiers. Prior captures are never replaced.
+Only built-in microphone and speaker routes are accepted. Route or sample
+rate changes stop and invalidate the capture; reported hardware latencies
+are metadata only. No calibration is asserted or carried across captures.
+DESIGN defaults: ambient duration 10 s, chirp capture 2 s, one 5 ms
+cosine/Hann probe at 18 to 22 kHz, amplitude 0.05 full scale, preferred
+48 kHz with actual-rate validation against the Python 0.95 Nyquist limit.
+The label stays unknown and the exported data label stays UNVALIDATED
+until a separate operator review verifies provenance.

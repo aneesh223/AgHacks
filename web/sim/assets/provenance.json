@@ -48,5 +48,26 @@
  "heights": "ASSUMED unless height_source is OSM height tag",
  "road_widths": "ASSUMED by OSM highway class",
  "course": "SYNTHETIC illustrative overlay, not a surveyed or approved route, not a citrus planting at UIUC",
- "context": "Illinois South Farms research facilities: https://cropsci.illinois.edu/research/research-centers-programs"
+ "context": "Illinois South Farms research facilities: https://cropsci.illinois.edu/research/research-centers-programs",
+ "context_sources": [
+  {
+   "label": "PROVED",
+   "source": "https://researchpark.illinois.edu/wp-content/uploads/2019/08/ResearchParkUpdatedMap2.0.pdf",
+   "supports": "Official Research Park map identifies the John Deere venue on South First Street.",
+   "verified_utc_date": "2026-11-14"
+  },
+  {
+   "label": "PROVED",
+   "source": "https://cropsci.illinois.edu/research/research-centers-programs",
+   "supports": "South Farms is agricultural research south of campus, including row crop production. Does not approve the illustrative parcel.",
+   "verified_utc_date": "2026-11-14"
+  },
+  {
+   "label": "PROVED",
+   "source": "https://extension.illinois.edu/csrec",
+   "supports": "Illinois Extension identifies the Crop Science Research and Education Center as South Farms. Regional context only.",
+   "verified_utc_date": "2026-11-14"
+  }
+ ],
+ "rendering": "Historical aerial projected onto mapped roof caps; heights and facades ASSUMED unless source tagged; flat terrain; no photogrammetry or surveyed roof structure. Cart geometry DESIGN. All added vegetation SYNTHETIC."
 }

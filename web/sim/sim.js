@@ -49,7 +49,7 @@ const state = {
   wantPlay: false,
   userTouchedPlay: false,
   speed: Number(ui.speed.value) || 4,
-  cam: 'overhead',
+  cam: 'course',
   layers: { truth: true, naive: true, uncertainty: true, buildings: true },
   snap: true,
   scrubbing: false,
@@ -192,7 +192,7 @@ on(document, 'keydown', (e) => {
 // Keep the mobile sheet height available to CSS so the scene stays visible.
 if ('ResizeObserver' in window) {
   const ro = new ResizeObserver(() => {
-    document.documentElement.style.setProperty('--sheet-h', `${ui.transport.offsetHeight}px`);
+    syncTransportHeight();
     if (scene && scene.layout) scene.layout();
   });
   ro.observe(ui.transport);
@@ -314,7 +314,7 @@ function renderAttribution() {
   else if (im && state.imageryOk) bits.push('Imagery: USDA, USGS The National Map, historical NAIP, not current crop condition.');
   const osm = state.site && state.site.provenance.osm;
   bits.push(osm && osm.attribution ? `Map data ${esc(osm.attribution)}.` : 'Map data (c) OpenStreetMap contributors, ODbL.');
-  if (state.site) bits.push('Heights ASSUMED.');
+  if (state.site) bits.push('Heights/facades ASSUMED. Vegetation SYNTHETIC.');
   ui.attrib.innerHTML = bits.join(' ');
 }
 
@@ -687,7 +687,7 @@ function createScene() {
   S.add(sky);
 
   // Late autumn afternoon light: low sun from the south west (DESIGN look, not an ephemeris).
-  const hemi = new T.HemisphereLight(col(0xdde4ea), col(0x6a5c40), 0.62);
+  const hemi = new T.HemisphereLight(col(0xdde4ea), col(0x6a5c40), 0.82);
   S.add(hemi);
   const sun = new T.DirectionalLight(col(0xffe0b8), 1.45);
   const sunEl = (26 * Math.PI) / 180;
@@ -796,6 +796,20 @@ function createScene() {
     part(box, m.dark, 0.012, 0.16, 0.078, 0.425, 1.38, 0);
     part(unitCyl, m.tank, 0.055, 0.022, 0.055, 0.4, 1.57, 0);
     part(unitCyl, m.accent, 0.057, 0.006, 0.057, 0.4, 1.56, 0);
+    // DESIGN phone clamp, rear lenses and forward-facing sonar bracket.
+    part(box, m.alu, 0.05, 0.025, 0.115, 0.4, 1.31, 0);
+    const lensGeo = keep(new T.CylinderGeometry(0.009, 0.009, 0.006, 12));
+    lensGeo.rotateZ(Math.PI / 2);
+    for (const [y, z] of [[1.425, -0.022], [1.402, -0.022], [1.414, 0.002]]) part(lensGeo, m.hub, 1, 1, 1, 0.436, y, z);
+    part(box, m.accent, 0.025, 0.07, 0.15, 0.5, 0.93, 0);
+    const sonarGeo = keep(new T.CylinderGeometry(0.022, 0.022, 0.028, 18));
+    sonarGeo.rotateZ(Math.PI / 2);
+    for (const z of [-0.04, 0.04]) { part(sonarGeo, m.alu, 1, 1, 1, 0.527, 0.93, z); part(lensGeo, m.dark, 1.8, 1, 1.8, 0.543, 0.93, z); }
+    tube([0.4, 0.8, 0], [0.5, 0.93, 0], 0.008, m.dark);
+    // Tank straps, electronics enclosure and hose keep the cart grounded at close range.
+    for (const y of [0.54, 0.73]) part(unitCyl, m.frame, 0.153, 0.018, 0.153, 0.02, y, 0);
+    part(box, m.dark, 0.24, 0.09, 0.16, -0.28, 0.51, -0.1);
+    tube([0.16, 0.55, -0.05], [0.46, 0.38, -0.22], 0.009, m.grip);
     // second phone clipped near the handle
     part(box, m.dark, 0.075, 0.008, 0.155, -0.58, 0.47, 0.16);
     // wheels with spokes so rotation reads
@@ -824,10 +838,10 @@ function createScene() {
   /* ----- Estimate, naive and uncertainty markers ----- */
   const ORANGE = 0xe84a27; const AMBER = 0xf1b437; const NAIVE = 0x7d93b8; const TRUTH = 0xfffaf0;
   const basic = (hex, extra = {}) => keep(new T.MeshBasicMaterial({ color: col(hex), toneMapped: false, ...extra }));
-  const estMarker = new T.Mesh(keep(new T.OctahedronGeometry(0.24)), basic(ORANGE));
+  const estMarker = new T.Mesh(keep(new T.OctahedronGeometry(0.13)), basic(ORANGE));
   estMarker.scale.y = 1.5;
   groups.estimate.add(estMarker);
-  const naiveMarker = new T.Mesh(keep(new T.OctahedronGeometry(0.17)), basic(NAIVE));
+  const naiveMarker = new T.Mesh(keep(new T.OctahedronGeometry(0.1)), basic(NAIVE));
   naiveMarker.scale.y = 1.5;
   groups.naive.add(naiveMarker);
   const stalkGeo = keep(new T.BufferGeometry().setFromPoints([new T.Vector3(0, 0, 0), new T.Vector3(0, 1, 0)]));
@@ -962,6 +976,7 @@ function createScene() {
 
   function buildBuildings(site) {
     const caps = { p: [], n: [], u: [], c: [] };
+    const aerialCaps = { p: [], n: [], u: [], c: [] };
     const sides = { p: [], n: [], u: [], c: [] };
     const wallTints = [0xf1ece2, 0xe6dfd1, 0xdcd6ca, 0xd2cab9, 0xebe6dc].map(col);
     const roofTints = [0xbab4a7, 0xa8a296, 0xc6bfb0, 0x9f9b92, 0xb3ab9a].map(col);
@@ -970,32 +985,34 @@ function createScene() {
       try { g = new T.ExtrudeGeometry(new T.Shape(b.polygon.map(([e, n]) => new T.Vector2(e, n))), { depth: b.height_m, bevelEnabled: false }); } catch (err) { continue; }
       const P = g.attributes.position.array; const N = g.attributes.normal.array; const U = g.attributes.uv.array;
       const wall = wallTints[(rng() * wallTints.length) | 0]; const roof = roofTints[(rng() * roofTints.length) | 0];
+      const inAerial = b.polygon.every(([e, n]) => core.aerialUV(e, n, site.imagery));
       for (const grp of g.groups) {
         const isCap = grp.materialIndex === 0;
-        const d = isCap ? caps : sides;
-        const tint = isCap ? roof : wall;
+        const d = isCap ? (inAerial ? aerialCaps : caps) : sides;
+        const tint = isCap && inAerial ? col(0xffffff) : isCap ? roof : wall;
         for (let v = grp.start; v < grp.start + grp.count; v += 3) {
           if (isCap && P[v * 3 + 2] === 0 && P[v * 3 + 5] === 0 && P[v * 3 + 8] === 0) continue; // bottom cap
           for (let k = v; k < v + 3; k++) {
             d.p.push(P[k * 3], P[k * 3 + 1], P[k * 3 + 2]);
             d.n.push(N[k * 3], N[k * 3 + 1], N[k * 3 + 2]);
-            d.u.push(U[k * 2], U[k * 2 + 1]);
+            d.u.push(...(isCap && inAerial ? core.aerialUV(P[k * 3], P[k * 3 + 1], site.imagery) : [U[k * 2], U[k * 2 + 1]]));
             d.c.push(tint.r, tint.g, tint.b);
           }
         }
       }
       g.dispose();
     }
-    if (!caps.p.length && !sides.p.length) return;
+    if (!caps.p.length && !aerialCaps.p.length && !sides.p.length) return;
     const geo = keep(new T.BufferGeometry());
-    const cat = (a, b) => new Float32Array(a.concat(b));
-    geo.setAttribute('position', new T.BufferAttribute(cat(caps.p, sides.p), 3));
-    geo.setAttribute('normal', new T.BufferAttribute(cat(caps.n, sides.n), 3));
-    geo.setAttribute('uv', new T.BufferAttribute(cat(caps.u, sides.u), 2));
-    geo.setAttribute('color', new T.BufferAttribute(cat(caps.c, sides.c), 3));
+    const cat = (key) => new Float32Array(caps[key].concat(sides[key], aerialCaps[key]));
+    geo.setAttribute('position', new T.BufferAttribute(cat('p'), 3));
+    geo.setAttribute('normal', new T.BufferAttribute(cat('n'), 3));
+    geo.setAttribute('uv', new T.BufferAttribute(cat('u'), 2));
+    geo.setAttribute('color', new T.BufferAttribute(cat('c'), 3));
     const nCap = caps.p.length / 3;
     geo.addGroup(0, nCap, 0);
     geo.addGroup(nCap, sides.p.length / 3, 1);
+    geo.addGroup(nCap + sides.p.length / 3, aerialCaps.p.length / 3, 2);
     geo.rotateX(-Math.PI / 2);
     const facade = keep(canvasTex(T, 256, 128, (g, w, h) => {
       g.fillStyle = '#ffffff'; g.fillRect(0, 0, w, h);
@@ -1014,9 +1031,11 @@ function createScene() {
     }));
     roofTex.repeat.set(1 / 24, 1 / 24);
     const mats = [
-      keep(new T.MeshLambertMaterial({ vertexColors: true, map: roofTex })),
-      keep(new T.MeshLambertMaterial({ vertexColors: true, map: facade })),
+      keep(new T.MeshStandardMaterial({ vertexColors: true, map: roofTex, roughness: 0.94 })),
+      keep(new T.MeshStandardMaterial({ vertexColors: true, map: facade, roughness: 0.84, metalness: 0.04 })),
+      keep(new T.MeshStandardMaterial({ vertexColors: true, color: col(0xb9b4a7), roughness: 0.94 })),
     ];
+    self.aerialRoofMat = mats[2];
     const mesh = new T.Mesh(geo, mats);
     mesh.castShadow = true;
     mesh.receiveShadow = true;
@@ -1043,6 +1062,8 @@ function createScene() {
       keep(tex);
       tex.encoding = T.sRGBEncoding;
       tex.anisotropy = renderer.capabilities.getMaxAnisotropy();
+      // ponytail: drape historical orthophoto on flat OSM caps; a surveyed mesh is needed for real roof structure.
+      if (self.aerialRoofMat) { self.aerialRoofMat.map = tex; self.aerialRoofMat.color.set(0xffffff); self.aerialRoofMat.needsUpdate = true; }
       const mat = keep(new T.MeshLambertMaterial({ map: tex, alphaMap: fade, transparent: true, color: col(0xf2e9d6) }));
       const plane = new T.Mesh(keep(new T.PlaneGeometry(w, h)), mat);
       plane.rotation.x = -Math.PI / 2;
@@ -1090,7 +1111,7 @@ function createScene() {
       for (let i = 0; i < w * h * 0.02; i++) { g.globalAlpha = 0.35; g.fillStyle = tones[(rng() * tones.length) | 0]; g.fillRect(rng() * w, rng() * h, 1 + rng() * 2, 1 + rng() * 2); }
       g.globalAlpha = 1;
     }, false));
-    const plot = new T.Mesh(keep(new T.PlaneGeometry(pw, ph)), keep(new T.MeshLambertMaterial({ map: plotTex, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1 })));
+    const plot = new T.Mesh(keep(new T.PlaneGeometry(pw, ph)), keep(new T.MeshStandardMaterial({ map: plotTex, bumpMap: plotTex, bumpScale: 0.025, roughness: 1, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1 })));
     plot.rotation.x = -Math.PI / 2;
     plot.position.set((pE0 + pE1) / 2, 0.08, -(pN0 + pN1) / 2);
     plot.receiveShadow = true;
@@ -1116,28 +1137,58 @@ function createScene() {
     plantTrees(big, { r: [2.3, 3.3], h: [5.2, 7.2], squash: 1.12, trunk: [4.2, 5.4], trunkW: 2.4, tones: [0x8a6a2a, 0x9b5d2a, 0x6e6a35, 0xa07a35, 0x7b4f2a, 0x5e6436, 0xb08a3e] });
   }
 
-  const crownGeo = keep(organicSphere(T, rng));
   const trunkGeo = keep(new T.CylinderGeometry(0.06, 0.09, 1, 7));
   trunkGeo.translate(0, 0.5, 0);
-  const crownMat = keep(new T.MeshLambertMaterial({ vertexColors: true }));
-  const trunkMat = keep(new T.MeshLambertMaterial({ color: col(0x5a4a3a) }));
+  const trunkMat = keep(new T.MeshStandardMaterial({ color: col(0x5a4a3a), roughness: 1 }));
+  const leafTex = keep(canvasTex(T, 128, 128, (g, w, h) => {
+    g.fillStyle = '#000'; g.fillRect(0, 0, w, h);
+    for (let i = 0; i < 110; i++) {
+      const a = rng() * Math.PI * 2; const r = Math.sqrt(rng()) * w * 0.44;
+      const x = w / 2 + Math.cos(a) * r; const y = h / 2 + Math.sin(a) * r;
+      g.save(); g.translate(x, y); g.rotate(rng() * Math.PI);
+      const shade = Math.round(155 + rng() * 100);
+      g.fillStyle = `rgb(${shade},${shade},${shade})`;
+      g.beginPath(); g.ellipse(0, 0, 3 + rng() * 3, 1.5 + rng() * 2, 0, 0, Math.PI * 2); g.fill(); g.restore();
+    }
+  }, false));
+  const leafGeo = keep(new T.PlaneGeometry(1, 1));
+  leafTex.anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy());
+  const leafMat = keep(new T.MeshStandardMaterial({ alphaMap: leafTex, alphaTest: 0.2, alphaToCoverage: true, side: T.DoubleSide, roughness: 1, emissive: col(0x283023), emissiveIntensity: 0.22 }));
 
   function plantTrees(list, o) {
     if (!list.length) return;
-    const crowns = new T.InstancedMesh(crownGeo, crownMat, list.length);
+    // ponytail: instanced cutout leaf clusters, not botanically reconstructed trees.
+    const sprays = 170;
+    const leaves = new T.InstancedMesh(leafGeo, leafMat, list.length * sprays);
     const trunks = new T.InstancedMesh(trunkGeo, trunkMat, list.length);
+    const branches = new T.InstancedMesh(trunkGeo, trunkMat, list.length * 4);
     const m = new T.Matrix4(); const q = new T.Quaternion(); const sc = new T.Vector3(); const p = new T.Vector3();
+    const up = new T.Vector3(0, 1, 0); const d = new T.Vector3();
     const lerp = (a) => a[0] + (a[1] - a[0]) * rng();
     list.forEach(([e, n], i) => {
       const r = lerp(o.r); const h = lerp(o.h); const th = lerp(o.trunk);
       q.setFromAxisAngle(new T.Vector3(0, 1, 0), rng() * Math.PI * 2);
-      m.compose(p.set(e, h, -n), q, sc.set(r * (0.9 + rng() * 0.2), r * o.squash, r * (0.9 + rng() * 0.2)));
-      crowns.setMatrixAt(i, m);
-      crowns.setColorAt(i, col(o.tones[(rng() * o.tones.length) | 0]));
+      const tint = col(o.tones[(rng() * o.tones.length) | 0]);
+      for (let j = 0; j < sprays; j++) {
+        const a = rng() * Math.PI * 2; const y = rng() * 2 - 1; const radius = Math.cbrt(rng()) * r;
+        const reach = Math.sqrt(1 - y * y) * radius * (0.85 + rng() * 0.2);
+        q.setFromEuler(new T.Euler(rng() * Math.PI, a, rng() * Math.PI));
+        const size = r * (0.34 + rng() * 0.25);
+        m.compose(p.set(e + Math.cos(a) * reach, h + y * radius * o.squash, -n + Math.sin(a) * reach), q, sc.set(size, size, size));
+        leaves.setMatrixAt(i * sprays + j, m); leaves.setColorAt(i * sprays + j, tint);
+      }
+      for (let j = 0; j < 4; j++) {
+        const a = j * Math.PI / 2 + rng() * 0.7;
+        d.set(Math.cos(a) * r * 0.62, h - th * 0.62, Math.sin(a) * r * 0.62);
+        q.setFromUnitVectors(up, d.clone().normalize());
+        m.compose(p.set(e, th * 0.62, -n), q, sc.set((o.trunkW || 1) * 0.5, d.length(), (o.trunkW || 1) * 0.5));
+        branches.setMatrixAt(i * 4 + j, m);
+      }
+      q.identity();
       m.compose(p.set(e, 0, -n), q, sc.set(o.trunkW || 1, th, o.trunkW || 1));
       trunks.setMatrixAt(i, m);
     });
-    for (const im of [crowns, trunks]) { im.castShadow = true; im.receiveShadow = true; im.frustumCulled = false; groups.course.add(im); }
+    for (const im of [leaves, trunks, branches]) { im.castShadow = true; im.receiveShadow = im !== leaves; im.frustumCulled = false; groups.course.add(im); }
   }
 
   /* ----- Scenario ----- */
@@ -1185,10 +1236,11 @@ function createScene() {
   function pose(mode) {
     const th = awayTheta();
     const k = portrait() ? 1.3 : 1;
-    if (mode === 'course') return { target: self.courseCenter.clone(), r: 62 * k, phi: 0.82, theta: th + 0.35 };
+    if (mode === 'course') return { target: self.courseCenter.clone(), r: 56 * (portrait() ? 2.05 : 1), phi: 0.92, theta: th + 0.65 };
+    if (mode === 'site') return { target: self.courseCenter.clone().lerp(self.venue, 0.5), r: 1850 * k, phi: 0.5, theta: th + Math.PI / 2 };
     if (mode === 'follow') {
       const tgt = cartPos.clone(); tgt.y = 0.7;
-      return { target: tgt, r: 12 * k, phi: 0.78, theta: Math.atan2(-Math.cos(self.yaw), Math.sin(self.yaw)) };
+      return { target: tgt, r: 7.5 * k, phi: 1.08, theta: Math.atan2(-Math.cos(self.yaw), Math.sin(self.yaw)) + 0.45 };
     }
     if (mode === 'intro') {
       const mid = self.courseCenter.clone().lerp(self.venue, 0.45);
@@ -1425,13 +1477,18 @@ function createScene() {
   }
   self.layout = layout;
 
+  let wasPortrait = null;
   function resize() {
     const w = ui.stage.clientWidth; const h = ui.stage.clientHeight;
     if (!w || !h) return;
+    // setViewOffset also updates camera.aspect, so track orientation independently.
+    const changedOrientation = wasPortrait !== null && wasPortrait !== (w < h);
+    wasPortrait = w < h;
     renderer.setSize(w, h, false);
     camera.aspect = w / h;
     camera.fov = w < 760 ? 50 : 38;
     camera.updateProjectionMatrix();
+    if (changedOrientation && self.courseBuilt) moveTo(state.cam, false);
     layout();
   }
   let ro = null;
@@ -1588,25 +1645,6 @@ function dashedRect(T, e0, e1, n0, n1, dash, gap, width) {
   }
   const g = new T.BufferGeometry();
   g.setAttribute('position', new T.BufferAttribute(new Float32Array(pos), 3));
-  return g;
-}
-
-// Slightly lumpy sphere for tree crowns, darker underneath.
-function organicSphere(T, rng) {
-  const g = new T.SphereGeometry(1, 16, 12);
-  const p = g.attributes.position;
-  const bumps = Array.from({ length: 7 }, () => [rng() * 2 - 1, rng() * 2 - 1, rng() * 2 - 1, 0.06 + rng() * 0.08]);
-  const colors = new Float32Array(p.count * 3);
-  for (let i = 0; i < p.count; i++) {
-    const x = p.getX(i); const y = p.getY(i); const z = p.getZ(i);
-    let s = 1;
-    for (const [bx, by, bz, a] of bumps) s += a * Math.max(0, x * bx + y * by + z * bz);
-    p.setXYZ(i, x * s, y * s, z * s);
-    const shade = 0.6 + 0.4 * ((y + 1) / 2);
-    colors.set([shade, shade, shade], i * 3);
-  }
-  g.setAttribute('color', new T.BufferAttribute(colors, 3));
-  g.computeVertexNormals();
   return g;
 }
 

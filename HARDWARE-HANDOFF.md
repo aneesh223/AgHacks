@@ -1,14 +1,12 @@
 # Hardware and phone handoff
 
-Branch: `main` (user target for sole permanent central branch). The
-historical branches `hardware/phone-arduino` and `software/bitecount`
-are temporary checkpoints until root confirms retirement.
-Root owns the reviewed PR, QA, and consolidation. Branch retirement and
-remote main/CI proof are recorded in TRUTH.md after observation.
+Branch: `main`, the sole shared branch. Earlier handoff branches were retired
+after their commits were verified in main. Root owns reviewed integration and
+QA; remote commit and CI observations are in TRUTH.md.
 
-Team leads: Aneesh Jonnala (Technical Lead, hardware/software link),
-Aritro Bhattacharjee (Domain Lead, software/filter/gate); other
-teammates unassigned.
+Software: Aneesh Jonnala (Technical Lead) and Aritro Bhattacharjee (Domain Lead).
+Embedded/hardware: Aarush Laddha and Ansh Codavalli. Coordinate shared serial
+and phone/laptop contracts before editing. The newest team decisions are in TRUTH.md.
 
 New deadlines (DESIGN): Sunday 11:00am internal submit, Sunday 12:00pm
 iKompete (title, leads, problem, approach, plus 2-minute unlisted
@@ -50,8 +48,9 @@ your own signing team and the physical device, then Run.
   (cart brain vs fixed anchor) are required. Do not infer role from LiDAR.
 - Select Brain on the cart phone and Anchor on the fixed phone. Explicit
   role selection and runtime capability checks passed independent native
-  checks and unsigned build review. Signed install and two-phone physical
-  UWB operation remain UNTESTED.
+  checks and build review. OpenRover is signed/installed on the current test
+  phone, and local text generation has actual device evidence. Two-phone
+  UWB operation remains UNTESTED.
 - Training runs on the Mac; phones capture inputs and test the app.
 - Existing receiver staging is `ws://10.195.87.213:8765` and UWB relay
   `http://10.195.87.213:8766` on Aritro's current LAN. These addresses
@@ -62,8 +61,12 @@ your own signing team and the physical device, then Run.
   microphone access remains unverified until tested.
 
 DESIGN service ports: receiver 8765, relay 8766, sonar bridge 8002.
-The optional phone audio bench is paused at wireframe stage; no phone training
-or uncalibrated acoustic range is claimed.
+OpenRover now includes the optional raw audio bench and separate acoustic
+diagnostic. Physical capture/range are UNTESTED; its classifier always abstains.
+The local text model generated a SYNTHETIC response on the current handset.
+DESIGN pair: iPhone 16 Pro Brain plus regular iPhone 17 Anchor. Follow
+[phone pairing](docs/verification/PHONE-PAIRING.md) and
+[model handoff](docs/verification/LOCAL-MODEL.md). No on-phone training is claimed.
 
 ## Arduino and ESP32-CAM
 

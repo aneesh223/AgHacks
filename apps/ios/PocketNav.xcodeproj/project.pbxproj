@@ -28,6 +28,16 @@
 		AAAA00000000000000000054 /* CoreLocation.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = AAAA00000000000000000034 /* CoreLocation.framework */; };
 		AAAA00000000000000000055 /* UWBModels.swift in Sources */ = {isa = PBXBuildFile; fileRef = AAAA00000000000000000037 /* UWBModels.swift */; };
 		AAAA00000000000000000056 /* UWBRanging.swift in Sources */ = {isa = PBXBuildFile; fileRef = AAAA00000000000000000038 /* UWBRanging.swift */; };
+		AAAA00000000000000000057 /* AudioBenchPolicy.swift in Sources */ = {isa = PBXBuildFile; fileRef = AAAA00000000000000000059 /* AudioBenchPolicy.swift */; };
+		AAAA00000000000000000058 /* AudioBench.swift in Sources */ = {isa = PBXBuildFile; fileRef = AAAA00000000000000000060 /* AudioBench.swift */; };
+		AAAA00000000000000000063 /* LocalAssistantPolicy.swift in Sources */ = {isa = PBXBuildFile; fileRef = AAAA00000000000000000061 /* LocalAssistantPolicy.swift */; };
+		AAAA00000000000000000064 /* LocalAssistant.swift in Sources */ = {isa = PBXBuildFile; fileRef = AAAA00000000000000000062 /* LocalAssistant.swift */; };
+		AAAA00000000000000000081 /* MLXLLM in Frameworks */ = {isa = PBXBuildFile; productRef = AAAA00000000000000000071 /* MLXLLM */; };
+		AAAA00000000000000000082 /* MLXLMCommon in Frameworks */ = {isa = PBXBuildFile; productRef = AAAA00000000000000000072 /* MLXLMCommon */; };
+		AAAA00000000000000000084 /* Tokenizers in Frameworks */ = {isa = PBXBuildFile; productRef = AAAA00000000000000000074 /* Tokenizers */; };
+		AAAA00000000000000000067 /* OnDeviceAudioFeatures.swift in Sources */ = {isa = PBXBuildFile; fileRef = AAAA00000000000000000065 /* OnDeviceAudioFeatures.swift */; };
+		AAAA00000000000000000068 /* OnDeviceAudioModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = AAAA00000000000000000066 /* OnDeviceAudioModel.swift */; };
+		AAAA0000000000000000006A /* InsectActivity.mlpackage in Resources */ = {isa = PBXBuildFile; fileRef = AAAA00000000000000000069; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -54,6 +64,13 @@
 		AAAA00000000000000000034 /* CoreLocation.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = CoreLocation.framework; path = System/Library/Frameworks/CoreLocation.framework; sourceTree = SDKROOT; };
 		AAAA00000000000000000037 /* UWBModels.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UWBModels.swift; sourceTree = "<group>"; };
 		AAAA00000000000000000038 /* UWBRanging.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UWBRanging.swift; sourceTree = "<group>"; };
+		AAAA00000000000000000059 /* AudioBenchPolicy.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AudioBenchPolicy.swift; sourceTree = "<group>"; };
+		AAAA00000000000000000060 /* AudioBench.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AudioBench.swift; sourceTree = "<group>"; };
+		AAAA00000000000000000061 /* LocalAssistantPolicy.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LocalAssistantPolicy.swift; sourceTree = "<group>"; };
+		AAAA00000000000000000062 /* LocalAssistant.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LocalAssistant.swift; sourceTree = "<group>"; };
+		AAAA00000000000000000065 /* OnDeviceAudioFeatures.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ../OnDeviceAudioFeatures.swift; sourceTree = "<group>"; };
+		AAAA00000000000000000066 /* OnDeviceAudioModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ../OnDeviceAudioModel.swift; sourceTree = "<group>"; };
+		AAAA00000000000000000069 /* InsectActivity.mlpackage */ = {isa = PBXFileReference; lastKnownFileType = folder.mlpackage; path = ../Models/InsectActivity.mlpackage; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -63,6 +80,9 @@
 			files = (
 				AAAA00000000000000000052 /* ARKit.framework in Frameworks */,
 				AAAA00000000000000000053 /* CoreMotion.framework in Frameworks */,
+				AAAA00000000000000000081 /* MLXLLM in Frameworks */,
+				AAAA00000000000000000082 /* MLXLMCommon in Frameworks */,
+				AAAA00000000000000000084 /* Tokenizers in Frameworks */,
 				AAAA00000000000000000054 /* CoreLocation.framework in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
@@ -94,6 +114,13 @@
 				AAAA00000000000000000027 /* StreamClient.swift */,
 				AAAA00000000000000000028 /* LocalLogger.swift */,
 				AAAA00000000000000000029 /* DemoController.swift */,
+				AAAA00000000000000000059 /* AudioBenchPolicy.swift */,
+				AAAA00000000000000000061 /* LocalAssistantPolicy.swift */,
+				AAAA00000000000000000065 /* OnDeviceAudioFeatures.swift */,
+				AAAA00000000000000000066 /* OnDeviceAudioModel.swift */,
+				AAAA00000000000000000069 /* InsectActivity.mlpackage */,
+				AAAA00000000000000000062 /* LocalAssistant.swift */,
+				AAAA00000000000000000060 /* AudioBench.swift */,
 				AAAA0000000000000000002A /* Info.plist */,
 			);
 			path = PocketNav;
@@ -156,6 +183,9 @@
 			);
 			name = PocketNav;
 			packageProductDependencies = (
+				AAAA00000000000000000074 /* Tokenizers */,
+				AAAA00000000000000000072 /* MLXLMCommon */,
+				AAAA00000000000000000071 /* MLXLLM */,
 			);
 			productName = PocketNav;
 			productReference = AAAA00000000000000000007 /* PocketNav.app */;
@@ -186,6 +216,7 @@
 			);
 			mainGroup = AAAA00000000000000000002 /* PocketNav */;
 			productRefGroup = AAAA00000000000000000004 /* Products */;
+			packageReferences = (AAAA00000000000000000091, AAAA00000000000000000092);
 			projectDirPath = "";
 			projectRoot = "";
 			targets = (
@@ -193,12 +224,18 @@
 			);
 		};
 /* End PBXProject section */
+		AAAA00000000000000000091 = {isa = XCRemoteSwiftPackageReference; repositoryURL = "https://github.com/ml-explore/mlx-swift-lm"; requirement = {kind = exactVersion; version = 3.32.3; }; };
+		AAAA00000000000000000092 = {isa = XCRemoteSwiftPackageReference; repositoryURL = "https://github.com/huggingface/swift-transformers"; requirement = {kind = exactVersion; version = 1.4.0; }; };
+		AAAA00000000000000000074 /* Tokenizers */ = {isa = XCSwiftPackageProductDependency; package = AAAA00000000000000000092; productName = Tokenizers; };
+		AAAA00000000000000000072 /* MLXLMCommon */ = {isa = XCSwiftPackageProductDependency; package = AAAA00000000000000000091; productName = MLXLMCommon; };
+		AAAA00000000000000000071 /* MLXLLM */ = {isa = XCSwiftPackageProductDependency; package = AAAA00000000000000000091; productName = MLXLLM; };
 
 /* Begin PBXResourcesBuildPhase section */
 		AAAA0000000000000000000A /* Resources */ = {
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				AAAA0000000000000000006A /* InsectActivity.mlpackage in Resources */,
 				AAAA0000000000000000004B /* Assets.xcassets in Resources */,
 				AAAA0000000000000000004C /* marker-1.png in Resources */,
 				AAAA0000000000000000004D /* marker-2.png in Resources */,
@@ -225,6 +262,12 @@
 				AAAA00000000000000000047 /* StreamClient.swift in Sources */,
 				AAAA00000000000000000048 /* LocalLogger.swift in Sources */,
 				AAAA00000000000000000049 /* DemoController.swift in Sources */,
+				AAAA00000000000000000063 /* LocalAssistantPolicy.swift in Sources */,
+				AAAA00000000000000000067 /* OnDeviceAudioFeatures.swift in Sources */,
+				AAAA00000000000000000068 /* OnDeviceAudioModel.swift in Sources */,
+				AAAA00000000000000000064 /* LocalAssistant.swift in Sources */,
+				AAAA00000000000000000058 /* AudioBench.swift in Sources */,
+				AAAA00000000000000000057 /* AudioBenchPolicy.swift in Sources */,
 				AAAA00000000000000000055 /* UWBModels.swift in Sources */,
 				AAAA00000000000000000056 /* UWBRanging.swift in Sources */,
 			);

@@ -1,0 +1,93 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="1440" height="1900" viewBox="0 0 1440 1900">
+  <g>
+    <rect width="1440" height="1900" fill="#F5F1E8"/>
+    <g transform="translate(60, 38)">
+      <text x="0" y="22" font-family="Arial" font-size="22" fill="#153E31">BITECOUNT AUTO</text>
+    </g>
+    <g transform="translate(900, 42)">
+      <text x="0" y="13" font-family="Arial" font-size="13" fill="#153E31">THE WORK     REHEARSAL     EVIDENCE</text>
+    </g>
+    <g transform="translate(60, 89)">
+      <rect width="1320" height="1" fill="#C7CCBC"/>
+    </g>
+    <g transform="translate(60, 136)">
+      <text x="0" y="14" font-family="Arial" font-size="14" fill="#526352">AGHACKS / FIELD NOTEBOOK</text>
+    </g>
+    <g transform="translate(60, 180)">
+      <text x="0" y="100" font-family="Georgia" font-size="100" fill="#153E31">Locate before</text>
+    </g>
+    <g transform="translate(60, 305)">
+      <text x="0" y="100" font-family="Georgia" font-size="100" fill="#153E31">treating.</text>
+    </g>
+    <g transform="translate(900, 220)">
+      <text x="0" y="29" font-family="Georgia" font-size="29" fill="#153E31">A push cart. A phone. A</text>
+    </g>
+    <g transform="translate(900, 256.25)">
+      <text x="0" y="29" font-family="Georgia" font-size="29" fill="#153E31">decision that has to earn</text>
+    </g>
+    <g transform="translate(900, 292.5)">
+      <text x="0" y="29" font-family="Georgia" font-size="29" fill="#153E31">its confidence.</text>
+    </g>
+    <g transform="translate(900, 340)">
+      <text x="0" y="17" font-family="Arial" font-size="17" fill="#526352">We are building a way to connect</text>
+    </g>
+    <g transform="translate(900, 361.25)">
+      <text x="0" y="17" font-family="Arial" font-size="17" fill="#526352">agricultural sensing to a location-aware</text>
+    </g>
+    <g transform="translate(900, 382.5)">
+      <text x="0" y="17" font-family="Arial" font-size="17" fill="#526352">treatment gate. Explore the software, then</text>
+    </g>
+    <g transform="translate(900, 403.75)">
+      <text x="0" y="17" font-family="Arial" font-size="17" fill="#526352">inspect what the evidence actually supports.</text>
+    </g>
+    <g transform="translate(60, 440)">
+      <rect width="239" height="56" fill="#153E31"/>
+      <g transform="translate(20, 17)">
+        <text x="0" y="17" font-family="Arial" font-size="17" fill="#FFFFFF">Try phone web app   ↗</text>
+      </g>
+    </g>
+    <g transform="translate(330, 458)">
+      <text x="0" y="17" font-family="Arial" font-size="17" fill="#153E31">Read the evidence  ↓</text>
+    </g>
+    <g transform="translate(60, 546)">
+      <rect width="1320" height="600" fill="#DDE2CE"/>
+    </g>
+    <g transform="translate(85, 574)">
+      <text x="0" y="13" font-family="Arial" font-size="13" fill="#153E31">ACTUAL LOCAL SIMULATION STILL / SYNTHETIC COURSE</text>
+    </g>
+    <g transform="translate(85, 1000)">
+      <text x="0" y="50" font-family="Georgia" font-size="50" fill="#153E31">The UIUC rehearsal</text>
+    </g>
+    <g transform="translate(85, 1070)">
+      <text x="0" y="20" font-family="Arial" font-size="20" fill="#153E31">Historical aerial + mapped geography. Illustrative route and filter replay.</text>
+    </g>
+    <g transform="translate(60, 1180)">
+      <rect width="1320" height="175" fill="#153E31"/>
+      <g transform="translate(28, 30)">
+        <text x="0" y="40" font-family="Georgia" font-size="40" fill="#FFFFFF">A clear decision has a trace.</text>
+      </g>
+      <g transform="translate(28, 100)">
+        <text x="0" y="19" font-family="Arial" font-size="19" fill="#FFFFFF">LISTEN  &gt;  LOCATE  &gt;  DECIDE</text>
+      </g>
+      <g transform="translate(28, 123.75)">
+        <text x="0" y="19" font-family="Arial" font-size="19" fill="#FFFFFF">Phone capture, uncertainty gate, task ledger.</text>
+      </g>
+    </g>
+    <g transform="translate(60, 1430)">
+      <text x="0" y="50" font-family="Georgia" font-size="50" fill="#153E31">The evidence, with its edges showing.</text>
+    </g>
+    <g transform="translate(60, 1530)">
+      <text x="0" y="24" font-family="Arial" font-size="24" fill="#153E31">COMPUTED / CITRUSFARM    Conservative refusal, unresolved targeting</text>
+    </g>
+    <g transform="translate(60, 1560)">
+      <text x="0" y="24" font-family="Arial" font-size="24" fill="#153E31">SYNTHETIC / UIUC             Real geography, generated course</text>
+    </g>
+    <g transform="translate(60, 1590)">
+      <text x="0" y="24" font-family="Arial" font-size="24" fill="#153E31">UNTESTED / HARDWARE      Build proof is separate from device proof</text>
+    </g>
+    <g transform="translate(60, 1810)">
+      <text x="0" y="20" font-family="Arial" font-size="20" fill="#153E31">BiteCount Auto / Built for inspection.</text>
+    </g>
+  </g>
+</svg>

@@ -1,4 +1,4 @@
-# PocketNav iOS Demo App
+# OpenRover iOS Demo App
 
 Live phone sensor layer for PocketNav, the degradation-aware
 localization integrity layer entered in Automation Challenge 1
@@ -14,12 +14,14 @@ its pose output. The team's contribution is the fusion layer, the
 health monitor, and the evaluation harness that sit on top of it.
 Say so on slide one, before any judge asks.
 
-**Phone numbers do not transfer to a robot.** Phone LiDAR range is
-5 m. Phone GPS is 0.5-1.8 m in open sky and far worse than RTK, and
-it degrades under cover like any GNSS receiver. Report ATE on
-organizer robot logs and behavior on the phone separately, with both
-labeled. The phone is the deployment and calibration tier, never a
-replacement for the robot sensor suite.
+**Phone measurements do not transfer to a robot.**
+~~Phone LiDAR range is 5 m. Phone GPS is 0.5-1.8 m in open sky.~~
+Struck: these absolute performance claims were not measured on the local
+handsets or venue. Local LiDAR reach and GPS error are UNMEASURED until
+tested against references. Apple confirms hardware capability, not this
+app's accuracy: [iPhone 16 Pro specifications](https://support.apple.com/en-us/121031).
+Report organizer-replay ATE and observed phone behavior separately, with
+provenance labels. The phone does not replace the robot sensor suite.
 
 **PROVED vs COMPUTED.** Nothing about accuracy in this folder is
 proved. Accuracy is measured against the taped course and the ArUco
@@ -57,6 +59,13 @@ uncertainty estimate.
    - Fixed tripod phone: choose Anchor (fixed)
 5. Tap Start run on both phones. iPhone 16 Pro remains supported as primary compatibility target.
 
+DESIGN recommended pairing: iPhone 16 Pro as Brain and regular iPhone 17
+as Anchor. The current iPhone 17 Pro Max plus iPhone 17 Pro pair also uses
+explicit complementary roles; physical ranging must still be observed.
+See [phone pairing and manual QA](../../docs/verification/PHONE-PAIRING.md)
+for Apple capability sources, fixed-anchor survey notes, exact setup
+commands, and the manual checks. LiDAR never assigns a role.
+
 ```
 PocketNav (this app, cart phone)            Laptop
 +----------------------------+            +------------------+
@@ -87,7 +96,7 @@ PocketNav (this app, cart phone)            Laptop
 | `PocketNav/LocalLogger.swift` | Local JSONL backup log, full rate |
 | `PocketNav/DemoController.swift` | Wiring: owns all managers, builds records, runs the 1 Hz health tick |
 | `PocketNav/Info.plist` | Camera and location usage text, local-networking ATS exception, ARKit requirement |
-| `PocketNav.xcodeproj/project.pbxproj` | Xcode project (hand-written on Linux, uncompiled: see BUILD.md) |
+| `PocketNav.xcodeproj/project.pbxproj` | Xcode project; current build evidence is in docs/verification/SETUP-STATUS.md |
 | `Assets.xcassets/` | Asset catalog (app icon intentionally blank for the weekend) |
 | `receiver.py` | Laptop WebSocket receiver, stdlib only, writes run JSONL files |
 | `generate_markers.py` | Marker generator, stdlib only, plus optional true-ArUco mode |
@@ -207,9 +216,58 @@ mistaken for a real sensor failure.
 
 ## Status
 
-Written on a Linux VM with no Xcode, so the Swift code is complete
-but uncompiled. Every API name was checked against ARKit,
-CoreMotion, and CoreLocation as known; the names the author is least
-sure about are flagged in BUILD.md with what to do if Xcode
-disagrees. The Python side is verified: `receiver.py --selftest`
-passes and `generate_markers.py` output was checked on this VM.
+~~The Swift code is uncompiled because it was authored on Linux.~~
+Struck: local unsigned builds and a signed base-app installation and launch
+on the selected test handset have since been observed. That base-app
+installation does not prove the installed OpenRover model-enabled update (launch verified; model loading under memory investigation), model
+loading, two-phone ranging, or acoustic operation.
+[Current verification evidence](../../docs/verification/SETUP-STATUS.md)
+separates builds, installed app versions, device actions, and physical
+checks. [BUILD.md](BUILD.md) describes installation; the
+[phone pairing checklist](../../docs/verification/PHONE-PAIRING.md)
+keeps unobserved checks open.
+
+## Optional raw audio bench (experimental)
+
+The main screen's `Audio bench (experimental)` button opens a separate
+collection sheet. Opening it requests no microphone access. Tap Record
+ambient or Capture chirp to request permission and start. DESIGN capture
+caps are 10 s ambient and 2 s chirp. Stop keeps partial samples with INVALID
+integrity. The chirp is one DESIGN low-amplitude 5 ms cosine/Hann probe,
+18 to 22 kHz, emitted only after input samples arrive. Use low device
+volume; it may be audible. Built-in mic and speaker are required; disconnect
+external audio. Actual rate is read back; unsupported chirp rates fail
+closed under the Python EchoConfig 0.95 Nyquist rule.
+
+`Share capture + diagnostic` exports the raw first input channel, matching
+sidecar, and separate diagnostic JSON when its save succeeds.
+Files remain in Documents/AudioBench under unique directories. No prior
+capture is overwritten. Failed saves retain bounded samples for Retry save;
+dismissal requires confirmation before discarding an unsaved capture.
+Route, interruption, inactive-app, missing sample-time, or dropped-frame
+conditions invalidate captures. JSON records actual route, rates, hardware
+identifier, input/output latency and sample timeline; latency is metadata
+only, never a time-of-flight correction. The label is unknown and
+`data_label` is `UNVALIDATED` until the operator verifies provenance.
+
+For physical testing, record the displayed handset model and OS, save an
+ambient clip, share both files, and check the sample rate, sample count and
+integrity sidecar on the Mac. For the optional chirp bench, use a fixed
+phone and tape-measured reflector positions under the separate
+[calibration protocol](../../docs/AUDIO-CALIBRATION.md). Preserve raw captures
+and note route, volume, orientation and environment. After a capture is
+saved, a bundled Core ML model runs an off-main acoustic diagnostic. Its
+operational output stays uncertain; a raw score is not a calibrated
+probability or species identity. An explicit button can pass that
+structured observation to the separately loaded local text assistant.
+Neither model has treatment authority. No training, echo detection,
+calibration, range, fusion or spray action is added. Physical acoustic
+performance remains UNTESTED and range UNMEASURED. Model load and
+generation on a handset require their own observed checks.
+
+COMPUTED/SYNTHETIC policy check, no microphone or speaker access:
+
+```sh
+swiftc -o /private/tmp/bitecount-audio-checks apps/ios/PocketNav/AudioBenchPolicy.swift apps/ios/audio-checks/main.swift
+/private/tmp/bitecount-audio-checks
+```

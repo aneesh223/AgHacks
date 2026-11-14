@@ -1,0 +1,66 @@
+import Foundation
+
+// DESIGN values, matching Python EchoConfig. Physical response is UNTESTED.
+enum AudioBenchPolicy {
+    static let amplitude = 0.05
+    static func supportsChirp(rate: Double) -> Bool {
+        rate.isFinite && rate >= 22_000 * 2 / 0.95 && rate <= 192_000
+    }
+    static func chirp(rate: Double) -> [Float] {
+        guard supportsChirp(rate: rate) else { return [] }
+        let n = Int(rate * 0.005)
+        return (0..<n).map { i in
+            let t = Double(i) / rate
+            return Float(amplitude * cos(2 * .pi * (18_000 * t + 4_000 * t * t / 0.01))
+                         * 0.5 * (1 - cos(2 * .pi * Double(i) / Double(n - 1))))
+        }
+    }
+}
+
+// ponytail: one bounded mono buffer, at most DESIGN 10 s; stream to disk if extended.
+final class AudioBenchSamples {
+    struct Snapshot {
+        var samples: [Float] = []
+        var firstSampleTime: Int64?
+        var firstHostTime: UInt64?
+        var reasons: [String] = []
+    }
+    private let lock = NSLock()
+    private let id: UUID
+    private let limit: Int
+    private var open = true
+    private var expected: Int64?
+    private var value = Snapshot()
+
+    init(id: UUID, limit: Int) {
+        self.id = id
+        self.limit = max(0, limit)
+        value.samples.reserveCapacity(self.limit)
+    }
+
+    @discardableResult
+    func append(_ samples: [Float], at time: Int64?, hostTime: UInt64?, id: UUID) -> Bool {
+        lock.lock(); defer { lock.unlock() }
+        guard open, self.id == id, value.samples.count < limit else { return false }
+        if value.samples.isEmpty {
+            value.firstSampleTime = time
+            value.firstHostTime = hostTime
+        }
+        if time == nil || (expected != nil && time != expected) {
+            if !value.reasons.contains("input_sample_gap") { value.reasons.append("input_sample_gap") }
+        }
+        expected = time.map { $0 + Int64(samples.count) }
+        let remaining = max(0, limit - value.samples.count)
+        value.samples.append(contentsOf: samples.prefix(remaining))
+        return true
+    }
+
+    func close(id: UUID) -> Snapshot {
+        lock.lock(); defer { lock.unlock() }
+        guard open, self.id == id else { return Snapshot() }
+        open = false
+        let result = value
+        value = Snapshot()
+        return result
+    }
+}

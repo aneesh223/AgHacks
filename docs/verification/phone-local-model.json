@@ -1,0 +1,28 @@
+{
+  "label": "COMPUTED on physical iPhone 17 Pro Max; input SYNTHETIC",
+  "app_display_name": "OpenRover",
+  "benchmark": {
+    "boundary": "Generated commentary, no treatment authority; input provenance retained in prompt",
+    "device": "Version 27.3 (Build 24C5037i)",
+    "generated_text": "### Observation Summary\n*   **Status:** Synthetic rehearsal observation.\n*   **Audio Activity:** Uncertain.\n*   **Species Evidence:** None.\n*   **Localization:** HOLD (Position calibration not independently established).\n\n### What Can Be Concluded\n*   No specific biological species was identified in the audio data.\n*   No specific pest species was identified in the audio data.\n*   No specific pesticide type, dosage, or application method was identified.\n*   No calibrated accuracy score was provided.\n*   The localization gate remains in HOLD state.\n\n### What Remains Unknown\n*   The specific audio activity (if any) is unknown.\n*   The specific species or pest present is unknown.\n*   The specific pesticide, dosage, or application method is unknown.\n*   The precise localization coordinates are unknown.\n*   The overall accuracy of the localization is unknown.\n\n### Recommended Next Evidence",
+    "memory_bytes": {
+      "available_after_hash_bytes": 3442456664,
+      "available_before_hash_bytes": 3499423832,
+      "metal_recommended_working_set_bytes": 8589950976,
+      "physical_memory_bytes": 12263342080
+    },
+    "metrics": "COMPUTED on this device: 209 prompt tokens, 192 generated tokens, 3.33 s generation, 57.64 tokens/s. Stop: length. MLX lifetime peak allocated: 1722153028 bytes (not total app RAM).",
+    "model": "mlx-community/Qwen3.5-2B-4bit",
+    "revision": "674aaa7240b91e8012fcad5d791b7dfe5ba90207",
+    "runtime": "MLX Swift LM 3.32.3",
+    "time": "2026-11-14T07:26:43Z",
+    "training": "PRETRAINED, no project fine-tune"
+  },
+  "limits": [
+    "Single local runtime smoke, not trained crop-pest accuracy.",
+    "Stop reason is length; response is truncated.",
+    "Generation seconds exclude model load and prompt processing.",
+    "MLX lifetime peak is not total app RAM.",
+    "No physical microphone, speaker, ranging or field performance established."
+  ]
+}

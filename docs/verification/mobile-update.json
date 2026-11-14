@@ -1,0 +1,69 @@
+{
+  "label": "COMPUTED",
+  "observed_utc": "2026-11-14T07:28:48.848973+00:00",
+  "device_model": "iPhone 17 Pro Max",
+  "device_os": "27.3",
+  "developer_mode": "enabled",
+  "bundle_identifier": "com.pocketnav.demo",
+  "sign_build": "PASS",
+  "packaging": "PASS",
+  "strict_macho_signatures": "PASS",
+  "baseline_device_install_and_launch": "PASS",
+  "updated_install": "PASS",
+  "fresh_reinstall_after_user_deletion": "PASS",
+  "fresh_model_transfer": "PASS",
+  "phone_model_config_readback_sha256": "beb7fc5a6e0405fe332821cf1a8ef7b69bb390a8c8933171647de5579debf949",
+  "updated_launch": "PASS",
+  "updated_launch_error": "Earlier signing/trust rejection resolved on later retry; exact cause undetermined.",
+  "on_phone_model_inference": "PASS single SYNTHETIC text generation; length-truncated",
+  "physical_microphone_and_speaker": "UNTESTED",
+  "two_phone_ranging": "UNTESTED",
+  "model_training": "PRETRAINED text model; no project fine-tune",
+  "checks": [
+    {
+      "check": "app-core",
+      "exit": 0
+    },
+    {
+      "check": "app-session",
+      "exit": 0
+    },
+    {
+      "check": "static-server",
+      "exit": 0
+    },
+    {
+      "check": "app-launch",
+      "exit": 0
+    },
+    {
+      "check": "showcase",
+      "exit": 0
+    },
+    {
+      "check": "sim-core",
+      "exit": 0
+    },
+    {
+      "check": "sim-replays",
+      "exit": 0
+    },
+    {
+      "check": "audio-coreml",
+      "exit": 0
+    }
+  ],
+  "app_display_name": "OpenRover",
+  "openrover_build_install_normal_launch": "PASS",
+  "local_model_benchmark": "phone-local-model.json",
+  "redesigned_signed_build": "PASS",
+  "redesigned_device_install": "PASS",
+  "redesigned_post_install_launch": "BLOCKED device locked; earlier OpenRover launch/model generation passed",
+  "native_ui_visuals": "PASS reviewed normal/dark/largest-type Run layouts and normal Listen/Tools on iPhone 16 Pro simulator",
+  "final_signed_build": "PASS",
+  "final_device_install": "PASS",
+  "final_device_normal_launch": "PASS",
+  "native_idle_assistant_crash": "Observed simulator crash, nil-model cache guard, exact regression PASS",
+  "native_ui_interactions": "PASS role/menu, host/port, tabs, idle audio sheet and unloaded assistant close on dedicated simulator",
+  "native_ui_harness": "PASS two tests, zero failures from checked-in standalone project path"
+}

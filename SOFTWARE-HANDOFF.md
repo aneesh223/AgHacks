@@ -1,14 +1,12 @@
 # Software handoff
 
-Branch: `main` (user target for sole permanent central branch). The
-historical branches `hardware/phone-arduino` and `software/bitecount`
-are temporary checkpoints until root confirms retirement.
-Root owns the reviewed PR, QA, and consolidation. Branch retirement and
-remote main/CI proof are recorded in TRUTH.md after observation.
+Branch: `main`, the sole shared branch. Earlier handoff branches were retired
+after their commits were verified in main. Root owns reviewed integration and
+QA; remote commit and CI observations are in TRUTH.md.
 
-Team leads: Aneesh Jonnala (Technical Lead, hardware/software link),
-Aritro Bhattacharjee (Domain Lead, software/filter/gate); other
-teammates unassigned.
+Software: Aneesh Jonnala (Technical Lead) and Aritro Bhattacharjee (Domain Lead).
+Embedded/hardware: Aarush Laddha and Ansh Codavalli. Coordinate shared serial
+and phone/laptop contracts before editing. The newest team decisions are in TRUTH.md.
 
 New deadlines (DESIGN): Sunday 11:00am internal submit, Sunday 12:00pm
 iKompete (title, leads, problem, approach, plus 2-minute unlisted
@@ -24,19 +22,21 @@ python3.11 -m venv .venv
 .venv/bin/python -m pip check
 ```
 
-Fetch the reviewed consolidation after its PR lands; check TRUTH.md for
+Fetch the current reviewed checkpoint; check TRUTH.md for
 the observed remote main and CI status. Preserve your own uncommitted work. Do not reset or
 force-push. Read TRUTH.md, AGENTS.md, WORKING_TODO.md, and
 docs/verification/SETUP-STATUS.md. Root AGENTS.md routes local coding
 tools; CLAUDE.md and the Cursor rule point to it. Use temporary reviewed
-PR branches with main as the shared source. No new features until the
-current consolidation exit check in AGENTS.md is satisfied.
+PR branches when agreed with the team; main remains the shared source.
+The user requested main-only consolidation for this checkpoint. Follow
+current scoped exit checks in AGENTS.md and WORKING_TODO.md.
 
 ## Immediate division of work
 
 - Software: `python/`, `server/`, `web/`, evaluations, tests, UI, and
-  evidence. Hardware owner: `apps/ios/`, `firmware/`, `hardware/` and
-  physical checks. Coordinate shared schemas and root docs.
+  evidence and native `apps/ios/` code. Hardware owns `firmware/`,
+  `hardware/`, connections and physical bench checks. Coordinate shared
+  schemas, phone use and root docs.
 - DESIGN primary phone target is iPhone 16 Pro. Current physical test
   device is iPhone 17 Pro Max; a second reported 17 Pro is available
   (verify identity on-device). Both Pro phones can have LiDAR, so
@@ -78,7 +78,13 @@ are absent, so historical species accuracy was not rerun on this Mac.
 App/dispatch/plumbing and input-boundary tests are green at module
 milestones. Final checkpoint review and CI are still required. The new
 UIUC simulation is real geographic context plus SYNTHETIC scenarios;
-its visual and scientific-claim fixes are still pending final QA.
+its changed visual and scientific-claim paths passed independent/browser QA.
+OpenRover has native Run/Listen/Tools workflows and editable OpenPencil design.
+Its local text model generated on the actual test handset; see
+`docs/verification/phone-local-model.json`. The DESIGN deployment pair is
+iPhone 16 Pro Brain plus regular iPhone 17 Anchor; current measured model
+runtime belongs to the connected iPhone 17 Pro Max. Read
+`docs/verification/PHONE-PAIRING.md` and `LOCAL-MODEL.md` in that folder.
 Audio echo analysis has synthetic checks; physical range remains UNMEASURED.
 
 ## Run and query

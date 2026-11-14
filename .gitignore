@@ -52,6 +52,8 @@ secrets/
 *.7z
 *.tar.gz
 data/
+!apps/ios/Models/InsectActivity.mlpackage/Data/
+!apps/ios/Models/InsectActivity.mlpackage/Data/**
 */data/
 # Scaffold model weights at the repo root only. Small trained
 # checkpoints already committed under python/forecaster/models/ and

@@ -1,0 +1,386 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="1270" height="1790" viewBox="0 0 1270 1790">
+  <defs>
+    <clipPath id="clip0">
+      <rect width="402" height="874"/>
+    </clipPath>
+    <clipPath id="clip1">
+      <rect width="402" height="874"/>
+    </clipPath>
+    <clipPath id="clip2">
+      <rect width="402" height="874"/>
+    </clipPath>
+    <clipPath id="clip3">
+      <rect width="402" height="874"/>
+    </clipPath>
+    <clipPath id="clip4">
+      <rect width="402" height="874"/>
+    </clipPath>
+    <clipPath id="clip5">
+      <rect width="402" height="874"/>
+    </clipPath>
+  </defs>
+  <g>
+    <rect width="402" height="874" fill="#F2F5F1"/>
+    <g clip-path="url(#clip0)">
+      <g transform="translate(20, 28)">
+        <text x="0" y="20" font-family="Inter" font-size="20" font-weight="700" fill="#17241E">OpenRover</text>
+      </g>
+      <g transform="translate(20, 59)">
+        <text x="0" y="12" font-family="Inter" font-size="12" fill="#536359">DESIGN / illustrative state</text>
+      </g>
+      <g transform="translate(0, 790)">
+        <rect width="402" height="84" fill="#FFFFFF"/>
+      </g>
+      <g transform="translate(36, 816)">
+        <text x="0" y="17" font-family="Inter" font-size="17" font-weight="700" fill="#225B3C">Run</text>
+      </g>
+      <g transform="translate(168, 816)">
+        <text x="0" y="17" font-family="Inter" font-size="17" fill="#536359">Listen</text>
+      </g>
+      <g transform="translate(300, 816)">
+        <text x="0" y="17" font-family="Inter" font-size="17" fill="#536359">Tools</text>
+      </g>
+      <g transform="translate(20, 104)">
+        <text x="0" y="30" font-family="Inter" font-size="30" font-weight="700" fill="#17241E">Prepare a capture</text>
+      </g>
+      <g transform="translate(20, 151)">
+        <text x="0" y="17" font-family="Inter" font-size="17" fill="#536359">Choose the phone role. A laptop is optional.</text>
+      </g>
+      <g transform="translate(20, 216)">
+        <rect width="362" height="308" rx="18" ry="18" fill="#FFFFFF"/>
+      </g>
+      <g transform="translate(36, 233)">
+        <text x="0" y="17" font-family="Inter" font-size="17" font-weight="700" fill="#17241E">This phone</text>
+      </g>
+      <g transform="translate(36, 270)">
+        <rect width="330" height="48" rx="12" ry="12" fill="#225B3C"/>
+        <g transform="translate(12, 13)">
+          <text x="0" y="17" font-family="Inter" font-size="17" font-weight="700" fill="#FFFFFF">Brain / cart     Change role</text>
+        </g>
+      </g>
+      <g transform="translate(36, 339)">
+        <text x="0" y="15" font-family="Inter" font-size="15" fill="#536359">Role locks while recording.</text>
+      </g>
+      <g transform="translate(36, 373)">
+        <text x="0" y="15" font-family="Inter" font-size="15" fill="#536359">Scene depth: runtime capability</text>
+      </g>
+      <g transform="translate(36, 413)">
+        <text x="0" y="15" font-family="Inter" font-size="15" fill="#536359">DESIGN pair: 16 Pro Brain / regular 17 Anchor. UWB uses the laptop token relay.</text>
+      </g>
+      <g transform="translate(20, 544)">
+        <rect width="362" height="80" rx="18" ry="18" fill="#FFFFFF"/>
+      </g>
+      <g transform="translate(36, 562)">
+        <text x="0" y="17" font-family="Inter" font-size="17" font-weight="700" fill="#17241E">Laptop connection (optional) &gt;</text>
+      </g>
+      <g transform="translate(36, 591)">
+        <text x="0" y="15" font-family="Inter" font-size="15" fill="#536359">Local log only / configured address</text>
+      </g>
+      <g transform="translate(20, 637)">
+        <text x="0" y="17" font-family="Inter" font-size="17" fill="#536359">Capture is experimental. It does not authorize treatment.</text>
+      </g>
+      <g transform="translate(20, 710)">
+        <rect width="362" height="64" rx="16" ry="16" fill="#225B3C"/>
+        <g transform="translate(16, 19)">
+          <text x="0" y="20" font-family="Inter" font-size="20" font-weight="700" fill="#FFFFFF">Start capture</text>
+        </g>
+      </g>
+    </g>
+  </g>
+  <g transform="translate(434, 0)">
+    <rect width="402" height="874" fill="#F2F5F1"/>
+    <g clip-path="url(#clip1)">
+      <g transform="translate(20, 28)">
+        <text x="0" y="20" font-family="Inter" font-size="20" font-weight="700" fill="#17241E">OpenRover</text>
+      </g>
+      <g transform="translate(20, 59)">
+        <text x="0" y="12" font-family="Inter" font-size="12" fill="#536359">DESIGN / illustrative state</text>
+      </g>
+      <g transform="translate(0, 790)">
+        <rect width="402" height="84" fill="#FFFFFF"/>
+      </g>
+      <g transform="translate(36, 816)">
+        <text x="0" y="17" font-family="Inter" font-size="17" font-weight="700" fill="#225B3C">Run</text>
+      </g>
+      <g transform="translate(168, 816)">
+        <text x="0" y="17" font-family="Inter" font-size="17" fill="#536359">Listen</text>
+      </g>
+      <g transform="translate(300, 816)">
+        <text x="0" y="17" font-family="Inter" font-size="17" fill="#536359">Tools</text>
+      </g>
+      <g transform="translate(20, 104)">
+        <text x="0" y="30" font-family="Inter" font-size="30" font-weight="700" fill="#17241E">Recording</text>
+      </g>
+      <g transform="translate(20, 152)">
+        <text x="0" y="17" font-family="Inter" font-size="17" fill="#536359">Local log active / stream state below</text>
+      </g>
+      <g transform="translate(20, 202)">
+        <rect width="362" height="204" rx="18" ry="18" fill="#FFFFFF"/>
+      </g>
+      <g transform="translate(36, 218)">
+        <text x="0" y="17" font-family="Inter" font-size="17" font-weight="700" fill="#17241E">Position estimate</text>
+      </g>
+      <g transform="translate(36, 257)">
+        <text x="0" y="36" font-family="Inter" font-size="36" font-weight="700" fill="#17241E">From live data</text>
+      </g>
+      <g transform="translate(36, 305)">
+        <text x="0" y="15" font-family="Inter" font-size="15" fill="#536359">COMPUTED / heuristic</text>
+      </g>
+      <g transform="translate(36, 346)">
+        <text x="0" y="17" font-family="Inter" font-size="17" fill="#536359">Not a validated error bound or treatment authorization.</text>
+      </g>
+      <g transform="translate(20, 426)">
+        <rect width="362" height="164" rx="18" ry="18" fill="#C8D5C7"/>
+      </g>
+      <g transform="translate(36, 477)">
+        <text x="0" y="17" font-family="Inter" font-size="17" fill="#17241E">Live camera preview</text>
+      </g>
+      <g transform="translate(20, 617)">
+        <text x="0" y="17" font-family="Inter" font-size="17" fill="#536359">GPS / VIO / LiDAR source health</text>
+      </g>
+      <g transform="translate(20, 710)">
+        <rect width="362" height="64" rx="16" ry="16" fill="#A92D22"/>
+        <g transform="translate(16, 19)">
+          <text x="0" y="20" font-family="Inter" font-size="20" font-weight="700" fill="#FFFFFF">Stop capture</text>
+        </g>
+      </g>
+    </g>
+  </g>
+  <g transform="translate(868, 0)">
+    <rect width="402" height="874" fill="#F2F5F1"/>
+    <g clip-path="url(#clip2)">
+      <g transform="translate(20, 28)">
+        <text x="0" y="20" font-family="Inter" font-size="20" font-weight="700" fill="#17241E">OpenRover</text>
+      </g>
+      <g transform="translate(20, 59)">
+        <text x="0" y="12" font-family="Inter" font-size="12" fill="#536359">DESIGN / illustrative state</text>
+      </g>
+      <g transform="translate(0, 790)">
+        <rect width="402" height="84" fill="#FFFFFF"/>
+      </g>
+      <g transform="translate(36, 816)">
+        <text x="0" y="17" font-family="Inter" font-size="17" fill="#536359">Run</text>
+      </g>
+      <g transform="translate(168, 816)">
+        <text x="0" y="17" font-family="Inter" font-size="17" font-weight="700" fill="#225B3C">Listen</text>
+      </g>
+      <g transform="translate(300, 816)">
+        <text x="0" y="17" font-family="Inter" font-size="17" fill="#536359">Tools</text>
+      </g>
+      <g transform="translate(20, 104)">
+        <text x="0" y="30" font-family="Inter" font-size="30" font-weight="700" fill="#17241E">Listen</text>
+      </g>
+      <g transform="translate(20, 153)">
+        <text x="0" y="20" font-family="Inter" font-size="20" fill="#536359">Record ambient sound or capture a chirp probe in the audio bench.</text>
+      </g>
+      <g transform="translate(20, 244)">
+        <rect width="362" height="238" rx="18" ry="18" fill="#FFFFFF"/>
+      </g>
+      <g transform="translate(36, 267)">
+        <text x="0" y="24" font-family="Inter" font-size="24" font-weight="700" fill="#17241E">Audio bench</text>
+      </g>
+      <g transform="translate(36, 311)">
+        <text x="0" y="17" font-family="Inter" font-size="17" fill="#536359">Record, play and share audio. Permission and recording state are shown in the bench.</text>
+      </g>
+      <g transform="translate(36, 405)">
+        <text x="0" y="17" font-family="Inter" font-size="17" fill="#536359">Experimental acoustic checks are not calibrated field range.</text>
+      </g>
+      <g transform="translate(20, 516)">
+        <rect width="362" height="64" rx="16" ry="16" fill="#225B3C"/>
+        <g transform="translate(16, 19)">
+          <text x="0" y="20" font-family="Inter" font-size="20" font-weight="700" fill="#FFFFFF">Open audio bench</text>
+        </g>
+      </g>
+      <g transform="translate(20, 614)">
+        <text x="0" y="17" font-family="Inter" font-size="17" fill="#536359">Audio activity is not pest species identification.</text>
+      </g>
+    </g>
+  </g>
+  <g transform="translate(0, 916)">
+    <rect width="402" height="874" fill="#F2F5F1"/>
+    <g clip-path="url(#clip3)">
+      <g transform="translate(20, 28)">
+        <text x="0" y="20" font-family="Inter" font-size="20" font-weight="700" fill="#17241E">OpenRover</text>
+      </g>
+      <g transform="translate(20, 59)">
+        <text x="0" y="12" font-family="Inter" font-size="12" fill="#536359">DESIGN / illustrative state</text>
+      </g>
+      <g transform="translate(0, 790)">
+        <rect width="402" height="84" fill="#FFFFFF"/>
+      </g>
+      <g transform="translate(36, 816)">
+        <text x="0" y="17" font-family="Inter" font-size="17" fill="#536359">Run</text>
+      </g>
+      <g transform="translate(168, 816)">
+        <text x="0" y="17" font-family="Inter" font-size="17" fill="#536359">Listen</text>
+      </g>
+      <g transform="translate(300, 816)">
+        <text x="0" y="17" font-family="Inter" font-size="17" font-weight="700" fill="#225B3C">Tools</text>
+      </g>
+      <g transform="translate(20, 104)">
+        <text x="0" y="30" font-family="Inter" font-size="30" font-weight="700" fill="#17241E">Review &amp; tools</text>
+      </g>
+      <g transform="translate(20, 166)">
+        <rect width="362" height="157" rx="18" ry="18" fill="#FFFFFF"/>
+      </g>
+      <g transform="translate(36, 185)">
+        <text x="0" y="20" font-family="Inter" font-size="20" font-weight="700" fill="#17241E">Capture log</text>
+      </g>
+      <g transform="translate(36, 225)">
+        <text x="0" y="17" font-family="Inter" font-size="17" fill="#536359">No capture yet. Start from Run.</text>
+      </g>
+      <g transform="translate(36, 276)">
+        <text x="0" y="15" font-family="Inter" font-size="15" fill="#536359">Share log appears after a log exists.</text>
+      </g>
+      <g transform="translate(20, 343)">
+        <rect width="362" height="164" rx="18" ry="18" fill="#FFFFFF"/>
+      </g>
+      <g transform="translate(36, 362)">
+        <text x="0" y="20" font-family="Inter" font-size="20" font-weight="700" fill="#17241E">Local assistant</text>
+      </g>
+      <g transform="translate(36, 404)">
+        <text x="0" y="17" font-family="Inter" font-size="17" fill="#536359">Text observations only. Stop capture before loading. No treatment authority.</text>
+      </g>
+      <g transform="translate(20, 531)">
+        <rect width="362" height="64" rx="16" ry="16" fill="#225B3C"/>
+        <g transform="translate(16, 19)">
+          <text x="0" y="20" font-family="Inter" font-size="20" font-weight="700" fill="#FFFFFF">Open local assistant</text>
+        </g>
+      </g>
+      <g transform="translate(20, 632)">
+        <text x="0" y="17" font-family="Inter" font-size="17" font-weight="700" fill="#17241E">Run diagnostics  &gt;</text>
+      </g>
+      <g transform="translate(20, 686)">
+        <text x="0" y="17" font-family="Inter" font-size="17" font-weight="700" fill="#17241E">SIMULATED rehearsal faults  &gt;</text>
+      </g>
+    </g>
+  </g>
+  <g transform="translate(434, 916)">
+    <rect width="402" height="874" fill="#101512"/>
+    <g clip-path="url(#clip4)">
+      <g transform="translate(20, 28)">
+        <text x="0" y="20" font-family="Inter" font-size="20" font-weight="700" fill="#EDF4EE">OpenRover</text>
+      </g>
+      <g transform="translate(20, 59)">
+        <text x="0" y="12" font-family="Inter" font-size="12" fill="#B2BFB4">DESIGN / illustrative state</text>
+      </g>
+      <g transform="translate(0, 790)">
+        <rect width="402" height="84" fill="#1E2922"/>
+      </g>
+      <g transform="translate(36, 816)">
+        <text x="0" y="17" font-family="Inter" font-size="17" font-weight="700" fill="#C2E4CD">Run</text>
+      </g>
+      <g transform="translate(168, 816)">
+        <text x="0" y="17" font-family="Inter" font-size="17" fill="#B2BFB4">Listen</text>
+      </g>
+      <g transform="translate(300, 816)">
+        <text x="0" y="17" font-family="Inter" font-size="17" fill="#B2BFB4">Tools</text>
+      </g>
+      <g transform="translate(20, 104)">
+        <text x="0" y="30" font-family="Inter" font-size="30" font-weight="700" fill="#EDF4EE">Prepare a capture</text>
+      </g>
+      <g transform="translate(20, 151)">
+        <text x="0" y="17" font-family="Inter" font-size="17" fill="#B2BFB4">Choose the phone role. A laptop is optional.</text>
+      </g>
+      <g transform="translate(20, 216)">
+        <rect width="362" height="308" rx="18" ry="18" fill="#1E2922"/>
+      </g>
+      <g transform="translate(36, 233)">
+        <text x="0" y="17" font-family="Inter" font-size="17" font-weight="700" fill="#EDF4EE">This phone</text>
+      </g>
+      <g transform="translate(36, 270)">
+        <rect width="330" height="48" rx="12" ry="12" fill="#D6EDDD"/>
+        <g transform="translate(12, 13)">
+          <text x="0" y="17" font-family="Inter" font-size="17" font-weight="700" fill="#14251A">Brain / cart     Change role</text>
+        </g>
+      </g>
+      <g transform="translate(36, 339)">
+        <text x="0" y="15" font-family="Inter" font-size="15" fill="#B2BFB4">Role locks while recording.</text>
+      </g>
+      <g transform="translate(36, 373)">
+        <text x="0" y="15" font-family="Inter" font-size="15" fill="#B2BFB4">Scene depth: runtime capability</text>
+      </g>
+      <g transform="translate(36, 413)">
+        <text x="0" y="15" font-family="Inter" font-size="15" fill="#B2BFB4">DESIGN pair: 16 Pro Brain / regular 17 Anchor. UWB uses the laptop token relay.</text>
+      </g>
+      <g transform="translate(20, 544)">
+        <rect width="362" height="80" rx="18" ry="18" fill="#1E2922"/>
+      </g>
+      <g transform="translate(36, 562)">
+        <text x="0" y="17" font-family="Inter" font-size="17" font-weight="700" fill="#EDF4EE">Laptop connection (optional) &gt;</text>
+      </g>
+      <g transform="translate(36, 591)">
+        <text x="0" y="15" font-family="Inter" font-size="15" fill="#B2BFB4">Local log only / configured address</text>
+      </g>
+      <g transform="translate(20, 637)">
+        <text x="0" y="17" font-family="Inter" font-size="17" fill="#B2BFB4">Capture is experimental. It does not authorize treatment.</text>
+      </g>
+      <g transform="translate(20, 710)">
+        <rect width="362" height="64" rx="16" ry="16" fill="#D6EDDD"/>
+        <g transform="translate(16, 19)">
+          <text x="0" y="20" font-family="Inter" font-size="20" font-weight="700" fill="#14251A">Start capture</text>
+        </g>
+      </g>
+    </g>
+  </g>
+  <g transform="translate(868, 916)">
+    <rect width="402" height="874" fill="#101512"/>
+    <g clip-path="url(#clip5)">
+      <g transform="translate(20, 28)">
+        <text x="0" y="20" font-family="Inter" font-size="20" font-weight="700" fill="#EDF4EE">OpenRover</text>
+      </g>
+      <g transform="translate(20, 59)">
+        <text x="0" y="12" font-family="Inter" font-size="12" fill="#B2BFB4">DESIGN / illustrative state</text>
+      </g>
+      <g transform="translate(0, 790)">
+        <rect width="402" height="84" fill="#1E2922"/>
+      </g>
+      <g transform="translate(36, 816)">
+        <text x="0" y="17" font-family="Inter" font-size="17" font-weight="700" fill="#C2E4CD">Run</text>
+      </g>
+      <g transform="translate(168, 816)">
+        <text x="0" y="17" font-family="Inter" font-size="17" fill="#B2BFB4">Listen</text>
+      </g>
+      <g transform="translate(300, 816)">
+        <text x="0" y="17" font-family="Inter" font-size="17" fill="#B2BFB4">Tools</text>
+      </g>
+      <g transform="translate(20, 104)">
+        <text x="0" y="36" font-family="Inter" font-size="36" font-weight="700" fill="#EDF4EE">Recording</text>
+      </g>
+      <g transform="translate(20, 152)">
+        <text x="0" y="20" font-family="Inter" font-size="20" fill="#B2BFB4">Local log active / stream state below</text>
+      </g>
+      <g transform="translate(20, 202)">
+        <rect width="362" height="250" rx="18" ry="18" fill="#1E2922"/>
+      </g>
+      <g transform="translate(36, 218)">
+        <text x="0" y="24" font-family="Inter" font-size="24" font-weight="700" fill="#EDF4EE">Position estimate</text>
+      </g>
+      <g transform="translate(36, 257)">
+        <text x="0" y="34" font-family="Inter" font-size="34" font-weight="700" fill="#EDF4EE">From live data</text>
+      </g>
+      <g transform="translate(36, 305)">
+        <text x="0" y="20" font-family="Inter" font-size="20" fill="#B2BFB4">COMPUTED / heuristic</text>
+      </g>
+      <g transform="translate(36, 346)">
+        <text x="0" y="22" font-family="Inter" font-size="22" fill="#B2BFB4">Not a validated error bound or treatment authorization.</text>
+      </g>
+      <g transform="translate(20, 472)">
+        <rect width="362" height="130" rx="18" ry="18" fill="#29362E"/>
+      </g>
+      <g transform="translate(36, 510)">
+        <text x="0" y="17" font-family="Inter" font-size="17" fill="#EDF4EE">Live camera preview</text>
+      </g>
+      <g transform="translate(20, 630)">
+        <text x="0" y="20" font-family="Inter" font-size="20" fill="#B2BFB4">Source health and diagnostics continue below.</text>
+      </g>
+      <g transform="translate(20, 710)">
+        <rect width="362" height="64" rx="16" ry="16" fill="#FFB4A4"/>
+        <g transform="translate(16, 19)">
+          <text x="0" y="20" font-family="Inter" font-size="20" font-weight="700" fill="#14251A">Stop capture</text>
+        </g>
+      </g>
+    </g>
+  </g>
+</svg>

@@ -1,7 +1,8 @@
-# web/sim data: UIUC site and SYNTHETIC replays
+# web/sim: UIUC geographic reference and SYNTHETIC replays
 
-This README covers the data files only. The 3D scene files in this
-folder belong to the scene owner.
+The scene opens on the illustrative course. Course, Follow, Overhead,
+and Site provide close cart inspection and wider geographic context.
+The recorded filter and gate output is unchanged by camera or layer controls.
 
 ## Commands (repo root)
 
@@ -48,3 +49,27 @@ checks that.
 
 Numbers belong in TRUTH.md (root). This folder only stores them as
 SYNTHETIC engine outputs.
+
+## Reconstruction limits and official geographic context
+
+The renderer projects historical aerial pixels onto OSM roof footprints
+within the imagery extent. It extrudes the same mapped footprints using
+the source-tagged or ASSUMED heights described above. Facade patterns are
+ASSUMED, terrain is flat, and no surveyed roof geometry or photogrammetry
+is present. Added vegetation uses instanced cutout foliage and branches;
+its locations and structure are SYNTHETIC. The cart and sensor mounts are
+DESIGN geometry, not a scan of tested hardware.
+
+The [official Illinois Research Park map](https://researchpark.illinois.edu/wp-content/uploads/2019/08/ResearchParkUpdatedMap2.0.pdf)
+identifies the John Deere venue. [Illinois Crop Sciences](https://cropsci.illinois.edu/research/research-centers-programs)
+and [Illinois Extension](https://extension.illinois.edu/csrec) identify South
+Farms as agricultural research south of campus. Those sources support
+the regional context, not approval of the exact illustrative parcel.
+Field access, current crop conditions, and a safe taped course require
+confirmation on site. The drawn tree rows are not an actual UIUC citrus
+planting. The Site camera shows the separation between the mapped venue
+and the illustrative agricultural overlay without claiming a transit route.
+
+The roof UV regression is included in `node web/sim/test.mjs`; it checks
+the local east/north bounds and image orientation. Existing replay tests
+also verify unchanged source hashes, imagery checksums, and gate isolation.

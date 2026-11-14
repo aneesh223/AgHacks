@@ -37,7 +37,10 @@ jobs:
                    "python/pest_audio/models/esc50_local/cnn_seed2.pt"]
           for p in ["AGENTS.md", "TRUTH.md", "PLAN.md", "README.md", "CLAUDE.md",
                     "requirements.txt", ".cursor/rules/bitecount.mdc",
-                    "docs/verification/SETUP-STATUS.md"] + ckpts:
+                    "docs/verification/SETUP-STATUS.md",
+                    "apps/ios/Models/InsectActivity.mlpackage/Manifest.json",
+                    "apps/ios/Models/InsectActivity.mlpackage/Data/com.apple.CoreML/model.mlmodel",
+                    "apps/ios/Models/InsectActivity.mlpackage/Data/com.apple.CoreML/weights/weight.bin"] + ckpts:
               if p not in files:
                   errors.append(f"missing tracked file: {p}")
           # Only the exact reviewed small checkpoints may be tracked.
@@ -149,6 +152,10 @@ jobs:
         run: (cd web/map3d && ../../.venv/bin/python tests/test_ingest.py)
       - name: App launcher regressions
         run: (cd server/app && ../../.venv/bin/python test_launch.py)
+      - name: Static server private-file boundary
+        run: .venv/bin/python server/app/test_server_static.py
+      - name: Judge showcase links and truth excerpts
+        run: node web/showcase/test.mjs
       - name: Pose receiver trust boundary
         run: (cd apps/ios && ../../.venv/bin/python -m unittest test_receiver_trust -v)
       - name: CitrusFarm converter (rosbags stubbed)
