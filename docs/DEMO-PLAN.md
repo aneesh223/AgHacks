@@ -62,7 +62,8 @@ so every time it was not sure."
   sound stop.
 - The Listen class name stays on the phone today: `diagnostic.json` holds the
   older binary score (`AudioBench.swift` line 304) and there is no Listen
-  record (`Models.swift` lines 71 to 80). B1 (section 3) is being built.
+  record (`Models.swift` lines 71 to 80). B1 (section 3) changes this during a running capture: merged on `main` on
+  Sat Nov 14, simulator evidence only, UNTESTED on the phone.
 - UWB ranges phone to phone, never to a sound, and on LiDAR phones the metres
   are not on screen, only a "UWB ranging" pill (`SensePage.swift` lines 38 to
   39 and 374 to 378). It stays out of the main cut.
@@ -91,9 +92,10 @@ so every time it was not sure."
 
 The owner asked for it on Sat Nov 14 (the "ping" is the identification reaching
 the laptop; recorded in TRUTH.md as an owner statement). Because AGENTS.md bars
-feature expansion while install gates are open, B1 (owner Aritro) is built in
-parallel on branch `software/listen-event` and in the simulator only; it merges
-and installs only after G1 passes on main. If G1 fails, B1 is not installed and
+feature expansion while install gates are open, B1 (owner Aritro) was built in
+the simulator only and merged on Sat Nov 14 on the owner's instruction (pull
+requests 8 and 13); it reaches the phone with the G1 install of `main`. If G1
+fails, B1 is not on the phone and
 shot 10 uses AirDrop. The event is dropped when no run is recording, so Run
 capture must be on when Listen finishes. Exit check: test first, a UI test drives `--classify-file` on a
 committed fixture with the real receiver and finds an `event` named
@@ -121,11 +123,15 @@ once in `setup()` of `mega_sonar.ino` (`docs/INTERFACES.md` section 1). If
 opening the port does not reset the board, press reset after the controller
 starts. Exit check: independent review of the sketch change, then on the real
 Mega the live controller prints SEARCH within 5 s with the Brain recording,
-then TRIGGERED when the clip plays (gate G6).
+then TRIGGERED when the clip plays (gate G6). A draft of this change is in
+pull request 15 (native check written first, compiles for the Mega, UNTESTED
+on a board) for the hardware owners to review, flash and accept.
 
 Proposed drive contract (PROPOSED, extends `docs/INTERFACES.md` section 1). A
-laptop draft of it is on branch `software/teleop-drive` for the controller
-owner to accept: UNTESTED on hardware, not merged.
+laptop side is on `main` as an opt in, PROPOSED path (`--teleop`; pull requests
+7, 12, 14 and 16, with an independent safety review whose findings are all
+closed on SYNTHETIC evidence): UNTESTED on hardware, and the drive tokens are
+not yet agreed with the hardware owners.
 
 | Item | Rule |
 |---|---|
