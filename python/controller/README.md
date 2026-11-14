@@ -204,6 +204,39 @@ plumbing, not the model. UNTESTED: the live microphone, outdoors (wind),
 and the phone; whether the model confirms a real call through a laptop
 microphone is UNMEASURED.
 
+## PROPOSED manual drive bench (UNTESTED on hardware)
+
+`run.py --teleop` (next section) only drives while the whole chain is healthy:
+phone pose and health fresh, the microphone alive, the Mega replying, the
+machine in SEARCH, and it stops and latches on every sound trigger. That is the
+demo behaviour. For the first power on, for wiring checks and as the fallback
+when that chain is not healthy, `drive_bench.py` is keys to drive tokens and
+nothing else. It needs pyserial only: no phone, no microphone, no state
+machine.
+
+```bash
+.venv/bin/python python/controller/drive_bench.py --port DEVICE
+```
+
+- Keys: `r` arm, then `w` forward, `a` left, `d` right (plus the back key once
+  the contract has `BACK`), space halt (arm again with `r`), `q` quit.
+- It waits 3.0 s (DESIGN) or for the Mega boot reply before it sends anything,
+  and it never sends `TREAT`, `HOLD`, `STOP` or `PING`.
+- What stops the base here (all DESIGN): space, releasing the key (0.3 s), a
+  loop stall over 150 ms, any keyboard or serial fault, `q`, Ctrl-C, and the
+  Mega's own 500 ms deadman. A sound, a stale phone feed or a controller HOLD
+  do NOT stop it in this tool. Keep a hand on the battery switch.
+- Each status line shows what the keys ask for and what the Mega last
+  confirmed (`keys=FWD ... mega=FWD(cmd)`). If the Mega does not confirm a
+  motion within 0.5 s (DESIGN) it says so: that is the sign of an old sketch
+  or the wrong port.
+- Evidence: 19 SYNTHETIC tests on a fake clock and FakeMega (11 of 11
+  deliberately broken versions fail them, COMPUTED), and one run through a
+  real serial device on one Mac against the Python FakeMega behind a pseudo
+  terminal: arm, forward, left, right, release halts after 0.3 s, space
+  disarms, Ctrl-C ends with HALT (COMPUTED). A real board and real motors are
+  UNTESTED.
+
 ## PROPOSED laptop keyboard drive (UNTESTED on hardware)
 
 A motor base is reported in hand. No motor, microphone stop, serial drive,
