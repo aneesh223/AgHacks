@@ -1,0 +1,5 @@
+yaw offset odom frame to GT frame: -186.72 deg
+GT path length: 356.6 m; odom path length: 397.9 m
+odometry endpoint error vs GT: 46.0 m (12.9% of path length)
+mean |increment| per 0.1 s step: 0.132 m
+wrote organizer_csv_06 (3024 grid rows, 303 GPS fixes, 16 loop closures)

@@ -1,0 +1,72 @@
+{
+  "label": "COMPUTED",
+  "algorithm": "sha256",
+  "paths_relative_to": "repo root",
+  "sequences": {
+    "02": {
+      "raw": {
+        "data/citrusfarm/02_13B_Jackal/gt.csv": "3aadc76dbecef9029326655989df1f756ede11122afd0ea8a51315daa8a628d5",
+        "data/citrusfarm/02_13B_Jackal/odom_2023-07-18-14-51-21.bag": "db8043d8aa613d8164e13df3c220bd14e4b6099e8331a8cbfeebdaea4432fc08"
+      },
+      "converted": {
+        "datasets/citrusfarm/organizer_csv_02/gps.csv": "b28dc00842df425ba606abf6c6f39b2f7571430a3c0f8fcd1434b37f8070ddcb",
+        "datasets/citrusfarm/organizer_csv_02/ground_truth.csv": "9ba45b3f65c8e7811c2f6a20c5081d0a72cf91db7f64bab0d90aebfdb2c8ca4e",
+        "datasets/citrusfarm/organizer_csv_02/lidar.csv": "d1b31c3c714964234fe03ec8ce8d5c7c748d41c6e26b05560fad1cf4fee93739",
+        "datasets/citrusfarm/organizer_csv_02/loop_closure.csv": "6b4e00b967df30318412dd2084989b998b50042e415a798c269825fb737d14b1",
+        "datasets/citrusfarm/organizer_csv_02/vio.csv": "ddbb33352cbb1344ade028f642599d7b9ff1ee98dea123cbe49cc7f4805940fc"
+      }
+    },
+    "04": {
+      "raw": {
+        "data/citrusfarm/04_13D_Jackal/gt.csv": "8c1185156fcfead92bc81c101aa82344de221f9f6c114b07cb9c8abc1487a0f0",
+        "data/citrusfarm/04_13D_Jackal/odom_2023-07-18-14-25-34.bag": "0ff8dd99cc07f0dc9c5e3e2fa66e785f2959bf86e69ffb3d6e93acdff19b55f1"
+      },
+      "converted": {
+        "datasets/citrusfarm/organizer_csv_04/gps.csv": "b9d81889d963b0d26dc296ddbcb5cfa27b2578ec445876d43710a91487e55781",
+        "datasets/citrusfarm/organizer_csv_04/ground_truth.csv": "28cea1f063d59d45b486c8bc13bde9d3fa15db7db46844af1eb3b03d026b3978",
+        "datasets/citrusfarm/organizer_csv_04/lidar.csv": "13a5d27cf954785a26e87b2d7058213747f3325845aad9f251e021f9add78321",
+        "datasets/citrusfarm/organizer_csv_04/loop_closure.csv": "fc4766c192679bd6e3c00137e32998fc7c1bbb00405520c0c626eaab4237f887",
+        "datasets/citrusfarm/organizer_csv_04/vio.csv": "e3b5d22daad4cbd36243d422441a764d546fed23be1b1a05a106bacd86777833"
+      }
+    },
+    "05": {
+      "raw": {
+        "data/citrusfarm/05_13D_Jackal/gt.csv": "ea904df7dfbd807b721b314d2319c7b5ff089255ca0598c93ad9618834c4553b",
+        "data/citrusfarm/05_13D_Jackal/odom_2023-07-16-17-05-13.bag": "7bf4670b7d176bcd240ad5ee7849bb121603cbfee78d582981522c641bcff009"
+      },
+      "converted": {
+        "datasets/citrusfarm/organizer_csv_05/gps.csv": "349be38eadfb9d90a152066d583fe41c041ca251acfee986e8498ed90428ae82",
+        "datasets/citrusfarm/organizer_csv_05/ground_truth.csv": "e5befb682e66159f6fec372ef7ce1abb59970ac0abc77e0e892cc0a713da865c",
+        "datasets/citrusfarm/organizer_csv_05/lidar.csv": "57da5c7b431f8b96901e81b5912cecbf26b88e6fe0528498c24ec402b128f53e",
+        "datasets/citrusfarm/organizer_csv_05/loop_closure.csv": "0139fb3a650ca560ec30c89c780cea8af214272ae041fdb6aae4084535a279b8",
+        "datasets/citrusfarm/organizer_csv_05/vio.csv": "7768a4304753ac00e6986c9380f3aac44dd8d1a640dd5bb06621732d0b875def"
+      }
+    },
+    "06": {
+      "raw": {
+        "data/citrusfarm/06_14B_Jackal/gt.csv": "644891bb625e57c3039d96b5d75b54417cb1f149311b0b4af8b073256a6dac96",
+        "data/citrusfarm/06_14B_Jackal/odom_2023-07-18-14-29-35.bag": "2cb88a338e2cc21d68843cad2efa58b38bd545850ca4dd7a5b40b55de7f24b5f"
+      },
+      "converted": {
+        "datasets/citrusfarm/organizer_csv_06/gps.csv": "25fbcec65a45a1d860f4b9f6756b8db51d9a1a69928e8d0784b24a2bba0ed019",
+        "datasets/citrusfarm/organizer_csv_06/ground_truth.csv": "8af3d8fa53e32efa1f4e0b1e11da1d29122e38ab96c89969a59d5ed14bf7db96",
+        "datasets/citrusfarm/organizer_csv_06/lidar.csv": "6303d33a33d4a7e5f62ff8f42688a3059f88c5bfd1cf299e8466c1f6ad848bae",
+        "datasets/citrusfarm/organizer_csv_06/loop_closure.csv": "ee918e2e2c70c0334e107519f7c222d33feab86c8a68cf22cc03706f138b8999",
+        "datasets/citrusfarm/organizer_csv_06/vio.csv": "4e8acb2b3420bd08480137950b67ef64d96c25680776f2007edb3746917d157a"
+      }
+    },
+    "07": {
+      "raw": {
+        "data/citrusfarm/07_14B_Jackal/gt.csv": "68e4283f95423d13f4bca86dc2d6994a4bd0de42d87800142a64bd80cedf6d11",
+        "data/citrusfarm/07_14B_Jackal/odom_2023-07-16-18-31-20.bag": "e9af0e64f6ddc9c199843eec8e33edc96a0cadab26206cdd86e034e250e9efd9"
+      },
+      "converted": {
+        "datasets/citrusfarm/organizer_csv_07/gps.csv": "f83af6184ab5dc82c1d399fbcc838319c4915e9ceeeeccc09124e8ea14747ec5",
+        "datasets/citrusfarm/organizer_csv_07/ground_truth.csv": "71caac52f74fea08f264b9090f68dfe01219153eef573633dbe944da56406b94",
+        "datasets/citrusfarm/organizer_csv_07/lidar.csv": "472bdcce0c5b94d559e37b03750635c2b7cabe96ea017e18c393c53a12b1b1ea",
+        "datasets/citrusfarm/organizer_csv_07/loop_closure.csv": "6a565ff14473034f9486993b2f4c7194d07c5f04547bbbc254d131d75a308b2c",
+        "datasets/citrusfarm/organizer_csv_07/vio.csv": "3641e939ec3e981c603511f89c5ad498afee9d563c7ec0e1ed57b3d7cfb347d2"
+      }
+    }
+  }
+}

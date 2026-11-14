@@ -101,6 +101,7 @@ Historical measurements remain available with their original provenance.
 - COMPUTED strict gate-only diagnostic on exact historical sequence 01 traces/targets: baseline TREAT 0/36, wrong-target rate n/a because none treated, 95 percent interval coverage 0.950497. GPS-outage-60s coverage is 0.899798. DESIGN tolerance remains 5.0 m; DESIGN interval multiplier is 5.15, fitted retrospectively on sequence 01, not independent calibration proof.
 - COMPUTED corrected-converter sequence 01 baseline coverage: 0.952613, TREAT 0/36. This is a separate preprocessing diagnostic, not solely a gate improvement.
 - COMPUTED frozen independent sequence 03 baseline: TREAT 0/36, wrong-target rate n/a, nominal 95 percent interval coverage 0.733917, baseline odometry-disagreement/quarantine onsets 19. Both sequences use MEASURED RTK/odometry plus the documented SYNTHETIC phone-grade GPS/fault components. No independent IMU stream exists. Source: the sanitized evidence packet and `python/pocketnav/CHALLENGE1-EVAL.md`.
+- COMPUTED Sat Nov 14, pre-registered held-out extension to CitrusFarm sequences 02, 04, 05, 06 and 07 (pre-registration commit 88f57ba, before any run): all five converted with the frozen converter and all five frozen evals failed schedule validation before any scenario ran (durations 444.6, 769.3, 759.2, 302.3 and 1013.7 s against the 1270 s the DESIGN schedule needs). Every metric for them is UNMEASURED; nothing was patched or rerun, and source hashes matched `source_freeze` before and after. Sequence 03 remains the only independent held-out evaluation. Details: `python/pocketnav/CHALLENGE1-EVAL.md` and `python/pocketnav/results/citrusfarm_heldout_02_07/`.
 - Practical targeting utility and independent calibration remain unresolved. Conservative refusal is not successful targeting. Slip/drift rows do not establish clean fault-specific detection because similar disagreement onsets occur without the injected fault. No lower tolerance or split change was used to improve a headline result.
 
 ### Local software, mobile, and hardware evidence
@@ -389,7 +390,17 @@ Ag Impact 25 · Technical Implementation 25 · Innovation 20 · Feasibility 15 �
 ### Results (held-out sequences only)
 | Fault | Wrong-target rate | Treat rate | Detection latency | Coverage |
 | --- | --- | --- | --- | --- |
-| _empty until the eval runs_ | | | | |
+| Seq 03, Baseline (no fault) | n/a (0 treated) | 0/36 | n/a | 0.733917 (n = 15078) |
+| Seq 03, GPS denial 10 s | n/a (0 treated) | 0/36 | 1.968 s | 0.733187 (n = 15078) |
+| Seq 03, GPS denial 30 s | n/a (0 treated) | 0/36 | 1.968 s | 0.749768 (n = 15078) |
+| Seq 03, GPS denial 60 s | n/a (0 treated) | 0/36 | 1.968 s | 0.754742 (n = 15078) |
+| Seq 03, GPS multipath 60 s | n/a (0 treated) | 0/36 | 0.968 s | 0.754742 (n = 15078) |
+| Seq 03, Odometry blackout 60 s | n/a (0 treated) | 0/36 | no eligible new onset | 0.754742 (n = 15078) |
+| Seq 03, Wheel slip 60 s | n/a (0 treated) | 0/36 | 36.968 s, onset on top of 17 to 19 recurrent baseline onsets, not clean detection | 0.739090 (n = 15078) |
+| Seq 03, IMU drift 60 s (SYNTHETIC increments) | n/a (0 treated) | 0/36 | 36.968 s, same caveat | 0.739753 (n = 15078) |
+| Seq 02, 04, 05, 06, 07, every fault | UNMEASURED | UNMEASURED | UNMEASURED | UNMEASURED: eval failed, sequence shorter than the 1270 s frozen schedule |
+
+Labels: COMPUTED, quarantine mode, CitrusFarm local replay, SYNTHETIC faults, 5.0 m tolerance and 5.15 multiplier DESIGN. Seq 03 source: `python/pocketnav/results/integrity_followup_summary.json` (`heldout03`); seq 02 to 07: `python/pocketnav/CHALLENGE1-EVAL.md`, "Results: held-out sequences 02, 04, 05, 06, 07". Seq 01 is tuning only and is not listed.
 
 ### Decisions log (newest first)
 - 2026-11-14: Roles changed. Aneesh moved from hardware to software with Aritro. Aarush and Ansh own embedded and hardware.

@@ -1,0 +1,20 @@
+{
+  "sequence": "citrusfarm_07_14B_Jackal",
+  "n_grid_rows": 10139,
+  "duration_s": 1013.7261626720428,
+  "grid_hz": 10.0,
+  "yaw_offset_deg": -68.63852481912109,
+  "gt_path_length_m": 1212.7,
+  "odom_path_length_m": 1354.6,
+  "odom_endpoint_error_m": 37.2,
+  "n_gps_fixes": 1014,
+  "n_loop_closures": 51,
+  "seed": 7,
+  "labels": {
+    "ground_truth": "MEASURED (CitrusFarm gt.csv, RTK-derived)",
+    "vio_increments": "MEASURED (Jackal wheel odometry, one fixed yaw rotation into GT frame)",
+    "gps_noise": "SYNTHETIC (sigma 1.0 m horiz, 2.0 m vert, seed 7, KITTI model)",
+    "loop_closures": "SYNTHETIC (GT every 20 s, sigma 0.15 m, seed 7, KITTI model)",
+    "lidar_confidence": "SYNTHETIC (mean 0.85, sigma 0.05, seed 7, KITTI model)"
+  }
+}

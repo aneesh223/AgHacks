@@ -228,6 +228,57 @@ also listed); ATE = sqrt(sum n_i x rmse_i^2 / sum n_i); latency per
 sequence plus the count of sequences detecting each fault; unexplained
 onsets summed. Failed sequences are counted and excluded from pools.
 
+## Results: held-out sequences 02, 04, 05, 06, 07 (Sat Nov 14, 2026)
+
+Run once each, exactly as pre-registered above (commit 88f57ba,
+before any run). Source hashes (24 files plus the converter) matched
+`source_freeze` before the first run and after the last (0
+mismatches, COMPUTED). Outputs: `results/citrusfarm_heldout_02_07/`.
+
+All five converted (exit 0) and all five evals failed in
+`validate_schedule` (exit 1) before any scenario ran, so no metric
+exists for any of them. Nothing was patched and nothing was rerun.
+
+| seq | conversion | eval | error (verbatim) |
+|---|---|---|---|
+| 02 | exit 0, 4447 rows | exit 1 | scenario gps_outage_10s fault window ends at 510.0 s but the sequence ends at 444.6 s |
+| 04 | exit 0, 7694 rows | exit 1 | sequence ends at 769.3 s; the target schedule plus HOLD budget needs 1270.0 s |
+| 05 | exit 0, 7593 rows | exit 1 | sequence ends at 759.2 s; the target schedule plus HOLD budget needs 1270.0 s |
+| 06 | exit 0, 3024 rows | exit 1 | scenario gps_outage_10s fault window ends at 510.0 s but the sequence ends at 302.3 s |
+| 07 | exit 0, 10139 rows | exit 1 | sequence ends at 1013.7 s; the target schedule plus HOLD budget needs 1270.0 s |
+
+Per sequence and pooled over the five, every pre-registered metric
+(treat count, wrong-target rate, coverage, ATE RMSE, detection
+latency, onsets with no injected fault) is UNMEASURED: 5 of 5 failed,
+0 entered the pool. The frozen schedule (targets to 1250 s plus a
+20 s HOLD budget, faults at 500 to 560 s, DESIGN) only fits
+sequences of at least 1270 s; of the seven public sequences only 01
+(1286.7 s, tuning) and 03 (1707.7 s) are that long (COMPUTED from
+gt.csv). Sequence 03 therefore remains the only independent
+held-out evaluation. Evidence from 02 to 07 would need a new,
+separately pre-registered schedule, which is a protocol change for
+the module owner and is not made here.
+
+Deviation from the plan, file names only: `run.log` and
+`conversion.log` are committed as `run_log.txt` and
+`conversion_log.txt` because `.gitignore` excludes `*.log`. Contents
+are unchanged. Raw and converted input hashes:
+`results/citrusfarm_heldout_02_07/inputs_sha256.json`.
+
+Candidate captions for a 15 second shot. None of them rests on
+02 to 07; each cites a sequence 03 number (COMPUTED, quarantine
+mode, SYNTHETIC faults, `integrity_followup_summary.json`,
+`heldout03`), and none claims a right-tree treatment, because 0 of
+36 targets were treated:
+
+1. "On an unseen farm run the gate treated 0 of 36 targets at a 5 m
+   tolerance: it refuses rather than guesses."
+2. "A simulated GPS cut was flagged in 2.0 seconds on an unseen farm
+   run."
+3. "Its 95 percent position bound held for 73 percent of 15,078
+   steps on an unseen run, short of the 95 percent target, and we
+   say so."
+
 # HISTORICAL record (pre-patch results and patch notes)
 
 Everything below this heading is retained history. Stale claims
