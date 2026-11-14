@@ -155,13 +155,37 @@ struct ContentView: View {
     }
 
     /// Sends the current Listen result as one `listen_result` event when a capture is running and
-    /// the laptop is connected; otherwise sends nothing. Either way the result card says which.
+    /// the laptop link is up; otherwise sends nothing. The card says "Sending to laptop" while the
+    /// send is pending, "Sent to laptop" only once the transport reports it completed, and
+    /// "Not sent: laptop not connected" when nothing was attempted or the send failed.
     private func offerListenResult() {
         guard let result = bench.result, bench.resultSerial != offeredSerial else { return }
-        offeredSerial = bench.resultSerial
-        let message = result.laptopEventMessage(allowedNames: ORAudioResult.allowedNames(),
-                                                neverNames: ORAudioResult.neverNames())
-        let sent = controller.sendEventToLaptop(name: ListenResultEvent.name, message: message)
-        bench.laptopNote = sent ? "Sent to laptop" : "Not sent: laptop not connected"
+        let serial = bench.resultSerial
+        offeredSerial = serial
+        let attempted = controller.sendEventToLaptop(name: ListenResultEvent.name,
+                                                     message: Self.listenEventMessage(result)) { delivered in
+            // A later result owns the caption; a late completion must not overwrite it.
+            guard bench.resultSerial == serial else { return }
+            bench.laptopNote = delivered ? "Sent to laptop" : "Not sent: laptop not connected"
+        }
+        bench.laptopNote = attempted ? "Sending to laptop" : "Not sent: laptop not connected"
+    }
+
+    /// The `listen_result` message (RoverLogic `ListenResultEvent`) for a result: the top shown
+    /// class or No call, with only bundled, never-name-free names and closed-set reasons. Kept here
+    /// so ListenModel.swift stays free of the RoverLogic package (the classifier check compiles it
+    /// alone).
+    static func listenEventMessage(_ result: ORAudioResult) -> String {
+        var source = ListenSource.microphone
+#if targetEnvironment(simulator)
+        if result.fileSource != nil { source = .file }
+#endif
+        if result.simulated { source = .simulated }
+        let top = result.isConfident ? result.displayedClasses.first : nil
+        return ListenResultEvent.message(topName: top?.displayName, probability: top?.probability,
+                                         reason: result.reason, integrityFlagged: result.integrityFlagged,
+                                         source: source, allowedNames: ORAudioResult.allowedNames(),
+                                         neverNames: ORAudioResult.neverNames(),
+                                         knownReasons: LocalAssistantPolicy.knownReasons)
     }
 }
