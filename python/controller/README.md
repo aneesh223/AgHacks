@@ -165,7 +165,7 @@ Independent contract groups (SYNTHETIC without `--port`; UNTESTED with it):
 
 ```bash
 python3 python/controller/contract_check.py --group drive
-python3 python/controller/contract_check.py --group drive --port DEVICE
+python3 python/controller/contract_check.py --group drive --port DEVICE   # commands motion: wheels on blocks, a person at the power switch
 python3 python/controller/contract_check.py --group decision --port DEVICE
 ```
 

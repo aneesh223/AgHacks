@@ -75,11 +75,14 @@ def main(argv=None):
     p = argparse.ArgumentParser(description=__doc__,
                                 formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument("--port", help="real Mega serial device; omit for FakeMega")
-    p.add_argument("--group", choices=("all", "decision", "drive"), default="all",
-                   help="independent PROPOSED contract group")
+    p.add_argument("--group", choices=("all", "decision", "drive"), default=None,
+                   help="independent PROPOSED contract group. Default: all on the "
+                        "FakeMega; decision on a real port, because the drive group "
+                        "commands motion and must be asked for by name")
     args = p.parse_args(sys.argv[1:] if argv is None else argv)
     if not args.port:
-        return run_check(fake_harness(), "SYNTHETIC", args.group)
+        return run_check(fake_harness(), "SYNTHETIC", args.group or "all")
+    args.group = args.group or "decision"
     from controller.serial_link import SerialUnavailable
     try:
         harness = serial_harness(args.port)
