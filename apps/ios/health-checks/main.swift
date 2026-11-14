@@ -35,7 +35,8 @@ let tracked = HealthMonitor()
 tracked.updateVIO(trackingState: "normal", reason: nil, tMono: 1.0)
 require(tracked.vio.state == .quarantined && tracked.recommendation == "stop",
         "First VIO sample waits for sustained evidence")
-tracked.updateVIO(trackingState: "normal", reason: nil, tMono: 1.0 + HealthMonitor.reintegrateAfterGoodSeconds)
+// Samples every 0.1 s, as the app feeds them: two samples 2.0 s apart are a stale gap, not evidence.
+for i in 1...20 { tracked.updateVIO(trackingState: "normal", reason: nil, tMono: 1.0 + Double(i) * 0.1) }
 require(tracked.recommendation == "go", "Normal VIO tracking for 2.0 s recommends go")
 require(abs(tracked.sigmaM - HealthMonitor.baseSigmaVIOOkM) < 1e-9, "Healthy VIO base sigma")
 
@@ -197,9 +198,13 @@ func arQuarantined(_ m: HealthMonitor, scoreZero: Bool = true) -> Bool {
         && r.vio.state == "quarantined" && r.lidar.state == "quarantined"
         && (!scoreZero || (r.vio.score == 0 && r.lidar.score == 0))
 }
-/// Frames resume at `start`: nothing comes back before 2.0 s of good evidence.
-func resumeAndCheck(_ m: HealthMonitor, from start: Double, _ what: String) {
+/// Frames resume at `start`: nothing comes back before 2.0 s of good evidence. With `tickPhase`
+/// the 1 Hz tick also runs, first at `start + tickPhase`, so it falls between frames.
+func resumeAndCheck(_ m: HealthMonitor, from start: Double, _ what: String, tickPhase: Double? = nil) {
     for i in 0..<20 {
+        if let tickPhase, i > 0, i % 10 == Int((tickPhase / framePeriod).rounded()) % 10 {
+            m.tick(tMono: start + Double(i / 10) + tickPhase)
+        }
         frame(m, at: start + Double(i) * framePeriod)
         require(arQuarantined(m, scoreZero: false) && m.recommendation == "stop",
                 "\(what): still quarantined and stop \(Double(i) * framePeriod) s after frames resume")
@@ -326,6 +331,34 @@ gpsDuringStall.tick(tMono: gpsStallLast + 1.5)
 require(gpsDuringStall.gps.state == .ok && gpsDuringStall.gps.detail == "h_acc 1.0 m", "AR stall leaves GPS ok")
 require(arQuarantined(gpsDuringStall) && gpsDuringStall.recommendation == "stop", "GPS alone after an AR stall says stop")
 
+// MARK: A gap that ends between two ticks (review finding on f1a9f70). The 1 Hz tick can miss a
+// whole gap, so the update itself must see that the previous sample is older than the limit.
+// A 1.5 s gap with ticks 0.9 s and 1.9 s after the last frame: no tick ever sees a stale gap.
+let gapBetweenTicks = HealthMonitor()
+let gapLast = warmUp(gapBetweenTicks, from: 7000.0)
+gapBetweenTicks.tick(tMono: gapLast + 0.9)
+require(gapBetweenTicks.vio.state == .ok && gapBetweenTicks.recommendation == "go", "0.9 s after the last frame is not stale")
+frame(gapBetweenTicks, at: gapLast + 1.5)
+require(arQuarantined(gapBetweenTicks, scoreZero: false) && gapBetweenTicks.recommendation == "stop",
+        "A frame after a 1.5 s gap does not hide the gap: quarantined and stop")
+resumeAndCheck(gapBetweenTicks, from: gapLast + 1.5, "After a 1.5 s gap between ticks", tickPhase: 0.4)
+
+// Recovery after an interruption: one frame at 3.1 s, then nothing until 4.6 s, ticks at 4.0 s
+// and 5.0 s. The frame at 3.1 s must not count toward the 2.0 s of good evidence.
+let recoveryGap = HealthMonitor()
+_ = warmUp(recoveryGap, from: 8000.0)
+recoveryGap.arSessionInterrupted(tMono: 8003.0)
+frame(recoveryGap, at: 8003.1)
+recoveryGap.tick(tMono: 8004.0)
+resumeAndCheck(recoveryGap, from: 8004.6, "After an interruption and a 1.5 s gap between ticks", tickPhase: 0.4)
+
+// A gap just under the limit between ticks is still one continuous run of evidence.
+let shortGap = HealthMonitor()
+let shortGapLast = warmUp(shortGap, from: 8100.0)
+frame(shortGap, at: shortGapLast + HealthMonitor.vioStaleSeconds - 0.01)
+require(shortGap.vio.state == .ok && shortGap.lidar.state == .ok && shortGap.recommendation == "go",
+        "A 0.99 s gap is under the limit and stays ok")
+
 // Optional: write the records the phone would send, for the controller gate check.
 if let out = ProcessInfo.processInfo.environment["HEALTH_RECORDS_OUT"] {
     func record(_ m: HealthMonitor, _ label: String) -> String {
@@ -333,16 +366,17 @@ if let out = ProcessInfo.processInfo.environment["HEALTH_RECORDS_OUT"] {
         let json = String(decoding: try! enc.encode(m.snapshot(t: 0, tMono: 0, seq: 0, runID: label)), as: UTF8.self)
         return json
     }
-    let later2 = t0 + HealthMonitor.reintegrateAfterGoodSeconds
+    // 2.1 s of samples every 0.1 s, as the app feeds them (sparser VIO or LiDAR samples go stale).
+    let goodTimes = (0...21).map { t0 + Double($0) * 0.1 }
     let vioOnly = HealthMonitor(); vioOnly.reset()
-    for t in [t0, later2] { vioOnly.updateVIO(trackingState: "normal", reason: nil, tMono: t) }
+    for t in goodTimes { vioOnly.updateVIO(trackingState: "normal", reason: nil, tMono: t) }
     let vioLidar = HealthMonitor(); vioLidar.reset()
-    for t in [t0, later2] {
+    for t in goodTimes {
         vioLidar.updateVIO(trackingState: "normal", reason: nil, tMono: t)
         vioLidar.updateLiDAR(fractionMedHigh: 0.9, valid: true, tMono: t)
     }
     let all = HealthMonitor(); all.reset()
-    for t in [t0, later2] {
+    for t in goodTimes {
         all.updateGPS(hAccM: 1.5, tMono: t)
         all.updateVIO(trackingState: "normal", reason: nil, tMono: t)
         all.updateLiDAR(fractionMedHigh: 0.9, valid: true, tMono: t)
@@ -352,14 +386,14 @@ if let out = ProcessInfo.processInfo.environment["HEALTH_RECORDS_OUT"] {
     allFirstSample.updateVIO(trackingState: "normal", reason: nil, tMono: t0)
     allFirstSample.updateLiDAR(fractionMedHigh: 0.9, valid: true, tMono: t0)
     let forcedGPSAll = HealthMonitor(); forcedGPSAll.reset()
-    for t in [t0, later2] {
+    for t in goodTimes {
         forcedGPSAll.updateGPS(hAccM: 1.5, tMono: t)
         forcedGPSAll.updateVIO(trackingState: "normal", reason: nil, tMono: t)
         forcedGPSAll.updateLiDAR(fractionMedHigh: 0.9, valid: true, tMono: t)
     }
     forcedGPSAll.simulatedDead = [.gps]
     let forcedLidarAll = HealthMonitor(); forcedLidarAll.reset()
-    for t in [t0, later2] {
+    for t in goodTimes {
         forcedLidarAll.updateGPS(hAccM: 1.5, tMono: t)
         forcedLidarAll.updateVIO(trackingState: "normal", reason: nil, tMono: t)
     }
@@ -367,7 +401,7 @@ if let out = ProcessInfo.processInfo.environment["HEALTH_RECORDS_OUT"] {
     // The AR feed stops with GPS still healthy: stalled, interrupted, and frames back for 1.9 s.
     func allHealthy(from start: Double) -> HealthMonitor {
         let m = HealthMonitor(); m.reset()
-        for t in [start, start + HealthMonitor.reintegrateAfterGoodSeconds] { m.updateGPS(hAccM: 1.5, tMono: t); frame(m, at: t) }
+        for i in 0...20 { let t = start + Double(i) * framePeriod; m.updateGPS(hAccM: 1.5, tMono: t); frame(m, at: t) }
         return m
     }
     let arStalled = allHealthy(from: 6000.0)
@@ -379,12 +413,28 @@ if let out = ProcessInfo.processInfo.environment["HEALTH_RECORDS_OUT"] {
     arResuming.arSessionInterrupted(tMono: 6002.05)
     for i in 0..<20 { frame(arResuming, at: 6003.0 + Double(i) * framePeriod) }
     arResuming.updateGPS(hAccM: 1.5, tMono: 6004.9)
+    // Gaps that end between two ticks: a 1.5 s frame gap, and the same during recovery from an
+    // interruption (0.6 s of frames after the gap).
+    let arGap = allHealthy(from: 6000.0)
+    arGap.tick(tMono: 6002.9)
+    arGap.updateGPS(hAccM: 1.5, tMono: 6003.0)
+    for i in 0...6 { frame(arGap, at: 6003.5 + Double(i) * framePeriod) }
+    arGap.tick(tMono: 6003.9)
+    let arRecoveryGap = allHealthy(from: 6000.0)
+    arRecoveryGap.arSessionInterrupted(tMono: 6003.0)
+    frame(arRecoveryGap, at: 6003.1)
+    arRecoveryGap.updateGPS(hAccM: 1.5, tMono: 6004.0); arRecoveryGap.tick(tMono: 6004.0)
+    for i in 0...6 {
+        if i == 4 { arRecoveryGap.updateGPS(hAccM: 1.5, tMono: 6005.0); arRecoveryGap.tick(tMono: 6005.0) }
+        frame(arRecoveryGap, at: 6004.6 + Double(i) * framePeriod)
+    }
     let lines = [
         record(preData, "pre_data"), record(forcedOnly, "forced_gps_no_data"),
         record(lidarOnly, "lidar_only"), record(vioOnly, "vio_only"), record(vioLidar, "vio_and_lidar"),
         record(allFirstSample, "all_first_sample"), record(forcedGPSAll, "forced_gps_all_reporting"),
         record(arStalled, "ar_stalled_gps_healthy"), record(arInterrupted, "ar_interrupted_gps_healthy"),
         record(arResuming, "ar_resumed_under_2_s"),
+        record(arGap, "ar_gap_between_ticks"), record(arRecoveryGap, "ar_recovery_gap_between_ticks"),
         record(forcedLidarAll, "control_forced_lidar_real_gps_vio"), record(all, "control_all_reporting"),
     ]
     try! (lines.joined(separator: "\n") + "\n").write(toFile: out, atomically: true, encoding: .utf8)

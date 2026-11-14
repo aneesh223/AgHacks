@@ -212,6 +212,8 @@ final class HealthMonitor: ObservableObject {
     /// - reason: the ARKit limited reason string, or nil.
     func updateVIO(trackingState: String, reason: String?, tMono: Double) {
         reported.insert(.vio)
+        // A gap can end between two ticks: score it before this sample replaces the frame time.
+        expireIfStale(.vio, last: lastVIOMono, limit: Self.vioStaleSeconds, tMono: tMono)
         lastVIOMono = tMono
         if arFeedProblem != nil { arFeedProblem = nil }
         let score: Double
@@ -244,6 +246,7 @@ final class HealthMonitor: ObservableObject {
     /// collapses it, and the collapse is the signal.
     func updateLiDAR(fractionMedHigh: Double, valid: Bool, tMono: Double) {
         reported.insert(.lidar)
+        expireIfStale(.lidar, last: lastLiDARMono, limit: Self.lidarStaleSeconds, tMono: tMono)
         lastLiDARMono = tMono
         if arFeedProblem != nil { arFeedProblem = nil }
         let score = valid ? fractionMedHigh : 0
@@ -339,6 +342,9 @@ final class HealthMonitor: ObservableObject {
         refreshUncertainty(tMono: now)
     }
 
+    /// Called from the tick and, because a gap can start and end between two ticks, from the
+    /// update before it stores the new frame time; the stale score also ends any good run, so the
+    /// 2.0 s of good evidence starts again at the frame after the gap.
     /// No frame sample for longer than `limit`: the source scores zero. Its bad time counts from
     /// the last frame, where the evidence stopped, not from the tick that noticed. With the 1.0 s
     /// limits the first stale tick therefore quarantines; counting from the tick would stream one
