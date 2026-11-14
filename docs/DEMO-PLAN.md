@@ -53,7 +53,9 @@ so every time it was not sure."
 - The phone's own drift rule changes the Run word with distance. Sigma is
   0.10 m plus 0.02 per metre travelled since the last anchor; SLOW from
   0.15 m, STOP from 0.50 m (DESIGN, `HealthMonitor.swift` lines 78 to 105). So
-  SLOW after 2.5 m and STOP after 20 m (COMPUTED) unless a GPS fix of 2.0 m
+  with healthy VIO (base 0.10 m) SLOW after 2.5 m and STOP after 20 m
+  (COMPUTED); degraded VIO (base 0.30 m) STOP after 10 m (COMPUTED); quarantined
+  VIO reads STOP even after a reset. The drift resets on a GPS fix of 2.0 m
   accuracy or better or a printed checkpoint marker resets it
   (`DemoController.swift` lines 282 and 320 to 322). A phone "stop" also holds
   the controller (`state_machine.py` lines 140 to 141). That STOP is never the
@@ -64,11 +66,11 @@ so every time it was not sure."
 - UWB ranges phone to phone, never to a sound, and on LiDAR phones the metres
   are not on screen, only a "UWB ranging" pill (`SensePage.swift` lines 38 to
   39 and 374 to 378). It stays out of the main cut.
-- The assembled build has not been installed on any phone (TRUTH.md line 15).
+- The assembled build has not been installed on any phone (TRUTH.md, "OpenRover port assembled on main").
   Microphone capture, a real classifier result, the assistant on the phone,
-  camera scan of the laptop code and LiDAR lanes are UNTESTED (TRUTH.md line 18).
+  camera scan of the laptop code and LiDAR lanes are UNTESTED (TRUTH.md, same section).
 - No pesticide advice. The assistant was red-teamed so it never confirms an
-  infestation or turns STOP into GO (TRUTH.md line 14); the model may only
+  infestation or turns STOP into GO (TRUTH.md, "OpenRover port assembled on main"); the model may only
   pick one of 15 reviewed recording checks (`python/slm/next_check_sentences.txt`).
 - AGENTS.md: "No model/feature expansion while the current install and
   verification gates remain open." Every build here needs the owner's go,
@@ -78,26 +80,27 @@ so every time it was not sure."
 
 | Beat | What exists today | How to trigger | Evidence | Gap | Honest way to film it now |
 |---|---|---|---|---|---|
-| Move up and down rows | Run tab (uncertainty, go/slow/stop), Sense tab (LiDAR lanes), pose and health to `apps/ios/receiver.py` | Pair, choose Brain, Start capture; push or drive | COMPUTED in simulator; one older-build capture PROVED (TRUTH.md line 15) | No motor code; drift STOP after 20 m (COMPUTED) | Pushed: "Pushed by hand." Driven only after G7: "Driven by a teammate from the laptop." |
+| Move up and down rows | Run tab (uncertainty, go/slow/stop), Sense tab (LiDAR lanes), pose and health to `apps/ios/receiver.py` | Pair, choose Brain, Start capture; push or drive | COMPUTED in simulator; one older-build capture PROVED (TRUTH.md, "OpenRover port assembled on main") | No motor code; drift STOP after 20 m (COMPUTED) | Pushed: "Pushed by hand." Driven only after G7: "Driven by a teammate from the laptop." |
 | Hear a noise | (a) Laptop mic energy trigger, 1.5 to 6 kHz, in `try_mic.py` and `run.py`. (b) Listen "Record ambient", `pest-sound-m3` | (a) A printed trigger line. (b) Tap Record ambient (10 s) | (a) Indoor bench, USB microphone: fired on 3 kHz tones and on the cricket clip, and also 2 times on the room with nothing played (COMPUTED, one take each). Outdoors UNTESTED. (b) Over-the-air bench on a Mac, Python reference of the app pipeline: cricket 0.992, 2 of 2 windows (COMPUTED); phone mic UNTESTED | Trigger is energy only and fires on room sound. Listen is a manual tap | Quiet set. Caption the trigger "energy in the insect band". Shorten the 10 s capture and say so |
 | Stop | State machine SEARCH to TRIGGERED, drive word stop, Mega token HOLD | Automatic on trigger | `run.py --simulate --seconds 20`: HOLD, SEARCH, TRIGGERED, APPROACH, ARRIVED (SYNTHETIC); `contract_check.py` 65 of 65 on FakeMega (COMPUTED). Live UNTESTED | Live controller stuck in HOLD until F1; nothing physical obeys it until G7 | Plan B: `try_mic.py` line, a person stops the cart. Plan A (after F1): `state=TRIGGERED` line. Driven: the base stops on HALT, only after G7 |
 | Go to the noise | Nothing | None | Not implemented | No bearing, no steering | A person pushes or teleoperates to the speaker: "No direction finding yet." |
-| Identify the culprit | Listen card: up to 3 classes with calibrated probability and an "Experimental" pill, or "No call". Assistant card: app-written result, the caveat "Sound classifier trained on public recordings, not field validated.", guidance, one reviewed next check | Record ambient at the speaker; Stop capture (assistant is blocked while recording, `ListenResultBody.swift` line 19); Explain with assistant | Classifier COMPUTED on public recordings; assistant COMPUTED on a Mac over SYNTHETIC inputs; phone UNMEASURED (TRUTH.md line 14) | No "how to get rid of it" by rule (Q4) | Film the cards as they are: "Not a pest diagnosis." |
-| Result stored on the laptop | Receiver `<run_id>.jsonl`; controller `controller-*.jsonl`; Listen "Share audio" (`capture.wav`, `capture.json`, `diagnostic.json`) | With B1: automatic `listen_result` event. Without: AirDrop from Share audio | Receiver run file COMPUTED in simulator (TRUTH.md line 9); Share and B1 UNTESTED on a phone | B1 in progress | B1: console line and run file. Fallback: AirDrop to the laptop. "Stored on the laptop", never "alert" |
+| Identify the culprit | Listen card: up to 3 classes with calibrated probability and an "Experimental" pill, or "No call". Assistant card: app-written result, the caveat "Sound classifier trained on public recordings, not field validated.", guidance, one reviewed next check | Record ambient at the speaker; Stop capture (assistant is blocked while recording, `ListenResultBody.swift` line 19); Explain with assistant | Classifier COMPUTED on public recordings; assistant COMPUTED on a Mac over SYNTHETIC inputs; phone UNMEASURED (TRUTH.md, "OpenRover port assembled on main") | No "how to get rid of it" by rule (Q4) | Film the cards as they are: "Not a pest diagnosis." |
+| Result stored on the laptop | Receiver `<run_id>.jsonl`; controller `controller-*.jsonl`; Listen "Share audio" (`capture.wav`, `capture.json`, `diagnostic.json`) | With B1: automatic `listen_result` event. Without: AirDrop from Share audio | Receiver run file COMPUTED in simulator (TRUTH.md, "OpenRover port assembled on main"); Share and B1 UNTESTED on a phone | B1 in progress | B1: console line and run file. Fallback: AirDrop to the laptop. "Stored on the laptop", never "alert" |
 
 ### B1: the Listen result as an `event` record
 
-In progress on branch `software/listen-event`, owner Aritro, at the owner's
-request of Sat Nov 14 (the "ping" is the identification reaching the laptop
-where the record is stored); to be recorded in TRUTH.md. The event is dropped
-when no run is recording, so Run capture must be on when Listen finishes.
-Exit check, all before G1 starts (else G1 installs main without B1 and shot
-10 uses AirDrop): test first, a UI test drives `--classify-file` on a
+The owner asked for it on Sat Nov 14 (the "ping" is the identification reaching
+the laptop; recorded in TRUTH.md as an owner statement). Because AGENTS.md bars
+feature expansion while install gates are open, B1 (owner Aritro) is built in
+parallel on branch `software/listen-event` and in the simulator only; it merges
+and installs only after G1 passes on main. If G1 fails, B1 is not installed and
+shot 10 uses AirDrop. The event is dropped when no run is recording, so Run
+capture must be on when Listen finishes. Exit check: test first, a UI test drives `--classify-file` on a
 committed fixture with the real receiver and finds an `event` named
 `listen_result` in the run file; the 44 UI tests, `(cd apps/ios/Logic && swift test)`
 and the receiver trust tests pass; an independent reviewer that did not write
 it signs off; the reviewed PR reaches main with CI green; then the updated
-build is the one installed at G1 and passes G3.
+build is installed as a second install after G1 and passes G3.
 
 ## 4. Motor base gate (top gap)
 
@@ -162,7 +165,7 @@ Order: Listen happens at the speaker (the bench needed the speaker close), with
 Run capture still on so B1 can log it; then Stop capture for the assistant,
 which turns the laptop's TRIGGERED into HOLD; shot 9 says so. Before every
 take: start a fresh Run capture, restart the controller (or `try_mic.py`)
-with the new run id, see SEARCH on the laptop, then roll.
+with the new run id; Plan A: see SEARCH; Plan B: `try_mic.py` warmed up and silent (no trigger) for 20 s; then roll. After shot 4, wait for tracking to recover (and SEARCH in Plan A) before playback.
 
 | # | Time | On screen | Caption | Voiceover | Source | Label | Trim |
 |---|---|---|---|---|---|---|---|
@@ -182,17 +185,12 @@ Trims T1 to T5 remove 30 s and give the 2:00 cut. Never trim a label. Never
 film the drift STOP as the sound stop; if it happens it can be shown only as
 "it stops trusting its position after 20 m without a fix".
 
-Optional extras, only after the 2:00 cut is uploaded: the `web/sim` replay
-("SYNTHETIC replay, a different lawn"), the UWB pill after its check ("Radio
-range to the second phone, not to the sound"), the frozen held-out CitrusFarm
-sequence 03 line, TREAT 0/36, coverage 0.734 (COMPUTED).
-
 ## 6. Site plan
 
 The owner says a large lawn on the way from ISR to the Armory, "not exactly
 the Armory": likely the Main Quad or the South Quad (ASSUMED, Q3). The
 simulation is centred on the Armory west lawn, OSM way 1442948307 (ASSUMED,
-TRUTH.md line 109). So captions say "UIUC campus lawn" until the owner names
+TRUTH.md, "Current team checkpoint"). So captions say "UIUC campus lawn" until the owner names
 it, and the footage is never captioned or cut together as the simulated site
 unless the owner confirms they are the same. The sim course (4 rows of 20 m,
 5 m apart) also differs. Permission is unconfirmed; Ansh asks before setup.
@@ -235,7 +233,7 @@ UNTESTED (G4). A good GPS fix also resets the drift; watch the GPS tile.
 - Bench (COMPUTED, one indoor take each, Mac, USB speaker and microphone,
   Python reference of the app pipeline, not the phone): cricket 0.992 and
   cicada 0.980, 2 of 2 windows each; grasshopper, crow, starling No call.
-  Model card precision when answering: 0.979 cricket, 0.976 cicada (COMPUTED).
+  Model card precision when answering: 0.979 cricket on 377 answered windows, 0.976 cicada on 678 (COMPUTED, window level).
 - Both clips are staged on the speaker phone before travel, each with its own
   shot 5 caption and credit. Cricket: "Cricket recording: iNaturalist
   observation 310379520, CC0 1.0." Cicada (credit required, on the end card
@@ -245,7 +243,7 @@ UNTESTED (G4). A good GPS fix also resets the drift; watch the GPS tile.
 - These are held-out test recordings, so a right answer on playback is a demo,
   not a new measurement. Always introduced as "a recorded clip played from a
   speaker".
-- Play at least 10 s continuously and start it before Record ambient. Keep the
+- The clips are shorter than the playback needed (cricket about 7.3 s, cicada 9.0 s, COMPUTED from the files): loop playback continuously from shot 5 through the approach and the 10 s recording, starting before Record ambient. Keep the
   speaker close to the phone for Listen (well under 1 m, ASSUMED from the bench).
 - Bluetooth speaker driven by a teammate's own phone, never paired to the
   Brain: Listen refuses external audio (`AudioBench.swift` line 93).
@@ -271,7 +269,7 @@ states "Listen named cricket in N of M takes".
 | Item | Role and notes | Charge or bring |
 |---|---|---|
 | iPhone 17 Pro Max | Brain on the cart, portrait. Only handset with a signed OpenRover install on record. The printed mount fits the 16 Pro size (`phone_mount.scad` line 15): use a clamp | 100 percent, power bank |
-| Second iPhone | Reported as a 16 Pro by the owner; TRUTH.md line 76 says the second handset's identity is unverified. G0: read Settings, General, About and record it. B-camera at S; backup AirDrop target; Anchor only after the UWB check | 100 percent |
+| Second iPhone | Reported as a 16 Pro by the owner; TRUTH.md "Current team checkpoint" says the second handset's identity is unverified. G0: read Settings, General, About and record it. B-camera at S; backup AirDrop target; Anchor only after the UWB check | 100 percent |
 | MacBook on the cart, USB microphone with wind cover | Receiver, controller or `try_mic.py`, Mega USB, run logs; the bench trigger used a USB mic | 100 percent, charger |
 | Mega 2560 plus HC-SR04 | Needed by the live controller; F1 first | long USB-B cable |
 | Motor base (if G7) | Kill switch in reach, blocks for wheels-up tests | its battery |
@@ -337,9 +335,11 @@ via macOS screen recording with a large terminal font.
 
 Clock times DESIGN. Sunset about 16:40 (ASSUMED); light ends near 16:15. The
 owner has the Brain phone this morning, so G1 to G4 start when it is back
-(target 11:00). Each hour later moves G1 to G4, GATE 1 and the dry run by an
-hour; the shoot still starts by 14:30. Not back by 13:00: Plan C footage plus
-a Sunday 08:00 shoot.
+(target 11:00). Latest return that still fits: gates 2 h, dry run 45 min,
+travel 45 min and a 75 min shoot before 16:15 means back by 11:30; skipping the
+dry run, 12:15 (COMPUTED from these DESIGN durations). Later than 12:15: Sunday
+08:00 shoot. Until a phone rehearsal exists, the saved Plan D footage is the
+fallback.
 
 | When | What | Owner | Gate |
 |---|---|---|---|
@@ -369,11 +369,11 @@ Gates, all UNTESTED today, each with its fallback:
 | Gate | Check | If it fails |
 |---|---|---|
 | G0 | Second handset model read on the device and recorded | Captions and kit name only "second phone" |
-| G1 | The assembled build (with B1 only if merged) installs and launches on the Brain | Plan C if the older installed build launches; else Plan D |
-| G2 | Camera scan pairs on the shoot network; "Laptop connected"; a run file appears | Type the address in Tools; still failing: phone shots without the laptop log, shot 10 by AirDrop only |
-| G3 | Capture on, Record ambient beside the speaker gives a clean card (a class or "Not confident enough."); with B1 the receiver prints `listen_result`; after Stop capture the assistant card loads; Share audio reaches the laptop | Listen after Stop capture (B1 cannot log, AirDrop instead); assistant fails: shot 9 is the Listen card; Listen fails: Plan D for shots 8 to 10 |
+| G1 | The assembled build from main installs and launches on the Brain | The older installed build predates the classifier: no Listen, assistant or B1 shots from a phone. Shots 8 to 10 come from Plan D ("FILE input in the simulator"); shots 3 and 4 may use the older build, captioned "earlier app build" |
+| G2 | Camera scan pairs on the shoot network; "Laptop connected"; a run file appears | Type the address in Tools. Still failing: the controller gets no phone input and shows no states, so the laptop line is `try_mic.py` only (Plan B); cut shot 2; shot 10 by AirDrop; narrate "the phone works alone; the laptop only listens" |
+| G3 | Capture on, Record ambient beside the speaker gives a clean card (a class or "Not confident enough."); with B1 the receiver prints `listen_result`; after Stop capture, Load model, then Explain, shows a visible response; Share audio reaches the laptop; looped playback stays continuous through the 10 s recording | Listen after Stop capture (B1 cannot log, AirDrop instead); assistant fails: shot 9 is the Listen card, narrated "the assistant is not shown; this is the phone's own result card"; Listen fails: Plan D for shots 8 to 10 |
 | G4 | Camera height entered; lanes show the real markers at a taped 1 m and 2 m; covering the camera changes the Run word; passing M1 resets the drift (the Run word drops back from SLOW) | No LiDAR caption; drop shot 4; shorten the course to stay under 20 m (COMPUTED limit) between resets |
-| G5 | `try_mic.py` fires on the clip at the planned stop distance and not in 20 s of on-site silence | Move S closer; still false-firing: drop the laptop line, the stop is captioned as a person's |
+| G5 | `try_mic.py` fires on the looped clip at the planned stop distance and not in 20 s of on-site silence | Move S closer; still false-firing: drop the laptop line, the stop is captioned as a person's |
 | G6 | After F1: live controller prints SEARCH, then TRIGGERED on the clip | Plan B |
 | G7 | Section 4 exit check | Pushed track |
 
@@ -420,8 +420,8 @@ Disclosure, in the submission description and on GATE 4's checklist: "The
 app's design system and several phone modules reuse the team's pre-event
 OpenCane project (aritroBh/OpenCane, commit fe86e10, committed October 4,
 2026), edited here; the organizers ask that event code be written during the
-hackathon, so we disclose this reuse and make no eligibility claim." (TRUTH.md
-lines 16 and 75.) Add the clip credit and "classifier for non-commercial demo
+hackathon, so we disclose this reuse and make no eligibility claim." (TRUTH.md, "OpenRover port
+assembled on main" and "Current team checkpoint".) Add the clip credit and "classifier for non-commercial demo
 use only".
 
 ## 13. Risks and mitigations
@@ -460,7 +460,7 @@ use only".
 - [ ] Receiver started from `apps/ios` with `--advertise-host`
 - [ ] Brain paired by QR, role Brain, "Laptop connected"
 - [ ] Speaker check done first, with `try_mic.py` only (it uses up a controller trigger)
-- [ ] Before every take: fresh Run capture, controller (Plan A, Mega with F1, Serial Monitor closed) or `try_mic.py --seconds 900` (Plan B) restarted on the new run id, laptop shows SEARCH, then roll
+- [ ] Before every take: fresh Run capture, controller (Plan A, Mega with F1, Serial Monitor closed) or `try_mic.py --seconds 900` (Plan B) restarted; Plan A shows SEARCH, Plan B shows 20 s warmed up with no trigger; then roll
 - [ ] 20 s on-site silence check passed (no trigger)
 - [ ] Terminal microphone permission granted
 - [ ] Markers M1 and M2 taped and facing the camera's path
