@@ -49,7 +49,8 @@ noise crop before mixing; the mixture is scaled down to peak 0.999, never clippe
 ## Conditions
 
 clean; B; L; R; N at 20, 10, 5, 0 dB; B plus N at 20, 10, 5, 0 dB; full (B plus R plus L
-of minus 12 dB plus N) at 20, 10, 5, 0 dB. 15 conditions.
+of minus 12 dB plus N) at 20, 10, 5, 0 dB. 16 conditions (corrected before any result
+existed: the first commit miscounted them as 15).
 
 ## Metrics, per condition
 
@@ -70,10 +71,10 @@ A candidate replaces m3 only if all hold:
 1. Clean test split, app windows, its own validation-fit rules: accuracy when answering
    at least m3 minus 0.01 (m3: 0.9588, COMPUTED) and coverage at least m3 minus 0.03 (m3:
    0.7662, COMPUTED).
-2. Strictly fewer animal names on non-animal inputs than m3, summed over all 15 suite
+2. Strictly fewer animal names on non-animal inputs than m3, summed over all 16 suite
    conditions.
 3. Better on the stress suite for cricket and cicada: higher share named correctly summed
-   over the 14 non-clean conditions, for each of the two classes, and no lower share
+   over the 15 non-clean conditions, for each of the two classes, and no lower share
    named correctly than m3 under B plus N at 5 dB for either.
 4. The over-the-air bench (Jabra SPEAK 510 speaker to Anker PowerConf C200 microphone, 9 s
    clips at peak 0.5 full scale, the setup in the earlier demo bench) still names cricket
