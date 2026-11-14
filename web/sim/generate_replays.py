@@ -68,8 +68,12 @@ ORIGIN = {"lat": SITE["lat"], "lon": SITE["lon"]}
 SITE_WAY = SITE["way"]
 OVERPASS_URL = "https://overpass-api.de/api/interpreter"
 OVERPASS_HALF_M = 450.0  # DESIGN: OSM context reaches past the imagery
-USGS_EXPORT = ("https://basemap.nationalmap.gov/arcgis/rest/services/"
-               "USGSImageryOnly/MapServer/export")
+# USGS The National Map NAIP image service: USDA NAIP orthoimagery,
+# public domain. At this site it serves the 2019-09-19 NAIP frame at
+# 0.6 m, sharper than the 1 m basemap cache used before.
+USGS_IMAGE = ("https://imagery.nationalmap.gov/arcgis/rest/services/"
+              "USGSNAIPImagery/ImageServer")
+USGS_EXPORT = USGS_IMAGE + "/exportImage"
 # Aerial footprint, local metres (DESIGN): the Armory, its lawns and
 # the neighbouring blocks. 2048 px over 600 m is about 0.3 m per
 # pixel north/south; the service resamples its own source.
@@ -84,13 +88,23 @@ ROAD_WIDTH_M = {
 }
 LEVEL_HEIGHT_M = 3.5  # ASSUMED storey height
 DEFAULT_HEIGHT_M = 6.0  # ASSUMED when OSM has no height or levels
-# The Armory is a long-span arched drill hall. OSM tags only
-# building:levels (walls come from that); OSM has no roof shape or
-# height, so the barrel vault rise is ASSUMED, not surveyed.
+# The Armory is a long-span arched drill hall: a single tall storey of
+# brick round its edge, a barrel vault over the hall inside it, and
+# taller corner pavilions. OSM tags only building:levels 4 and has no
+# roof tags, so every dimension here is ASSUMED, estimated by eye from
+# public photographs (Wikimedia Commons, CC BY-SA 4.0, 2013, from the
+# west, north and north west) with a door of about 2.5 m as the scale.
+# None of it is surveyed. wing_m replaces the OSM-levels wall height.
 BARREL_ROOFS = {
-    138183432: {"shape": "barrel", "axis": "east", "rise_m": 9.0,
-                "source": "ASSUMED: barrel vault, rise 9 m over the walls, "
-                          "axis along the long side; OSM has no roof tags"},
+    138183432: {"shape": "barrel", "axis": "east", "wing_m": 8.5,
+                "crown_m": 26.0, "rise_m": 17.5, "inset_m": 6.0,
+                "pavilion_m": 11.5, "pavilion_len_m": 19.0,
+                "pavilion_depth_m": 14.0,
+                "source": "ASSUMED from public photographs by eye (door "
+                          "about 2.5 m as scale): brick wing 8.5 m, vault "
+                          "crown 26 m springing from the wing top 6 m in "
+                          "from each long wall, corner pavilions 11.5 m; "
+                          "OSM has building:levels 4 and no roof tags"},
 }
 LANDMARK_WAYS = {
     138183432: "Armory (University of Illinois, 505 E Armory Ave)",
@@ -228,6 +242,9 @@ def site_geometry(osm: dict) -> dict:
                 b["material"] = tags["building:material"]  # OSM tag
             if el["id"] in BARREL_ROOFS:
                 b["roof"] = dict(BARREL_ROOFS[el["id"]])
+                b["height_m"] = b["roof"]["wing_m"]
+                b["height_source"] = ("ASSUMED: brick wing height from public "
+                                      "photographs; OSM levels not used")
             buildings.append(b)
         elif tags.get("highway") in ROAD_WIDTH_M and len(pts) >= 2:
             roads.append({"name": tags.get("name", ""),
@@ -258,49 +275,52 @@ def site_geometry(osm: dict) -> dict:
             "trees": trees, "tree_rows": tree_rows, "landmarks": landmarks}
 
 
-# SYNTHETIC trees (DESIGN rule): OSM maps few of the trees around the
-# Armory that the aerial shows. On mapped grass within CANOPY_RADIUS_M of
-# the origin, test a CANOPY_STEP_M grid; plant a SYNTHETIC tree where the
-# 4 m mean aerial colour reads as leaf canopy (green clearly above red
-# and blue, not bright). A heuristic on historical imagery: positions
-# are not surveyed and are not individual trees.
-CANOPY_RADIUS_M = 230.0
-CANOPY_STEP_M = 8.0
+# SYNTHETIC trees (DESIGN rule): OSM maps few of the trees the aerial
+# shows round the Armory. Within CANOPY_RADIUS_M of the origin, test a
+# CANOPY_STEP_M grid on open ground (not in a mapped footprint); a point
+# is canopy where the 3 m mean aerial colour is green and not bright and
+# the pixels are textured like foliage rather than flat like lawn. Darkest
+# first, keep points at least CANOPY_SPACING_M apart and away from OSM
+# trees. A heuristic on historical imagery: positions are not surveyed
+# and are not individual trees.
+CANOPY_RADIUS_M = 260.0
+CANOPY_STEP_M = 5.0
+CANOPY_SPACING_M = 7.5
 
 
 def canopy_trees(geo: dict, imagery: dict, rgb: np.ndarray) -> list[dict]:
     h, w, _ = rgb.shape
     mpp = (imagery["east"] - imagery["west"]) / w
-    k = max(1, int(2.0 / mpp))
+    k = max(1, int(1.5 / mpp))
     polys = [b["polygon"] for b in geo["buildings"]]
+    osm = [(t["east"], t["north"]) for t in geo["trees"]]
+    cand = []
+    r = CANOPY_RADIUS_M
+    for e in np.arange(-r, r, CANOPY_STEP_M):
+        for n in np.arange(-r, r, CANOPY_STEP_M):
+            e, n = round(float(e), 1), round(float(n), 1)
+            if math.hypot(e, n) > r:
+                continue
+            x = int((e - imagery["west"]) / (imagery["east"] - imagery["west"]) * w)
+            y = int((imagery["north"] - n) / (imagery["north"] - imagery["south"]) * h)
+            if not (k <= x < w - k and k <= y < h - k):
+                continue
+            blk = rgb[y - k:y + k + 1, x - k:x + k + 1].reshape(-1, 3)
+            red, grn, blu = blk.mean(0)
+            lum = (red + grn + blu) / 3
+            if not (grn > red + 6 and grn > blu + 6 and lum < 120
+                    and blk.mean(1).std() > 7):
+                continue
+            if any(point_in_polygon(e, n, b) for b in polys):
+                continue
+            cand.append((lum, e, n))
     out = []
-    for lu in geo["landuse"]:
-        if lu["kind"] != "grass":
+    for _lum, e, n in sorted(cand):
+        if any((e - a) ** 2 + (n - b) ** 2 < CANOPY_SPACING_M ** 2
+               for a, b in osm + [(t["east"], t["north"]) for t in out]):
             continue
-        poly = lu["polygon"]
-        es = [q[0] for q in poly]
-        ns = [q[1] for q in poly]
-        e0 = math.floor(min(es) / CANOPY_STEP_M) * CANOPY_STEP_M
-        n0 = math.floor(min(ns) / CANOPY_STEP_M) * CANOPY_STEP_M
-        for e in np.arange(e0, max(es), CANOPY_STEP_M):
-            for n in np.arange(n0, max(ns), CANOPY_STEP_M):
-                e, n = round(float(e), 1), round(float(n), 1)
-                if math.hypot(e, n) > CANOPY_RADIUS_M:
-                    continue
-                if not point_in_polygon(e, n, poly):
-                    continue
-                if any(point_in_polygon(e, n, b) for b in polys):
-                    continue
-                x = int((e - imagery["west"]) / (imagery["east"] - imagery["west"]) * w)
-                y = int((imagery["north"] - n) / (imagery["north"] - imagery["south"]) * h)
-                if not (k <= x < w - k and k <= y < h - k):
-                    continue
-                r, g, b = rgb[y - k:y + k + 1, x - k:x + k + 1].reshape(-1, 3).mean(0)
-                lum = (r + g + b) / 3
-                if g > r + 4 and g > b + 12 and 45 < lum < 125:
-                    out.append({"id": f"synthetic/{len(out)}", "east": e,
-                                "north": n, "source": "SYNTHETIC: aerial "
-                                "canopy heuristic on " + lu["id"]})
+        out.append({"id": f"synthetic/{len(out)}", "east": e, "north": n,
+                    "source": "SYNTHETIC: aerial canopy heuristic"})
     return out
 
 
@@ -312,7 +332,9 @@ def fetch_aerial() -> tuple[bytes, dict]:
     width = round(AERIAL_HEIGHT_PX * (e - w) / (n - s))  # square degree pixels
     params = {"bbox": f"{w:.7f},{s:.7f},{e:.7f},{n:.7f}", "bboxSR": 4326,
               "imageSR": 4326, "size": f"{width},{AERIAL_HEIGHT_PX}",
-              "format": "jpg", "f": "json"}
+              "format": "jpg", "compressionQuality": 90,
+              "interpolation": "RSP_BilinearInterpolation",
+              "f": "json"}
     url = USGS_EXPORT + "?" + urllib.parse.urlencode(params)
     with urllib.request.urlopen(url, timeout=120) as r:
         meta = json.loads(r.read())
@@ -325,21 +347,51 @@ def fetch_aerial() -> tuple[bytes, dict]:
         raise RuntimeError(f"unexpected extent CRS: {ext}")
     if [meta["width"], meta["height"]] != [width, AERIAL_HEIGHT_PX]:
         raise RuntimeError(f"service changed image size: {meta}")
+    # Which source frames cover the extent (one catalog query).
+    q = {"geometry": params["bbox"], "geometryType": "esriGeometryEnvelope",
+         "inSR": 4326, "spatialRel": "esriSpatialRelIntersects",
+         "where": "Category = 1", "returnGeometry": "false", "f": "json",
+         "outFields": "Name,Year,State,acquisition_date,resolution_value,"
+                      "resolution_units,agency"}
+    with urllib.request.urlopen(USGS_IMAGE + "/query?" +
+                                urllib.parse.urlencode(q), timeout=120) as r:
+        frames = []
+        for f in json.loads(r.read()).get("features", []):
+            a = f["attributes"]
+            day = (datetime.fromtimestamp(a["acquisition_date"] / 1000,
+                                          timezone.utc).strftime("%Y-%m-%d")
+                   if a.get("acquisition_date") else None)
+            frames.append({"name": a.get("Name"), "year": a.get("Year"),
+                           "acquired_utc_date": day,
+                           "resolution_m": a.get("resolution_value"),
+                           "agency": a.get("agency")})
     return data, {"request_url": url, "requested_bbox_wgs84": params["bbox"],
+                  "source_frames": sorted(frames, key=lambda f: f["name"] or ""),
                   "returned_extent_wgs84": {k: ext[k] for k in
                                             ("xmin", "ymin", "xmax", "ymax")},
                   "size_px": [meta["width"], meta["height"]]}
 
 
-def build_site(osm: dict, osm_fetched_utc: str) -> None:
+def build_site(osm: dict, osm_fetched_utc: str, reuse_aerial: bool = False) -> None:
     from PIL import Image
 
     ASSETS.mkdir(parents=True, exist_ok=True)
     geo = site_geometry(osm)
-    service = json.loads(urllib.request.urlopen(
-        USGS_EXPORT.rsplit("/", 1)[0] + "?f=json", timeout=60).read())
-    data, aer = fetch_aerial()
-    fetched = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+    if reuse_aerial:  # offline: keep the bundled image and its provenance
+        old = json.loads((ASSETS / "provenance.json").read_text())["imagery"]
+        data = (ASSETS / "aerial.jpg").read_bytes()
+        if hashlib.sha256(data).hexdigest() != old["sha256"]:
+            raise RuntimeError("aerial.jpg does not match provenance.json")
+        aer = {k: old[k] for k in ("request_url", "requested_bbox_wgs84",
+                                   "source_frames", "returned_extent_wgs84",
+                                   "size_px")}
+        fetched = old["fetched_utc"]
+        service = {"copyrightText": old["attribution"]}
+    else:
+        service = json.loads(urllib.request.urlopen(
+            USGS_IMAGE + "?f=json", timeout=60).read())
+        data, aer = fetch_aerial()
+        fetched = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
     (ASSETS / "aerial.jpg").write_bytes(data)
     with Image.open(ASSETS / "aerial.jpg") as img:
         img.verify()
@@ -350,8 +402,8 @@ def build_site(osm: dict, osm_fetched_utc: str) -> None:
     imagery = {"file": "assets/aerial.jpg", "west": sw[0], "east": ne[0],
                "south": sw[1], "north": ne[1],
                "attribution": attribution + " (public domain)",
-               "source": "USGS The National Map USGSImageryOnly MapServer "
-                         "export (NAIP, CONUS)"}
+               "source": "USGS The National Map USGSNAIPImagery ImageServer "
+                         "exportImage (USDA NAIP)"}
     with Image.open(ASSETS / "aerial.jpg") as img:
         rgb = np.asarray(img.convert("RGB"), dtype=float)
     geo["trees"] += canopy_trees(geo, imagery, rgb)
@@ -395,27 +447,36 @@ def build_site(osm: dict, osm_fetched_utc: str) -> None:
                     "sha256": hashlib.sha256(data).hexdigest(),
                     "format": "JPEG as returned by the service, not re-encoded",
                     "attribution": attribution, "license": "public domain",
-                    "caveat": "Historical NAIP orthoimagery (service notes "
-                              "2017 to 2021 CONUS sources). Geographic "
-                              "reference only, not current crop condition."},
+                    "caveat": "Historical USDA NAIP orthoimagery; source_frames "
+                              "lists the frames and acquisition dates (leaves "
+                              "on, late summer). Geographic reference only, "
+                              "not current lawn, tree or building condition. "
+                              "Tall roofs lean away from the image centre "
+                              "(no true ortho)."},
         "heights": "ASSUMED unless height_source is OSM height tag",
         "roofs": "Flat unless a building carries roof; the Armory barrel "
                  "vault rise is ASSUMED (OSM has no roof tags)",
         "trees": "Trees with a node id are OSM natural=tree positions "
                  "(ODbL); trees with a synthetic id are SYNTHETIC, placed "
-                 f"on a {CANOPY_STEP_M:g} m grid on mapped grass where the "
-                 "historical aerial reads as canopy. Every tree's size and "
+                 f"on a {CANOPY_STEP_M:g} m grid on open ground where the "
+                 "historical aerial reads as canopy, at least "
+                 f"{CANOPY_SPACING_M:g} m apart. Every tree's size and "
                  "structure is SYNTHETIC",
         "road_widths": "ASSUMED by OSM highway class",
         "course": "SYNTHETIC illustrative overlay on an ASSUMED lawn, not "
                   "a surveyed or approved route, not a citrus planting at "
                   "UIUC",
         "rendering": "Historical aerial projected onto mapped roof caps; "
-                     "heights, the Armory vault and facades ASSUMED unless "
-                     "source tagged; flat terrain; no photogrammetry or "
-                     "surveyed roof structure. Grass detail and tufts on "
-                     "mapped grass, and the size and form of every tree, "
-                     "are SYNTHETIC. Cart geometry DESIGN.",
+                     "heights and drawn facade textures ASSUMED unless "
+                     "source tagged; the Armory form (brick wing, vault, "
+                     "pavilions, end lunettes, doors, flagpole) ASSUMED "
+                     "after public photographs, its vault a drawn standing "
+                     "seam texture; flat terrain; no photogrammetry or "
+                     "survey. Turf on mapped grass, the size, form and "
+                     "summer colour of every tree, sky, haze, sun direction "
+                     "(matched by eye to the aerial's shadows) and the "
+                     "ground beyond the imagery are SYNTHETIC. Cart "
+                     "geometry DESIGN.",
     }
     site = {"origin": dict(ORIGIN), **geo, "imagery": imagery,
             "provenance": {"osm": osm_prov, "imagery_sha256":
@@ -689,6 +750,8 @@ def main() -> None:
     s = sub.add_parser("site")
     s.add_argument("--overpass-json", help="reuse a saved Overpass response")
     s.add_argument("--overpass-fetched-utc", default=None)
+    s.add_argument("--reuse-aerial", action="store_true",
+                   help="keep the bundled aerial.jpg (no USGS calls)")
     sub.add_parser("replays")
     args = ap.parse_args()
     if args.cmd == "site":
@@ -698,7 +761,7 @@ def main() -> None:
         else:
             osm = fetch_overpass()
             when = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
-        build_site(osm, when)
+        build_site(osm, when, args.reuse_aerial)
         print(f"wrote site.json, aerial.jpg, provenance.json to {ASSETS}")
     else:
         ASSETS.mkdir(parents=True, exist_ok=True)

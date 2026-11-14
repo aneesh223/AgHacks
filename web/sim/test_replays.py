@@ -79,6 +79,12 @@ class SiteTests(unittest.TestCase):
         # The drill hall roof is an ASSUMED barrel vault, labelled as such.
         self.assertEqual(armory["roof"]["shape"], "barrel")
         self.assertIn("ASSUMED", armory["roof"]["source"])
+        roof = armory["roof"]
+        # Wing height replaces the OSM-levels guess; crown = wing + rise.
+        self.assertEqual(armory["height_m"], roof["wing_m"])
+        self.assertIn("ASSUMED", armory["height_source"])
+        self.assertAlmostEqual(roof["wing_m"] + roof["rise_m"], roof["crown_m"])
+        self.assertGreater(roof["pavilion_m"], roof["wing_m"])
         site = [m for m in self.site["landmarks"] if m["name"].startswith("Armory")]
         self.assertEqual(len(site), 1)
         # Vertex mean of the footprint vs the Nominatim centroid origin.
@@ -115,6 +121,11 @@ class SiteTests(unittest.TestCase):
         self.assertLess(len(data), 10 * 1024 * 1024)
         aer = self.prov["imagery"]
         self.assertEqual(aer["sha256"], hashlib.sha256(data).hexdigest())
+        self.assertEqual(aer["license"], "public domain")
+        self.assertTrue(aer["source_frames"], "imagery frames must be recorded")
+        for f in aer["source_frames"]:
+            self.assertEqual(f["agency"], "USDA")
+            self.assertTrue(f["acquired_utc_date"])
         from PIL import Image
         with Image.open(p) as img:
             self.assertEqual([img.width, img.height], aer["size_px"])

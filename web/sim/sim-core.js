@@ -408,33 +408,6 @@ export function treeRowPoints(pts, spacing) {
   return out;
 }
 
-// Even-odd test of an [east, north] point against a polygon ring.
-export function pointInPolygon(x, y, poly) {
-  let inside = false;
-  for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) {
-    const [x1, y1] = poly[j]; const [x2, y2] = poly[i];
-    if ((y1 > y) !== (y2 > y) && x < ((x2 - x1) * (y - y1)) / (y2 - y1) + x1) inside = !inside;
-  }
-  return inside;
-}
-
-// Up to n points inside any polygon and inside box {west, east, south,
-// north}, by rejection with a bounded number of draws, so a box with
-// no lawn returns [] instead of spinning.
-export function scatterInPolygons(polys, box, n, rand) {
-  const want = Math.max(0, Math.min(Math.floor(n) || 0, GEOMETRY_BUDGET * 4));
-  const near = polys.filter((p) => p.some(([e, q]) => e >= box.west && e <= box.east && q >= box.south && q <= box.north) ||
-    pointInPolygon((box.west + box.east) / 2, (box.south + box.north) / 2, p));
-  const out = [];
-  if (!near.length) return out;
-  const w = box.east - box.west; const h = box.north - box.south;
-  for (let tries = 0; out.length < want && tries < want * 20; tries++) {
-    const e = box.west + rand() * w; const q = box.south + rand() * h;
-    if (near.some((p) => pointInPolygon(e, q, p))) out.push([e, q]);
-  }
-  return out;
-}
-
 // Extent of a polygon along one axis, measured through its centre on
 // the other axis (so corner towers do not widen a vault).
 function crossSection(poly, alongEast, at) {

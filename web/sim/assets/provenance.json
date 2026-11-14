@@ -33,12 +33,21 @@
   "derivation": "closed ways to polygons, others to polylines, projected with pocketnav latlon_to_enu, 0.1 m rounding"
  },
  "imagery": {
-  "request_url": "https://basemap.nationalmap.gov/arcgis/rest/services/USGSImageryOnly/MapServer/export?bbox=-88.2354788%2C40.1020619%2C-88.2284240%2C40.1074579&bboxSR=4326&imageSR=4326&size=2678%2C2048&format=jpg&f=json",
+  "request_url": "https://imagery.nationalmap.gov/arcgis/rest/services/USGSNAIPImagery/ImageServer/exportImage?bbox=-88.2354788%2C40.1020619%2C-88.2284240%2C40.1074579&bboxSR=4326&imageSR=4326&size=2678%2C2048&format=jpg&compressionQuality=90&interpolation=RSP_BilinearInterpolation&f=json",
   "requested_bbox_wgs84": "-88.2354788,40.1020619,-88.2284240,40.1074579",
+  "source_frames": [
+   {
+    "name": "m_4008863_nw_16_060_20190919",
+    "year": 2019,
+    "acquired_utc_date": "2019-09-19",
+    "resolution_m": 0.6,
+    "agency": "USDA"
+   }
+  ],
   "returned_extent_wgs84": {
-   "xmin": -88.23547935117185,
+   "xmin": -88.23547935117188,
    "ymin": 40.1020619,
-   "xmax": -88.2284234488281,
+   "xmax": -88.22842344882812,
    "ymax": 40.1074579
   },
   "size_px": [
@@ -46,18 +55,18 @@
    2048
   ],
   "crs": "EPSG:4326 (bboxSR and imageSR)",
-  "fetched_utc": "2026-11-14T09:16:34Z",
-  "bytes": 656251,
-  "sha256": "849fbe450344af2adedbb61361d1b844fad1cad927ff677ed8bf15f32f5d8b4d",
+  "fetched_utc": "2026-11-14T09:30:48Z",
+  "bytes": 948471,
+  "sha256": "e6092a97c252ae9bd8c7dd9bd860c99dec904e47615b46362cb2d6f3fd5b1328",
   "format": "JPEG as returned by the service, not re-encoded",
-  "attribution": "USDA, USGS The National Map: Orthoimagery. Data refreshed June, 2024.v1.2",
+  "attribution": "USGS, USDA, The National Map: Orthoimagery. January 09, 2025.",
   "license": "public domain",
-  "caveat": "Historical NAIP orthoimagery (service notes 2017 to 2021 CONUS sources). Geographic reference only, not current crop condition."
+  "caveat": "Historical USDA NAIP orthoimagery; source_frames lists the frames and acquisition dates (leaves on, late summer). Geographic reference only, not current lawn, tree or building condition. Tall roofs lean away from the image centre (no true ortho)."
  },
  "heights": "ASSUMED unless height_source is OSM height tag",
  "roofs": "Flat unless a building carries roof; the Armory barrel vault rise is ASSUMED (OSM has no roof tags)",
- "trees": "Trees with a node id are OSM natural=tree positions (ODbL); trees with a synthetic id are SYNTHETIC, placed on a 8 m grid on mapped grass where the historical aerial reads as canopy. Every tree's size and structure is SYNTHETIC",
+ "trees": "Trees with a node id are OSM natural=tree positions (ODbL); trees with a synthetic id are SYNTHETIC, placed on a 5 m grid on open ground where the historical aerial reads as canopy, at least 7.5 m apart. Every tree's size and structure is SYNTHETIC",
  "road_widths": "ASSUMED by OSM highway class",
  "course": "SYNTHETIC illustrative overlay on an ASSUMED lawn, not a surveyed or approved route, not a citrus planting at UIUC",
- "rendering": "Historical aerial projected onto mapped roof caps; heights, the Armory vault and facades ASSUMED unless source tagged; flat terrain; no photogrammetry or surveyed roof structure. Grass detail and tufts on mapped grass, and the size and form of every tree, are SYNTHETIC. Cart geometry DESIGN."
+ "rendering": "Historical aerial projected onto mapped roof caps; heights and drawn facade textures ASSUMED unless source tagged; the Armory form (brick wing, vault, pavilions, end lunettes, doors, flagpole) ASSUMED after public photographs, its vault a drawn standing seam texture; flat terrain; no photogrammetry or survey. Turf on mapped grass, the size, form and summer colour of every tree, sky, haze, sun direction (matched by eye to the aerial's shadows) and the ground beyond the imagery are SYNTHETIC. Cart geometry DESIGN."
 }
