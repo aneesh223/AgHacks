@@ -1,4 +1,4 @@
-# Mega sonar test protocol, Saturday
+# Mega test protocol: sonar, then rover drive
 
 BiteCount Auto, Automation Challenge 1. Every test below produces
 a log file and a number. A test with no log did not happen. No em
@@ -129,6 +129,76 @@ Pass (DESIGN): readings are invalid (distance null) for at least
 400 cm. A sensor that invents a far wall is worse than a sensor
 that admits it sees nothing.
 
+## Rover drive bench test (UNTESTED until the table is filled in)
+
+Nothing below has been run. The native checks prove the sketch logic
+on the build machine and nothing about a board, a driver or a motor.
+Every limit quoted here is DESIGN; the latency figures are COMPUTED
+from the code. Read "Safety notes" in README.md first.
+
+Before the battery goes on:
+
+1. Native checks, from the repo root. Expect four GREEN lines and
+   `ALL GREEN: 4 native builds`:
+   `bash firmware/arduino/tests/run_native_checks.sh`
+2. Motor battery disconnected. Wheels off the ground, base on
+   blocks. Wire the driver per the table in README.md. Join the
+   grounds. Remove the ENA and ENB jumpers.
+3. Upload, from the repo root:
+   `arduino-cli board list`
+   `arduino-cli compile --fqbn arduino:avr:mega firmware/arduino/mega_sonar`
+   `arduino-cli upload -p PORT --fqbn arduino:avr:mega firmware/arduino/mega_sonar`
+4. Serial Monitor at 115200 baud, line ending set to Newline. After a
+   reset the first two lines must be
+   `{"type":"decision","t_ms":N,"state":"HOLD","cause":"boot"}` and
+   `{"type":"drive","t_ms":N,"state":"HALT","cause":"boot"}`.
+   Close the Serial Monitor before any laptop tool opens the port.
+5. Decision group against the board, no motion commanded:
+   `.venv/bin/python python/controller/contract_check.py --port PORT`
+
+With the battery on, wheels still off the ground, one person at the
+battery switch:
+
+6. Type `FWD` and press Enter once. Both sides must turn forward and
+   stop by themselves after about half a second (deadman, 500 ms
+   DESIGN), with a `HALT` reply, cause `deadman`. If a side turns
+   backward, set `LEFT_INVERT` or `RIGHT_INVERT` to true in the config
+   block and upload again.
+7. `BACK`: both sides reverse, then the deadman stop.
+8. `LEFT`: left side reverse, right side forward (spin in place),
+   then the deadman stop. `RIGHT`: the mirror.
+9. Keep the wheels turning by sending `FWD` again and again, then
+   send `HALT`: the wheels must stop at once. Start them again and
+   send `fwd` (lowercase): the wheels must stop and two `bad_line`
+   replies must appear.
+10. Drive group against the board (it commands motion; wheels off the
+    ground, person at the switch):
+    `.venv/bin/python python/controller/contract_check.py --group drive --port PORT`
+11. Only then put the base on the floor, in a clear space, with the
+    person at the switch walking beside it.
+
+Record table (fill in from what a person saw; leave blank if not run):
+
+| step | what was seen | who | when | pass |
+|---|---|---|---|---|
+| 4 boot replies | | | | |
+| 5 decision group | | | | |
+| 6 FWD and deadman stop | | | | |
+| 7 BACK | | | | |
+| 8 LEFT and RIGHT | | | | |
+| 9 HALT and bad line stop | | | | |
+| 10 drive group | | | | |
+| 11 on the floor | | | | |
+
+Known limit for step 10 (COMPUTED, UNTESTED): the drive group expects
+the deadman reply between 475 and 525 ms after it sends `FWD`. A
+sonar ping with no echo (open space, or no sensor wired) blocks the
+loop for up to 30 ms, which can push that reply past 525 ms and fail
+`drive:deadman_halts` by a few tens of milliseconds. If that is the
+only failure, point the sonar at a wall under 1 m away (a short
+echo, a short block) and run the group again before suspecting the
+sketch.
+
 ## Failure modes, causes, and fixes
 
 | Symptom | Likely cause | Fix |
@@ -141,6 +211,11 @@ that admits it sees nothing.
 | Valid fraction drops on foliage or cloth | Soft surfaces absorb the ping | Expected behavior; record it, do not tune it away |
 | Bridge finds no serial port | macOS needs the CH340 USB driver for most Elegoo boards, or the cable is charge-only | Install the CH340 driver from the manufacturer, try a data cable |
 | Bridge HTTP works but readings are stale | The Mega stopped sending; check the heartbeat age in /api/sonar | Reset the Mega, check the USB cable |
+| A token gets two `bad_line` replies | Serial Monitor line ending is not Newline, or the token is lowercase or has a space | Set the line ending to Newline, type the token in capitals |
+| Reply says `FWD` but no wheel turns | Battery switch off, ENA or ENB jumper wiring, grounds not joined, or a different driver board | Check the switch, the wiring table in README.md, and the joined grounds |
+| One side runs backward on `FWD` | That motor is wired the other way round | Set `LEFT_INVERT` or `RIGHT_INVERT` to true and upload again, or swap that motor's two wires |
+| Wheels twitch when the laptop opens the port | The Mega resets on port open and its pins float until `setup()` runs | Add the pulldown resistors in README.md safety note 8 |
+| Motors run at full speed whatever the duty | ENA or ENB jumper still fitted | Remove both jumpers so pins 5 and 6 set the speed |
 
 ## What to bring to the pitch
 
