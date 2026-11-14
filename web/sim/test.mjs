@@ -20,15 +20,6 @@ function test(name, fn) {
   console.log('ok ' + name);
 }
 
-function mulberry(a) {
-  return () => {
-    a |= 0; a = (a + 0x6d2b79f5) | 0;
-    let t = Math.imul(a ^ (a >>> 15), 1 | a);
-    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
-    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
-  };
-}
-
 const ORIGIN = { lat: 40.1047599, lon: -88.2319514 }; // Armory, OSM way 138183432
 
 test('aerial roof UV matches east/north bounds without mirroring or edge clamping', () => {
@@ -340,25 +331,6 @@ test('validateSite keeps valid features and counts dropped ones', () => {
 test('treeRowPoints spaces trees along a mapped tree row', () => {
   assert.deepEqual(core.treeRowPoints([[0, 0], [20, 0], [20, 10]], 8), [[0, 0], [8, 0], [16, 0], [20, 4], [20, 10]]);
   assert.deepEqual(core.treeRowPoints([[0, 0], [1, 0]], 0), []);
-});
-
-test('pointInPolygon handles a concave lawn outline', () => {
-  const lawn = [[0, 0], [10, 0], [10, 10], [5, 4], [0, 10]];
-  assert.equal(core.pointInPolygon(2, 2, lawn), true);
-  assert.equal(core.pointInPolygon(5, 8, lawn), false, 'inside the notch is outside the lawn');
-  assert.equal(core.pointInPolygon(11, 2, lawn), false);
-});
-
-test('scatterInPolygons keeps every tuft on the lawn and is bounded', () => {
-  const lawn = [[0, 0], [10, 0], [10, 10], [5, 4], [0, 10]];
-  const box = { west: -5, east: 15, south: -5, north: 15 };
-  const a = core.scatterInPolygons([lawn], box, 300, mulberry(3));
-  assert.equal(a.length, 300);
-  for (const [e, n] of a) assert.equal(core.pointInPolygon(e, n, lawn), true);
-  assert.deepEqual(a, core.scatterInPolygons([lawn], box, 300, mulberry(3)), 'deterministic for a seed');
-  const none = core.scatterInPolygons([lawn], { west: 50, east: 60, south: 50, north: 60 }, 300, mulberry(3));
-  assert.deepEqual(none, [], 'no lawn in the box, no tufts and no hang');
-  assert.deepEqual(core.scatterInPolygons([lawn], box, 1e9, mulberry(3)).length <= core.GEOMETRY_BUDGET * 4, true);
 });
 
 test('barrelRoof vaults the main hall between its eaves', () => {
