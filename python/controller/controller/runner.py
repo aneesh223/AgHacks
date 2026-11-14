@@ -1,0 +1,186 @@
+"""One controller tick: poll every input, step the state machine, send.
+
+HostScheduler (DESIGN): PING every 250 ms; the decision on every change
+and repeated every 1000 ms. It only ever yields grammar tokens.
+
+Audio freshness for the state machine is the last non-silent frame: a
+source that delivers only silence (RMS under the trigger floor, for
+example a muted or dead microphone) counts as stale and means HOLD.
+"""
+
+import json
+import os
+from collections import deque
+
+from .protocol import DECISIONS, ProtocolError
+from .state_machine import Inputs, StateMachine
+from .warn import RateLimitedWarn
+
+
+class HostScheduler:
+    def __init__(self, ping_s=0.25, repeat_s=1.0):
+        self.ping_s, self.repeat_s = ping_s, repeat_s
+        self.last_ping = None
+        self.last_decision = None
+        self.last_decision_t = None
+
+    def invalidate(self):
+        """A send failed: resend the decision and a PING on the next tick."""
+        self.last_ping = None
+        self.last_decision = None
+        self.last_decision_t = None
+
+    def due(self, now, decision):
+        if decision not in DECISIONS:
+            raise ProtocolError("scheduler only sends decisions: %r" % (decision,))
+        out = []
+        if (decision != self.last_decision or self.last_decision_t is None
+                or now - self.last_decision_t >= self.repeat_s - 1e-9):
+            out.append(decision)
+            self.last_decision, self.last_decision_t = decision, now
+        if self.last_ping is None or now - self.last_ping >= self.ping_s - 1e-9:
+            out.append("PING")
+            self.last_ping = now
+        return out
+
+
+class Runner:
+    """Every component call in tick() is guarded. On an exception the error
+    is counted in self.errors, one rate-limited stderr line is printed,
+    the affected inputs are treated as missing, and the tick is forced to
+    HOLD (Mega command HOLD). The loop keeps running; when the transport
+    failed and a reopen callable was given, the old transport is closed
+    and a new one opened, at most once per reopen_s. A failed event log write is counted and reported but does not
+    force HOLD (it is not an input).
+
+    Boot wait (DESIGN): opening the port resets the Mega, so after the
+    transport is opened (when the Runner is made) and after each reopen,
+    nothing is sent until a decision reply with cause boot arrives or
+    boot_wait_s pass; the machine is held in HOLD meanwhile."""
+
+    def __init__(self, clock, phone, bearing, gate, audio, trigger, link,
+                 machine=None, scheduler=None, event_log_path=None, label="SYNTHETIC",
+                 reopen=None, reopen_s=1.0, max_events=256, boot_wait_s=3.0):
+        self.clock = clock
+        self.phone, self.bearing, self.gate = phone, bearing, gate
+        self.audio, self.trigger, self.link = audio, trigger, link
+        self.machine = machine or StateMachine()
+        self.scheduler = scheduler or HostScheduler()
+        self.event_log_path = event_log_path
+        self.label = label
+        self.reopen, self.reopen_s = reopen, reopen_s
+        self.last_reopen = None
+        self.last = None
+        self.trigger_events = deque(maxlen=max_events)
+        self.errors = {}
+        self.warner = RateLimitedWarn(clock, label=label)
+        self.boot_wait_s = boot_wait_s
+        self.boot_deadline = clock.now() + boot_wait_s  # waiting while set
+
+    def inputs(self, fired, failed=()):
+        phone_ok = "phone" not in failed
+        link_ok = "link_read" not in failed and "link_write" not in failed
+        audio_ok = "audio" not in failed and "trigger" not in failed
+        return Inputs(
+            pose=self.phone.pose if phone_ok else None,
+            health=self.phone.health if phone_ok else None,
+            mega_rx=self.link.last_rx if link_ok else None,
+            mega_reply=self.link.reply if link_ok else None,
+            audio_rx=self.trigger.last_live_rx if audio_ok else None,
+            trigger=fired and audio_ok,
+            sonar=self.link.sonar if link_ok else None,
+            bearing=self.bearing.latest if "bearing" not in failed else None,
+            gate=self.gate.latest if "gate" not in failed else None)
+
+    def _guard(self, name, failed, fn, *args):
+        try:
+            return fn(*args), True
+        except Exception as e:  # counted, reported, and turned into HOLD
+            self.errors[name] = self.errors.get(name, 0) + 1
+            failed.add(name)
+            self.warner.warn(name, "%r (%d so far); forcing HOLD" % (e, self.errors[name]))
+            return None, False
+
+    def _maybe_reopen(self, now):
+        if self.reopen is None:
+            return
+        if self.last_reopen is not None and now - self.last_reopen < self.reopen_s:
+            return
+        self.last_reopen = now
+        # Close first: with exclusive=True the old handle holds the lock, so
+        # opening a second one on the same device node would fail.
+        try:
+            self.link.transport.close()
+        except Exception:
+            pass
+        self.link.reset_reader()  # drop any partial line from the old port
+        try:
+            new = self.reopen()
+        except Exception as e:
+            self.errors["reopen"] = self.errors.get("reopen", 0) + 1
+            self.warner.warn("reopen", "transport reopen failed: %r" % (e,))
+            return
+        self.link.transport = new
+        self.boot_deadline = now + self.boot_wait_s
+        self.scheduler.invalidate()
+
+    def tick(self):
+        failed = set()
+        self._guard("phone", failed, self.phone.poll)
+        self._guard("bearing", failed, self.bearing.poll)
+        self._guard("gate", failed, self.gate.poll)
+        fired = False
+        frames, ok = self._guard("audio", failed, self.audio.poll)
+        for rx, frame in (frames or ()) if ok else ():
+            ev, ok = self._guard("trigger", failed, self.trigger.process, frame, rx)
+            if not ok:
+                break
+            if ev is not None:
+                fired = True
+                self.trigger_events.append(ev)
+        if not failed & {"audio", "trigger"}:
+            # A sound that is still on counts too, so SEARCH recovers after a
+            # fault without waiting for the trigger to re-arm.
+            active, ok = self._guard("trigger", failed, self.trigger.active,
+                                     self.clock.now())
+            fired = fired or (ok and active is True)
+        msgs, _ = self._guard("link_read", failed, self.link.poll)
+        now = self.clock.now()
+        if self.boot_deadline is not None and (
+                any(getattr(m, "cause", None) == "boot" for m in msgs or ())
+                or now >= self.boot_deadline - 1e-9):
+            self.boot_deadline = None
+        booting = self.boot_deadline is not None
+        if failed:
+            out = self.machine.force_hold(
+                now, ["component failed: " + ", ".join(sorted(failed))])
+        elif booting:
+            out = self.machine.force_hold(now, ["waiting for Mega boot reply"])
+        else:
+            out = self.machine.step(self.inputs(fired, failed), now)
+        for token in () if booting else self.scheduler.due(now, out.mega_cmd):
+            _, ok = self._guard("link_write", failed, self.link.send, token)
+            if not ok:
+                break
+        if "link_write" in failed and out.mega_cmd != "HOLD":
+            out = self.machine.force_hold(now, ["component failed: link_write"])
+            self._guard("link_write", failed, self.link.send, "HOLD")
+        if "link_write" in failed:
+            self.scheduler.invalidate()
+        if "link_read" in failed or "link_write" in failed:
+            self._maybe_reopen(now)
+        if self.last is None or (out.state, out.mega_cmd, out.drive) != (
+                self.last.state, self.last.mega_cmd, self.last.drive):
+            self._guard("log", set(), self._log, now, out)
+        self.last = out
+        return out
+
+    def _log(self, now, out):
+        if not self.event_log_path:
+            return
+        rec = {"type": "controller", "label": self.label, "t_clock": now,
+               "state": out.state, "mega_cmd": out.mega_cmd, "drive": out.drive,
+               "reasons": list(out.reasons)}
+        os.makedirs(os.path.dirname(self.event_log_path) or ".", exist_ok=True)
+        with open(self.event_log_path, "a", encoding="utf-8") as f:
+            f.write(json.dumps(rec) + "\n")

@@ -158,6 +158,8 @@ jobs:
         run: node web/showcase/test.mjs
       - name: Pose receiver trust boundary
         run: (cd apps/ios && ../../.venv/bin/python -m unittest test_receiver_trust -v)
+      - name: Laptop controller (SYNTHETIC fakes, no hardware)
+        run: (cd python/controller && ../../.venv/bin/python -m unittest discover -s tests -v)
       - name: CitrusFarm converter (rosbags stubbed)
         run: (cd datasets/citrusfarm && ../../.venv/bin/python -m unittest test_convert_citrusfarm -v)
       - name: Integration plumbing runner (DEMO hotspots, SYNTHETIC poses)

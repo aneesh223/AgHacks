@@ -1,0 +1,154 @@
+# python/controller: laptop controller (PROPOSED contract, UNTESTED on hardware)
+
+Owner: Aneesh (software). The laptop side of the decision lights and the
+sound-seeking loop. Interface: [docs/INTERFACES.md](../../docs/INTERFACES.md)
+(PROPOSED, not agreed until the team accepts the PR). Vectors:
+[docs/interfaces/serial_vectors.json](../../docs/interfaces/serial_vectors.json).
+
+What it does:
+
+- Owns the Mega serial port (pyserial, `exclusive=True`, 115200 8N1,
+  DESIGN). Sends one token per line: `TREAT`, `HOLD`, `STOP`, `PING`.
+  `PING` every 250 ms; the decision on change and every 1000 ms (DESIGN).
+  After opening or reopening the port it sends nothing until the Mega's
+  boot reply or 3 s (DESIGN), and holds the machine in HOLD meanwhile.
+- Reads every Mega line. Decision replies use this package's parser;
+  sonar and heartbeat go through `firmware/arduino/bridge.py`
+  `handle_line` (imported read-only, guarded) and are logged to
+  `--log-dir` as `mega-*.jsonl` (ignored by git).
+- Tails the pose receiver's `<run_id>.jsonl` for the Brain phone. Binds
+  no socket.
+- Reads a bearing feed (no direction finding here) and a mono audio
+  trigger (1.5 to 6 kHz band energy, DESIGN).
+- State machine SEARCH, TRIGGERED, APPROACH, ARRIVED, HOLD. Anything
+  stale, missing, malformed, or non-finite means HOLD. TREAT goes to the
+  Mega only in ARRIVED with every input fresh and the gate saying TREAT.
+- Drive commands only with `--enable-drive`, and then only printed:
+  no motor base exists.
+
+Faults: a rejected record clears that input at once (HOLD that tick).
+A phone record that arrives late (its `t_mono` lags the laptop clock by
+more than the best case seen this run) counts as that much older, so a
+backlog goes stale and HOLDs; see docs/INTERFACES.md section 3.
+Any component error in a tick (feed, audio, trigger, serial read or
+write) is counted, printed once per 5 s (DESIGN), and forces HOLD; the
+loop keeps running and a failed serial port is reopened at most once per
+1.0 s (DESIGN). SIGTERM and SIGHUP send HOLD before exit.
+
+Security: the bearing and gate files are unauthenticated input. They
+must be owned by you and not writable by group or others (the
+controller refuses them otherwise); `target_id` is not checked (DEMO).
+
+Nothing here has run against the real Mega, phone, or microphone; those
+results are UNTESTED. Every simulated run is SYNTHETIC. A gate decision
+from `--demo-gate` (phone heuristic `sigma_m`) is DEMO, never an eval
+number. It carries no position uncertainty information: with
+multiplier 1.0 it says TREAT up to sigma_m 2.043 m (COMPUTED), but the
+phone recommends `stop` (HOLD here) from 0.50 m (DESIGN), so every
+health record that passes gives TREAT unless GPS is quarantined (HOLD)
+or two or more sources are (STOP). The frozen evaluation's multiplier
+5.15 (DESIGN) would allow TREAT only up to 0.397 m (COMPUTED). See
+docs/INTERFACES.md section 2.
+
+## Commands (from the repo root)
+
+Unit tests (no pyserial, no sounddevice, no hardware, no wall clock):
+
+```bash
+(cd python/controller && ../../.venv/bin/python -m unittest discover -s tests -v)
+```
+
+Contract check against the SYNTHETIC FakeMega (exit 0 on pass):
+
+```bash
+.venv/bin/python python/controller/contract_check.py
+```
+
+Contract check against the real Mega (UNTESTED until someone watches the
+LEDs; needs `.venv/bin/python -m pip install pyserial`, which is already
+in requirements.txt; close the Arduino Serial Monitor and bridge.py
+first). The current sketch reads no serial input, so expect every host
+check to fail until the sketch implements the contract:
+
+```bash
+.venv/bin/python python/controller/contract_check.py --port /dev/cu.usbmodem1101
+```
+
+SYNTHETIC end to end run on fakes and a FakeClock (finishes at once):
+
+```bash
+.venv/bin/python python/controller/run.py --simulate --seconds 20
+```
+
+Live run (UNTESTED). Start the pose receiver first; pass the Brain
+phone's run id:
+
+```bash
+.venv/bin/python python/controller/run.py --port /dev/cu.usbmodem1101 --run-id <brain run id> --bearing-file /path/bearing.jsonl --demo-gate
+```
+
+Without `--port` it refuses to run live. Without a bearing feed it can
+reach TRIGGERED but never APPROACH. Without a gate feed (`--gate-file` or
+`--demo-gate`) it never reaches ARRIVED, so it never sends TREAT.
+
+Before a live run (UNTESTED operator notes):
+
+- A live `run.py` always opens the laptop microphone, so it needs
+  `.venv/bin/python -m pip install sounddevice`, which is not in
+  `requirements.txt`; without it the live run exits with that hint.
+- If macOS denies the terminal microphone permission the input is
+  silence, which counts as stale audio: the controller HOLDs forever.
+  Grant it in System Settings, Privacy and Security, Microphone.
+- Every Start tap on the phone creates a new run id and a new
+  `<run_id>.jsonl`; restart the controller with the new `--run-id`.
+- `apps/ios/receiver.py` writes to `./pocketnav-runs` relative to where
+  it was started. The controller's default `--receiver-dir` is
+  `apps/ios/pocketnav-runs`, so start the receiver from `apps/ios` or
+  pass `--receiver-dir`.
+- Nothing in the repository produces a bearing feed or a `--gate-file`
+  yet. A live run reaches ARRIVED only with a hand-written bearing file
+  (`--bearing-file`, owned by you and not group or world writable) plus
+  `--demo-gate`.
+
+Microphone trigger bench check (UNTESTED; needs
+`.venv/bin/python -m pip install sounddevice`, deliberately not in
+requirements.txt):
+
+```bash
+.venv/bin/python python/controller/try_mic.py --seconds 20
+.venv/bin/python python/controller/try_mic.py --synthetic --seconds 5
+```
+
+## DESIGN values
+
+| Value | Setting |
+|---|---|
+| Audio | 16 kHz mono, 512 sample frames (32 ms) |
+| Trigger band | 1.5 to 6 kHz |
+| Trigger ratio | band energy at least 4.0 times the rolling median background (last 32 quiet frames) |
+| Persistence | 3 consecutive frames (96 ms); 8 background frames before arming; re-arm after 3 quiet frames; SEARCH also accepts a sound that is still on, so it recovers after a fault |
+| Silence floor | frame RMS 1e-4 (float scale); silent frames never trigger and count as stale audio for HOLD |
+| Bearing confidence | 0.6 minimum to approach or stay arrived |
+| Turn deadband | 10 degrees: inside it, drive forward |
+| Arrival | sonar valid and at most 50 cm |
+| Staleness | pose 0.5 s, health 2.0 s, Mega 2.0 s, audio 1.0 s, bearing 1.0 s, sonar 0.5 s, gate 1.0 s; leave HOLD after 2.0 s all fresh |
+| Reply disagreement | 0.5 s |
+| Reply freshness while commanding TREAT | 1.5 s |
+| Phone and file feed poll bound | 256 KiB and 1000 lines per poll |
+| Warning rate limit | one stderr line per fault kind per 5.0 s |
+| Phone record cap | 64 KiB |
+| JSON nesting | at most 32 arrays or objects deep, checked before parsing (phone, bearing, gate, Mega lines) |
+
+## Layout
+
+- `controller/protocol.py` line grammar and strict Mega parser
+- `controller/clock.py` injected clocks
+- `controller/state_machine.py` pure step function
+- `controller/feeds.py` receiver file tail, bearing and gate feeds
+- `controller/serial_link.py` transports, capped reader, bridge integration
+- `controller/audio.py` synthetic and mic sources, energy trigger
+- `controller/gate_adapter.py` DEMO gate from phone sigma
+- `controller/fakes.py` FakeMega, SyntheticPhone, SimWorld (SYNTHETIC)
+- `controller/contract.py` the shared contract checks
+- `controller/runner.py` send schedule and tick loop
+- `run.py`, `contract_check.py`, `try_mic.py` CLIs

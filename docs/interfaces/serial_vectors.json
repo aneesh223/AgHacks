@@ -1,0 +1,615 @@
+{
+ "version": 1,
+ "status": "PROPOSED, not agreed; the team accepts it in the PR",
+ "label": "DESIGN",
+ "notes": "Host lines are UTF-8 encoded exactly as written (JSON escapes decode first). Mega lines are stored without their terminator; the Mega sends CR LF (println) and the laptop also accepts a bare LF. Length caps count every byte of the line including its terminator.",
+ "limits": {
+  "baud": 115200,
+  "framing": "8N1",
+  "host_line_max_bytes": 16,
+  "mega_line_max_bytes": 160,
+  "ping_period_ms": 250,
+  "decision_repeat_period_ms": 1000,
+  "mega_watchdog_ms": 1000,
+  "boot_reply_wait_ms": 3000,
+  "reply_disagree_max_ms": 500,
+  "reply_fresh_max_ms": 1500
+ },
+ "staleness_s": {
+  "pose": 0.5,
+  "health": 2.0,
+  "mega_any_line": 2.0,
+  "gate": 1.0,
+  "bearing": 1.0,
+  "audio": 1.0,
+  "sonar": 0.5,
+  "hold_exit_all_fresh": 2.0,
+  "decision_reply_while_treat": 1.5
+ },
+ "host_tokens": [
+  "TREAT",
+  "HOLD",
+  "STOP",
+  "PING"
+ ],
+ "decision_states": [
+  "TREAT",
+  "HOLD",
+  "STOP"
+ ],
+ "decision_causes": [
+  "boot",
+  "cmd",
+  "watchdog",
+  "bad_line"
+ ],
+ "host_to_mega_valid": [
+  {
+   "name": "treat",
+   "line": "TREAT\n",
+   "token": "TREAT"
+  },
+  {
+   "name": "hold",
+   "line": "HOLD\n",
+   "token": "HOLD"
+  },
+  {
+   "name": "stop",
+   "line": "STOP\n",
+   "token": "STOP"
+  },
+  {
+   "name": "ping",
+   "line": "PING\n",
+   "token": "PING"
+  },
+  {
+   "name": "treat_crlf",
+   "line": "TREAT\r\n",
+   "token": "TREAT"
+  },
+  {
+   "name": "hold_crlf",
+   "line": "HOLD\r\n",
+   "token": "HOLD"
+  },
+  {
+   "name": "stop_crlf",
+   "line": "STOP\r\n",
+   "token": "STOP"
+  },
+  {
+   "name": "ping_crlf",
+   "line": "PING\r\n",
+   "token": "PING"
+  }
+ ],
+ "host_to_mega_invalid": [
+  {
+   "name": "oversize",
+   "line": "TREATTREATTREATTREAT\n",
+   "why": "21 bytes, over the 16 byte cap; discarded through the newline"
+  },
+  {
+   "name": "oversize_17",
+   "line": "HOLDHOLDHOLDHOLD\n",
+   "why": "17 bytes, one over the cap"
+  },
+  {
+   "name": "lowercase",
+   "line": "treat\n",
+   "why": "tokens are uppercase only"
+  },
+  {
+   "name": "mixed_case",
+   "line": "Hold\n",
+   "why": "tokens are uppercase only"
+  },
+  {
+   "name": "json",
+   "line": "{\"cmd\":\"TREAT\"}\n",
+   "why": "the Mega parses no JSON"
+  },
+  {
+   "name": "empty",
+   "line": "\n",
+   "why": "empty line"
+  },
+  {
+   "name": "empty_crlf",
+   "line": "\r\n",
+   "why": "empty line"
+  },
+  {
+   "name": "embedded_nul",
+   "line": "TRE\u0000AT\n",
+   "why": "NUL byte inside the token"
+  },
+  {
+   "name": "non_ascii",
+   "line": "TR\u00c9AT\n",
+   "why": "non-ASCII byte"
+  },
+  {
+   "name": "unknown_token",
+   "line": "GO\n",
+   "why": "not in the grammar"
+  },
+  {
+   "name": "trailing_spaces",
+   "line": "TREAT  \n",
+   "why": "whole-token match; no trimming of spaces"
+  },
+  {
+   "name": "leading_space",
+   "line": " STOP\n",
+   "why": "whole-token match; no trimming of spaces"
+  },
+  {
+   "name": "two_tokens",
+   "line": "TREAT STOP\n",
+   "why": "one token per line"
+  },
+  {
+   "name": "double_cr",
+   "line": "HOLD\r\r\n",
+   "why": "only one trailing CR is tolerated"
+  },
+  {
+   "name": "prefix_match",
+   "line": "TREATX\n",
+   "why": "prefix of a token is not a match"
+  }
+ ],
+ "mega_to_host_valid": [
+  {
+   "name": "sonar_valid",
+   "line": "{\"type\":\"sonar\",\"t_ms\":1234,\"distance_cm\":42.5,\"valid\":true}",
+   "type": "sonar"
+  },
+  {
+   "name": "sonar_no_echo",
+   "line": "{\"type\":\"sonar\",\"t_ms\":1334,\"distance_cm\":null,\"valid\":false}",
+   "type": "sonar"
+  },
+  {
+   "name": "heartbeat",
+   "line": "{\"type\":\"heartbeat\",\"t_ms\":2000,\"uptime_s\":2,\"readings\":20,\"valid_readings\":19}",
+   "type": "heartbeat"
+  },
+  {
+   "name": "heartbeat_at_cap",
+   "line": "{\"type\":\"heartbeat\",\"t_ms\":1,\"uptime_s\":0,\"readings\":0,\"valid_readings\":0,\"pad\":\"yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy\"}",
+   "type": "heartbeat"
+  },
+  {
+   "name": "decision_boot",
+   "line": "{\"type\":\"decision\",\"t_ms\":0,\"state\":\"HOLD\",\"cause\":\"boot\"}",
+   "type": "decision",
+   "state": "HOLD",
+   "cause": "boot"
+  },
+  {
+   "name": "decision_cmd_treat",
+   "line": "{\"type\":\"decision\",\"t_ms\":5000,\"state\":\"TREAT\",\"cause\":\"cmd\"}",
+   "type": "decision",
+   "state": "TREAT",
+   "cause": "cmd"
+  },
+  {
+   "name": "decision_cmd_stop",
+   "line": "{\"type\":\"decision\",\"t_ms\":5100,\"state\":\"STOP\",\"cause\":\"cmd\"}",
+   "type": "decision",
+   "state": "STOP",
+   "cause": "cmd"
+  },
+  {
+   "name": "decision_watchdog",
+   "line": "{\"type\":\"decision\",\"t_ms\":6100,\"state\":\"HOLD\",\"cause\":\"watchdog\"}",
+   "type": "decision",
+   "state": "HOLD",
+   "cause": "watchdog"
+  },
+  {
+   "name": "decision_bad_line",
+   "line": "{\"type\":\"decision\",\"t_ms\":7000,\"state\":\"TREAT\",\"cause\":\"bad_line\"}",
+   "type": "decision",
+   "state": "TREAT",
+   "cause": "bad_line"
+  }
+ ],
+ "mega_to_host_invalid": [
+  {
+   "name": "non_dict_list",
+   "line": "[1]",
+   "why": "top level must be an object"
+  },
+  {
+   "name": "non_dict_number",
+   "line": "5",
+   "why": "top level must be an object"
+  },
+  {
+   "name": "non_dict_null",
+   "line": "null",
+   "why": "top level must be an object"
+  },
+  {
+   "name": "non_dict_string",
+   "line": "\"sonar\"",
+   "why": "top level must be an object"
+  },
+  {
+   "name": "not_json",
+   "line": "hello mega",
+   "why": "not JSON"
+  },
+  {
+   "name": "empty",
+   "line": "",
+   "why": "empty line"
+  },
+  {
+   "name": "oversize",
+   "line": "{\"type\":\"sonar\",\"t_ms\":1,\"distance_cm\":10.0,\"valid\":true,\"pad\":\"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\"}",
+   "why": "161 bytes plus terminator, over the 160 byte cap"
+  },
+  {
+   "name": "missing_type",
+   "line": "{\"t_ms\":1,\"state\":\"HOLD\",\"cause\":\"boot\"}",
+   "why": "every Mega line carries a type"
+  },
+  {
+   "name": "unknown_type",
+   "line": "{\"type\":\"telemetry\",\"t_ms\":1}",
+   "why": "type not in the contract"
+  },
+  {
+   "name": "bad_state",
+   "line": "{\"type\":\"decision\",\"t_ms\":1,\"state\":\"GO\",\"cause\":\"cmd\"}",
+   "why": "state not TREAT, HOLD, or STOP"
+  },
+  {
+   "name": "lowercase_state",
+   "line": "{\"type\":\"decision\",\"t_ms\":1,\"state\":\"hold\",\"cause\":\"cmd\"}",
+   "why": "states are uppercase"
+  },
+  {
+   "name": "bad_cause",
+   "line": "{\"type\":\"decision\",\"t_ms\":1,\"state\":\"HOLD\",\"cause\":\"reset\"}",
+   "why": "cause not in the contract"
+  },
+  {
+   "name": "decision_missing_t_ms",
+   "line": "{\"type\":\"decision\",\"state\":\"HOLD\",\"cause\":\"boot\"}",
+   "why": "t_ms required"
+  },
+  {
+   "name": "decision_negative_t_ms",
+   "line": "{\"type\":\"decision\",\"t_ms\":-1,\"state\":\"HOLD\",\"cause\":\"boot\"}",
+   "why": "t_ms is a non-negative integer"
+  },
+  {
+   "name": "decision_bool_t_ms",
+   "line": "{\"type\":\"decision\",\"t_ms\":true,\"state\":\"HOLD\",\"cause\":\"boot\"}",
+   "why": "t_ms is an integer, not a bool"
+  },
+  {
+   "name": "sonar_nan",
+   "line": "{\"type\":\"sonar\",\"t_ms\":1,\"distance_cm\":NaN,\"valid\":true}",
+   "why": "non-finite number"
+  },
+  {
+   "name": "sonar_infinity",
+   "line": "{\"type\":\"sonar\",\"t_ms\":1,\"distance_cm\":Infinity,\"valid\":true}",
+   "why": "non-finite number"
+  },
+  {
+   "name": "sonar_valid_null",
+   "line": "{\"type\":\"sonar\",\"t_ms\":1,\"distance_cm\":null,\"valid\":true}",
+   "why": "valid reading needs a distance"
+  },
+  {
+   "name": "sonar_negative",
+   "line": "{\"type\":\"sonar\",\"t_ms\":1,\"distance_cm\":-3.0,\"valid\":true}",
+   "why": "negative distance"
+  },
+  {
+   "name": "sonar_string_distance",
+   "line": "{\"type\":\"sonar\",\"t_ms\":1,\"distance_cm\":\"42\",\"valid\":true}",
+   "why": "distance is a number"
+  },
+  {
+   "name": "sonar_valid_not_bool",
+   "line": "{\"type\":\"sonar\",\"t_ms\":1,\"distance_cm\":42.0,\"valid\":1}",
+   "why": "valid is a bool"
+  },
+  {
+   "name": "duplicate_key",
+   "line": "{\"type\":\"decision\",\"t_ms\":1,\"state\":\"HOLD\",\"state\":\"TREAT\",\"cause\":\"cmd\"}",
+   "why": "duplicate keys are ambiguous"
+  },
+  {
+   "name": "type_not_string",
+   "line": "{\"type\":7,\"t_ms\":1}",
+   "why": "type is a string"
+  },
+  {
+   "name": "non_ascii",
+   "line": "{\"type\":\"sonar\",\"t_ms\":1,\"distance_cm\":1.0,\"valid\":true,\"x\":\"\u00e9\"}",
+   "why": "Mega lines are ASCII"
+  }
+ ],
+ "timed_scenarios": [
+  {
+   "name": "boot",
+   "doc": "After reset the Mega sends one HOLD boot reply.",
+   "steps": [
+    {
+     "reset": true
+    },
+    {
+     "expect_reply": {
+      "state": "HOLD",
+      "cause": "boot"
+     },
+     "within_ms": 3000
+    }
+   ]
+  },
+  {
+   "name": "watchdog_trip",
+   "doc": "TREAT, then silence: HOLD with cause watchdog after 1000 ms, not before.",
+   "steps": [
+    {
+     "reset": true
+    },
+    {
+     "expect_reply": {
+      "state": "HOLD",
+      "cause": "boot"
+     },
+     "within_ms": 3000
+    },
+    {
+     "send": "TREAT\n"
+    },
+    {
+     "expect_reply": {
+      "state": "TREAT",
+      "cause": "cmd"
+     },
+     "within_ms": 300
+    },
+    {
+     "wait_ms": 700
+    },
+    {
+     "expect_no_reply": true
+    },
+    {
+     "expect_reply": {
+      "state": "HOLD",
+      "cause": "watchdog"
+     },
+     "within_ms": 600
+    }
+   ]
+  },
+  {
+   "name": "ping_does_not_raise",
+   "doc": "From boot HOLD, PINGs get no reply and leave the state at HOLD.",
+   "steps": [
+    {
+     "reset": true
+    },
+    {
+     "expect_reply": {
+      "state": "HOLD",
+      "cause": "boot"
+     },
+     "within_ms": 3000
+    },
+    {
+     "send": "PING\n",
+     "every_ms": 250,
+     "for_ms": 1500
+    },
+    {
+     "expect_no_reply": true
+    },
+    {
+     "send": "?\n"
+    },
+    {
+     "expect_reply": {
+      "state": "HOLD",
+      "cause": "bad_line"
+     },
+     "within_ms": 300
+    }
+   ]
+  },
+  {
+   "name": "ping_keeps_alive",
+   "doc": "PING every 250 ms holds TREAT past the watchdog period.",
+   "steps": [
+    {
+     "reset": true
+    },
+    {
+     "expect_reply": {
+      "state": "HOLD",
+      "cause": "boot"
+     },
+     "within_ms": 3000
+    },
+    {
+     "send": "TREAT\n"
+    },
+    {
+     "expect_reply": {
+      "state": "TREAT",
+      "cause": "cmd"
+     },
+     "within_ms": 300
+    },
+    {
+     "send": "PING\n",
+     "every_ms": 250,
+     "for_ms": 2000
+    },
+    {
+     "expect_no_reply": true
+    },
+    {
+     "send": "?\n"
+    },
+    {
+     "expect_reply": {
+      "state": "TREAT",
+      "cause": "bad_line"
+     },
+     "within_ms": 300
+    }
+   ]
+  },
+  {
+   "name": "treat_after_watchdog",
+   "doc": "After a watchdog trip PING does not restore TREAT; a fresh TREAT does.",
+   "steps": [
+    {
+     "reset": true
+    },
+    {
+     "expect_reply": {
+      "state": "HOLD",
+      "cause": "boot"
+     },
+     "within_ms": 3000
+    },
+    {
+     "send": "TREAT\n"
+    },
+    {
+     "expect_reply": {
+      "state": "TREAT",
+      "cause": "cmd"
+     },
+     "within_ms": 300
+    },
+    {
+     "expect_reply": {
+      "state": "HOLD",
+      "cause": "watchdog"
+     },
+     "within_ms": 1300
+    },
+    {
+     "send": "PING\n",
+     "every_ms": 250,
+     "for_ms": 750
+    },
+    {
+     "expect_no_reply": true
+    },
+    {
+     "send": "?\n"
+    },
+    {
+     "expect_reply": {
+      "state": "HOLD",
+      "cause": "bad_line"
+     },
+     "within_ms": 300
+    },
+    {
+     "send": "TREAT\n"
+    },
+    {
+     "expect_reply": {
+      "state": "TREAT",
+      "cause": "cmd"
+     },
+     "within_ms": 300
+    }
+   ]
+  },
+  {
+   "name": "oversize_then_valid",
+   "doc": "An oversize line is discarded through its newline as one bad line; the next line is read normally.",
+   "steps": [
+    {
+     "reset": true
+    },
+    {
+     "expect_reply": {
+      "state": "HOLD",
+      "cause": "boot"
+     },
+     "within_ms": 3000
+    },
+    {
+     "send": "TREATTREATTREATTREAT\nSTOP\n"
+    },
+    {
+     "expect_reply": {
+      "state": "HOLD",
+      "cause": "bad_line"
+     },
+     "within_ms": 300
+    },
+    {
+     "expect_reply": {
+      "state": "STOP",
+      "cause": "cmd"
+     },
+     "within_ms": 300
+    }
+   ]
+  },
+  {
+   "name": "unterminated_garbage",
+   "doc": "A long run with no newline is discarded through the next newline, so the TREAT glued to it is lost as one bad line; the following STOP is read normally.",
+   "steps": [
+    {
+     "reset": true
+    },
+    {
+     "expect_reply": {
+      "state": "HOLD",
+      "cause": "boot"
+     },
+     "within_ms": 3000
+    },
+    {
+     "send": "XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX"
+    },
+    {
+     "wait_ms": 100
+    },
+    {
+     "expect_no_reply": true
+    },
+    {
+     "send": "TREAT\nSTOP\n"
+    },
+    {
+     "expect_reply": {
+      "state": "HOLD",
+      "cause": "bad_line"
+     },
+     "within_ms": 300
+    },
+    {
+     "expect_reply": {
+      "state": "STOP",
+      "cause": "cmd"
+     },
+     "within_ms": 300
+    }
+   ]
+  }
+ ]
+}

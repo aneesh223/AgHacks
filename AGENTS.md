@@ -72,6 +72,7 @@ supersede older schedule and done-at-noon wording.
 | `firmware/arduino/mega_sonar/mega_sonar.ino` | Canonical Mega sonar sketch. `firmware/arduino/bridge.py` is the Mac USB bridge. |
 | `firmware/esp32cam/esp32cam/esp32cam.ino` | ESP32-CAM sketch: Wi-Fi AP, MJPEG, sonar API. |
 | `python/pocketnav/` | Package `pocketnav/`: `fusion` (filter), `health` (quarantine), `gate` (TREAT/HOLD/STOP), `faults`, `challenge1` (scored eval), `organizer` (CSV loader), `navigation`. Drivers: `run_challenge1.py`, `run.py`, `run_nav.py`. |
+| `python/controller/` | Laptop controller (PROPOSED contract in `docs/INTERFACES.md`): Mega serial link, phone file tail, bearing and audio trigger inputs, state machine, SYNTHETIC FakeMega, `contract_check.py`. UNTESTED on hardware. |
 | `python/jar/` | Jar impulse counter. Feeding activity only, never species. |
 | `python/wingbeat/` | Wingbeat classifier, `sidecar.py`, 3-seed ensemble in `out/`. |
 | `python/push/` | `fusion/` range fusion, `acoustic/`, `vlm/` (stretch), `uwb/token_relay.py`. |
@@ -217,6 +218,7 @@ eval and none is a gate result:
 .venv/bin/python server/app/test_server_static.py
 node web/showcase/test.mjs
 (cd apps/ios && ../../.venv/bin/python -m unittest test_receiver_trust -v)
+(cd python/controller && ../../.venv/bin/python -m unittest discover -s tests -v)
 (cd datasets/citrusfarm && ../../.venv/bin/python -m unittest test_convert_citrusfarm -v)
 (cd server/integration-bridge && ../../.venv/bin/python test_run_e2e.py)
 (cd web/sim && node test.mjs)

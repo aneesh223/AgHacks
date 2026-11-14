@@ -94,6 +94,7 @@ No claim that the unfinished direct port is installed or published.
 - [x] Observe signed baseline phone installation and launch. Updated build launch is a separate active gate above.
 - [ ] Actual UWB/acoustic checks, sonar tape test, and FTDI confirmation. Hardware remains UNTESTED until observed.
 - [ ] Agree laptop/Mega decision serial contract and implement decision LEDs, boot HOLD, and watchdog HOLD; verify on real hardware.
+  - Laptop side, owner Aneesh: PROPOSED contract in docs/INTERFACES.md plus docs/interfaces/serial_vectors.json, controller and SYNTHETIC FakeMega in python/controller/. Sketch side and the hardware check remain with Aarush and Ansh. Exit check: `(cd python/controller && ../../.venv/bin/python -m unittest discover -s tests -v)` and `.venv/bin/python python/controller/contract_check.py` (SYNTHETIC); hardware: `contract_check.py --port DEVICE` plus observed LEDs.
 - [x] Implement optional raw audio bench and separate always-uncertain CoreML diagnostic; native/build/review checks pass. Physical operation remains unchecked above.
 
 ## App pipeline and QA
