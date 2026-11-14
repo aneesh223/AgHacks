@@ -27,6 +27,7 @@
 import CoreLocation
 import CoreMotion
 import Foundation
+import RoverLogic
 import UIKit
 
 final class DemoController: ObservableObject {
@@ -73,7 +74,18 @@ final class DemoController: ObservableObject {
 
     // MARK: Published state (for the UI)
 
-    @Published private(set) var isRecording = false
+    @Published private(set) var isRecording = false {
+        // The one place the screen-awake flag follows the recording state (RoverLogic ScreenAwake),
+        // so every stop path that ends recording restores Auto-Lock.
+        didSet {
+            guard isRecording != oldValue else { return }
+            if isRecording { idleTimerBefore = UIApplication.shared.isIdleTimerDisabled }
+            UIApplication.shared.isIdleTimerDisabled =
+                ScreenAwake.idleTimerDisabled(recording: isRecording, before: idleTimerBefore)
+        }
+    }
+    /// `isIdleTimerDisabled` as it was when the current capture started.
+    private var idleTimerBefore = false
     @Published private(set) var runID: String = ""
     @Published private(set) var recordsWritten: Int = 0
     /// Wall-clock start of the current run, for the capture bar's elapsed time; nil when idle.
