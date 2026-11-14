@@ -165,6 +165,18 @@ class TestConfirmerUnit(unittest.TestCase):
         self.assertEqual(res.outcome, CONFIRMED)
         self.assertAlmostEqual(res.window_s, 5.0)
 
+    def test_gap_in_window_audio_is_not_confirmed_and_never_classified(self):
+        c = FakeClassify()
+        conf = Confirmer(c, 16000, submit=inline_submit)
+        conf.start(0.0)
+        fr = self.frames(0.0, 200)
+        for rx, x in fr[:50] + [(rx + 0.5, x) for rx, x in fr[50:]]:  # 0.5 s hole
+            conf.feed(rx, x)
+        res = conf.poll(fr[-1][0] + 0.5)
+        self.assertEqual(res.outcome, NOT_CONFIRMED)
+        self.assertEqual(res.reason, "audio gap")
+        self.assertEqual(c.calls, [])
+
     def test_malformed_verdicts_are_not_confirmed(self):
         bad = [Verdict("cricket", "Cricket", float("nan"), None),
                Verdict("cricket", "Cricket", 1.5, None),
@@ -575,8 +587,7 @@ class TestPestSoundCoreMLIntegration(unittest.TestCase):
 
     def run_one(self, name, samples, sr=16000):
         x = np.asarray(samples, np.float32)
-        n = 512
-        x = x[:len(x) - len(x) % n]
+        n = 512  # the last chunk may be partial; the window takes what it needs
         # The committed fixtures are 4.0 s; the window is the clip, centre padded
         # to 5 s by the reference exactly as the app does.
         conf = Confirmer(self.clf, sr, window_s=min(5.0, len(x) / sr),

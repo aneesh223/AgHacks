@@ -6,6 +6,14 @@ and repeated every 1000 ms. It only ever yields grammar tokens.
 Audio freshness for the state machine is the last non-silent frame: a
 source that delivers only silence (RMS under the trigger floor, for
 example a muted or dead microphone) counts as stale and means HOLD.
+
+PROPOSED opt in (runner.confirm, a controller.confirm.Confirmer; None by
+default, and then nothing below changes): a SEARCH to TRIGGERED step starts
+one classifier window; until it is CONFIRMED the machine cannot leave
+TRIGGERED forward, NOT_CONFIRMED returns TRIGGERED to SEARCH for that tick
+(no trigger is taken on the release tick), and leaving TRIGGERED for HOLD or
+SEARCH any other way cancels the window. A release only sets the machine
+state; teleop stays latched until the operator's resume key.
 """
 
 import json
@@ -13,6 +21,7 @@ import os
 from collections import deque
 from dataclasses import replace
 
+from . import confirm as confirm_mod
 from .protocol import DECISIONS, ProtocolError
 from .state_machine import Inputs, StateMachine
 from .warn import RateLimitedWarn
@@ -82,6 +91,8 @@ class Runner:
         self.keyboard_lost = False
         self.keyboard_poll_t = clock.now()
         self.started_t = clock.now()
+        self.confirm = None  # opt in only (--confirm-classifier)
+        self.confirm_new = []  # results not yet printed by the CLI
 
     def halt_drive(self):
         if self.teleop is not None:
@@ -93,7 +104,7 @@ class Runner:
                 self.teleop.retry = True  # failed HALT must retry on the next tick
                 raise
 
-    def inputs(self, fired, failed=()):
+    def inputs(self, fired, failed=(), await_confirm=False):
         phone_ok = "phone" not in failed
         link_ok = "link_read" not in failed and "link_write" not in failed
         audio_ok = "audio" not in failed and "trigger" not in failed
@@ -106,7 +117,8 @@ class Runner:
             trigger=fired and audio_ok,
             sonar=self.link.sonar if link_ok else None,
             bearing=self.bearing.latest if "bearing" not in failed else None,
-            gate=self.gate.latest if "gate" not in failed else None)
+            gate=self.gate.latest if "gate" not in failed else None,
+            await_confirm=await_confirm)
 
     def _guard(self, name, failed, fn, *args):
         try:
@@ -165,14 +177,20 @@ class Runner:
         self._guard("bearing", failed, self.bearing.poll)
         self._guard("gate", failed, self.gate.poll)
         fired = False
+        trigger_t = None
         frames, ok = self._guard("audio", failed, self.audio.poll)
         for rx, frame in (frames or ()) if ok else ():
             ev, ok = self._guard("trigger", failed, self.trigger.process, frame, rx)
             if not ok:
                 break
+            if self.confirm is not None:
+                self._guard("confirm", failed, self.confirm.feed, rx, frame)
             if ev is not None:
                 fired = True
+                trigger_t = ev.t
                 self.trigger_events.append(ev)
+                if self.confirm is not None and self.confirm.pending:
+                    self.confirm.counts["ignored_triggers"] += 1
         if not failed & {"audio", "trigger"}:
             # A sound that is still on counts too, so SEARCH recovers after a
             # fault without waiting for the trigger to re-arm.
@@ -186,6 +204,18 @@ class Runner:
                 or now >= self.boot_deadline - 1e-9):
             self.boot_deadline = None
         booting = self.boot_deadline is not None
+        released = None
+        if self.confirm is not None:
+            res, ok = self._guard("confirm", failed, self.confirm.poll, now)
+            if ok and res is not None:
+                rel = (res.outcome == confirm_mod.NOT_CONFIRMED and not failed
+                       and not booting and self.machine.state == "TRIGGERED")
+                if rel:
+                    # step still checks every input before accepting SEARCH.
+                    self.machine.state = "SEARCH"
+                    fired = False
+                    released = res
+                self._report_confirm(now, res, rel)
         resume_reason = None
         if self.teleop is not None and "r" in keys:
             above = self.trigger.last_above_rx
@@ -208,7 +238,12 @@ class Runner:
         elif booting:
             out = self.machine.force_hold(now, ["waiting for Mega boot reply"])
         else:
-            out = self.machine.step(self.inputs(fired, failed), now)
+            out = self.machine.step(self.inputs(
+                fired, failed, await_confirm=(self.confirm is not None
+                                              and not self.confirm.confirmed)), now)
+            if released is not None and out.state == "SEARCH":
+                out = replace(out, reasons=out.reasons + (
+                    "classifier not confirmed: %s" % released.reason,))
         if self.teleop is not None and "r" in keys:
             if resume_reason is None and (out.state != "SEARCH" or out.reasons):
                 resume_reason = "; ".join(out.reasons) or out.state
@@ -243,6 +278,8 @@ class Runner:
             out = replace(out, drive={"type": "drive", "action": self.teleop.action})
         if "link_read" in failed or "link_write" in failed:
             self._maybe_reopen(now)
+        if self.confirm is not None:
+            self._sync_confirm(now, out, frames if frames else (), trigger_t)
         if self.last is None or (out.state, out.mega_cmd, out.drive) != (
                 self.last.state, self.last.mega_cmd, self.last.drive):
             _, ok = self._guard("log", set(), self._log, now, out)
@@ -253,6 +290,31 @@ class Runner:
                 out = replace(out, drive={"type": "drive", "action": "HALT"})
         self.last = out
         return out
+
+    def _sync_confirm(self, now, out, frames, trigger_t):
+        """Start a window on entering TRIGGERED; cancel it on leaving."""
+        c = self.confirm
+        if out.state == "TRIGGERED" and c.state == confirm_mod.IDLE:
+            t0 = trigger_t
+            if t0 is None:  # a sound still on, no new event this tick
+                t0 = self.trigger.last_above_rx if self.trigger.last_above_rx is not None else now
+            c.start(t0, frames)
+        elif out.state in ("SEARCH", "HOLD"):
+            res = c.cancel(now, "machine left TRIGGERED for " + out.state)
+            if res is not None:
+                self._report_confirm(now, res, False)
+
+    def _report_confirm(self, now, res, released):
+        self.confirm_new.append((now, res))
+        rec = confirm_mod.record(self.label, now, res, released, self.confirm.model)
+        self._guard("log", set(), self._write, rec)
+
+    def _write(self, rec):
+        if not self.event_log_path:
+            return
+        os.makedirs(os.path.dirname(self.event_log_path) or ".", exist_ok=True)
+        with open(self.event_log_path, "a", encoding="utf-8") as f:
+            f.write(json.dumps(rec) + "\n")
 
     def _log(self, now, out):
         if not self.event_log_path:

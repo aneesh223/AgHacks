@@ -355,7 +355,10 @@ ratio), so after a fault and the 2.0 s HOLD exit a continuous sound is
 picked up again without waiting for the event to re-arm after 3 quiet
 frames. This changes only how SEARCH is left: TREAT is still commanded
 only in ARRIVED with every input fresh. Sources: a SYNTHETIC generator for tests and the
-laptop microphone (`try_mic.py`, UNTESTED).
+laptop microphone (`try_mic.py`, UNTESTED). PROPOSED opt in
+`--confirm-classifier`: each trigger is checked by pest-sound-m3 on the next
+5.0 s (DESIGN) of audio before TRIGGERED may approach, and goes back to SEARCH
+when not confirmed (`python/controller/README.md`; UNTESTED live).
 
 ## 4. Staleness
 

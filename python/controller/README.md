@@ -130,6 +130,51 @@ equal frames processed (about 618 in 20 s), macOS is blocking the
 microphone: allow the terminal app in System Settings, Privacy and Security,
 Microphone, then quit and reopen it.
 
+## PROPOSED classifier confirmation of the trigger (opt in, UNTESTED live)
+
+Why: the band energy trigger also fires on room noise (TRUTH.md, Gate G5), and
+without a bearing feed TRIGGERED never ends, so one false trigger ends a take.
+`--confirm-classifier` on `run.py` or `try_mic.py` checks each trigger with
+the 21 class sound model (`pest-sound-m3`, the committed
+`apps/ios/Models/PestSound.mlpackage`) run through the Python reference of the
+app pipeline (`python/pest_audio/multiclass/reference.py`). Without the flag
+nothing changes: the default `--simulate` serial bytes are pinned by sha256 to
+`main` in `tests/test_confirm.py`.
+
+- The trigger still moves SEARCH to TRIGGERED at once; the stop stays immediate.
+- The controller collects the next 5.0 s (DESIGN, one model window) of audio
+  after the trigger frame and classifies it on a worker thread; the loop only
+  polls for the result. Until a result, TRIGGERED cannot move on to APPROACH,
+  ARRIVED or TREAT.
+- CONFIRMED: the model's own frozen abstain rule names a class whose kind is
+  animal. The controller stays TRIGGERED and may approach on a bearing.
+- NOT CONFIRMED, back to SEARCH: No call for any reason, a confident
+  background class (for example human speech, `background_class:human`), a
+  classifier error, a busy worker, or no result 2.0 s (DESIGN) after the
+  window. A never-name class (deer, wild boar) is never named. With
+  `--teleop` the release only changes the state: the drive latch still needs
+  the operator's resume key.
+- Stale or silent audio during the window means HOLD as before and cancels
+  the window; a late result is ignored. A second trigger during the window
+  starts no second classification (counted as `ignored_triggers`).
+- One console line and one `classifier_confirm` log record per result (name,
+  percent, reason, window length, inference time), labelled UNTESTED live and
+  SYNTHETIC in simulation; a count summary on exit.
+
+```bash
+.venv/bin/python -m pip install coremltools==9.0   # optional, macOS only, not in requirements.txt
+.venv/bin/python python/controller/try_mic.py --seconds 30 --confirm-classifier
+.venv/bin/python python/controller/run.py --port DEVICE --run-id BRAIN_RUN_ID --confirm-classifier
+.venv/bin/python python/controller/run.py --simulate --confirm-classifier
+```
+
+Without coremltools or the package, `--confirm-classifier` exits with a
+message before any port or microphone is opened. `--simulate` uses a
+SYNTHETIC fake classifier that names every window Cricket; it shows the
+plumbing, not the model. UNTESTED: the live microphone, outdoors (wind),
+and the phone; whether the model confirms a real call through a laptop
+microphone is UNMEASURED.
+
 ## PROPOSED laptop keyboard drive (UNTESTED on hardware)
 
 A motor base is reported in hand. No motor, microphone stop, serial drive,
@@ -246,6 +291,8 @@ deadman reply before 475 ms, HALT/deadman by 525 ms (DESIGN at the current
 - `controller/feeds.py` receiver file tail, bearing and gate feeds
 - `controller/serial_link.py` transports, capped reader, bridge integration
 - `controller/audio.py` synthetic and mic sources, energy trigger
+- `controller/confirm.py` PROPOSED opt in classifier confirmation of a trigger
+- `controller/pest_classifier.py` the real classifier (Core ML plus reference.py)
 - `controller/gate_adapter.py` DEMO gate from phone sigma
 - `controller/fakes.py` FakeMega, SyntheticPhone, SimWorld (SYNTHETIC)
 - `controller/contract.py` the shared contract checks
