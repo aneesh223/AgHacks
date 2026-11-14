@@ -168,6 +168,49 @@ final class ListenTests: QACase {
         shot("listen-not-sent")
     }
 
+    /// The caption must be true. A listener that accepts TCP but never answers the WebSocket
+    /// handshake makes the link read "connected" while nothing can be delivered, so the queued
+    /// event never completes: the card may say "Sending to laptop" or "Not sent", never "Sent".
+    func testListenResultUndeliveredIsNotReportedSent() throws {
+        guard let inputs = Self.inputs else {
+            throw XCTSkip("run make_audio_inputs.py and set TEST_RUNNER_QA_AUDIO_INPUTS to its folder")
+        }
+        let (fd, port) = try silentListener()
+        defer { close(fd) }
+        launch(["--initial-tab", "listen", "--auto-start-capture", "--classify-file", inputs + "cricket_16k.wav",
+                "-pocketnav.server_host", "127.0.0.1", "-pocketnav.server_port", String(port)])
+        let note = app.descendants(matching: .any)["listenLaptopNote"]
+        XCTAssertTrue(note.waitForExistence(timeout: 60), "laptop caption on the result card")
+        // Watch it for 10 s (DESIGN): it must never claim delivery.
+        let end = Date().addingTimeInterval(10)
+        var seen = Set<String>()
+        while Date() < end {
+            if note.exists { seen.insert(note.label) }
+            usleep(250_000)
+        }
+        print("QA_UNDELIVERED captions=\(seen)")
+        XCTAssertFalse(seen.contains("Sent to laptop"), "an undelivered event must not read as sent: \(seen)")
+        XCTAssertTrue(seen.isSubset(of: ["Sending to laptop", "Not sent: laptop not connected"]), "\(seen)")
+        shot("listen-send-undelivered")
+        stopCapture()
+    }
+
+    /// A TCP listener on 127.0.0.1 that never accepts: the kernel completes the TCP handshake from
+    /// the backlog, the WebSocket upgrade is never answered.
+    private func silentListener() throws -> (Int32, UInt16) {
+        let fd = socket(AF_INET, SOCK_STREAM, 0)
+        guard fd >= 0 else { throw XCTSkip("no socket") }
+        var addr = sockaddr_in()
+        addr.sin_family = sa_family_t(AF_INET)
+        addr.sin_addr.s_addr = inet_addr("127.0.0.1")
+        addr.sin_port = 0
+        var len = socklen_t(MemoryLayout<sockaddr_in>.size)
+        let bound = withUnsafePointer(to: &addr) { $0.withMemoryRebound(to: sockaddr.self, capacity: 1) { bind(fd, $0, len) } }
+        guard bound == 0, listen(fd, 8) == 0 else { close(fd); throw XCTSkip("could not listen") }
+        _ = withUnsafeMutablePointer(to: &addr) { $0.withMemoryRebound(to: sockaddr.self, capacity: 1) { getsockname(fd, $0, &len) } }
+        return (fd, UInt16(bigEndian: addr.sin_port))
+    }
+
     /// End to end against the real receiver: a capture runs, the committed cricket fixture is
     /// classified through --classify-file, and the receiver's run file holds exactly one
     /// listen_result event naming the class. Needs TEST_RUNNER_QA_RECEIVER_PORT (receiver.py

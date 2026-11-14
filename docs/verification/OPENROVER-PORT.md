@@ -131,8 +131,10 @@ Model card with every number and its label: `python/pest_audio/multiclass/README
 
 Listen result to the laptop: when a classification finishes while a capture is running and the
 laptop is connected, the phone streams one `event` record named `listen_result`; otherwise it
-sends nothing and the result card says "Not sent: laptop not connected" ("Sent to laptop" when
-sent). The record's `message` has one fixed order, built by `ListenResultEvent` in RoverLogic:
+sends nothing and the result card says "Not sent: laptop not connected". After an attempt the
+card says "Sending to laptop" until the transport reports the send completed, then "Sent to
+laptop"; a failed send reads "Not sent: laptop not connected". The laptop's own proof is the
+`LISTEN RESULT` line the receiver prints. The record's `message` has one fixed order, built by `ListenResultEvent` in RoverLogic:
 `class=<display name or No call>; percent=<0 to 100 or none>; reason=<code or none>;
 model=pest-sound-m3; source=<microphone, file or simulated>; not field validated`. Only bundled,
 never-name-free display names and closed-set reason codes travel; a flagged capture is No call.

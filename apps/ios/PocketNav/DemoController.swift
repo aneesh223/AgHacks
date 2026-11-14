@@ -344,12 +344,25 @@ final class DemoController: ObservableObject {
         }
     }
 
-    /// Streams one event to the laptop only while a capture runs and the laptop is connected.
-    /// Returns true when it was sent. Used for Listen results (`listen_result`).
+    /// Streams one event to the laptop only while a capture runs and the link reads connected.
+    /// Returns false when nothing was attempted. Otherwise the event goes to the local log and the
+    /// stream, and `delivered` (main queue) reports whether the transport completed the send: the
+    /// link reads connected before the WebSocket handshake finishes, so queued is not delivered.
+    /// Used for Listen results (`listen_result`).
     @discardableResult
-    func sendEventToLaptop(name: String, message: String) -> Bool {
+    func sendEventToLaptop(name: String, message: String, delivered: @escaping (Bool) -> Void) -> Bool {
         guard isRecording, stream.state == .connected else { return false }
-        handleEvent(name: name, message: message)
+        let record = EventRecord(
+            t: LocalLogger.nowEpoch(),
+            tMono: LocalLogger.nowMono(),
+            seq: logger.nextSeq(),
+            type: MessageType.event,
+            runID: runID,
+            name: name,
+            message: message
+        )
+        logger.append(record)
+        stream.send(record, completion: delivered)
         return true
     }
 
