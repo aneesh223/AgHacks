@@ -164,6 +164,70 @@ Public input URLs and SHA256 checksums are in the summary
 (`downloads`). Commands to reproduce: `README.md`, "Challenge 1
 scored-core eval".
 
+## Pre-registration: held-out sequences 02, 04, 05, 06, 07 (Sat Nov 14, 2026)
+
+Written before any conversion or eval of these sequences. Purpose:
+more held-out evidence for the frozen evaluator, not a new method.
+Sequence 01 is tuning only and excluded; sequence 03 stays reported
+separately (row 5 above) and is not pooled here.
+
+Inputs (`data/citrusfarm/`, raw gt.csv plus odom bag; base bags
+ignored). Duration is gt.csv last minus first timestamp (COMPUTED):
+
+| seq | raw files | duration |
+|---|---|---|
+| 02 | `02_13B_Jackal/gt.csv`, `odom_2023-07-18-14-51-21.bag` | 444.6 s |
+| 04 | `04_13D_Jackal/gt.csv`, `odom_2023-07-18-14-25-34.bag` | 769.3 s |
+| 05 | `05_13D_Jackal/gt.csv`, `odom_2023-07-16-17-05-13.bag` | 759.2 s |
+| 06 | `06_14B_Jackal/gt.csv`, `odom_2023-07-18-14-29-35.bag` | 302.3 s |
+| 07 | `07_14B_Jackal/gt.csv`, `odom_2023-07-16-18-31-20.bag` | 1013.7 s |
+
+Frozen settings, unchanged from sequence 03: tolerance 5.0 m
+(DESIGN), interval multiplier 5.15 (DESIGN), calibration [0, 200 s)
+(DESIGN), 36 targets every 30 s from 200 s to 1250 s (DESIGN),
+fault windows 500 to 510, 530 or 560 s (DESIGN), scenario seed
+2000 + 10 x index (DESIGN), converter seed 7 (DESIGN). Source hashes
+are `source_freeze` (frozen_utc 2026-11-14T05:17:53Z) and are
+rechecked before the first run. Sequence 03 was reconverted to
+`/private/tmp/c1-prereg-conv03/` and all six output hashes,
+including conversion_summary.json, match `organizer_csv_03`.
+
+Feasibility (read from code, no eval run): `validate_schedule`
+needs the run to reach 1250 + 2 x 10 = 1270 s (DESIGN) and every
+fault window to end inside it, else it raises ValueError before any
+scenario runs and writes no result files. Every duration above is
+under 1270 s, so all five are expected to fail; 02 and 06 also end
+before 510 s. They are still run once each and recorded as found.
+The driver labels these inputs "lineage unknown" (no alias for 02
+to 07); stream labels still come from conversion_summary.json.
+
+Commands per sequence NN with tag T (13B, 13D, 14B) and odom bag B:
+
+```
+cd datasets/citrusfarm && ../../.venv/bin/python convert_citrusfarm.py --gt ../../data/citrusfarm/NN_T_Jackal/gt.csv --odom ../../data/citrusfarm/NN_T_Jackal/B --out organizer_csv_NN --sequence citrusfarm_NN_T_Jackal
+cd python/pocketnav && OUT=/private/tmp/c1-seqNN-$(date +%s) && mkdir -p $OUT && ../../.venv/bin/python run_challenge1.py --organizer-dir ../../datasets/citrusfarm/organizer_csv_NN --sequence citrusfarm_NN --output-dir $OUT > $OUT/run.log 2>&1; echo $? > $OUT/exit_code
+```
+
+Rules: one read per sequence; no reruns with different settings;
+a sequence that cannot be converted or run with frozen code is
+recorded as a failure (with its error text) and nothing is patched.
+Committed copies go to `results/citrusfarm_heldout_02_07/seqNN/`:
+run.log, exit_code, conversion_summary.json, and, if the run
+succeeds, challenge1.json and challenge1.md (decisions.jsonl is
+skipped: its rows are already in challenge1.json).
+
+Metrics per sequence, main runs only (no loops, no sigma
+diagnostic): treat count and wrong-target rate for quarantine,
+naive and odometry modes (n/a when nothing treated, never 0); 95
+percent coverage with n steps; ATE RMSE per mode for baseline and
+each fault; detection latency per fault, listing undetected faults;
+quarantine onsets with no injected fault. Pooled over sequences that
+ran: treat and wrong counts summed, wrong-target rate = sum wrong /
+sum treated; coverage = sum covered steps / sum steps (per sequence
+also listed); ATE = sqrt(sum n_i x rmse_i^2 / sum n_i); latency per
+sequence plus the count of sequences detecting each fault; unexplained
+onsets summed. Failed sequences are counted and excluded from pools.
+
 # HISTORICAL record (pre-patch results and patch notes)
 
 Everything below this heading is retained history. Stale claims
