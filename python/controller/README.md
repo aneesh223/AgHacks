@@ -218,25 +218,63 @@ machine.
 .venv/bin/python python/controller/drive_bench.py --port DEVICE
 ```
 
-- Keys: `r` arm, then `w` forward, `a` left, `d` right (plus the back key once
-  the contract has `BACK`), space halt (arm again with `r`), `q` quit.
-- It waits 3.0 s (DESIGN) or for the Mega boot reply before it sends anything,
-  and it never sends `TREAT`, `HOLD`, `STOP` or `PING`.
-- What stops the base here (all DESIGN): space, releasing the key (0.3 s), a
-  loop stall over 150 ms, any keyboard or serial fault, `q`, Ctrl-C, and the
-  Mega's own 500 ms deadman. A sound, a stale phone feed or a controller HOLD
-  do NOT stop it in this tool. Keep a hand on the battery switch.
+- Keys: `r` arm, then `w` forward, `a` left, `d` right (`s` back once the
+  contract has `BACK`), space halt (arm again with `r`), `q` quit. Hold a key
+  to keep moving: the terminal's key repeat feeds it. With a long repeat delay
+  the motion pauses once, about 0.3 s after the key goes down, until the repeat
+  starts (ASSUMED 0.45 s delay: 0.30 s run, 0.16 s halt, then continuous); set
+  Key Repeat fast and Delay Until Repeat short in the keyboard settings.
+- It waits 3.0 s (DESIGN) or for the Mega boot reply before it sends anything;
+  keys pressed during that wait do not arm. It never sends `TREAT`, `HOLD`,
+  `STOP` or `PING`.
+- What stops the base from this side (all DESIGN): space, releasing the key
+  (0.3 s), a loop stall over 150 ms (also a laptop that slept), more than 8
+  keys in one read (a paste), 10 s armed without a motion key, a Mega restart
+  (a boot reply mid run), 1.0 s without any line from the Mega, any keyboard or
+  serial fault, `q`, Ctrl-C and the terminal closing. A sound, a stale phone
+  feed or a controller HOLD do NOT stop it in this tool.
+- If the program is killed outright or the laptop dies, nothing here can send
+  `HALT`: only the Mega's own 500 ms deadman stops the motors, and it exists
+  only if the drive sketch is the one on the board. Check it before the base
+  touches the ground (first power on, below).
+- Close every other reader of the port first (the Arduino Serial Monitor,
+  `firmware/arduino/bridge.py`): a second reader takes part of the Mega's
+  lines and the bench then reports missing replies.
 - Each status line shows what the keys ask for and what the Mega last
   confirmed (`keys=FWD ... mega=FWD(cmd)`). Every token, `HALT` included, is
   answered by the Mega, so when no matching reply is fresh within 0.5 s
-  (DESIGN) it says so and the line reads `mega=no reply`: that is the sign of
-  an old sketch, the wrong port or a pulled cable.
-- Evidence: 23 SYNTHETIC tests on a fake clock and FakeMega (17 of 17
-  deliberately broken versions fail them, COMPUTED), and one run through a
-  real serial device on one Mac against the Python FakeMega behind a pseudo
-  terminal: arm, forward, left, right, release halts after 0.3 s, space
-  disarms, Ctrl-C ends with HALT (COMPUTED). A real board and real motors are
-  UNTESTED.
+  (DESIGN) it says so and the line reads `mega=no reply`: an old sketch, the
+  wrong port or a pulled cable. If the Mega still reports a motion state after
+  `HALT` it repeats `THE MEGA STILL REPORTS ... AFTER HALT` every second: use
+  the battery switch.
+- Exit code 0 after `q` or Ctrl-C, 1 after a keyboard or serial fault, 2 when
+  it could not start. The last line says whether the final `HALT` was written.
+
+First power on, in this order, wheels off the ground, a hand on the battery
+switch (all UNTESTED on hardware until someone does it and records it):
+
+1. `.venv/bin/python python/controller/contract_check.py --port DEVICE --group drive`
+   must pass on the real board: it proves the sketch answers drive tokens and
+   has the deadman.
+2. `drive_bench.py --port DEVICE`: `r`, then each key in turn. Each wheel must
+   turn the way the key says; if a side runs backward, flip its invert flag in
+   the sketch's config block and upload again.
+3. Hold `w` and release: the wheels stop. Hold `w` and press space: they stop
+   and stay stopped until `r`.
+4. Hold `w` and pull the USB cable: the wheels stop within about 0.5 s (the
+   deadman). Plug it back: the bench says the Mega restarted or went silent and
+   is disarmed.
+5. Hold `w` and, from a second terminal, `kill -9` the bench: the wheels stop
+   within about 0.5 s. Only then put the base on the ground.
+
+Evidence: 38 SYNTHETIC tests on a fake clock and FakeMega (18 of 18
+deliberately broken versions of the tool fail them, COMPUTED), a Codex CLI
+review (one P1 and two P2, fixed) and an independent adversarial review (no
+way found to get a motion token sent wrongly; four P2 fixed), and runs through
+a real serial device on one Mac against the Python FakeMega behind a pseudo
+terminal: arm, forward, left, right, release halts after 0.3 s, space disarms,
+Ctrl-C, SIGTERM, SIGHUP, Ctrl-Z, Ctrl-backslash and a closed terminal all end
+with `HALT` (COMPUTED). A real board and real motors are UNTESTED.
 
 ## PROPOSED laptop keyboard drive (UNTESTED on hardware)
 
