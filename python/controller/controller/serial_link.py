@@ -150,6 +150,10 @@ class MegaLink:
         self.sent = 0
         self.warner = RateLimitedWarn(clock)
 
+    def reset_reader(self):
+        """Forget any partial line (used when the transport is replaced)."""
+        self.reader = LineReader(MEGA_LINE_MAX)
+
     def send(self, token):
         data = encode_host(token)  # raises before anything is written
         self.transport.write(data)

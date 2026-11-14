@@ -45,6 +45,16 @@ def install_signal_handlers():
     return old
 
 
+def ignore_signals():
+    """SIG_IGN for SIGINT, SIGTERM, SIGHUP; returns the previous handlers."""
+    old = {}
+    for name in ("SIGINT", "SIGTERM", "SIGHUP"):
+        sig = getattr(signal, name, None)
+        if sig is not None:
+            old[sig] = signal.signal(sig, signal.SIG_IGN)
+    return old
+
+
 def restore_signal_handlers(old):
     for sig, handler in old.items():
         signal.signal(sig, handler)
@@ -162,16 +172,20 @@ def live(args):
     except KeyboardInterrupt:
         pass
     finally:
+        # A second signal must not abort the final HOLD: ignore them until
+        # the HOLD is sent and the devices are closed, then restore.
+        ignored = ignore_signals()
         try:
             link.send("HOLD")
-        except Exception as e:
+        except BaseException as e:  # includes a late KeyboardInterrupt
             print("error: could not send the final HOLD: %r" % (e,), file=sys.stderr)
-        restore_signal_handlers(old_handlers)
         for close in (audio.stop, link.close):
             try:
                 close()
-            except Exception:
+            except BaseException:
                 pass
+        restore_signal_handlers(ignored)
+        restore_signal_handlers(old_handlers)
     return 0
 
 

@@ -49,8 +49,8 @@ class Runner:
     is counted in self.errors, one rate-limited stderr line is printed,
     the affected inputs are treated as missing, and the tick is forced to
     HOLD (Mega command HOLD). The loop keeps running; when the transport
-    failed and a reopen callable was given, it is retried at most once per
-    reopen_s. A failed event log write is counted and reported but does not
+    failed and a reopen callable was given, the old transport is closed
+    and a new one opened, at most once per reopen_s. A failed event log write is counted and reported but does not
     force HOLD (it is not an input)."""
 
     def __init__(self, clock, phone, bearing, gate, audio, trigger, link,
@@ -100,16 +100,19 @@ class Runner:
         if self.last_reopen is not None and now - self.last_reopen < self.reopen_s:
             return
         self.last_reopen = now
+        # Close first: with exclusive=True the old handle holds the lock, so
+        # opening a second one on the same device node would fail.
+        try:
+            self.link.transport.close()
+        except Exception:
+            pass
+        self.link.reset_reader()  # drop any partial line from the old port
         try:
             new = self.reopen()
         except Exception as e:
             self.errors["reopen"] = self.errors.get("reopen", 0) + 1
             self.warner.warn("reopen", "transport reopen failed: %r" % (e,))
             return
-        try:
-            self.link.transport.close()
-        except Exception:
-            pass
         self.link.transport = new
 
     def tick(self):
