@@ -257,7 +257,7 @@ verification section above controls measured claims. Conflicts are explicit:
 Shared memory for the whole team (people and every AI tool). If it's not here, it's not decided.
 Edit rules: keep it short, date every decision, put the newest decisions at the top of the Decisions log, and never paste secrets.
 
-_Last updated: Fri Nov 13, 2026, 11:50 PM CT_
+_Last updated: Sat Nov 14, 2026, 12:50 AM CT_
 
 ### The project
 - **Track 3, Challenge 1:** localization under sensor degradation.
@@ -271,10 +271,10 @@ _Last updated: Fri Nov 13, 2026, 11:50 PM CT_
 ### Team
 | Person | Role |
 | --- | --- |
-| Aneesh Jonnala | Technical Lead. Hardware-to-software link: Mega, sensors, camera board, serial bridge |
-| Aritro Bhattacharjee | Domain Lead. Software: filter, gate, evaluation |
-| Aarush Laddha | Not assigned yet |
-| Ansh Codavalli | Not assigned yet |
+| Aneesh Jonnala | Technical Lead. Software, with Aritro: filter, gate, evaluation, fault harness, baselines |
+| Aritro Bhattacharjee | Domain Lead. Software, with Aneesh: filter, gate, evaluation |
+| Aarush Laddha | Embedded and hardware: Mega, sensors, camera board, serial bridge |
+| Ansh Codavalli | Embedded and hardware: Mega, sensors, camera board, serial bridge |
 
 ### Data
 - **Primary (required):** [CitrusFarm](https://registry.opendata.aws/citrus-farm/), see its [download and format page](https://ucr-robotics.github.io/Citrus-Farm-Dataset/download.html). The reference is the GPS-RTK trajectory.
@@ -330,6 +330,7 @@ Ag Impact 25 · Technical Implementation 25 · Innovation 20 · Feasibility 15 �
 | _empty until the eval runs_ | | | | |
 
 ### Decisions log (newest first)
+- 2026-11-14: Roles changed. Aneesh moved from hardware to software with Aritro. Aarush and Ansh own embedded and hardware.
 - 2026-11-13: Cleared the pre-challenge scaffolding (directions A-E stubs, `check_stack.py`, `PLAN.md`) because it was written before Fri 9 PM and is not needed for Challenge 1. CitrusFarm download script added at `scripts/download_citrusfarm_nav.sh`.
 - 2026-11-13: TRUTH.md is the team's shared memory.
 - 2026-11-13: Picked Track 3, Challenge 1, with CitrusFarm as the primary data.
@@ -337,7 +338,7 @@ Ag Impact 25 · Technical Implementation 25 · Innovation 20 · Feasibility 15 �
 ### Open risks
 - Results so far come from sequence 01 only.
 - Any figures computed before this weekend must be recomputed before they go on a slide.
-- The gate code needs a named owner and a second person checking it.
+- Aneesh and Aritro are both on software; decide which writes the gate and which checks it.
 
 ## Final local role and context followup
 

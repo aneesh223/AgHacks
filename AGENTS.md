@@ -395,8 +395,9 @@ main quickstarts. CitrusFarm is REQUIRED PRIMARY per
 `docs/evidence/organizer-clarification.png`; earlier stand-in wording is
 superseded. Live hardware is allowed; NCSA access remains unverified and
 unused. Event-code provenance needs author confirmation, not an eligibility
-certification. Aneesh is Technical Lead on software with Aritro (Domain Lead). Aarush and
-Ansh own embedded/hardware. Use the newest team table in TRUTH.md.
+certification. Aneesh (Technical Lead) and Aritro (Domain Lead) own software/filter/gate;
+Aarush and Ansh own embedded and hardware (changed 2026-11-14).
+Use the newest team table in TRUTH.md.
 
 DESIGN primary target: iPhone 16 Pro. Current user test handset: iPhone 17
 Pro Max; second reported handset: iPhone 17 Pro, identity to verify. Select

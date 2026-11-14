@@ -4,9 +4,11 @@ Branch: `main`, the sole shared branch. Earlier handoff branches were retired
 after their commits were verified in main. Root owns reviewed integration and
 QA; remote commit and CI observations are in TRUTH.md.
 
-Software: Aneesh Jonnala (Technical Lead) and Aritro Bhattacharjee (Domain Lead).
-Embedded/hardware: Aarush Laddha and Ansh Codavalli. Coordinate shared serial
-and phone/laptop contracts before editing. The newest team decisions are in TRUTH.md.
+Software: Aneesh Jonnala (Technical Lead) and Aritro Bhattacharjee
+(Domain Lead), filter/gate/eval. Embedded and hardware: Aarush Laddha
+and Ansh Codavalli (changed 2026-11-14).
+Coordinate shared serial and phone/laptop contracts before editing.
+The newest team decisions are in TRUTH.md.
 
 New deadlines (DESIGN): Sunday 11:00am internal submit, Sunday 12:00pm
 iKompete (title, leads, problem, approach, plus 2-minute unlisted
