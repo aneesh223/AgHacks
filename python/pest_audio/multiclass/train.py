@@ -21,7 +21,7 @@ import paths
 import taxonomy
 
 DEFAULTS = dict(seed=20261114, batch=32, epochs=12, steps_per_epoch=250, lr_backbone=1e-4,
-                lr_head=1e-3, weight_decay=1e-3, warmup_steps=200, p_noise=0.7, p_babble=0.15, p_wind=0.15, snr_low=-5.0,
+                lr_head=1e-3, weight_decay=1e-3, warmup_steps=200, p_noise=0.7, p_babble=0.15, p_wind=0.15, p_speaker=0.0, p_reverb=0.0, snr_low=-5.0,
                 snr_high=30.0, gain_low=-20.0, gain_high=10.0, p_shift=0.5, freq_masks=2,
                 freq_mask_max=16, time_masks=2, time_mask_max=50, threads=4)
 
@@ -65,6 +65,21 @@ def noise_crop(noise, babble_idx, rng, cfg):
                  for _ in range(int(rng.integers(3, 7)))]
         return np.sum([p / max(1e-6, float(np.sqrt(np.mean(p * p)))) for p in parts], 0).astype(np.float32)
     return noise.random_crop(int(rng.integers(len(noise.rows))), rng)
+
+
+def speaker_room_channel(x, cfg, gen):
+    """Training-only speaker band and reverb (candidate m4). No generator draw happens when a
+    probability is 0, so the m3 command keeps its seeded augmentation sequence; with both
+    probabilities above 0 the draws are the same as in the m4 run."""
+    if cfg['p_speaker'] > 0:
+        spk = torch.rand(len(x), generator=gen) < cfg['p_speaker']
+        if spk.any():
+            x[spk] = augment.speaker_band(x[spk], fe.SR, gen)
+    if cfg['p_reverb'] > 0:
+        rev = torch.rand(len(x), generator=gen) < cfg['p_reverb']
+        if rev.any():
+            x[rev] = augment.random_reverb(x[rev], fe.SR, gen)
+    return x
 
 
 def spec_augment(m, cfg, gen):
@@ -159,6 +174,8 @@ def main():
             idx = [train.by_label[l][rng.integers(len(train.by_label[l]))] for l in lab]
             x = torch.tensor(np.stack([train.random_crop(i, rng) for i in idx]))
             y = torch.tensor([classes.index(l) for l in lab])
+            # speaker and room channel on the signal before ambient noise (off unless configured)
+            x = speaker_room_channel(x, cfg, gen)
             # noise mixing only for foreground classes, noise from training split only
             nz = torch.tensor(np.stack([noise_crop(noise, babble_idx, rng, cfg) for _ in idx]))
             wind = rng.random(len(idx)) < cfg['p_wind']

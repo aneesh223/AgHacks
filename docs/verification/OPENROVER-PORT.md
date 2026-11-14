@@ -174,7 +174,7 @@ never-name-free display names and closed-set reason codes travel; a flagged capt
 The receiver writes it to the run file and prints one `LISTEN RESULT` line; the controller's
 phone tail ignores it. Simulator only (COMPUTED): the cricket fixture classified through
 `--classify-file` during a running capture reached `receiver.py` as
-`class=Cricket; percent=100; ...; source=file; not field validated`. On the phone this is
+`class=Cricket; percent=99; ...; source=file; not field validated` (the percent uses the observation's cap: short of 1 reads at most 99). On the phone this is
 UNTESTED.
 
 ## Local assistant

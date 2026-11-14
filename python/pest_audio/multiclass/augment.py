@@ -82,3 +82,31 @@ def mix_without_clipping(signal, noise, snr_db, peak=0.999):
     top = out.abs().amax(dim=-1)
     gain = torch.where(top > peak, peak / top.clamp_min(1e-12), torch.ones_like(top))
     return out * gain[:, None], gain
+
+
+def speaker_band(x, sr, gen):
+    """Small loudspeaker channel: highpass uniform 200 to 450 Hz, lowpass uniform 6 to 10 kHz."""
+    b = x.shape[0]
+    low = 200.0 + 250.0 * torch.rand(b, generator=gen)
+    high = 6000.0 + 4000.0 * torch.rand(b, generator=gen)
+    return band_limit(x, sr, low.to(x.device), high.to(x.device))
+
+
+def random_reverb(x, sr, gen):
+    """Mild reverb: per row a seeded exponentially decaying noise tail, RT60 uniform 0.2 to
+    0.7 s, wet energy uniform -12 to -3 dB relative to the kept direct path."""
+    b, n = x.shape
+    out = []
+    for i in range(b):
+        rt = 0.2 + 0.5 * float(torch.rand(1, generator=gen))
+        m = int(rt * sr)
+        t = torch.arange(m) / sr
+        tail = torch.randn(m, generator=gen) * torch.exp(-6.91 * t / rt)
+        tail[0] = 0.0
+        wet = -12.0 + 9.0 * float(torch.rand(1, generator=gen))
+        tail = tail * torch.sqrt(10 ** (torch.tensor(wet) / 10) / (tail * tail).sum())
+        tail[0] = 1.0
+        L = n + m
+        y = torch.fft.irfft(torch.fft.rfft(x[i].cpu(), L) * torch.fft.rfft(tail, L), L)[:n]
+        out.append(y)
+    return torch.stack(out).to(x.device)

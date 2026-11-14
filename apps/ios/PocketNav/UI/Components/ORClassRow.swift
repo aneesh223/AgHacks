@@ -8,6 +8,7 @@
 //  probability. VoiceOver still reads both.
 //
 
+import RoverLogic
 import SwiftUI
 
 /// A horizontal bar, `meterFill` over `meterTrack`, width proportional to `fraction` (0...1).
@@ -68,9 +69,7 @@ struct ORClassRow: View {
     var spoken: String {
         if let note { return "\(name), raw score \(String(format: "%.2f", score)), \(note)" }
         // Same rule as the assistant's observation: anything short of certain is spoken as at most 99.
-        let clamped = min(1, max(0, score))
-        let rounded = Int((clamped * 100 + 0.5).rounded(.down))
-        let percent = clamped < 1 ? min(rounded, 99) : rounded
+        let percent = CalibratedPercent.shown(min(1, max(0, score)))
         return "\(name), \(percent) percent, not field validated"
     }
 }

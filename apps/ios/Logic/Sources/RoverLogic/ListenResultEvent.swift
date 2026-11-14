@@ -16,6 +16,17 @@ public enum ListenSource: String, Sendable {
     case microphone, file, simulated
 }
 
+/// The whole percent shown for a calibrated probability, the rule the assistant observation
+/// (`AssistantObservation.percent`, and `_pct` in python/slm/observation.py) and the spoken class row
+/// use: round half up, and anything short of 1 is at most 99, because a calibrated probability is
+/// not certainty. Exactly 1 reads 100, as in the observation.
+public enum CalibratedPercent {
+    public static func shown(_ p: Double) -> Int {
+        let rounded = Int((p * 100 + 0.5).rounded(.down))
+        return p < 1 ? min(rounded, 99) : rounded
+    }
+}
+
 public enum ListenResultEvent {
     /// The event name on the stream.
     public static let name = "listen_result"
@@ -40,7 +51,7 @@ public enum ListenResultEvent {
         if !integrityFlagged, let name = topName, let p = probability, p.isFinite, p >= 0, p <= 1,
            allowedNames.contains(name), !neverNames.contains(name),
            name.range(of: safeName, options: .regularExpression) != nil {
-            return "class=\(name); percent=\(Int((p * 100).rounded())); reason=none; \(tail)"
+            return "class=\(name); percent=\(CalibratedPercent.shown(p)); reason=none; \(tail)"
         }
         let code: String
         if integrityFlagged {

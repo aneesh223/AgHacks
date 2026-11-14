@@ -1,0 +1,40 @@
+{
+ "label": "COMPUTED; rule pre-registered in ROBUSTNESS.md",
+ "rules": {
+  "1_clean_selective_accuracy": {
+   "candidate": 0.9569,
+   "needs_at_least": 0.9488,
+   "pass": true
+  },
+  "1_clean_coverage": {
+   "candidate": 0.7567,
+   "needs_at_least": 0.7362,
+   "pass": true
+  },
+  "2_non_animal_animal_names": {
+   "candidate": 149,
+   "m3": 139,
+   "pass": false
+  },
+  "3_cricket_stress": {
+   "candidate_sum_correct": 12.5902,
+   "m3_sum_correct": 12.4791,
+   "candidate_B+N5": 0.8444,
+   "m3_B+N5": 0.8568,
+   "pass": false
+  },
+  "3_cicada_stress": {
+   "candidate_sum_correct": 9.4074,
+   "m3_sum_correct": 8.4857,
+   "candidate_B+N5": 0.5155,
+   "m3_B+N5": 0.436,
+   "pass": true
+  },
+  "4_over_the_air_bench": {
+   "pass": null,
+   "status": "NOT RUN",
+   "reason": "the Jabra speaker and Anker microphone are disconnected (laptop undocked) and the owner muted the built-in speakers on purpose; unmuting needs his consent"
+  }
+ },
+ "decision": "reject"
+}
