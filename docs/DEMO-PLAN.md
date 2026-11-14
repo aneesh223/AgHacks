@@ -489,6 +489,9 @@ use only".
 
 ## 15. Pre-flight checklist
 
+- [ ] Brain phone: Auto-Lock Never, Do Not Disturb on, every permission prompt already cleared (`docs/verification/PHONE-FIRST-FIVE-MINUTES.md`)
+- [ ] Obstacle haptics off on Sense unless the phone test passed step 6
+- [ ] Listen only with the cart parked; Stop capture only after "Sent to laptop"
 - [ ] Phones, laptop, USB mic, speaker, hotspot phone, base battery charged
 - [ ] No Bluetooth audio paired to the Brain
 - [ ] Hotspot on; Brain and laptop joined
