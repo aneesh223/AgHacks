@@ -82,6 +82,19 @@ class TestRunCli(unittest.TestCase):
         self.assertEqual(code, 2)
         self.assertIn("--run-id", err)
 
+    def test_live_status_line_follows_the_hold_reason(self):
+        # First live run against a real phone run file (Sat Nov 14): the screen kept showing
+        # "waiting for Mega boot reply" after the hold reason had changed to stale phone data.
+        import run
+        from controller.state_machine import Output
+        boot = Output("HOLD", "HOLD", None, ("waiting for Mega boot reply",))
+        stale = Output("HOLD", "HOLD", None, ("pose stale", "health stale"))
+        self.assertNotEqual(run.live_status_key(boot), run.live_status_key(stale))
+        self.assertEqual(run.live_status_key(stale),
+                         run.live_status_key(Output("HOLD", "HOLD", None, ["pose stale", "health stale"])))
+        self.assertNotEqual(run.live_status_key(stale),
+                            run.live_status_key(Output("SEARCH", "HOLD", None, ("pose stale", "health stale"))))
+
     def test_simulate_labels_every_line(self):
         code, out, _ = self.call(["--simulate", "--seconds", "12",
                                   "--log-dir", self.dir])
