@@ -167,14 +167,52 @@ Share named correctly summed over the 15 non-clean conditions: cricket 12.5902, 
 | 3 cicada: summed correct over 15 stress conditions; B plus N 5 dB | 9.4074; 0.5155 | above 8.4857; at least 0.4360 | pass |
 | 4 over-the-air bench | NOT RUN | names cricket and cicada | not run: the bench speaker and microphone are disconnected and the owner muted the built-in speakers on purpose |
 
-**Decision: m4 rejected, m3 kept.** m4 helps cicada through the speaker band limit (0.635 to
-0.743 under B alone, 0.436 to 0.515 under B plus N at 5 dB) but names cricket correctly
-less often under the band limit (0.896 to 0.864 under B) and makes more animal names on
-non-animal inputs (149 versus 139 over the suite), so it is not better everywhere. No
-export; the bundled model stays `pest-sound-m3`.
+**Decision: m4 rejected by the pre-registered rule, m3 kept.** m4 misses rule 2 (149
+against 139 animal names on non-animal inputs) and the cricket part of rule 3 (0.844 against
+0.857 under B plus N at 5 dB), so the rule as written rejects it. Those two differences are
+within noise (see Independent verification): they do not show that m4 is worse on cricket
+or on non-animal names. The only clear difference is cicada through the speaker band
+limit, in m4's favour. No export; the bundled model stays `pest-sound-m3`.
 
-What this means for the shoot (SYNTHETIC simulation, not a field result): with m3 a
-recorded cricket through a small speaker is named correctly on about 0.86 to 0.89 of
-windows at 5 to 20 dB SNR of unseen noise, and wrongly on at most 0.025; the rest is No
-call. Cicada through the same channel is named on only 0.44 to 0.57 of windows (mostly No
-call), so cricket is the safer demo clip.
+What this means for the shoot, inside the simulation only (no real speaker was tested): with
+m3, under the band limit plus unseen noise, cricket windows are named correctly on 0.889
+[0.855, 0.916] at 20 dB, 0.859 [0.822, 0.890] at 10 dB and 0.857 [0.819, 0.888] at 5 dB;
+cicada on 0.565 [0.531, 0.599], 0.508 [0.474, 0.542] and 0.436 [0.402, 0.471] (Wilson 95
+percent intervals per window, COMPUTED by the independent verifier). Cricket is the safer
+demo clip on this evidence; most cicada misses are No call.
+
+## Independent verification
+
+Report: `/private/tmp/openrover-port-build/audio-verify/robustness-verify.md` (run from a
+detached checkout of 968e640, no audio played). Verdict: evidence sound, with caveats. All
+numbers in this section are COMPUTED by the independent verifier.
+
+- Pre-registration holds: ROBUSTNESS.md was committed before the code and the results; the
+  only later change to the rule text was the condition count fix (15 to 16) 64 s later,
+  before any result. No leakage: the suite noise never reached training. Every rerun
+  condition reproduces the committed JSON exactly.
+- m4 and m3 cannot be told apart on the two rules that rejected m4:
+  - Rule 2: 149 against 139 animal names out of 14,128 non-animal window conditions (883
+    windows times 16); difference plus 10, Poisson 95 percent interval minus 23 to plus 43.
+  - Cricket under B plus N at 5 dB: 342 of 405 against 347 of 405; difference minus 0.012,
+    95 percent interval minus 0.061 to plus 0.037.
+  - The rule as written (strictly fewer, no lower) still rejects m4; "rejected by the
+    pre-registered rule" is right, "m4 is worse" is not supported.
+- Cicada is the only clear difference, in m4's favour: plus 0.108 under B, plus 0.099 under
+  B plus N 20 dB, plus 0.075 under B plus N 10 dB, plus 0.080 under B plus N 5 dB; every
+  unpaired 95 percent interval excludes 0 (lowest bound plus 0.026). These are window-level
+  intervals; windows cluster within recordings, so true intervals are wider.
+
+Limits of the suite (from the same report):
+- No real speaker evidence: rule 4 (over the air) was not run.
+- The level drop steps do not lower the SNR: SNR is measured on the attenuated signal, so
+  the minus 20 dB and minus 12 dB gains change only absolute level and do not model
+  distance; distance in noise is represented only by the fixed SNR steps.
+- Signal power is taken over the whole 5 s window, so during a sparse call the SNR is
+  higher than stated.
+- The cricket and cicada shares pool 119 and 247 recordings (405 and 805 windows) and say
+  nothing about the one clip that will be played.
+- Recordist overlap between test and train: cricket, 27 of 62 InsectSet66 test recordings
+  share a recordist with train and 20 share a session code (ASSUMED meaning of the code);
+  cicada, 77 of 165 share a recordist.
+- One seeded noise draw per condition.
