@@ -83,6 +83,9 @@ def parse_args(argv):
     p.add_argument("--confirm-classifier", action="store_true",
                    help="PROPOSED: confirm each audio trigger with pest-sound-m3 "
                         "(needs coremltools; --simulate uses a SYNTHETIC fake)")
+    p.add_argument("--confirm-labels", default=None,
+                   help="comma separated target labels from PestSoundLabels.json "
+                        "(default: the insect classes; never deer or wild_boar)")
     p.add_argument("--log-dir", default=DEFAULT_LOG_DIR,
                    help="where mega-*.jsonl and controller-*.jsonl go")
     p.add_argument("--seconds", type=float, default=None,
@@ -98,9 +101,8 @@ def fmt(label, t, out):
 
 
 def print_confirm(label, runner):
-    from controller.confirm import format_result
-    for t, res in runner.confirm_new:
-        print(format_result(label, t, res), flush=True)
+    for line in runner.confirm_new:
+        print(line, flush=True)
     runner.confirm_new.clear()
 
 
@@ -134,7 +136,8 @@ def simulate(args, keyboard=None):
         from controller.confirm import Confirmer, inline_submit
         world.runner.confirm = Confirmer(synthetic_classifier, world.trigger.sr,
                                          submit=inline_submit,
-                                         model="SYNTHETIC fake classifier")
+                                         model="SYNTHETIC fake classifier",
+                                         targets=args.confirm_targets)
         print("SYNTHETIC classifier confirmation on: a fake that names every 5.0 s "
               "window Cricket at 99 percent (SYNTHETIC, not the model)", flush=True)
     last = None
@@ -233,7 +236,8 @@ def live(args, keyboard=None):
             runner.keyboard = keyboard
         if clf is not None:
             from controller.confirm import Confirmer, thread_submit
-            runner.confirm = Confirmer(clf, audio.sr, submit=thread_submit, model=clf.model)
+            runner.confirm = Confirmer(clf, audio.sr, submit=thread_submit, model=clf.model,
+                                       targets=args.confirm_targets)
         print("UNTESTED live run: port %s, run id %s, logs in %s" % (
             args.port, args.run_id, args.log_dir), flush=True)
         t_end = None if args.seconds is None else clock.now() + args.seconds
@@ -285,6 +289,18 @@ def live(args, keyboard=None):
 
 def main(argv=None):
     args = parse_args(sys.argv[1:] if argv is None else argv)
+    args.confirm_targets = None
+    if args.confirm_labels is not None and not args.confirm_classifier:
+        print("error: --confirm-labels needs --confirm-classifier", file=sys.stderr)
+        return 2
+    if args.confirm_classifier:
+        # Checked against the labels file before any port, feed or microphone.
+        from controller import pest_classifier
+        try:
+            args.confirm_targets = pest_classifier.resolve_targets(args.confirm_labels)
+        except pest_classifier.ClassifierUnavailable as e:
+            print("error: --confirm-classifier: %s" % e, file=sys.stderr)
+            return 2
     if args.teleop:
         if not args.enable_drive or not (args.port or args.simulate):
             print("error: --teleop requires --enable-drive and --port (or --simulate)",

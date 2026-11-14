@@ -23,8 +23,9 @@ from unittest import mock
 
 import numpy as np
 
-from controller.confirm import (CANCELLED, CONFIRMED, NOT_CONFIRMED, Confirmer,
-                                Verdict, inline_submit, thread_submit)
+from controller.confirm import (CANCELLED, CONFIRMED, DEFAULT_TARGETS, HOLDOFF_S,
+                                NOT_CONFIRMED, SECOND_WINDOW, ConfirmResult,
+                                Confirmer, Verdict, inline_submit, thread_submit)
 from controller.fakes import SimWorld
 from controller.state_machine import (APPROACH, ARRIVED, HOLD, SEARCH, TRIGGERED,
                                       StateMachine)
@@ -42,12 +43,15 @@ MAIN_STDOUT_SHA256 = "f3e2ea4af8eff121638f4a2c133f007dd22ee811ee4c855801998c04b6
 
 CRICKET = Verdict("cricket", "Cricket", 0.99, None)   # SYNTHETIC
 NO_CALL = Verdict(None, None, None, "below_threshold")  # SYNTHETIC
+NOT_TARGET = Verdict("human", "Human sounds or speech", 0.99, None)  # SYNTHETIC
 
 TICK = 0.05
 FRAME_S = 512 / 16000.0
 
 
 class FakeClassify:
+    """verdict may be a list: one per call, the last one repeats."""
+
     def __init__(self, verdict=CRICKET, exc=None):
         self.verdict, self.exc = verdict, exc
         self.calls = []
@@ -56,6 +60,8 @@ class FakeClassify:
         self.calls.append((np.asarray(samples).copy(), sample_rate))
         if self.exc is not None:
             raise self.exc
+        if isinstance(self.verdict, list):
+            return self.verdict[min(len(self.calls), len(self.verdict)) - 1]
         return self.verdict
 
 
@@ -177,6 +183,105 @@ class TestConfirmerUnit(unittest.TestCase):
         self.assertEqual(res.reason, "audio gap")
         self.assertEqual(c.calls, [])
 
+    def test_overdue_result_is_rejected(self):
+        # C2: a result that finished during a loop stall past the deadline.
+        sub = ManualSubmit()
+        conf = Confirmer(FakeClassify(), 16000, submit=sub)
+        conf.start(0.0)
+        for rx, x in self.frames(0.0, 157):
+            conf.feed(rx, x)
+        sub.run_all()
+        res = conf.poll(7.5)
+        self.assertEqual((res.outcome, res.reason), (NOT_CONFIRMED, "timeout"))
+
+    def test_frames_before_or_at_trigger_never_enter_the_window(self):
+        # K14: content check, not only the length.
+        c = FakeClassify()
+        conf = Confirmer(c, 16000, submit=inline_submit)
+        before = [(k * 0.032, np.ones(512, np.float32)) for k in range(1, 11)]
+        t0 = before[-1][0]
+        after = [(t0 + k * 0.032, np.full(512, 0.01, np.float32)) for k in range(1, 200)]
+        conf.start(t0, before + after[:3])
+        for rx, x in after[3:]:
+            conf.feed(rx, x)
+        x = c.calls[0][0]
+        self.assertEqual(len(x), 80000)
+        self.assertTrue(np.all(np.isclose(x, 0.01)))
+
+    def test_named_class_outside_the_allowlist_is_not_confirmed(self):
+        for v, targets, want in ((Verdict("coyote", "Coyote", 0.95, None), DEFAULT_TARGETS,
+                                  (NOT_CONFIRMED, "not_a_target:coyote")),
+                                 (Verdict("coyote", "Coyote", 0.95, None), ("coyote",),
+                                  (CONFIRMED, None)),
+                                 (CRICKET, ("katydid",), (NOT_CONFIRMED, "not_a_target:cricket"))):
+            conf = Confirmer(FakeClassify(v), 16000, submit=inline_submit, targets=targets)
+            conf.start(0.0)
+            for rx, x in self.frames(0.0, 157):
+                conf.feed(rx, x)
+            res = conf.poll(5.1)
+            self.assertEqual((res.outcome, res.reason), want)
+
+    def test_never_name_cannot_be_a_target(self):
+        with self.assertRaises(ValueError):
+            Confirmer(FakeClassify(), 16000, targets=("cricket", "deer"))
+
+    def run_windows(self, conf, t_end, start=0.0):
+        out = []
+        t = start
+        while t < t_end:
+            t += 0.032
+            conf.feed(t, np.full(512, 0.01, np.float32))
+            res = conf.poll(t)
+            if res is not None:
+                out.append(res)
+        return out
+
+    def test_below_threshold_gets_exactly_one_second_window(self):
+        for seq, want in (([NO_CALL, CRICKET], [SECOND_WINDOW, CONFIRMED]),
+                          ([NO_CALL, NO_CALL], [SECOND_WINDOW, NOT_CONFIRMED]),
+                          ([NO_CALL, NOT_TARGET], [SECOND_WINDOW, NOT_CONFIRMED])):
+            with self.subTest(seq=seq):
+                c = FakeClassify(seq)
+                conf = Confirmer(c, 16000, submit=inline_submit)
+                conf.start(0.0)
+                res = self.run_windows(conf, 30.0)
+                self.assertEqual([r.outcome for r in res], want)
+                self.assertEqual(len(c.calls), 2)
+                self.assertEqual(res[-1].t_start, 0.0)  # the trigger time
+                self.assertLessEqual(res[-1].t_result, 2 * (5.0 + 2.0))
+                self.assertEqual([r.window_index for r in res], [1, 2])
+
+    def test_other_no_calls_get_no_second_window(self):
+        for v in (Verdict(None, None, None, "silent"), NOT_TARGET,
+                  Verdict(None, None, None, "unreliable_class")):
+            c = FakeClassify(v)
+            conf = Confirmer(c, 16000, submit=inline_submit)
+            conf.start(0.0)
+            res = self.run_windows(conf, 30.0)
+            self.assertEqual([r.outcome for r in res], [NOT_CONFIRMED])
+            self.assertEqual(len(c.calls), 1)
+        c = FakeClassify(exc=RuntimeError("x"))
+        conf = Confirmer(c, 16000, submit=inline_submit)
+        conf.start(0.0)
+        self.assertEqual([r.outcome for r in self.run_windows(conf, 30.0)], [NOT_CONFIRMED])
+
+    def test_second_window_timeout_is_bounded(self):
+        sub = ManualSubmit()
+        conf = Confirmer(FakeClassify([NO_CALL]), 16000, submit=sub)
+        conf.start(0.0)
+        res = []
+        t = 0.0
+        while t < 30.0 and not (res and res[-1].outcome != SECOND_WINDOW):
+            t += 0.032
+            conf.feed(t, np.full(512, 0.01, np.float32))
+            sub.run_all() if len(sub.jobs) == 1 else None  # only the first job answers
+            r = conf.poll(t)
+            if r is not None:
+                res.append(r)
+        self.assertEqual([(r.outcome, r.reason) for r in res],
+                         [(SECOND_WINDOW, "below_threshold"), (NOT_CONFIRMED, "timeout")])
+        self.assertLessEqual(res[-1].t_result, 2 * (5.0 + 2.0) + 0.032)
+
     def test_malformed_verdicts_are_not_confirmed(self):
         bad = [Verdict("cricket", "Cricket", float("nan"), None),
                Verdict("cricket", "Cricket", 1.5, None),
@@ -263,7 +368,7 @@ class TestRunnerConfirm(Base):
         self.assertEqual(len(w.runner.confirm_new), 1)  # the console line source
 
     def test_not_confirmed_returns_to_search_after_exactly_one_window(self):
-        w = self.world(FakeClassify(NO_CALL))
+        w = self.world(FakeClassify(NOT_TARGET))
         t0 = self.run_to_trigger(w)
         release = None
         while release is None:
@@ -278,7 +383,7 @@ class TestRunnerConfirm(Base):
         self.assertEqual(out.mega_cmd, "HOLD")
         recs = self.confirm_records()
         self.assertEqual([(r["outcome"], r["reason"], r["released"]) for r in recs],
-                         [(NOT_CONFIRMED, "below_threshold", True)])
+                         [(NOT_CONFIRMED, "not_a_target:human", True)])
         self.assertEqual(w.runner.confirm.counts[NOT_CONFIRMED], 1)
 
     def test_classifier_error_releases(self):
@@ -369,7 +474,7 @@ class TestRunnerConfirm(Base):
         self.assertEqual(w.machine.state, APPROACH)
 
     def test_not_confirmed_with_bearing_never_approaches(self):
-        w = self.world(FakeClassify(NO_CALL), bearing_at=5.0)
+        w = self.world(FakeClassify(NOT_TARGET), bearing_at=5.0)
         t0 = self.run_to_trigger(w)
         w.run_until(t0 + 5.2)
         self.assertNotIn(APPROACH, [o.state for _, o in w.history])
@@ -377,7 +482,7 @@ class TestRunnerConfirm(Base):
     def test_release_sends_no_motion_with_teleop(self):
         from test_teleop import Keys
         from controller.teleop import Teleop
-        w = self.world(FakeClassify(NO_CALL), enable_drive=True)
+        w = self.world(FakeClassify(NOT_TARGET), enable_drive=True)
         w.audio.burst_on_s, w.audio.burst_off_s = 2.0, 100.0  # SYNTHETIC, one burst
         keys = Keys()
         w.runner.teleop = Teleop(w.clock)
@@ -405,6 +510,165 @@ class TestRunnerConfirm(Base):
         keys.text = "w"
         w.step()
         self.assertEqual(w.mega.motor_state, "FWD")  # only the operator resumes
+
+
+class TestFixRound(Base):
+    def test_confirm_log_writes_come_after_every_serial_write(self):
+        # C1: a slow log sink (it advances the fake clock) must never sit
+        # between taking `now` and the step and serial writes of a tick.
+        w = self.world(bearing_at=5.0)
+        events = []
+        real_send, real_drive, real_write = w.link.send, w.link.send_drive, w.runner._write
+
+        def send(tok):
+            events.append("send")
+            return real_send(tok)
+
+        def slow_write(rec):
+            events.append("write")
+            real_write(rec)
+            w.clock.advance(0.3)
+
+        real_step, real_hold = w.machine.step, w.machine.force_hold
+
+        def step(*a):
+            events.append("step")
+            return real_step(*a)
+
+        def hold(*a):
+            events.append("step")
+            return real_hold(*a)
+
+        w.link.send = send
+        w.runner._write = slow_write
+        w.machine.step, w.machine.force_hold = step, hold
+        while w.clock.now() < 14.0:
+            events.append("tick")
+            w.step()
+        self.assertIn("write", events)
+        ticks = " ".join(events).split("tick")
+        for t in ticks:
+            parts = t.split()
+            if "write" in parts:
+                after = parts[parts.index("write"):]
+                self.assertNotIn("send", after, t)
+                self.assertNotIn("step", after, t)
+
+    def test_after_confirmed_then_hold_next_trigger_needs_a_new_window(self):
+        # R1, kills K15 (a confirmation held across leaving TRIGGERED).
+        w = self.world(FakeClassify([CRICKET, NOT_TARGET]), bearing_at=5.0,
+                       gate_decision="TREAT")
+        while "TREAT" not in [o.mega_cmd for _, o in w.history]:
+            w.step()
+            self.assertLess(w.clock.now(), 20.0)
+        real = w.runner.phone.poll
+        state = {"n": 0}
+
+        def flaky():
+            state["n"] += 1
+            if state["n"] == 1:
+                raise RuntimeError("SYNTHETIC one tick phone fault")
+            return real()
+
+        w.runner.phone.poll = flaky
+        w.step()
+        self.assertEqual(w.machine.state, HOLD)
+        t_fault = w.clock.now()
+        w.run_until(t_fault + 30.0)
+        later = [o for t, o in w.history if t > t_fault]
+        self.assertNotIn("TREAT", [o.mega_cmd for o in later])
+        self.assertNotIn(APPROACH, [o.state for o in later])
+        self.assertIn(TRIGGERED, [o.state for o in later])  # it did retrigger
+        self.assertGreaterEqual(len(self.classify.calls), 2)
+
+    def continuous(self, w, on_s=100.0, off_s=0.3):
+        w.audio.burst_on_s, w.audio.burst_off_s = on_s, off_s  # SYNTHETIC
+
+    def release_time(self, w):
+        while True:
+            out = w.step()
+            if out.state == SEARCH and w.runner.trigger_events:
+                return w.clock.now()
+            self.assertLess(w.clock.now(), 20.0)
+
+    def test_holdoff_ignores_a_sound_still_on_for_10_s_and_reports_once(self):
+        # R3
+        w = self.world(FakeClassify(NOT_TARGET))
+        self.continuous(w)
+        self.run_to_trigger(w)
+        t_rel = self.release_time(w)
+        w.run_until(t_rel + HOLDOFF_S - TICK)
+        held = [o.state for t, o in w.history if t_rel <= t < t_rel + HOLDOFF_S - 1e-9]
+        self.assertEqual(set(held), {SEARCH})
+        w.run_until(t_rel + HOLDOFF_S + 2 * TICK)
+        self.assertEqual(w.machine.state, TRIGGERED)  # still on, after the hold off
+        recs = [r for r in self.log() if r["type"] == "classifier_holdoff"]
+        self.assertEqual(len(recs), 1)
+        lines = [l for l in w.runner.confirm_new if "HOLDOFF" in l]
+        self.assertEqual(len(lines), 1)
+        self.assertEqual(len(w.runner.trigger_events), 1)  # no new event at all
+
+    def test_new_trigger_event_during_holdoff_still_triggers(self):
+        w = self.world(FakeClassify(NOT_TARGET))
+        self.continuous(w, on_s=6.0, off_s=0.3)  # SYNTHETIC: a new onset at 10.3 s
+        self.run_to_trigger(w)
+        t_rel = self.release_time(w)
+        self.assertLess(t_rel, 10.3)
+        w.run_until(10.5)
+        self.assertEqual(w.machine.state, TRIGGERED)
+        self.assertLess(w.clock.now(), t_rel + HOLDOFF_S)
+
+    def test_holdoff_never_delays_hold(self):
+        w = self.world(FakeClassify(NOT_TARGET), pose_die_at=11.0)
+        self.continuous(w)
+        self.run_to_trigger(w)
+        t_rel = self.release_time(w)
+        self.assertLess(t_rel, 11.0)
+        w.run_until(11.0 + 0.5 + 2 * TICK)  # DESIGN pose staleness 0.5 s
+        self.assertEqual(w.machine.state, HOLD)
+
+    def test_teleop_log_failure_cancels_the_window_on_the_same_tick(self):
+        from test_teleop import Keys
+        from controller.teleop import Teleop
+        w = self.world(enable_drive=True)
+        w.runner.teleop = Teleop(w.clock)
+        w.runner.keyboard = Keys()
+        real_log = w.runner._log
+
+        def bad_log(now, out):
+            if out.state == TRIGGERED:
+                raise OSError("SYNTHETIC disk full")
+            return real_log(now, out)
+
+        w.runner._log = bad_log
+        while not w.runner.trigger_events:
+            w.step()
+            self.assertLess(w.clock.now(), 10.0)
+        self.assertEqual(w.machine.state, HOLD)
+        self.assertFalse(w.runner.confirm.pending)
+
+    def test_defensive_release_only_from_triggered(self):
+        # K01: the state is not reachable through the public flow (a pending
+        # window is cancelled whenever TRIGGERED is left); forced here.
+        w = self.world()
+        self.run_to_trigger(w)
+        w.machine.state = HOLD
+        res = ConfirmResult(NOT_CONFIRMED, None, None, None, "SYNTHETIC", 5.0, None,
+                            0.0, w.clock.now(), 1)
+        w.runner.confirm.poll = lambda now: res
+        out = w.step()
+        self.assertEqual(out.state, HOLD)
+        self.assertEqual(self.confirm_records()[-1]["released"], False)
+
+    def test_defensive_unconfirmed_idle_still_waits(self):
+        # K09: await_confirm is "not confirmed", not "window pending"; an idle
+        # confirmer in TRIGGERED (forced) must still block APPROACH.
+        w = self.world(bearing_at=5.0, submit=ManualSubmit())
+        self.run_to_trigger(w)
+        w.run_until(6.0)
+        w.runner.confirm.state = "idle"
+        out = w.step()
+        self.assertEqual(out.state, TRIGGERED)
 
 
 class TestCli(Base):
@@ -490,6 +754,53 @@ class TestCli(Base):
         self.assertEqual(code, 2)
         self.assertIn("missing pkg", err)
 
+    def test_confirm_labels_validation_exits_2(self):
+        import run
+        for argv, msg in ((["--confirm-labels", "cricket,deer"], "never"),
+                          (["--confirm-labels", "mosquito"], "mosquito"),
+                          (["--confirm-labels", ""], "empty")):
+            code, _, err = self.call(run, ["--simulate", "--confirm-classifier",
+                                           "--seconds", "1", "--log-dir", self.dir] + argv)
+            self.assertEqual(code, 2, argv)
+            self.assertIn(msg, err)
+        code, _, err = self.call(run, ["--simulate", "--confirm-labels", "cricket",
+                                       "--seconds", "1", "--log-dir", self.dir])
+        self.assertEqual(code, 2)
+        self.assertIn("--confirm-classifier", err)
+
+    def test_confirm_labels_narrow_the_simulated_targets(self):
+        import run
+        code, out, _ = self.call(run, ["--simulate", "--confirm-classifier",
+                                       "--confirm-labels", "katydid", "--seconds", "12",
+                                       "--log-dir", self.dir])
+        self.assertEqual(code, 0)
+        self.assertIn("classifier NOT_CONFIRMED name=- percent=- "
+                      "reason=not_a_target:cricket", out)
+        self.assertNotIn("mega=TREAT", out)
+
+    def test_live_bad_confirm_labels_exit_before_opening_port(self):
+        import run
+        from controller import pest_classifier, serial_link
+        opened = []
+        with mock.patch.object(pest_classifier, "load",
+                               side_effect=AssertionError("must validate labels first")), \
+                mock.patch.object(serial_link, "SerialTransport",
+                                  side_effect=lambda *a, **k: opened.append(a)):
+            code, _, err = self.call(run, ["--port", "/dev/nonexistent-confirm",
+                                           "--run-id", "brain-x", "--confirm-classifier",
+                                           "--confirm-labels", "wild_boar",
+                                           "--log-dir", self.dir])
+        self.assertEqual(code, 2)
+        self.assertIn("never", err)
+        self.assertEqual(opened, [])
+
+    def test_try_mic_confirm_labels(self):
+        import try_mic
+        code, _, err = self.call(try_mic, ["--synthetic", "--seconds", "2",
+                                           "--confirm-classifier", "--confirm-labels", "deer"])
+        self.assertEqual(code, 2)
+        self.assertIn("never", err)
+
     def test_try_mic_default_output_has_no_classifier_lines(self):
         import try_mic
         code, out, _ = self.call(try_mic, ["--synthetic", "--seconds", "8"])
@@ -536,11 +847,63 @@ class TestPestClassifierLogic(unittest.TestCase):
             self.assertIsNone(v.name)
             self.assertEqual(v.reason, "unreliable_class")
 
-    def test_confident_background_class_is_not_a_target(self):
-        for label in ("human", "other_background", "wind", "rain", "machinery"):
+    def test_confident_non_target_named_by_model_is_not_confirmed(self):
+        # The wrapper reports what the model named; the Confirmer's allowlist decides.
+        for label in ("human", "other_background", "wind", "dog", "coyote", "starling"):
             v = self.clf(self.onehot(label))(self.noise, 16000)
-            self.assertIsNone(v.label)
-            self.assertEqual(v.reason, "background_class:" + label)
+            self.assertEqual(v.label, label)
+            conf = Confirmer(lambda s, sr, v=v: v, 16000, submit=inline_submit)
+            conf.start(0.0)
+            for k in range(157):
+                conf.feed((k + 1) * 0.032, np.full(512, 0.01, np.float32))
+            res = conf.poll(5.1)
+            self.assertEqual((res.outcome, res.reason), (NOT_CONFIRMED, "not_a_target:" + label))
+
+    def test_default_targets_are_the_insect_classes_in_the_labels_file(self):
+        kinds = {c["label"]: c for c in self.labels["classes"]}
+        self.assertEqual(set(DEFAULT_TARGETS),
+                         {"cricket", "cicada", "katydid", "grasshopper", "flying_insect"})
+        for t in DEFAULT_TARGETS:
+            self.assertIn(t, kinds)
+            self.assertNotIn(t, self.labels["abstain"]["never_name"])
+
+    def test_parse_targets(self):
+        pt = self.pc.parse_targets
+        self.assertEqual(pt("cricket, cicada", self.labels), ("cricket", "cicada"))
+        for bad in ("deer", "cricket,wild_boar", "mosquito", "", " , "):
+            with self.assertRaises(self.pc.ClassifierUnavailable):
+                pt(bad, self.labels)
+
+    def test_malformed_labels_files_are_unavailable_before_coremltools(self):
+        # R5: every malformed labels file is ClassifierUnavailable, never a
+        # KeyError or TypeError, and it is checked before coremltools loads.
+        good = json.dumps(self.labels)
+        no_cal = dict(self.labels)
+        no_cal.pop("calibration")
+        bad_cls = dict(self.labels, classes=[{"label": "x"}])
+        bad_thr = dict(self.labels, abstain=dict(self.labels["abstain"], threshold="high"))
+        bad_bands = dict(self.labels, input=dict(self.labels["input"], mel_bands=[{"start": 1}]))
+        texts = ["[]", "{}", "null", '{"classes": 3}', "{not json", good[:100],
+                 json.dumps(no_cal), json.dumps(bad_cls), json.dumps(bad_thr),
+                 json.dumps(bad_bands)]
+        d = tempfile.mkdtemp(prefix="labels-test-")
+        self.addCleanup(shutil.rmtree, d, True)
+        import builtins
+        real_import = builtins.__import__
+
+        def no_coreml(name, *a, **k):
+            if name.startswith("coremltools"):
+                raise AssertionError("coremltools imported before the labels check")
+            return real_import(name, *a, **k)
+
+        for i, text in enumerate(texts):
+            path = os.path.join(d, "labels%d.json" % i)
+            with open(path, "w", encoding="utf-8") as f:
+                f.write(text)
+            with self.subTest(text=text[:40]), mock.patch.object(builtins, "__import__",
+                                                                 no_coreml):
+                with self.assertRaises(self.pc.ClassifierUnavailable):
+                    self.pc.load(pkg=self.pc.PKG, labels_path=path)
 
     def test_input_checks(self):
         c = self.clf(self.onehot("cricket"))
@@ -615,10 +978,66 @@ class TestPestSoundCoreMLIntegration(unittest.TestCase):
         self.assertAlmostEqual(res.probability, want["result"]["ranked"][0]["probability"],
                                places=3)
 
-    def test_human_fixture_is_not_confirmed(self):
-        res = self.run_one("human_16k.s16", self.fixture("human_16k.s16"))
-        self.assertEqual(res.outcome, NOT_CONFIRMED)
-        self.assertIsNone(res.name)
+    def test_non_target_fixtures_are_not_confirmed(self):
+        for name, sr, label in (("human_16k.s16", 16000, "human"),
+                                ("coyote_16k.s16", 16000, "coyote"),
+                                ("raccoon_48k.s16", 48000, "raccoon"),
+                                ("starling_48k.s16", 48000, "starling")):
+            with self.subTest(name=name):
+                res = self.run_one(name, self.fixture(name), sr)
+                self.assertEqual((res.outcome, res.reason),
+                                 (NOT_CONFIRMED, "not_a_target:" + label))
+                self.assertIsNone(res.name)
+
+    def demo_offsets(self, clip, offsets):
+        """The demo loops a clip from a speaker; the controller hears 16 kHz.
+        Each offset: the loop from that point, through the full second window rule."""
+        from scipy.io import wavfile
+        from scipy.signal import resample_poly
+        sr, x = wavfile.read(REPO / "docs" / "demo" / "clips" / clip)
+        self.assertEqual(sr, 48000)
+        x16 = resample_poly(x.astype(np.float64) / 32768.0, 1, 3).astype(np.float32)
+        loop = np.tile(x16, 6)
+        out = []
+        for off in offsets:
+            conf = Confirmer(self.clf, 16000, submit=inline_submit, model=self.clf.model)
+            conf.start(0.0)
+            seg = loop[int(off * 16000):]
+            res, k, results = None, 0, []
+            while res is None or res.outcome == SECOND_WINDOW:
+                rx = (k + 512) / 16000.0
+                conf.feed(rx, seg[k:k + 512])
+                k += 512
+                res = conf.poll(rx)
+                if res is not None:
+                    results.append(res)
+                self.assertLess(k, len(seg) - 512)
+            final = results[-1]
+            first = results[0]
+            print("COMPUTED %s offset %.1f s: windows=%d final=%s name=%s percent=%s "
+                  "reason=%s first=%s" % (
+                      clip, off, len(results), final.outcome, final.name,
+                      None if final.probability is None else "%.1f" % (100 * final.probability),
+                      final.reason, first.reason or first.outcome))
+            out.append(final)
+        return out
+
+    def test_demo_clips_at_several_offsets_with_the_second_window_rule(self):
+        if not (REPO / "docs" / "demo" / "clips" / "cicada.wav").exists():
+            self.skipTest("docs/demo/clips not in this checkout")
+        cricket = self.demo_offsets("cricket.wav", [0.5 * k for k in range(14)])
+        cicada = self.demo_offsets("cicada.wav", [0.5 * k for k in range(18)])
+        self.assertTrue(all(r.outcome == CONFIRMED and r.label == "cricket" for r in cricket))
+        for r in cicada:
+            self.assertIn(r.outcome, (CONFIRMED, NOT_CONFIRMED))
+            self.assertIn(r.label, (None, "cicada"))
+        n = sum(r.outcome == CONFIRMED for r in cicada)
+        second = sum(r.window_index == 2 for r in cicada)
+        print("COMPUTED cicada.wav confirmed at %d of %d offsets (%d needed the second "
+              "window); cricket.wav %d of %d" % (n, len(cicada), second,
+                                                 len(cricket), len(cricket)))
+        # Pinned to this Mac's measurement (COMPUTED): 18 of 18 with the rule.
+        self.assertEqual(n, 18)
 
     def test_generated_silence_is_not_confirmed(self):
         res = self.run_one("SYNTHETIC silence 5 s", np.zeros(80000, np.float32))

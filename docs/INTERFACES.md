@@ -357,8 +357,10 @@ frames. This changes only how SEARCH is left: TREAT is still commanded
 only in ARRIVED with every input fresh. Sources: a SYNTHETIC generator for tests and the
 laptop microphone (`try_mic.py`, UNTESTED). PROPOSED opt in
 `--confirm-classifier`: each trigger is checked by pest-sound-m3 on the next
-5.0 s (DESIGN) of audio before TRIGGERED may approach, and goes back to SEARCH
-when not confirmed (`python/controller/README.md`; UNTESTED live).
+5.0 s (DESIGN) of audio (a second window only when below threshold) before
+TRIGGERED may approach, only an allowlisted insect class confirms, and it goes
+back to SEARCH with a 10 s (DESIGN) hold off on a sound still on when not
+confirmed (`python/controller/README.md`; UNTESTED live).
 
 ## 4. Staleness
 

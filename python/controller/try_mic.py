@@ -69,7 +69,11 @@ def main(argv=None):
                    help="SYNTHETIC audio on a FakeClock, no microphone")
     p.add_argument("--confirm-classifier", action="store_true",
                    help="PROPOSED: classify 5.0 s after each trigger with pest-sound-m3")
+    p.add_argument("--confirm-labels", default=None,
+                   help="comma separated target labels (default: the insect classes)")
     args = p.parse_args(sys.argv[1:] if argv is None else argv)
+    if args.confirm_labels is not None and not args.confirm_classifier:
+        p.error("--confirm-labels needs --confirm-classifier")
     if args.warmup >= args.seconds:
         # Dropping every frame would print "0 silent frames" for a dead mic.
         p.error("--warmup must be shorter than --seconds")
@@ -85,6 +89,7 @@ def main(argv=None):
         from controller import pest_classifier
         from controller.confirm import Confirmer, inline_submit, thread_submit
         try:
+            targets = pest_classifier.resolve_targets(args.confirm_labels)
             clf = pest_classifier.load()
         except pest_classifier.ClassifierUnavailable as e:
             print("error: --confirm-classifier: %s" % e, file=sys.stderr)
@@ -93,7 +98,7 @@ def main(argv=None):
             label, clf.model, clf.load_s), flush=True)
         # A FakeClock run is instant, so SYNTHETIC classifies inline.
         conf = Confirmer(clf, src.sr, submit=inline_submit if args.synthetic else thread_submit,
-                         model=clf.model)
+                         model=clf.model, targets=targets)
     try:
         src.start()
     except MicUnavailable as e:

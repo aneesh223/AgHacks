@@ -12,8 +12,13 @@ default, and then nothing below changes): a SEARCH to TRIGGERED step starts
 one classifier window; until it is CONFIRMED the machine cannot leave
 TRIGGERED forward, NOT_CONFIRMED returns TRIGGERED to SEARCH for that tick
 (no trigger is taken on the release tick), and leaving TRIGGERED for HOLD or
-SEARCH any other way cancels the window. A release only sets the machine
-state; teleop stays latched until the operator's resume key.
+SEARCH any other way cancels the window on that same tick. A release only
+sets the machine state; teleop stays latched until the operator's resume key.
+For HOLDOFF_S after a release a sound that is still on does not retrigger
+(reported once); a new trigger event still does, and the hold off only ever
+withholds the SEARCH to TRIGGERED input: HOLD, HALT and resume checks see the
+unsuppressed trigger. Confirmation log records and console lines are queued
+and written at the end of the tick, after every serial write.
 """
 
 import json
@@ -92,7 +97,10 @@ class Runner:
         self.keyboard_poll_t = clock.now()
         self.started_t = clock.now()
         self.confirm = None  # opt in only (--confirm-classifier)
-        self.confirm_new = []  # results not yet printed by the CLI
+        self.confirm_new = []  # console lines not yet printed by the CLI
+        self._confirm_records = []  # written at the end of the tick
+        self.holdoff_until = None
+        self._holdoff_reported = False
 
     def halt_drive(self):
         if self.teleop is not None:
@@ -191,12 +199,15 @@ class Runner:
                 self.trigger_events.append(ev)
                 if self.confirm is not None and self.confirm.pending:
                     self.confirm.counts["ignored_triggers"] += 1
+        event_fired = fired
+        still_on = False
         if not failed & {"audio", "trigger"}:
             # A sound that is still on counts too, so SEARCH recovers after a
             # fault without waiting for the trigger to re-arm.
             active, ok = self._guard("trigger", failed, self.trigger.active,
                                      self.clock.now())
-            fired = fired or (ok and active is True)
+            still_on = ok and active is True
+            fired = fired or still_on
         msgs, _ = self._guard("link_read", failed, self.link.poll)
         now = self.clock.now()
         if self.boot_deadline is not None and (
@@ -205,6 +216,7 @@ class Runner:
             self.boot_deadline = None
         booting = self.boot_deadline is not None
         released = None
+        step_fired = fired
         if self.confirm is not None:
             res, ok = self._guard("confirm", failed, self.confirm.poll, now)
             if ok and res is not None:
@@ -213,9 +225,19 @@ class Runner:
                 if rel:
                     # step still checks every input before accepting SEARCH.
                     self.machine.state = "SEARCH"
-                    fired = False
                     released = res
+                    self.holdoff_until = now + confirm_mod.HOLDOFF_S
+                    self._holdoff_reported = False
                 self._report_confirm(now, res, rel)
+            if released is not None:
+                step_fired = False
+            elif (self.holdoff_until is not None and now < self.holdoff_until - 1e-9
+                  and still_on and not event_fired):
+                # Only a sound still on is withheld; it never reaches HOLD logic.
+                step_fired = False
+                if self.machine.state == "SEARCH" and not self._holdoff_reported:
+                    self._holdoff_reported = True
+                    self._report_holdoff(now)
         resume_reason = None
         if self.teleop is not None and "r" in keys:
             above = self.trigger.last_above_rx
@@ -239,7 +261,7 @@ class Runner:
             out = self.machine.force_hold(now, ["waiting for Mega boot reply"])
         else:
             out = self.machine.step(self.inputs(
-                fired, failed, await_confirm=(self.confirm is not None
+                step_fired, failed, await_confirm=(self.confirm is not None
                                               and not self.confirm.confirmed)), now)
             if released is not None and out.state == "SEARCH":
                 out = replace(out, reasons=out.reasons + (
@@ -278,8 +300,6 @@ class Runner:
             out = replace(out, drive={"type": "drive", "action": self.teleop.action})
         if "link_read" in failed or "link_write" in failed:
             self._maybe_reopen(now)
-        if self.confirm is not None:
-            self._sync_confirm(now, out, frames if frames else (), trigger_t)
         if self.last is None or (out.state, out.mega_cmd, out.drive) != (
                 self.last.state, self.last.mega_cmd, self.last.drive):
             _, ok = self._guard("log", set(), self._log, now, out)
@@ -289,6 +309,11 @@ class Runner:
                     self._guard("link_write", failed, self.halt_drive)
                 out = replace(out, drive={"type": "drive", "action": "HALT"})
         self.last = out
+        if self.confirm is not None:
+            # After the final out (a log failure HOLD cancels on this tick)
+            # and after every serial write: a slow sink delays nothing here.
+            self._sync_confirm(now, out, frames if frames else (), trigger_t)
+            self._flush_confirm()
         return out
 
     def _sync_confirm(self, now, out, frames, trigger_t):
@@ -305,9 +330,22 @@ class Runner:
                 self._report_confirm(now, res, False)
 
     def _report_confirm(self, now, res, released):
-        self.confirm_new.append((now, res))
-        rec = confirm_mod.record(self.label, now, res, released, self.confirm.model)
-        self._guard("log", set(), self._write, rec)
+        self.confirm_new.append(confirm_mod.format_result(self.label, now, res))
+        self._confirm_records.append(
+            confirm_mod.record(self.label, now, res, released, self.confirm.model))
+
+    def _report_holdoff(self, now):
+        self.confirm_new.append(
+            "%s classifier HOLDOFF t=%.2f: a sound still on does not retrigger until "
+            "t=%.2f (DESIGN %.1f s after a release); a new trigger event still does" % (
+                self.label, now, self.holdoff_until, confirm_mod.HOLDOFF_S))
+        self._confirm_records.append({"type": "classifier_holdoff", "label": self.label,
+                                      "t_clock": now, "until": self.holdoff_until})
+
+    def _flush_confirm(self):
+        recs, self._confirm_records = self._confirm_records, []
+        for rec in recs:
+            self._guard("log", set(), self._write, rec)
 
     def _write(self, rec):
         if not self.event_log_path:
