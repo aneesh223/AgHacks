@@ -266,7 +266,7 @@ async function loadAll() {
   if (scene) {
     if (res.buildSite) scene.buildSite(state.site);
     if (res.buildCourse) scene.buildCourse(state.replays);
-    if (res.repose) scene.repose();
+    if (res.repose) scene.setCam(state.cam, false);
   }
   if (state.replays) {
     applyScenario();
