@@ -155,7 +155,14 @@ Sources cite the build docs the repo was ported from
 (`build/FINAL-IDEA.md`, `build/pocketnav/CHALLENGE1-EVAL.md`,
 and friends). When a ported repo path differs, update the source
 citation to the repo path and keep the build path in brackets
-until the port is verified. All dates are Fri Nov 13, 2026
+until the port is verified. Path note, Sat Nov 14 (docs QA): no `build/`
+directory exists in the repo. The `build/` citations below are kept as
+written; the current files are `docs/FINAL-IDEA.md`, `docs/BUILD-PLAN.md`,
+`docs/INTEGRATION.md`, `docs/DATASETS.md` (and `datasets/DATASETS.md`),
+`python/pocketnav/CHALLENGE1-EVAL.md`, `python/wingbeat/README.md`,
+`python/jar/validation.md`, `python/jar/validation_synth.txt`,
+`python/forecaster/results/baseline_metrics.md` and
+`server/integration-bridge/e2e-report.json`. All dates are Fri Nov 13, 2026
 unless noted.
 
 Labels: PROVED means measured on cited public data, a cited
@@ -276,13 +283,13 @@ Source: build/INTEGRATION.md, build/FINAL-IDEA.md, module READMEs.
 
 - Integration end to end: 28 of 28 checks pass on demo data (bridge run, build/integration/e2e-report.json). COMPUTED.
 - App Node unit tests (`node test.mjs`): 28 tests. Dispatch unit tests (`python3 test_dispatch.py`): 56 tests. Map ingest tests (`python3 tests/test_ingest.py`): 32 checks on synthetic media. PocketNav receiver self-test: PASS, 7 records.
-- PocketNav Python suite: 82 tests, all passing (26 Challenge 1 tests). Source: CHALLENGE1-EVAL.md. The pocketnav README says 83; recheck on port.
+- ~~PocketNav Python suite: 82 tests, all passing (26 Challenge 1 tests). Source: CHALLENGE1-EVAL.md. The pocketnav README says 83; recheck on port.~~ Struck Sat Nov 14: the settled suite is 140 tests (COMPUTED, "Current localization evidence"; rerun by the docs QA on `3cc58b5`).
 
 ## Hardware and design numbers
 
 Source: build/FINAL-IDEA.md, build/BUILD-PLAN.md.
 
-- Fleet: iPhone 16 Pro (the brain, the only LiDAR phone) plus base iPhone 17 (the anchor). No iPhone 17 Pro Max. PROVED, confirmed Fri Nov 13, 10:08pm CT. LiDAR is Pro-only (PROVED, Apple tech specs).
+- ~~Fleet: iPhone 16 Pro (the brain, the only LiDAR phone) plus base iPhone 17 (the anchor). No iPhone 17 Pro Max. PROVED, confirmed Fri Nov 13, 10:08pm CT.~~ Struck Sat Nov 14 (docs QA): the iPhone 17 Pro Max is the Brain with a PROVED install and launch (top section and "Current team checkpoint"); the second handset is recorded in different places as an iPhone 17 Pro, a base iPhone 17 and an iPhone 16 Pro (owner statement, top section), so its model is settled only by gate G0 in `docs/DEMO-PLAN.md`. LiDAR is Pro-only (PROVED, Apple tech specs).
 - Sonar HC-SR04: range 2 cm to 400 cm, measuring angle 15 degrees, resolution 0.3 cm. PROVED, datasheet.
 - Mega sonar: pings at 10 Hz, one JSON line per reading over serial. DESIGN. Wiring: TRIG digital 9, ECHO digital 10. Sonar tape gate (Sat 2pm): mean error under 2 cm, std under 1 cm, valid fraction above 0.95 at 0.5, 1, 2, 3 m, or the sonar is cut to a logged dataset and a slide line. DESIGN.
 - ESP32-CAM AP: SSID BiteCountAuto, AP IP 192.168.4.1. DESIGN. Firmware is UNTESTED on hardware (review-only, never compiled, never run).
