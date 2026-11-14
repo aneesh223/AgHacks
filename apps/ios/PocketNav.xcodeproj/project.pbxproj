@@ -7,6 +7,29 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		0CE617B9DFFE76EFFF1080FB /* ORClassRow.swift in Sources */ = {isa = PBXBuildFile; fileRef = CB75D606D7F39548E980107A /* ORClassRow.swift */; };
+		0E9F06C80F7926468BAC51AA /* ORRoleChoice.swift in Sources */ = {isa = PBXBuildFile; fileRef = FC5D0A7B0CEC17BF00B101C9 /* ORRoleChoice.swift */; };
+		1C5B9A1B616DA2031B693587 /* PestSoundFileInput.swift in Sources */ = {isa = PBXBuildFile; fileRef = CACFD43F2A51F1C8A9D5942B /* PestSoundFileInput.swift */; };
+		20011FABD820F36D6E83DA78 /* ORNotice.swift in Sources */ = {isa = PBXBuildFile; fileRef = F10E3F6310AB81A30B7D04B3 /* ORNotice.swift */; };
+		375E85A337CC4B83F8441403 /* PairingCoordinator.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8FA864664BBF30FBB71DFEE6 /* PairingCoordinator.swift */; };
+		3A513C16367DEC24C98D75A0 /* ORHeroReadout.swift in Sources */ = {isa = PBXBuildFile; fileRef = 108C7533D2FCB6F25A473753 /* ORHeroReadout.swift */; };
+		3B3A1FB63035B597BC06ADE7 /* ListenPage.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1F4173634700924D210EC028 /* ListenPage.swift */; };
+		3CAB019DC95306E64B07EE89 /* ORLayout.swift in Sources */ = {isa = PBXBuildFile; fileRef = D57191DC4D13D9A7AC8FA5BE /* ORLayout.swift */; };
+		43CBD6E10360F5DF163DAACA /* ToolsCapabilities.swift in Sources */ = {isa = PBXBuildFile; fileRef = FAAF5E2A37FD8304F9A2728F /* ToolsCapabilities.swift */; };
+		4D3B9F6ED2AB1C169D1C63FF /* PestSoundFrontend.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4AACD01E915DC68D6B67E017 /* PestSoundFrontend.swift */; };
+		58F55AAF812710F2D8F0BD85 /* ListenModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = DF7D671D730A95249F218909 /* ListenModel.swift */; };
+		606BEDA8A1BE627BADF248C2 /* ToolsPage.swift in Sources */ = {isa = PBXBuildFile; fileRef = 072AC206B050B14CB3D98BB2 /* ToolsPage.swift */; };
+		6FF142A3C2D85261674D64C3 /* TabBar.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1EA0B52436685384BF7BA472 /* TabBar.swift */; };
+		72F3CCD4862FF4F72472AE99 /* SensePage.swift in Sources */ = {isa = PBXBuildFile; fileRef = FF1ED916D05EC850C42F1849 /* SensePage.swift */; };
+		73BFA0231EE1D16CCA596B20 /* ORSimTag.swift in Sources */ = {isa = PBXBuildFile; fileRef = 40C0C38CBFE822713085A284 /* ORSimTag.swift */; };
+		7844993811991BA4081C024B /* LaptopScannerSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = CF4EB08BC5FF4379512C90C0 /* LaptopScannerSheet.swift */; };
+		7AA8A252825D6777AF5B2CA5 /* ListenResultBody.swift in Sources */ = {isa = PBXBuildFile; fileRef = 02B53EE14E2822E4FB21F3D5 /* ListenResultBody.swift */; };
+		8B9A7ED6A6A1B90AC07C7AFA /* ORHaptics.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8F3746F367B44C7C999CE7B7 /* ORHaptics.swift */; };
+		94D9DDAD11A7E9BBAFEFAAD7 /* ORLaneTile.swift in Sources */ = {isa = PBXBuildFile; fileRef = 702E14D088545123085E3C28 /* ORLaneTile.swift */; };
+		96CAE008E93E5AE7F0130D7E /* ToolsCards.swift in Sources */ = {isa = PBXBuildFile; fileRef = E16F63CB7BD74B07303D847A /* ToolsCards.swift */; };
+		9EBF9C265EA484048E734EB2 /* RunPage.swift in Sources */ = {isa = PBXBuildFile; fileRef = 791CDDCA869C1A2FCE1B1C74 /* RunPage.swift */; };
+		A9787E22299FF86FF8EE22D2 /* Theme.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9F359D60713C73415FD00BD5 /* Theme.swift */; };
+		A995C3C0222A9DF34EB4556D /* ORStatRow.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5106C94740C8B3DE0BB6434B /* ORStatRow.swift */; };
 		AAAA00000000000000000041 /* PocketNavApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = AAAA00000000000000000021 /* PocketNavApp.swift */; };
 		AAAA00000000000000000042 /* ContentView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AAAA00000000000000000022 /* ContentView.swift */; };
 		AAAA00000000000000000043 /* Models.swift in Sources */ = {isa = PBXBuildFile; fileRef = AAAA00000000000000000023 /* Models.swift */; };
@@ -32,15 +55,44 @@
 		AAAA00000000000000000058 /* AudioBench.swift in Sources */ = {isa = PBXBuildFile; fileRef = AAAA00000000000000000060 /* AudioBench.swift */; };
 		AAAA00000000000000000063 /* LocalAssistantPolicy.swift in Sources */ = {isa = PBXBuildFile; fileRef = AAAA00000000000000000061 /* LocalAssistantPolicy.swift */; };
 		AAAA00000000000000000064 /* LocalAssistant.swift in Sources */ = {isa = PBXBuildFile; fileRef = AAAA00000000000000000062 /* LocalAssistant.swift */; };
+		AAAA00000000000000000067 /* OnDeviceAudioFeatures.swift in Sources */ = {isa = PBXBuildFile; fileRef = AAAA00000000000000000065 /* OnDeviceAudioFeatures.swift */; };
+		AAAA00000000000000000068 /* OnDeviceAudioModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = AAAA00000000000000000066 /* OnDeviceAudioModel.swift */; };
+		AAAA0000000000000000006A /* InsectActivity.mlpackage in Resources */ = {isa = PBXBuildFile; fileRef = AAAA00000000000000000069 /* InsectActivity.mlpackage */; };
 		AAAA00000000000000000081 /* MLXLLM in Frameworks */ = {isa = PBXBuildFile; productRef = AAAA00000000000000000071 /* MLXLLM */; };
 		AAAA00000000000000000082 /* MLXLMCommon in Frameworks */ = {isa = PBXBuildFile; productRef = AAAA00000000000000000072 /* MLXLMCommon */; };
 		AAAA00000000000000000084 /* Tokenizers in Frameworks */ = {isa = PBXBuildFile; productRef = AAAA00000000000000000074 /* Tokenizers */; };
-		AAAA00000000000000000067 /* OnDeviceAudioFeatures.swift in Sources */ = {isa = PBXBuildFile; fileRef = AAAA00000000000000000065 /* OnDeviceAudioFeatures.swift */; };
-		AAAA00000000000000000068 /* OnDeviceAudioModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = AAAA00000000000000000066 /* OnDeviceAudioModel.swift */; };
-		AAAA0000000000000000006A /* InsectActivity.mlpackage in Resources */ = {isa = PBXBuildFile; fileRef = AAAA00000000000000000069; };
+		AD9DCE8FB0DC269865420FBA /* PestSoundLabels.json in Resources */ = {isa = PBXBuildFile; fileRef = 9B28D1F5E98CB8570C6BAAF1 /* PestSoundLabels.json */; };
+		AE79E3AEB7848EEF0E91EF98 /* ORSourceTile.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7C8CB0E6B6153FD26C28FFE8 /* ORSourceTile.swift */; };
+		B69DE2ED50169D4207A8E8A8 /* AssistantObservation.swift in Sources */ = {isa = PBXBuildFile; fileRef = 891D4F87208B4CCD69EB0F5C /* AssistantObservation.swift */; };
+		C6E18C6665EB5D402E2FD485 /* ORCapabilityRow.swift in Sources */ = {isa = PBXBuildFile; fileRef = D876642C38D904AAD4C00DCB /* ORCapabilityRow.swift */; };
+		D14532628FBDFC913956EA75 /* PestSound.swift in Sources */ = {isa = PBXBuildFile; fileRef = E0B0EEC87CFB7669D18FFC69 /* PestSound.swift */; };
+		DB05C61D071F8D391F6FDFAA /* PestSound.mlpackage in Resources */ = {isa = PBXBuildFile; fileRef = CFC9ADE18486DDA001D406D5 /* PestSound.mlpackage */; };
+		E4DD3E0397337E6685913D6E /* DepthLanes.swift in Sources */ = {isa = PBXBuildFile; fileRef = F4644A0DD14F29710E558241 /* DepthLanes.swift */; };
+		EA8D233950390A64E7FDFA30 /* PairingPromptView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 439E0E0D6C0B0B9525594F0A /* PairingPromptView.swift */; };
+		F1A1D8868FA2B5F8A3559341 /* ORCaptureBar.swift in Sources */ = {isa = PBXBuildFile; fileRef = EE13075A553B81D3A4E28CFD /* ORCaptureBar.swift */; };
+		F688439A7A0E9EBD097B22E3 /* ORLaneGrid.swift in Sources */ = {isa = PBXBuildFile; fileRef = A0E516E9C6B06DC81D721366 /* ORLaneGrid.swift */; };
+		F896F8056DA818CE38B43A94 /* RoverLogic in Frameworks */ = {isa = PBXBuildFile; productRef = 8FF362ED64CBB1ADA4F9AEEE /* RoverLogic */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
+		02B53EE14E2822E4FB21F3D5 /* ListenResultBody.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = ListenResultBody.swift; sourceTree = "<group>"; };
+		072AC206B050B14CB3D98BB2 /* ToolsPage.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = ToolsPage.swift; sourceTree = "<group>"; };
+		108C7533D2FCB6F25A473753 /* ORHeroReadout.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = ORHeroReadout.swift; sourceTree = "<group>"; };
+		1EA0B52436685384BF7BA472 /* TabBar.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = TabBar.swift; sourceTree = "<group>"; };
+		1F4173634700924D210EC028 /* ListenPage.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = ListenPage.swift; sourceTree = "<group>"; };
+		40C0C38CBFE822713085A284 /* ORSimTag.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = ORSimTag.swift; sourceTree = "<group>"; };
+		439E0E0D6C0B0B9525594F0A /* PairingPromptView.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = PairingPromptView.swift; sourceTree = "<group>"; };
+		4AACD01E915DC68D6B67E017 /* PestSoundFrontend.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = PestSoundFrontend.swift; sourceTree = "<group>"; };
+		5106C94740C8B3DE0BB6434B /* ORStatRow.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = ORStatRow.swift; sourceTree = "<group>"; };
+		702E14D088545123085E3C28 /* ORLaneTile.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = ORLaneTile.swift; sourceTree = "<group>"; };
+		791CDDCA869C1A2FCE1B1C74 /* RunPage.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = RunPage.swift; sourceTree = "<group>"; };
+		7C8CB0E6B6153FD26C28FFE8 /* ORSourceTile.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = ORSourceTile.swift; sourceTree = "<group>"; };
+		891D4F87208B4CCD69EB0F5C /* AssistantObservation.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = AssistantObservation.swift; sourceTree = "<group>"; };
+		8F3746F367B44C7C999CE7B7 /* ORHaptics.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = ORHaptics.swift; sourceTree = "<group>"; };
+		8FA864664BBF30FBB71DFEE6 /* PairingCoordinator.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = PairingCoordinator.swift; sourceTree = "<group>"; };
+		9B28D1F5E98CB8570C6BAAF1 /* PestSoundLabels.json */ = {isa = PBXFileReference; includeInIndex = 1; name = PestSoundLabels.json; path = ../Models/PestSoundLabels.json; sourceTree = "<group>"; };
+		9F359D60713C73415FD00BD5 /* Theme.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = Theme.swift; sourceTree = "<group>"; };
+		A0E516E9C6B06DC81D721366 /* ORLaneGrid.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = ORLaneGrid.swift; sourceTree = "<group>"; };
 		AAAA00000000000000000007 /* PocketNav.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = PocketNav.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		AAAA00000000000000000021 /* PocketNavApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PocketNavApp.swift; sourceTree = "<group>"; };
 		AAAA00000000000000000022 /* ContentView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ContentView.swift; sourceTree = "<group>"; };
@@ -53,12 +105,12 @@
 		AAAA00000000000000000029 /* DemoController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DemoController.swift; sourceTree = "<group>"; };
 		AAAA0000000000000000002A /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
 		AAAA0000000000000000002B /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
-		AAAA0000000000000000002C /* marker-1.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = marker-1.png; sourceTree = "<group>"; };
-		AAAA0000000000000000002D /* marker-2.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = marker-2.png; sourceTree = "<group>"; };
-		AAAA0000000000000000002E /* marker-3.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = marker-3.png; sourceTree = "<group>"; };
-		AAAA0000000000000000002F /* marker-4.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = marker-4.png; sourceTree = "<group>"; };
-		AAAA00000000000000000030 /* marker-5.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = marker-5.png; sourceTree = "<group>"; };
-		AAAA00000000000000000031 /* marker-6.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = marker-6.png; sourceTree = "<group>"; };
+		AAAA0000000000000000002C /* marker-1.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = "marker-1.png"; sourceTree = "<group>"; };
+		AAAA0000000000000000002D /* marker-2.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = "marker-2.png"; sourceTree = "<group>"; };
+		AAAA0000000000000000002E /* marker-3.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = "marker-3.png"; sourceTree = "<group>"; };
+		AAAA0000000000000000002F /* marker-4.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = "marker-4.png"; sourceTree = "<group>"; };
+		AAAA00000000000000000030 /* marker-5.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = "marker-5.png"; sourceTree = "<group>"; };
+		AAAA00000000000000000031 /* marker-6.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = "marker-6.png"; sourceTree = "<group>"; };
 		AAAA00000000000000000032 /* ARKit.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = ARKit.framework; path = System/Library/Frameworks/ARKit.framework; sourceTree = SDKROOT; };
 		AAAA00000000000000000033 /* CoreMotion.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = CoreMotion.framework; path = System/Library/Frameworks/CoreMotion.framework; sourceTree = SDKROOT; };
 		AAAA00000000000000000034 /* CoreLocation.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = CoreLocation.framework; path = System/Library/Frameworks/CoreLocation.framework; sourceTree = SDKROOT; };
@@ -71,6 +123,21 @@
 		AAAA00000000000000000065 /* OnDeviceAudioFeatures.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ../OnDeviceAudioFeatures.swift; sourceTree = "<group>"; };
 		AAAA00000000000000000066 /* OnDeviceAudioModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ../OnDeviceAudioModel.swift; sourceTree = "<group>"; };
 		AAAA00000000000000000069 /* InsectActivity.mlpackage */ = {isa = PBXFileReference; lastKnownFileType = folder.mlpackage; path = ../Models/InsectActivity.mlpackage; sourceTree = "<group>"; };
+		CACFD43F2A51F1C8A9D5942B /* PestSoundFileInput.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = PestSoundFileInput.swift; sourceTree = "<group>"; };
+		CB75D606D7F39548E980107A /* ORClassRow.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = ORClassRow.swift; sourceTree = "<group>"; };
+		CF4EB08BC5FF4379512C90C0 /* LaptopScannerSheet.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = LaptopScannerSheet.swift; sourceTree = "<group>"; };
+		CFC9ADE18486DDA001D406D5 /* PestSound.mlpackage */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = folder.mlpackage; name = PestSound.mlpackage; path = ../Models/PestSound.mlpackage; sourceTree = "<group>"; };
+		D57191DC4D13D9A7AC8FA5BE /* ORLayout.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = ORLayout.swift; sourceTree = "<group>"; };
+		D876642C38D904AAD4C00DCB /* ORCapabilityRow.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = ORCapabilityRow.swift; sourceTree = "<group>"; };
+		DF7D671D730A95249F218909 /* ListenModel.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = ListenModel.swift; sourceTree = "<group>"; };
+		E0B0EEC87CFB7669D18FFC69 /* PestSound.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = PestSound.swift; sourceTree = "<group>"; };
+		E16F63CB7BD74B07303D847A /* ToolsCards.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = ToolsCards.swift; sourceTree = "<group>"; };
+		EE13075A553B81D3A4E28CFD /* ORCaptureBar.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = ORCaptureBar.swift; sourceTree = "<group>"; };
+		F10E3F6310AB81A30B7D04B3 /* ORNotice.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = ORNotice.swift; sourceTree = "<group>"; };
+		F4644A0DD14F29710E558241 /* DepthLanes.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = DepthLanes.swift; sourceTree = "<group>"; };
+		FAAF5E2A37FD8304F9A2728F /* ToolsCapabilities.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = ToolsCapabilities.swift; sourceTree = "<group>"; };
+		FC5D0A7B0CEC17BF00B101C9 /* ORRoleChoice.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = ORRoleChoice.swift; sourceTree = "<group>"; };
+		FF1ED916D05EC850C42F1849 /* SensePage.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = SensePage.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -84,13 +151,82 @@
 				AAAA00000000000000000082 /* MLXLMCommon in Frameworks */,
 				AAAA00000000000000000084 /* Tokenizers in Frameworks */,
 				AAAA00000000000000000054 /* CoreLocation.framework in Frameworks */,
+				F896F8056DA818CE38B43A94 /* RoverLogic in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
 /* End PBXFrameworksBuildPhase section */
 
 /* Begin PBXGroup section */
-		AAAA00000000000000000002 /* PocketNav */ = {
+		3383312B404023740F619CC3 /* Pairing */ = {
+			isa = PBXGroup;
+			children = (
+				CF4EB08BC5FF4379512C90C0 /* LaptopScannerSheet.swift */,
+				8FA864664BBF30FBB71DFEE6 /* PairingCoordinator.swift */,
+				439E0E0D6C0B0B9525594F0A /* PairingPromptView.swift */,
+			);
+			name = Pairing;
+			path = Pairing;
+			sourceTree = "<group>";
+		};
+		47BC434FF345687C3A56C8F7 /* UI */ = {
+			isa = PBXGroup;
+			children = (
+				1EA0B52436685384BF7BA472 /* TabBar.swift */,
+				9F359D60713C73415FD00BD5 /* Theme.swift */,
+				1F4173634700924D210EC028 /* ListenPage.swift */,
+				791CDDCA869C1A2FCE1B1C74 /* RunPage.swift */,
+				FF1ED916D05EC850C42F1849 /* SensePage.swift */,
+				072AC206B050B14CB3D98BB2 /* ToolsPage.swift */,
+				55942FB795147830EDA073C4 /* Components */,
+				DF7D671D730A95249F218909 /* ListenModel.swift */,
+				02B53EE14E2822E4FB21F3D5 /* ListenResultBody.swift */,
+				FAAF5E2A37FD8304F9A2728F /* ToolsCapabilities.swift */,
+				E16F63CB7BD74B07303D847A /* ToolsCards.swift */,
+			);
+			name = UI;
+			path = UI;
+			sourceTree = "<group>";
+		};
+		4EBF1924EB492BF4958A4174 /* Depth */ = {
+			isa = PBXGroup;
+			children = (
+				F4644A0DD14F29710E558241 /* DepthLanes.swift */,
+			);
+			name = Depth;
+			path = Depth;
+			sourceTree = "<group>";
+		};
+		55942FB795147830EDA073C4 /* Components */ = {
+			isa = PBXGroup;
+			children = (
+				D876642C38D904AAD4C00DCB /* ORCapabilityRow.swift */,
+				EE13075A553B81D3A4E28CFD /* ORCaptureBar.swift */,
+				CB75D606D7F39548E980107A /* ORClassRow.swift */,
+				108C7533D2FCB6F25A473753 /* ORHeroReadout.swift */,
+				A0E516E9C6B06DC81D721366 /* ORLaneGrid.swift */,
+				702E14D088545123085E3C28 /* ORLaneTile.swift */,
+				D57191DC4D13D9A7AC8FA5BE /* ORLayout.swift */,
+				F10E3F6310AB81A30B7D04B3 /* ORNotice.swift */,
+				FC5D0A7B0CEC17BF00B101C9 /* ORRoleChoice.swift */,
+				40C0C38CBFE822713085A284 /* ORSimTag.swift */,
+				7C8CB0E6B6153FD26C28FFE8 /* ORSourceTile.swift */,
+				5106C94740C8B3DE0BB6434B /* ORStatRow.swift */,
+			);
+			name = Components;
+			path = Components;
+			sourceTree = "<group>";
+		};
+		A4550DB904746A6D8BF16694 /* Haptics */ = {
+			isa = PBXGroup;
+			children = (
+				8F3746F367B44C7C999CE7B7 /* ORHaptics.swift */,
+			);
+			name = Haptics;
+			path = Haptics;
+			sourceTree = "<group>";
+		};
+		AAAA00000000000000000002 = {
 			isa = PBXGroup;
 			children = (
 				AAAA00000000000000000003 /* PocketNav */,
@@ -122,6 +258,14 @@
 				AAAA00000000000000000062 /* LocalAssistant.swift */,
 				AAAA00000000000000000060 /* AudioBench.swift */,
 				AAAA0000000000000000002A /* Info.plist */,
+				47BC434FF345687C3A56C8F7 /* UI */,
+				D51603D88943310C638CE70F /* Audio */,
+				4EBF1924EB492BF4958A4174 /* Depth */,
+				A4550DB904746A6D8BF16694 /* Haptics */,
+				3383312B404023740F619CC3 /* Pairing */,
+				CFC9ADE18486DDA001D406D5 /* PestSound.mlpackage */,
+				9B28D1F5E98CB8570C6BAAF1 /* PestSoundLabels.json */,
+				891D4F87208B4CCD69EB0F5C /* AssistantObservation.swift */,
 			);
 			path = PocketNav;
 			sourceTree = "<group>";
@@ -147,6 +291,16 @@
 			path = markers;
 			sourceTree = "<group>";
 		};
+		AAAA00000000000000000035 /* Frameworks */ = {
+			isa = PBXGroup;
+			children = (
+				AAAA00000000000000000032 /* ARKit.framework */,
+				AAAA00000000000000000033 /* CoreMotion.framework */,
+				AAAA00000000000000000034 /* CoreLocation.framework */,
+			);
+			name = Frameworks;
+			sourceTree = "<group>";
+		};
 		AAAA00000000000000000036 /* uwb */ = {
 			isa = PBXGroup;
 			children = (
@@ -156,14 +310,15 @@
 			path = uwb;
 			sourceTree = "<group>";
 		};
-		AAAA00000000000000000035 /* Frameworks */ = {
+		D51603D88943310C638CE70F /* Audio */ = {
 			isa = PBXGroup;
 			children = (
-				AAAA00000000000000000032 /* ARKit.framework */,
-				AAAA00000000000000000033 /* CoreMotion.framework */,
-				AAAA00000000000000000034 /* CoreLocation.framework */,
+				E0B0EEC87CFB7669D18FFC69 /* PestSound.swift */,
+				4AACD01E915DC68D6B67E017 /* PestSoundFrontend.swift */,
+				CACFD43F2A51F1C8A9D5942B /* PestSoundFileInput.swift */,
 			);
-			name = Frameworks;
+			name = Audio;
+			path = Audio;
 			sourceTree = "<group>";
 		};
 /* End PBXGroup section */
@@ -186,6 +341,7 @@
 				AAAA00000000000000000074 /* Tokenizers */,
 				AAAA00000000000000000072 /* MLXLMCommon */,
 				AAAA00000000000000000071 /* MLXLLM */,
+				8FF362ED64CBB1ADA4F9AEEE /* RoverLogic */,
 			);
 			productName = PocketNav;
 			productReference = AAAA00000000000000000007 /* PocketNav.app */;
@@ -214,9 +370,13 @@
 				en,
 				Base,
 			);
-			mainGroup = AAAA00000000000000000002 /* PocketNav */;
+			mainGroup = AAAA00000000000000000002;
+			packageReferences = (
+				AAAA00000000000000000091 /* XCRemoteSwiftPackageReference "mlx-swift-lm" */,
+				AAAA00000000000000000092 /* XCRemoteSwiftPackageReference "swift-transformers" */,
+				F02F2EF90AB8BFF89C075076 /* XCLocalSwiftPackageReference "Logic" */,
+			);
 			productRefGroup = AAAA00000000000000000004 /* Products */;
-			packageReferences = (AAAA00000000000000000091, AAAA00000000000000000092);
 			projectDirPath = "";
 			projectRoot = "";
 			targets = (
@@ -224,11 +384,6 @@
 			);
 		};
 /* End PBXProject section */
-		AAAA00000000000000000091 = {isa = XCRemoteSwiftPackageReference; repositoryURL = "https://github.com/ml-explore/mlx-swift-lm"; requirement = {kind = exactVersion; version = 3.32.3; }; };
-		AAAA00000000000000000092 = {isa = XCRemoteSwiftPackageReference; repositoryURL = "https://github.com/huggingface/swift-transformers"; requirement = {kind = exactVersion; version = 1.4.0; }; };
-		AAAA00000000000000000074 /* Tokenizers */ = {isa = XCSwiftPackageProductDependency; package = AAAA00000000000000000092; productName = Tokenizers; };
-		AAAA00000000000000000072 /* MLXLMCommon */ = {isa = XCSwiftPackageProductDependency; package = AAAA00000000000000000091; productName = MLXLMCommon; };
-		AAAA00000000000000000071 /* MLXLLM */ = {isa = XCSwiftPackageProductDependency; package = AAAA00000000000000000091; productName = MLXLLM; };
 
 /* Begin PBXResourcesBuildPhase section */
 		AAAA0000000000000000000A /* Resources */ = {
@@ -243,6 +398,8 @@
 				AAAA0000000000000000004F /* marker-4.png in Resources */,
 				AAAA00000000000000000050 /* marker-5.png in Resources */,
 				AAAA00000000000000000051 /* marker-6.png in Resources */,
+				DB05C61D071F8D391F6FDFAA /* PestSound.mlpackage in Resources */,
+				AD9DCE8FB0DC269865420FBA /* PestSoundLabels.json in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -270,6 +427,37 @@
 				AAAA00000000000000000057 /* AudioBenchPolicy.swift in Sources */,
 				AAAA00000000000000000055 /* UWBModels.swift in Sources */,
 				AAAA00000000000000000056 /* UWBRanging.swift in Sources */,
+				6FF142A3C2D85261674D64C3 /* TabBar.swift in Sources */,
+				A9787E22299FF86FF8EE22D2 /* Theme.swift in Sources */,
+				D14532628FBDFC913956EA75 /* PestSound.swift in Sources */,
+				3B3A1FB63035B597BC06ADE7 /* ListenPage.swift in Sources */,
+				9EBF9C265EA484048E734EB2 /* RunPage.swift in Sources */,
+				72F3CCD4862FF4F72472AE99 /* SensePage.swift in Sources */,
+				606BEDA8A1BE627BADF248C2 /* ToolsPage.swift in Sources */,
+				4D3B9F6ED2AB1C169D1C63FF /* PestSoundFrontend.swift in Sources */,
+				E4DD3E0397337E6685913D6E /* DepthLanes.swift in Sources */,
+				8B9A7ED6A6A1B90AC07C7AFA /* ORHaptics.swift in Sources */,
+				7844993811991BA4081C024B /* LaptopScannerSheet.swift in Sources */,
+				375E85A337CC4B83F8441403 /* PairingCoordinator.swift in Sources */,
+				EA8D233950390A64E7FDFA30 /* PairingPromptView.swift in Sources */,
+				C6E18C6665EB5D402E2FD485 /* ORCapabilityRow.swift in Sources */,
+				F1A1D8868FA2B5F8A3559341 /* ORCaptureBar.swift in Sources */,
+				0CE617B9DFFE76EFFF1080FB /* ORClassRow.swift in Sources */,
+				3A513C16367DEC24C98D75A0 /* ORHeroReadout.swift in Sources */,
+				F688439A7A0E9EBD097B22E3 /* ORLaneGrid.swift in Sources */,
+				94D9DDAD11A7E9BBAFEFAAD7 /* ORLaneTile.swift in Sources */,
+				3CAB019DC95306E64B07EE89 /* ORLayout.swift in Sources */,
+				20011FABD820F36D6E83DA78 /* ORNotice.swift in Sources */,
+				0E9F06C80F7926468BAC51AA /* ORRoleChoice.swift in Sources */,
+				73BFA0231EE1D16CCA596B20 /* ORSimTag.swift in Sources */,
+				AE79E3AEB7848EEF0E91EF98 /* ORSourceTile.swift in Sources */,
+				A995C3C0222A9DF34EB4556D /* ORStatRow.swift in Sources */,
+				58F55AAF812710F2D8F0BD85 /* ListenModel.swift in Sources */,
+				7AA8A252825D6777AF5B2CA5 /* ListenResultBody.swift in Sources */,
+				43CBD6E10360F5DF163DAACA /* ToolsCapabilities.swift in Sources */,
+				96CAE008E93E5AE7F0130D7E /* ToolsCards.swift in Sources */,
+				B69DE2ED50169D4207A8E8A8 /* AssistantObservation.swift in Sources */,
+				1C5B9A1B616DA2031B693587 /* PestSoundFileInput.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -394,6 +582,54 @@
 			defaultConfigurationName = Release;
 		};
 /* End XCConfigurationList section */
+
+/* Begin XCLocalSwiftPackageReference section */
+		F02F2EF90AB8BFF89C075076 /* XCLocalSwiftPackageReference "Logic" */ = {
+			isa = XCLocalSwiftPackageReference;
+			relativePath = Logic;
+		};
+/* End XCLocalSwiftPackageReference section */
+
+/* Begin XCRemoteSwiftPackageReference section */
+		AAAA00000000000000000091 /* XCRemoteSwiftPackageReference "mlx-swift-lm" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/ml-explore/mlx-swift-lm";
+			requirement = {
+				kind = exactVersion;
+				version = 3.32.3;
+			};
+		};
+		AAAA00000000000000000092 /* XCRemoteSwiftPackageReference "swift-transformers" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/huggingface/swift-transformers";
+			requirement = {
+				kind = exactVersion;
+				version = 1.4.0;
+			};
+		};
+/* End XCRemoteSwiftPackageReference section */
+
+/* Begin XCSwiftPackageProductDependency section */
+		8FF362ED64CBB1ADA4F9AEEE /* RoverLogic */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = RoverLogic;
+		};
+		AAAA00000000000000000071 /* MLXLLM */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = AAAA00000000000000000091 /* XCRemoteSwiftPackageReference "mlx-swift-lm" */;
+			productName = MLXLLM;
+		};
+		AAAA00000000000000000072 /* MLXLMCommon */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = AAAA00000000000000000091 /* XCRemoteSwiftPackageReference "mlx-swift-lm" */;
+			productName = MLXLMCommon;
+		};
+		AAAA00000000000000000074 /* Tokenizers */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = AAAA00000000000000000092 /* XCRemoteSwiftPackageReference "swift-transformers" */;
+			productName = Tokenizers;
+		};
+/* End XCSwiftPackageProductDependency section */
 	};
 	rootObject = AAAA00000000000000000001 /* Project object */;
 }

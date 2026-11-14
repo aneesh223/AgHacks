@@ -76,9 +76,16 @@ final class DemoController: ObservableObject {
     @Published private(set) var isRecording = false
     @Published private(set) var runID: String = ""
     @Published private(set) var recordsWritten: Int = 0
+    /// Wall-clock start of the current run, for the capture bar's elapsed time; nil when idle.
+    @Published private(set) var runStartedAt: Date?
     @Published private(set) var logFileName: String = "No run yet"
-    @Published var serverHost: String = ""
-    @Published var serverPort: String = "8765"
+    /// Laptop address and port; persisted in UserDefaults so a pairing survives relaunch.
+    @Published var serverHost: String = UserDefaults.standard.string(forKey: "pocketnav.server_host") ?? "" {
+        didSet { UserDefaults.standard.set(serverHost, forKey: "pocketnav.server_host") }
+    }
+    @Published var serverPort: String = UserDefaults.standard.string(forKey: "pocketnav.server_port") ?? "8765" {
+        didSet { UserDefaults.standard.set(serverPort, forKey: "pocketnav.server_port") }
+    }
 
     /// URL of the current run log file, for the Share button.
     var logFileURL: URL? { logger.fileURL }
@@ -116,6 +123,18 @@ final class DemoController: ObservableObject {
         uwb.onMeasurement = { [weak self] m in
             self?.handleUWB(m)
         }
+        // Rehearsal faults changed mid-run: say so in the log (the 1 Hz health records also
+        // carry simulated_dead), so a rehearsal log is never mistaken for a real run.
+        health.onSimulatedDeadChange = { [weak self] forced in
+            self?.handleEvent(name: "rehearsal_faults", message: Self.faultsMessage(forced))
+        }
+    }
+
+    /// "SIMULATED rehearsal faults forced: gps, vio." or "No rehearsal faults forced."
+    private static func faultsMessage(_ forced: Set<SourceKind>) -> String {
+        let names = SourceKind.allCases.filter { forced.contains($0) }.map(\.rawValue)
+        return names.isEmpty ? "No rehearsal faults forced."
+            : "SIMULATED rehearsal faults forced: \(names.joined(separator: ", "))."
     }
 
     // MARK: Run control
@@ -133,6 +152,7 @@ final class DemoController: ObservableObject {
         logFileName = "\(runID).jsonl"
         imuCounter = 0
         health.reset()
+        runStartedAt = Date()
         isRecording = true
 
         // Stream first: the session_start record goes over the wire too.
@@ -157,9 +177,13 @@ final class DemoController: ObservableObject {
             markerNames: caps.markerNames,
             imuHz: MotionManager.requestedHz,
             poseStreamHz: 1.0 / ARSessionManager.samplePeriodS,
-            note: "ARKit is Apple's VIO. Team contribution is the fusion layer, health monitor, and evaluation harness. Phone accuracy, useful depth range and calibration are UNMEASURED for this run. Phone results do not establish robot accuracy or treatment authorization."
+            note: (health.simulatedDead.isEmpty ? "" : Self.faultsMessage(health.simulatedDead) + " ")
+                + "ARKit is Apple's VIO. Team contribution is the fusion layer, health monitor, and evaluation harness. Phone accuracy, useful depth range and calibration are UNMEASURED for this run. Phone results do not establish robot accuracy or treatment authorization."
         )
         emit(startRecord)
+        if !health.simulatedDead.isEmpty {
+            handleEvent(name: "rehearsal_faults", message: Self.faultsMessage(health.simulatedDead))
+        }
 
         locationManager.requestPermission()
         locationManager.start()
@@ -195,6 +219,7 @@ final class DemoController: ObservableObject {
         motionManager.stop()
         stream.disconnect()
         logger.endRun()
+        runStartedAt = nil
         isRecording = false
     }
 

@@ -6,6 +6,11 @@ localization integrity layer entered in Automation Challenge 1
 sensing") at the Precision and Digital Agriculture Hackathon, UIUC,
 Nov 13-15, 2026.
 
+After the OpenRover port the app has four tabs (Run, Sense, Listen, Tools), laptop
+pairing by QR code, a 21 class sound classifier and a composed local assistant.
+[What changed, how to run it and what is verified](../../docs/verification/OPENROVER-PORT.md)
+is the place to start; the sections below describe the sensor layer underneath.
+
 ## Read this first: what this is and is not
 
 **ARKit is Apple's VIO (visual-inertial odometry). This team did not
@@ -194,14 +199,19 @@ mistaken for a real sensor failure.
 ## How to run
 
 1. On the laptop: `python3 receiver.py` (stdlib only, no install).
-   It prints the laptop LAN IP. Self-test any time with
+   It prints the pairing URL and a QR code in a terminal. Self-test any time with
    `python3 receiver.py --selftest`.
 2. In Xcode: open `PocketNav.xcodeproj`, pick the iPhone, Run.
    Full steps, capabilities, and the Friday-night checklist are in
    `BUILD.md`.
 3. Print markers from `markers/markers.html` (see `MARKERS.md`) and
    tape the course.
-4. In the app: type the laptop IP, tap Start run, drive the cart.
+4. In the app: connect to the laptop, tap Start run, drive the cart.
+
+Start the receiver with `python3 receiver.py`, then scan the displayed code.
+On the phone use Tools, Laptop, "Scan laptop code", or the iPhone Camera app, then confirm on the phone.
+For a phone hotspot, use `--advertise-host HOST` with the laptop address reachable from that phone; `--no-qr` hides the code.
+Scanning on a real phone is UNTESTED until the lead runs it.
 
 ## Stretch goals (do not let these block the core demo)
 

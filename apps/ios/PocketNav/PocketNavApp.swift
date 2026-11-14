@@ -16,11 +16,32 @@ import SwiftUI
 @main
 struct PocketNavApp: App {
     @StateObject private var controller = DemoController()
+    // One audio bench for the whole app, so Listen and the Sense tab share it.
+    @StateObject private var audioBench = AudioBench()
+    // Laptop pairing links from the Camera app or the Tools scanner; confirmed on a root sheet.
+    @StateObject private var pairing = PairingCoordinator()
+
+    init() {
+        #if targetEnvironment(simulator)
+        // `--reset-laptop`: UI tests start from a blank laptop without typing into the fields.
+        // Runs before the controller reads its stored address. Not compiled for devices.
+        if ProcessInfo.processInfo.arguments.contains("--reset-laptop") {
+            UserDefaults.standard.removeObject(forKey: "pocketnav.server_host")
+            UserDefaults.standard.removeObject(forKey: "pocketnav.server_port")
+        }
+        #endif
+    }
 
     var body: some Scene {
         WindowGroup {
             ContentView()
                 .environmentObject(controller)
+                .environmentObject(audioBench)
+                .environmentObject(pairing)
+                .onOpenURL { pairing.receive($0) }
+                .sheet(item: $pairing.prompt) { prompt in
+                    PairingPromptView(pairing: pairing, controller: controller, prompt: prompt)
+                }
         }
     }
 }
