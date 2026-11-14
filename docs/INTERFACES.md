@@ -27,7 +27,7 @@ SYNTHETIC fake Mega today and against the real Mega with `--port`.
 
 ### Laptop to Mega: fixed tokens, one per line
 
-No JSON parsing on the Mega. The whole grammar:
+No JSON parsing on the Mega. Decision tokens (drive extension below):
 
 | Line | Meaning |
 |---|---|
@@ -53,6 +53,52 @@ Rules (DESIGN):
 
 Laptop send schedule (DESIGN): `PING` every 250 ms; the current
 decision on every change and repeated every 1000 ms.
+
+### PROPOSED keyboard drive extension (UNTESTED on hardware)
+
+A motor base is reported in hand; nothing here has run on it. All values
+in this subsection are DESIGN. Firmware implementation remains with its
+owner. The laptop path and FakeMega checks are SYNTHETIC evidence only.
+
+`FWD`, `LEFT`, `RIGHT`, `HALT` are additional host tokens with the same
+ASCII grammar and length cap above. They operate only the motors. Gate
+tokens retain their meanings: `STOP` is a gate decision, not motor HALT.
+Gate tokens and `PING` neither change motors nor refresh the drive deadman;
+drive tokens do not refresh the decision watchdog.
+
+Motors boot off (`HALT`). No valid drive token for 500 ms halts them.
+Any malformed line halts motors while preserving the existing decision
+bad-line behavior. Discard an oversize line through LF; halt immediately
+when overflow is known. `HALT` takes effect immediately and remains halted
+until a subsequent valid motion token. There is no priority over future
+commands; the laptop discards queued motion in any key batch containing space.
+
+The laptop repeats its current drive token every 100 ms, sends changes
+immediately on the control tick, and treats a motion key as released after
+300 ms without another motion-key event. It sends motion only with
+`--teleop --enable-drive`, healthy SEARCH (no HOLD reason), and a fresh
+operator key. `w` forward, `a` left, `d` right, space halt, `r` resume.
+Startup and every trigger, non-SEARCH state or component fault latch drive
+off. Press `r` after recovery to resume, then a motion key. Resume abandons
+the sound target and requests SEARCH; it cannot clear stale inputs or an
+active sound. A failed keyboard reader stays disabled until process restart.
+Terminal repeat delay may cause an initial halt before repeat starts.
+SIGTERM, SIGHUP, normal exit, interrupts, errors and reader loss attempt HALT.
+Stdin must be a terminal; keys are read without blocking the loop.
+
+To make the drive contract independently observable, the PROPOSED reply is:
+
+```json
+{"type":"drive","t_ms":0,"state":"HALT","cause":"boot"}
+```
+
+Reply at boot, each accepted drive token, a deadman halt, and each malformed
+line, with `state` one of the drive tokens and `cause` respectively `boot`,
+`cmd`, `deadman`, or `bad_line`. The existing Mega JSON grammar and cap apply.
+This is a status report, not evidence that motors physically stopped.
+`contract_check.py --group drive --port DEVICE` checks this stream separately
+from `--group decision`; a drive-only sketch needs no decision reply to pass
+the drive group. Keep a person within reach of the base power switch.
 
 ### Mega state and watchdog (DESIGN)
 

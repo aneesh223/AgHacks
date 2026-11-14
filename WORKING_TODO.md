@@ -7,6 +7,50 @@ worker owns web/sim. Arduino work belongs to the hardware teammates.
 No new feature beyond these tracks without recording a scope and exit check.
 Read TRUTH.md and AGENTS.md first; FULL-CONTEXT.md is historical.
 
+## Demo video hand-off, split by track (Sat Nov 14, start here)
+
+Plan: `docs/DEMO-PLAN.md` (PROPOSED). Evidence and owner statements: the top section of `TRUTH.md`. Any agent picking this up: read `docs/DEMO-PLAN.md` section 2 first, then take only items in your track. Times are DESIGN targets from the plan. Nothing below has run on the phone or on a motor base unless it says so.
+
+### Hardware track (Aarush, Ansh)
+
+Start now; none of this waits on the software track.
+
+- [ ] H1, Aarush: firmware change F1. Print the contract's boot reply `{"type":"decision","t_ms":<millis>,"state":"HOLD","cause":"boot"}` once in `setup()` of `firmware/arduino/mega_sonar/mega_sonar.ino` (`docs/INTERFACES.md` section 1). Why: without a decision reply the laptop controller never leaves HOLD (COMPUTED on SYNTHETIC inputs, 600 of 600 ticks). Exit check: a reviewer who did not write it reads the change; then with the Brain phone recording, `.venv/bin/python python/controller/run.py --port <port from arduino-cli board list> --run-id <brain run id>` prints SEARCH within 5 s and TRIGGERED when the cricket clip plays (gate G6). Fails: the shoot uses `try_mic.py` for the laptop line (Plan B).
+- [ ] H2, Aarush and Ansh: tell the software track what the motor base is (motor driver board, supply voltage, how it is commanded, whether it has its own remote). The laptop side cannot be finished without this. Write it into `TRUTH.md` with a photo or part number.
+- [ ] H3, Aarush: drive sketch for the PROPOSED tokens `FWD`, `LEFT`, `RIGHT`, `HALT` (one per line), motors off at boot, halt after 500 ms (DESIGN) without a valid drive token, halt on a malformed line, one fixed low speed. The laptop side and the SYNTHETIC vectors are in `docs/interfaces/serial_vectors.json` and `python/controller` (PROPOSED teleop path, opt in with `--teleop`). Exit check: `.venv/bin/python python/controller/contract_check.py --port <port>` passes the drive group.
+- [ ] H4, Ansh: a power switch on the base within reach of a person walking beside it, and blocks for wheels-up tests. No run without both.
+- [ ] H5, both: the rover gate G7 (`docs/DEMO-PLAN.md` section 4). Wheels on blocks, HALT stops them 5 of 5; USB pulled, the deadman stops them 5 of 5; on grass, the clip fires the trigger and the base stops 5 of 5. Film it. Any miss: the rover stays CUT and the cart is pushed and captioned as pushed. Passing it also needs the team to record the decision in `TRUTH.md`.
+- [ ] H6, Ansh: course kit. Markers at least 50 cm tall (DESIGN; the LiDAR floor cutoff hides short cones), two printed checkpoint markers, tape measure, speaker with the clips from the software track, tripods, power bank. Scout the lawn and ask about permission.
+- [ ] H7, Aarush: cart build, phone clamp for the Brain phone in portrait, measure the camera height (it is entered on the Sense tab), Mega and sonar mounting, a USB cable that reaches the laptop.
+- [ ] Still open from before: sonar tape test, FTDI confirmation, decision LEDs with watchdog HOLD. Pull request 3 (sonar pins) is yours; nobody else has touched it.
+
+### Software track (Aritro, Aneesh)
+
+- [ ] S1, Aritro, needs the Brain phone plugged in: signed install of `main` and launch (gate G1), then G2 to G4 in `docs/DEMO-PLAN.md` section 10: camera scan of the laptop code, Listen on the real microphone beside the speaker, the assistant card, camera height and lanes against the real markers. A signed build of the port is at `/private/tmp/openrover-port-build/final/derived-signed/Build/Products/Debug-iphoneos/PocketNav.app` on Aritro's Mac; rebuild if `main` has moved. The latest phone return time that still fits a Saturday shoot is in the plan.
+- [ ] S2, Aneesh: laptop bootstrap from the main clone (`AGENTS.md` setup), `.venv/bin/python -m pip install sounddevice`, then gate G5: `.venv/bin/python python/controller/try_mic.py --seconds 900` fires on the looped cricket clip at the planned distance and stays quiet for 20 s with nothing playing. One indoor bench run already fired on test tones and also fired on room noise (COMPUTED, `TRUTH.md`): keep the set quiet.
+- [ ] S3, Aneesh: stage and save the offline fallback (Plan D) before anyone travels: the commands are in `docs/DEMO-PLAN.md` section 11. The simulator launch line was run once and shows Cricket on a file input (COMPUTED).
+- [ ] S4, Aritro: the phone sends each Listen result to the laptop as an `event` named `listen_result`. Merged into `main` (pull request 8) on the owner's instruction, simulator evidence only. Two review findings were still open at merge and are being fixed in a follow-up from branch `software/listen-event`: (a) the result card can read "Sent to laptop" when the event was only queued, before the transport confirms it; (b) `sh apps/ios/pest-sound-checks/run.sh` does not compile on `main` because `ListenModel.swift` imports RoverLogic. Until the follow-up lands, do not treat that caption as proof of delivery (check the receiver console for the `LISTEN RESULT` line) and expect that one Mac check to fail. On the phone it is UNTESTED and installs only after G1 passes.
+- [ ] S5, Aneesh (controller owner): the PROPOSED teleop path (pull request 7: `--teleop`, tokens `FWD`, `LEFT`, `RIGHT`, `HALT` in `docs/INTERFACES.md`) was merged on the owner's instruction before its independent safety review finished. It is opt in; without `--teleop` no drive token is written. Do not run `--teleop` against a real base until the safety review findings are closed (they will be posted on pull request 7) and the hardware gate H5 passes. Accept, change or reject the contract with the hardware track once H2 is answered.
+- [ ] S6, Aneesh: the open gate questions in `docs/verification/OPENROVER-PORT.md` (should the DEMO gate read the phone's recommendation and rehearsal faults).
+- [ ] S7, Aritro: edit, captions and voiceover; Aneesh checks every caption against `docs/DEMO-PLAN.md` section 12 before upload, including the pre-event reuse disclosure.
+- [ ] Demo sound: cricket first, cicada second. Clips and the bench report are on Aritro's Mac at `/Users/aritro/Downloads/openrover-ml/demo-clips/` (outside git). The cicada clip is CC BY and needs its credit line; both credits are in the bench report and in the plan.
+
+### Context for any agent picking this up
+
+- What is proven and what is not lives in the top section of `TRUTH.md`; the plan is `docs/DEMO-PLAN.md`; the phone app guide is `docs/verification/OPENROVER-PORT.md`; the laptop controller guide is `python/controller/README.md`.
+- Merged on Sat Nov 14: the OpenRover port (pull request 5), the Armory simulation and static site (4), the demo plan (6), the Listen result event (8), this hand-off (9), the PROPOSED teleop path (7). Pull request 3 belongs to Aarush and stays open at his request.
+- Reviews are in the pull request comments. The Codex CLI reviewed 4, 5, 6 and 8; an independent capability audit and two Codex passes shaped the plan.
+- Rules that bite most often: no em or en dashes; every number carries its label; never claim treatment advice, validated accuracy or field performance; a recorded clip is introduced as recorded; the rover stays CUT until H5 passes and the team records it in `TRUTH.md`.
+- Before changing the phone app run the checks listed in `docs/verification/OPENROVER-PORT.md`; before changing the controller run `(cd python/controller && ../../.venv/bin/python -m unittest discover -s tests -v)` and `.venv/bin/python python/controller/contract_check.py`.
+- Search the code with Graphify first (`graphify query "..."`); the graph is code only and is rebuilt with the three commands in `AGENTS.md`.
+
+### Waiting on the owner (Aritro)
+
+- [ ] What the motor base is and how it is commanded (H2).
+- [ ] Which lawn exactly. The simulation is centred on the Armory west lawn (ASSUMED); the filming lawn may differ, so captions say "UIUC campus lawn".
+- [ ] A "what to do about it" line. The plan has none: the assistant never gives treatment advice. The only form that keeps the rules is a fixed, human-written, cited caption labelled DEMO that leaves the treatment decision to a licensed person.
+- [ ] Video length: the plan cuts 2:30 with marked trims to the required 2:00.
+
 ## Active parallel wave
 
 - [x] Verify prior main and CI before starting this wave.

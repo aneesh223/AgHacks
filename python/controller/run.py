@@ -10,8 +10,8 @@ SYNTHETIC (no hardware, FakeClock, finishes immediately):
 
 The controller binds no socket. It owns the Mega serial port, tails the
 pose receiver's file for --run-id, and reads the microphone. Without
---port it refuses to run live. --enable-drive only prints drive commands:
-no motor base exists.
+--port it refuses to run live. --enable-drive prints drive commands unless --teleop explicitly enables
+the PROPOSED keyboard serial drive path (UNTESTED on hardware).
 """
 
 import argparse
@@ -32,7 +32,7 @@ DRIVE_WARNING = ("WARNING: --enable-drive is on, but NO MOTOR BASE EXISTS. Drive
 
 def interrupt_handler(signum, frame):
     """SIGTERM and SIGHUP become KeyboardInterrupt, so the live loop's
-    finally block sends HOLD before the port closes."""
+    finally block sends HOLD (also HALT in teleop) before the port closes."""
     raise KeyboardInterrupt("signal %d" % signum)
 
 
@@ -74,7 +74,9 @@ def parse_args(argv):
     p.add_argument("--demo-gate", action="store_true",
                    help="DEMO gate from the phone's heuristic sigma (never eval)")
     p.add_argument("--enable-drive", action="store_true",
-                   help="emit drive commands (printed only; default off)")
+                   help="print drive commands; serial drive requires --teleop")
+    p.add_argument("--teleop", action="store_true",
+                   help="PROPOSED keyboard drive; UNTESTED on hardware")
     p.add_argument("--log-dir", default=DEFAULT_LOG_DIR,
                    help="where mega-*.jsonl and controller-*.jsonl go")
     p.add_argument("--seconds", type=float, default=None,
@@ -89,7 +91,7 @@ def fmt(label, t, out):
         label, t, out.state, out.mega_cmd, drive, "; ".join(out.reasons) or "-")
 
 
-def simulate(args):
+def simulate(args, keyboard=None):
     from controller.fakes import SimWorld
     seconds = 20.0 if args.seconds is None else args.seconds
     world = SimWorld(args.log_dir, seed=1, enable_drive=args.enable_drive,
@@ -97,20 +99,41 @@ def simulate(args):
                      gate_decision="TREAT", tick_s=args.tick_ms / 1000.0)
     world.runner.event_log_path = os.path.join(
         args.log_dir, "controller-SYNTHETIC-%s.jsonl" % time.strftime("%Y%m%dT%H%M%S"))
+    if args.teleop:
+        from controller.teleop import Teleop
+        world.runner.teleop = Teleop(world.clock)
+        world.runner.keyboard = keyboard
     last = None
-    while world.clock.now() < seconds - 1e-9:
-        out = world.step()
-        key = (out.state, out.mega_cmd, out.drive)
-        if key != last:
-            print(fmt("SYNTHETIC", world.clock.now(), out), flush=True)
-            last = key
+    old_handlers = install_signal_handlers() if args.teleop else {}
+    try:
+        while world.clock.now() < seconds - 1e-9:
+            out = world.step()
+            key = (out.state, out.mega_cmd, out.drive)
+            if key != last:
+                print(fmt("SYNTHETIC", world.clock.now(), out), flush=True)
+                last = key
+            if args.teleop:
+                world.tick_s = world.runner.teleop.wait_s(args.tick_ms / 1000.)
+                time.sleep(world.tick_s)
+    except KeyboardInterrupt:
+        pass
+    finally:
+        if args.teleop:
+            ignored = ignore_signals()
+            try:
+                world.runner.halt_drive()
+            finally:
+                world.link.close()
+                world.audio.stop()
+                restore_signal_handlers(ignored)
+                restore_signal_handlers(old_handlers)
     print("SYNTHETIC done: mega lines ok=%d bad=%d, host lines sent=%d, fake Mega "
           "state=%s" % (world.link.lines_ok, world.link.lines_bad, world.link.sent,
                         world.mega.state), flush=True)
     return 0
 
 
-def live(args):
+def live(args, keyboard=None):
     from controller.audio import EnergyTrigger, MicAudioSource, MicUnavailable
     from controller.clock import MonotonicClock
     from controller.feeds import (JsonlFileFeed, NullFeed, PhoneFileFeed,
@@ -141,45 +164,55 @@ def live(args):
     except SerialUnavailable as e:
         print("error: %s" % e, file=sys.stderr)
         return 2
-    audio = MicAudioSource(clock)
+    audio = link = None
+    old_handlers = {}
     try:
+        old_handlers = install_signal_handlers()
+        audio = MicAudioSource(clock)
+        link = MegaLink(transport, clock, args.log_dir, source="USB", port=args.port)
         audio.start()
-    except MicUnavailable as e:
-        print("error: %s" % e, file=sys.stderr)
-        transport.close()
-        return 2
-    link = MegaLink(transport, clock, args.log_dir, source="USB", port=args.port)
-    runner = Runner(clock, phone, bearing, gate, audio,
-                    EnergyTrigger(audio.sr, audio.frame), link,
-                    StateMachine(Config(enable_drive=args.enable_drive)),
-                    event_log_path=os.path.join(
-                        args.log_dir, "controller-%s.jsonl" % time.strftime("%Y%m%dT%H%M%S")),
-                    label="UNTESTED",
-                    reopen=lambda: SerialTransport(args.port))
-    print("UNTESTED live run: port %s, run id %s, logs in %s" % (
-        args.port, args.run_id, args.log_dir), flush=True)
-    t_end = None if args.seconds is None else clock.now() + args.seconds
-    last = None
-    old_handlers = install_signal_handlers()
-    try:
+        runner = Runner(clock, phone, bearing, gate, audio,
+                        EnergyTrigger(audio.sr, audio.frame), link,
+                        StateMachine(Config(enable_drive=args.enable_drive)),
+                        event_log_path=os.path.join(
+                            args.log_dir, "controller-%s.jsonl" % time.strftime("%Y%m%dT%H%M%S")),
+                        label="UNTESTED", reopen=lambda: SerialTransport(args.port))
+        if args.teleop:
+            from controller.teleop import Teleop
+            runner.teleop = Teleop(clock)
+            runner.keyboard = keyboard
+        print("UNTESTED live run: port %s, run id %s, logs in %s" % (
+            args.port, args.run_id, args.log_dir), flush=True)
+        t_end = None if args.seconds is None else clock.now() + args.seconds
+        last = None
         while t_end is None or clock.now() < t_end:
             out = runner.tick()
             key = (out.state, out.mega_cmd, out.drive)
             if key != last:
                 print(fmt("UNTESTED", clock.now(), out), flush=True)
                 last = key
-            time.sleep(args.tick_ms / 1000.0)
+            time.sleep(runner.teleop.wait_s(args.tick_ms / 1000.) if args.teleop
+                       else args.tick_ms / 1000.)
+    except MicUnavailable as e:
+        print("error: %s" % e, file=sys.stderr)
+        return 2
     except KeyboardInterrupt:
         pass
     finally:
-        # A second signal must not abort the final HOLD: ignore them until
-        # the HOLD is sent and the devices are closed, then restore.
+        # Ignore repeated signals until HALT/HOLD and device closure finish.
         ignored = ignore_signals()
-        try:
-            link.send("HOLD")
-        except BaseException as e:  # includes a late KeyboardInterrupt
-            print("error: could not send the final HOLD: %r" % (e,), file=sys.stderr)
-        for close in (audio.stop, link.close):
+        from controller.protocol import encode_host
+        for token in (("HALT", "HOLD") if args.teleop else ("HOLD",)):
+            try:
+                if link is not None:
+                    link.send(token)
+                else:
+                    transport.write(encode_host(token))
+            except BaseException as e:
+                print("error: could not send the final %s: %r" % (token, e), file=sys.stderr)
+        closes = ([audio.stop] if audio is not None else []) + [
+            link.close if link is not None else transport.close]
+        for close in closes:
             try:
                 close()
             except BaseException:
@@ -191,9 +224,35 @@ def live(args):
 
 def main(argv=None):
     args = parse_args(sys.argv[1:] if argv is None else argv)
-    if args.enable_drive:
+    if args.teleop:
+        if not args.enable_drive or not (args.port or args.simulate):
+            print("error: --teleop requires --enable-drive and --port (or --simulate)",
+                  file=sys.stderr)
+            return 2
+        import math
+        if not math.isfinite(args.tick_ms) or not 0 < args.tick_ms <= 100:
+            print("error: --teleop needs a positive --tick-ms at most 100 (DESIGN)",
+                  file=sys.stderr)
+            return 2
+        print("UNTESTED: PROPOSED teleop can move the base; a person must stay "
+              "within reach of the base power switch.", file=sys.stderr, flush=True)
+    elif args.enable_drive:
         print(DRIVE_WARNING, file=sys.stderr, flush=True)
     os.makedirs(args.log_dir, exist_ok=True)
+    if args.teleop:
+        from controller.teleop import Keyboard
+        try:
+            with Keyboard() as keyboard:
+                if args.simulate:
+                    return simulate(args, keyboard)
+                if not args.run_id:
+                    print("error: a live run needs --run-id (the Brain phone\'s run id).",
+                          file=sys.stderr)
+                    return 2
+                return live(args, keyboard)
+        except (ValueError, OSError) as e:
+            print("error: %s" % e, file=sys.stderr)
+            return 2
     if args.simulate:
         return simulate(args)
     if not args.port:

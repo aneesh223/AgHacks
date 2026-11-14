@@ -11,6 +11,7 @@ example a muted or dead microphone) counts as stale and means HOLD.
 import json
 import os
 from collections import deque
+from dataclasses import replace
 
 from .protocol import DECISIONS, ProtocolError
 from .state_machine import Inputs, StateMachine
@@ -50,8 +51,8 @@ class Runner:
     the affected inputs are treated as missing, and the tick is forced to
     HOLD (Mega command HOLD). The loop keeps running; when the transport
     failed and a reopen callable was given, the old transport is closed
-    and a new one opened, at most once per reopen_s. A failed event log write is counted and reported but does not
-    force HOLD (it is not an input).
+    and a new one opened, at most once per reopen_s. A failed event log write
+    is counted and reported; teleop additionally forces HOLD and HALT.
 
     Boot wait (DESIGN): opening the port resets the Mega, so after the
     transport is opened (when the Runner is made) and after each reopen,
@@ -76,6 +77,15 @@ class Runner:
         self.warner = RateLimitedWarn(clock, label=label)
         self.boot_wait_s = boot_wait_s
         self.boot_deadline = clock.now() + boot_wait_s  # waiting while set
+        self.teleop = None  # opt in only; legacy runners never write drive tokens
+        self.keyboard = None
+        self.keyboard_lost = False
+
+    def halt_drive(self):
+        if self.teleop is not None:
+            self.teleop.latched = True
+            self.teleop.action, self.teleop.key_t = "HALT", None
+            self.link.send("HALT")
 
     def inputs(self, fired, failed=()):
         phone_ok = "phone" not in failed
@@ -126,6 +136,17 @@ class Runner:
 
     def tick(self):
         failed = set()
+        keys = ""
+        key_rx = self.clock.now()
+        if self.teleop is not None:
+            if self.keyboard_lost:
+                failed.add("keyboard")
+            else:
+                keys, ok = self._guard("keyboard", failed, self.keyboard.poll)
+                key_rx = self.clock.now()
+                if not ok:
+                    self.keyboard_lost = True
+                    keys = ""
         self._guard("phone", failed, self.phone.poll)
         self._guard("bearing", failed, self.bearing.poll)
         self._guard("gate", failed, self.gate.poll)
@@ -147,7 +168,7 @@ class Runner:
         msgs, _ = self._guard("link_read", failed, self.link.poll)
         now = self.clock.now()
         if self.boot_deadline is not None and (
-                any(getattr(m, "cause", None) == "boot" for m in msgs or ())
+                any(m.type == "decision" and m.cause == "boot" for m in msgs or ())
                 or now >= self.boot_deadline - 1e-9):
             self.boot_deadline = None
         booting = self.boot_deadline is not None
@@ -157,7 +178,19 @@ class Runner:
         elif booting:
             out = self.machine.force_hold(now, ["waiting for Mega boot reply"])
         else:
+            if (self.teleop is not None and "r" in keys and " " not in keys
+                    and 0 <= now - key_rx < .3 - 1e-9  # DESIGN key freshness
+                    and not fired and self.machine.state != "HOLD"):
+                # Explicitly abandon the target; step still checks input freshness.
+                self.machine.state = "SEARCH"
             out = self.machine.step(self.inputs(fired, failed), now)
+        drive_token = None
+        if self.teleop is not None:
+            drive_token = self.teleop.update(out, keys, failed=bool(failed) or booting,
+                                             key_rx=key_rx)
+            if drive_token is not None:
+                # Send while inputs/keys are fresh, before gate I/O can block.
+                self._guard("link_write", failed, self.link.send, drive_token)
         for token in () if booting else self.scheduler.due(now, out.mega_cmd):
             _, ok = self._guard("link_write", failed, self.link.send, token)
             if not ok:
@@ -167,11 +200,21 @@ class Runner:
             self._guard("link_write", failed, self.link.send, "HOLD")
         if "link_write" in failed:
             self.scheduler.invalidate()
+        if self.teleop is not None:
+            if failed:
+                out = self.machine.force_hold(now, ["component failed: " + ", ".join(sorted(failed))])
+                self._guard("link_write", failed, self.halt_drive)
+                self.scheduler.invalidate()
+            out = replace(out, drive={"type": "drive", "action": self.teleop.action})
         if "link_read" in failed or "link_write" in failed:
             self._maybe_reopen(now)
         if self.last is None or (out.state, out.mega_cmd, out.drive) != (
                 self.last.state, self.last.mega_cmd, self.last.drive):
-            self._guard("log", set(), self._log, now, out)
+            _, ok = self._guard("log", set(), self._log, now, out)
+            if not ok and self.teleop is not None:
+                out = self.machine.force_hold(now, ["component failed: log"])
+                self._guard("link_write", failed, self.halt_drive)
+                out = replace(out, drive={"type": "drive", "action": "HALT"})
         self.last = out
         return out
 

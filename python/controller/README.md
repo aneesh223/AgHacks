@@ -12,6 +12,7 @@ What it does:
   `PING` every 250 ms; the decision on change and every 1000 ms (DESIGN).
   After opening or reopening the port it sends nothing until the Mega's
   boot reply or 3 s (DESIGN), and holds the machine in HOLD meanwhile.
+  Teleop can send HALT during this wait, never a motion token.
 - Reads every Mega line. Decision replies use this package's parser;
   sonar and heartbeat go through `firmware/arduino/bridge.py`
   `handle_line` (imported read-only, guarded) and are logged to
@@ -23,8 +24,8 @@ What it does:
 - State machine SEARCH, TRIGGERED, APPROACH, ARRIVED, HOLD. Anything
   stale, missing, malformed, or non-finite means HOLD. TREAT goes to the
   Mega only in ARRIVED with every input fresh and the gate saying TREAT.
-- Drive commands only with `--enable-drive`, and then only printed:
-  no motor base exists.
+- Legacy approach commands with `--enable-drive` are only printed. Serial
+  keyboard drive additionally requires `--teleop`, as proposed below.
 
 Faults: a rejected record clears that input at once (HOLD that tick).
 A phone record that arrives late (its `t_mono` lags the laptop clock by
@@ -119,6 +120,59 @@ requirements.txt):
 .venv/bin/python python/controller/try_mic.py --synthetic --seconds 5
 ```
 
+## PROPOSED laptop keyboard drive (UNTESTED on hardware)
+
+A motor base is reported in hand. No motor, microphone stop, serial drive,
+or physical deadman behavior has been observed. Firmware is another owner's
+work and must implement the proposed drive tokens and independent status
+reply in [the contract](../../docs/INTERFACES.md). All timings here are DESIGN.
+Tests and fake motor states are SYNTHETIC, never physical validation.
+
+From a terminal, with the phone receiver already running (UNTESTED):
+
+```bash
+python3 python/controller/run.py --teleop --enable-drive --port DEVICE --run-id BRAIN_RUN_ID
+```
+
+Keyboard rehearsal on SYNTHETIC devices (paced for human input):
+
+```bash
+python3 python/controller/run.py --simulate --teleop --enable-drive
+```
+
+Keys: `w` forward, `a` left, `d` right, space halt, `r` resume. Press `r`
+once SEARCH is healthy before driving. Motion needs terminal repeat events;
+release is inferred after 300 ms without a motion key event. The initial
+terminal repeat delay may cause a halt. Tokens repeat every 100 ms; firmware
+must halt after 500 ms without a valid drive token, boot halted, and halt
+on malformed lines. `STOP` retains its gate meaning. Space wins over motion
+queued in the same keyboard read. No drive token is sent without `--teleop`.
+The original NO MOTOR BASE warning is retained for legacy `--enable-drive`.
+
+Sound triggers and all non-SEARCH states or component errors halt and latch
+out motion. After the sound clears and inputs recover, `r` abandons the
+sound target and requests SEARCH, then a motion key can drive. Resume cannot
+bypass freshness checks or a sound still active. Keyboard loss requires a
+restart. Exit, SIGTERM, SIGHUP, interrupts and errors attempt HALT before
+closing serial. Unavailable serial cannot deliver HALT; the device deadman
+and a person within reach of the base power switch are required. No claim
+about a real base stopping is made. POSIX terminal required; non-terminal
+stdin is refused. The loop period is capped for teleop (100 ms, DESIGN);
+it also wakes at the next drive deadline. Printed drive tokens are requested
+commands, not measured motor state.
+
+Independent contract groups (SYNTHETIC without `--port`; UNTESTED with it):
+
+```bash
+python3 python/controller/contract_check.py --group drive
+python3 python/controller/contract_check.py --group drive --port DEVICE
+python3 python/controller/contract_check.py --group decision --port DEVICE
+```
+
+The drive check sends motion tokens. Keep a person within reach of the
+base power switch. A drive-only sketch can pass the drive group even if
+it has no decision LEDs or decision replies. Default checks run both groups.
+
 ## DESIGN values
 
 | Value | Setting |
@@ -151,4 +205,5 @@ requirements.txt):
 - `controller/fakes.py` FakeMega, SyntheticPhone, SimWorld (SYNTHETIC)
 - `controller/contract.py` the shared contract checks
 - `controller/runner.py` send schedule and tick loop
+- `controller/teleop.py` terminal reader and PROPOSED keyboard drive latch
 - `run.py`, `contract_check.py`, `try_mic.py` CLIs
