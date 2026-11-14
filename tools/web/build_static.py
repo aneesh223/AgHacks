@@ -24,7 +24,7 @@ PRIVATE_CONTENT = re.compile(rb"-----BEGIN (?:[A-Z ]*PRIVATE KEY|CERTIFICATE)---
 ATTRIBUTE = re.compile(r'''(\s+)([^\s=/>]+)(\s*=\s*)(?:"([^"]*)"|'([^']*)'|([^\s>]+))''')
 REDIRECT = '''<!doctype html>
 <html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width">
-<title>OpenRover showcase</title><meta http-equiv="refresh" content="0; url=/showcase/">
+<title>OpenRover showcase</title><link rel="icon" href="data:,"><meta http-equiv="refresh" content="0; url=/showcase/">
 <p><a href="/showcase/">Continue to the showcase</a></p></html>
 '''
 NOTICE = '''<!doctype html>
