@@ -11,6 +11,41 @@ HERE = Path(__file__).parent
 M3_SELECTIVE, M3_COVERAGE = 0.9588, 0.7662  # COMPUTED, results/m3_eval.json
 
 
+BENCH_SCHEMA = 'openrover.overair_bench/v1'
+BENCH_CLASSES = ('cricket', 'cicada')
+NOT_RUN_REASON = ('the Jabra speaker and Anker microphone are disconnected (laptop undocked) and the '
+                  'owner muted the built-in speakers on purpose; unmuting needs his consent')
+
+
+def validate_bench(b):
+    """Bench schema: {"schema": BENCH_SCHEMA, "clips": {cls: {"expected": cls, "abstained": bool,
+    "top_label": str or null, "probability": number}}} for cricket and cicada. Returns an error
+    string, or None when valid."""
+    if not isinstance(b, dict) or b.get('schema') != BENCH_SCHEMA or not isinstance(b.get('clips'), dict):
+        return 'bench file does not carry schema ' + BENCH_SCHEMA
+    for cls in BENCH_CLASSES:
+        c = b['clips'].get(cls)
+        if not isinstance(c, dict):
+            return f'bench clip {cls} missing'
+        if c.get('expected') != cls:
+            return f'bench clip {cls} has expected {c.get("expected")!r}'
+        if not isinstance(c.get('abstained'), bool):
+            return f'bench clip {cls} abstained is not a boolean'
+        if not (c.get('top_label') is None or isinstance(c.get('top_label'), str)):
+            return f'bench clip {cls} top_label is not a string or null'
+        if not isinstance(c.get('probability'), (int, float)) or isinstance(c.get('probability'), bool):
+            return f'bench clip {cls} probability is not a number'
+    return None
+
+
+def load_bench(path):
+    """(bench, reason): a missing or unreadable file is never a pass."""
+    try:
+        return json.loads(Path(path).read_text()), None
+    except (OSError, ValueError) as e:
+        return None, f'bench file unreadable: {e}'
+
+
 def correct_sum(d, cls):
     return sum(v[cls]['correct'] for k, v in d['conditions'].items() if k != 'clean')
 
@@ -19,7 +54,7 @@ def animal_names(d):
     return sum(v['non_animal']['named_as_animal_count'] for v in d['conditions'].values())
 
 
-def decide(cand_eval, cand_rob, m3_rob, bench=None):
+def decide(cand_eval, cand_rob, m3_rob, bench=None, bench_reason=None):
     h = cand_eval['test_app_headline']
     rules = {
         '1_clean_selective_accuracy': {'candidate': h['selective_accuracy'], 'needs_at_least': round(M3_SELECTIVE - 0.01, 4)},
@@ -34,14 +69,14 @@ def decide(cand_eval, cand_rob, m3_rob, bench=None):
         b5c, b5m = cand_rob['conditions']['B+N5'][cls]['correct'], m3_rob['conditions']['B+N5'][cls]['correct']
         rules[f'3_{cls}_stress'] = {'candidate_sum_correct': round(c, 4), 'm3_sum_correct': round(m, 4),
                                     'candidate_B+N5': b5c, 'm3_B+N5': b5m, 'pass': c > m and b5c >= b5m}
-    if bench is not None:
-        ok = all(bench[m]['candidate']['named'] for m in ('cricket', 'cicada'))
-        rules['4_over_the_air_bench'] = {'detail': bench, 'pass': ok}
+    error = validate_bench(bench) if bench is not None else (bench_reason or NOT_RUN_REASON)
+    if error is None:
+        named = {cls: (not c['abstained']) and c['top_label'] == cls for cls, c in bench['clips'].items()
+                 if cls in BENCH_CLASSES}
+        rules['4_over_the_air_bench'] = {'status': 'RUN', 'named_as_expected': named, 'detail': bench,
+                                         'pass': all(named.values())}
     else:
-        rules['4_over_the_air_bench'] = {
-            'pass': None, 'status': 'NOT RUN',
-            'reason': 'the Jabra speaker and Anker microphone are disconnected (laptop undocked) and the '
-                      'owner muted the built-in speakers on purpose; unmuting needs his consent'}
+        rules['4_over_the_air_bench'] = {'pass': None, 'status': 'NOT RUN', 'reason': error}
     if any(r['pass'] is False for r in rules.values()):
         decision = 'reject'
     elif rules['4_over_the_air_bench']['pass'] is None:
@@ -57,10 +92,10 @@ def main():
     ap.add_argument('--bench', default=None)
     args = ap.parse_args()
     r = HERE / 'results'
+    bench = load_bench(args.bench) if args.bench else (None, None)
     out = decide(json.loads((r / f'{args.candidate}_eval.json').read_text()),
                  json.loads((r / f'robustness_{args.candidate}.json').read_text()),
-                 json.loads((r / 'robustness_m3.json').read_text()),
-                 json.loads(Path(args.bench).read_text()) if args.bench else None)
+                 json.loads((r / 'robustness_m3.json').read_text()), *bench)
     (r / f'acceptance_{args.candidate}.json').write_text(json.dumps(out, indent=1) + '\n')
     print(json.dumps(out, indent=1))
 
