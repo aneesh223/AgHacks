@@ -4,6 +4,8 @@ Each test drives the controller through its public surface on a FakeClock
 and asserts that TREAT is not commanded on stale or rejected input.
 """
 
+import json
+import os
 import shutil
 import sys
 import tempfile
@@ -14,7 +16,9 @@ from unittest import mock
 import numpy as np
 
 from controller.audio import MicAudioSource
-from controller.fakes import SimWorld
+from controller.fakes import SIM_RUN_ID, SimWorld, SyntheticPhone
+from controller.feeds import (MAX_RECORD_BYTES, JsonlFileFeed, PhoneFileFeed,
+                              validate_gate)
 from controller.state_machine import ARRIVED
 
 TICK = 0.05
@@ -96,6 +100,96 @@ class TestMicStampedAtCapture(unittest.TestCase):
         sd.deliver(np.zeros(mic.frame))
         clock.advance(5.0)
         self.assertEqual([rx for rx, _ in mic.poll()], [10.0, 12.0])
+
+
+class FileWriter:
+    """Appends each pushed record to a JSONL file, as the phone receiver or
+    a gate producer would; keeps the last record of each type."""
+
+    def __init__(self, path, run_id=SIM_RUN_ID):
+        self.path, self.run_id = path, run_id
+        self.last = {}
+        open(path, "w").close()
+
+    def push(self, rec):
+        self.last[rec["type"]] = rec
+        self.write(json.dumps(rec) + "\n")
+
+    def write(self, text):
+        with open(self.path, "a", encoding="utf-8") as f:
+            f.write(text)
+
+    def oversized(self):
+        self.write("x" * (MAX_RECORD_BYTES + 1) + "\n")
+
+
+def newer(rec, k):
+    return dict(rec, seq=rec["seq"] + 1000 + k, t_mono=rec["t_mono"] + 0.01 * (k + 1))
+
+
+class TestRejectionKeepsStreamOrder(unittest.TestCase):
+    """Finding 2: a rejected record after a valid one in the same poll must
+    invalidate the feed; nothing earlier in the poll may undo it."""
+
+    def setUp(self):
+        self.dir = tempfile.mkdtemp(prefix="controller-review-test-")
+        self.addCleanup(shutil.rmtree, self.dir, True)
+
+    def arrived_world(self):
+        w = SimWorld(self.dir, tick_s=TICK, sound_at=4.0, bearing_at=5.0,
+                     bearing_deg=5.0)
+        return w
+
+    def assert_arrived_treat(self, w):
+        w.run_until(12.0)
+        self.assertEqual(w.history[-1][1].state, ARRIVED)
+        self.assertEqual(w.history[-1][1].mega_cmd, "TREAT")
+
+    def test_gate_file_valid_then_oversized_holds(self):
+        w = self.arrived_world()
+        writer = FileWriter(os.path.join(self.dir, "gate.jsonl"))
+        os.chmod(writer.path, 0o600)
+        gate_stream = [s for s in w.streams if s.feed is w.gate_feed][0]
+        gate_stream.feed = writer
+        w.runner.gate = feed = JsonlFileFeed(w.clock, writer.path, validate_gate)
+        self.assert_arrived_treat(w)
+        w.streams.remove(gate_stream)
+        last = writer.last["gate"]
+        writer.push(dict(last, t=last["t"] + 0.01))
+        writer.oversized()
+        out = w.step()
+        self.assertNotEqual(out.mega_cmd, "TREAT", out)
+        self.assertIsNone(feed.latest)
+        out = w.step()  # rejected record came last: still invalid
+        self.assertNotEqual(out.mega_cmd, "TREAT", out)
+        self.assertIsNone(feed.latest)
+        writer.push(dict(last, t=last["t"] + 0.02))
+        w.step()
+        self.assertIsNotNone(feed.latest)  # a later valid record restores it
+
+    def test_phone_file_valid_then_oversized_holds(self):
+        w = self.arrived_world()
+        rdir = os.path.join(self.dir, "receiver")
+        os.makedirs(rdir)
+        writer = FileWriter(os.path.join(rdir, SIM_RUN_ID + ".jsonl"))
+        w.streams.remove(w.phone)
+        phone = SyntheticPhone(w.clock, writer)
+        w.streams.insert(0, phone)
+        w.runner.phone = feed = PhoneFileFeed(w.clock, rdir, SIM_RUN_ID)
+        self.assert_arrived_treat(w)
+        w.streams.remove(phone)
+        writer.push(newer(writer.last["pose"], 0))
+        writer.push(newer(writer.last["health"], 1))
+        writer.oversized()
+        out = w.step()
+        self.assertNotEqual(out.mega_cmd, "TREAT", out)
+        self.assertIsNone(feed.pose)
+        self.assertIsNone(feed.health)
+        out = w.step()
+        self.assertNotEqual(out.mega_cmd, "TREAT", out)
+        writer.push(newer(writer.last["pose"], 2))
+        w.step()
+        self.assertIsNotNone(feed.pose)
 
 
 if __name__ == "__main__":

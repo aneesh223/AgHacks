@@ -272,7 +272,8 @@ command for more than 0.5 s, phone `tracking_state` not `normal`, health
 `recommendation` `stop`, or any missing, malformed, or non-finite input.
 A rejected record counts as missing at once: it clears that input, so
 the controller HOLDs on that tick rather than when the last good record
-ages out. A component error on the laptop (feed, audio, serial, trigger)
+ages out. Rejections apply in file order, so a valid record earlier in
+the same read cannot undo a later rejection. A component error on the laptop (feed, audio, serial, trigger)
 also forces HOLD for that tick.
 Leaving HOLD needs every required input fresh for 2.0 s, then SEARCH.
 

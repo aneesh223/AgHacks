@@ -10,7 +10,9 @@ File reads are bounded: at most 256 KiB and 1000 lines per poll
 discarded through its newline. A rejected record counts as missing at
 once: a failed field check clears that record type's latest value, and
 a parse error, oversize record, non-object, or wrong run_id clears both
-pose and health, so the state machine HOLDs on that tick. Other phone
+pose and health, so the state machine HOLDs on that tick. Rejections
+apply in file order: a valid record earlier in the same poll cannot undo
+one, and the input stays missing until a later valid record. Other phone
 record types (imu, gps, event, ...) are ignored.
 
 Bearing and gate files are unauthenticated: anyone who can write them
@@ -37,6 +39,7 @@ MAX_POLL_LINES = 1000               # DESIGN, lines per poll
 MAX_READ_BYTES = MAX_POLL_BYTES     # kept as an alias for callers
 # Same pattern as apps/ios/receiver.py RUN_ID_RE (copied, not imported).
 RUN_ID_RE = re.compile(r"[A-Za-z0-9][A-Za-z0-9_.-]{0,127}")
+REJECTED = None  # JsonlTail.poll() marker for an oversized record, in order
 
 SOURCE_STATES = ("ok", "degraded", "quarantined")
 RECOMMENDATIONS = ("go", "slow", "stop")
@@ -106,7 +109,9 @@ def validate_gate(obj):
 class JsonlTail:
     """Bounded, symlink-refusing tail of one JSONL file.
 
-    poll() returns (lines, n_bad). Each poll reads at most
+    poll() returns a list of complete lines (bytes) in file order, with
+    REJECTED in the position of each oversized record, so a caller can
+    apply a rejection after everything before it. Each poll reads at most
     MAX_POLL_BYTES (DESIGN, 256 KiB) and returns at most MAX_POLL_LINES
     (DESIGN, 1000) lines; unread data waits for the next poll. Empty
     lines are skipped without parsing but count toward the line cap, so
@@ -222,29 +227,29 @@ class JsonlTail:
 
     def poll(self):
         data = self._read()
-        lines, bad = [], 0
+        out = []
         self.last_lines = 0
         if not data:
-            return lines, bad
+            return out
         parts = data.split(b"\n")
         self.last_lines = len(parts) - 1
         for part in parts[:-1]:
             full = self.buf + part
             self.buf = b""
             if self.discarding or len(full) > self.max_record:
-                bad += 1
+                out.append(REJECTED)
                 self.discarding = False
                 continue
             if not full.strip():
                 continue  # empty line: skipped, never parsed
-            lines.append(full)
+            out.append(full)
         tail = parts[-1]
         if not self.discarding:
             self.buf += tail
             if len(self.buf) > self.max_record:
                 self.buf = b""
                 self.discarding = True
-        return lines, bad
+        return out
 
 
 def _parse(raw):
@@ -325,12 +330,10 @@ class PhoneFileFeed(PhoneFeedBase):
         self.tail = JsonlTail(path, max_record_bytes, max_read_bytes)
 
     def poll(self):
-        lines, bad = self.tail.poll()
-        for _ in range(bad):
-            self.reject_all()
+        records = self.tail.poll()
         self.refused = self.tail.refused
-        for raw in lines:
-            obj = _parse(raw)
+        for raw in records:
+            obj = REJECTED if raw is REJECTED else _parse(raw)
             if obj is None:
                 self.reject_all()
                 continue
@@ -413,12 +416,8 @@ class JsonlFileFeed(RecordFeed):
                               owner_only=True)
 
     def poll(self):
-        lines, bad = self.tail.poll()
-        if bad:
-            self.bad += bad
-            self.latest = None
-        for raw in lines:
-            obj = _parse(raw)
+        for raw in self.tail.poll():
+            obj = REJECTED if raw is REJECTED else _parse(raw)
             if obj is None:
                 self.bad += 1
                 self.latest = None
