@@ -24,6 +24,7 @@
 // All timestamps use the envelope in Models.swift. t_mono is the
 // monotonic clock and is the only clock used for intervals.
 
+import Combine
 import CoreLocation
 import CoreMotion
 import Foundation
@@ -39,6 +40,11 @@ final class DemoController: ObservableObject {
     let motionManager = MotionManager()
     let health = HealthMonitor()
     let stream = StreamClient()
+    /// This run's session_start record. The link drops records until its handshake completes, so
+    /// the record is sent again each time the link connects (same seq), and the laptop's run file
+    /// always opens with it and marks every reconnect.
+    private var sessionStartRecord: SessionStartRecord?
+    private var streamStateSink: AnyCancellable?
     let logger = LocalLogger()
 
     private static let roleDefaultsKey = "pocketnav.uwb_role"
@@ -111,6 +117,10 @@ final class DemoController: ObservableObject {
     private var healthTimer: Timer?
 
     init() {
+        streamStateSink = stream.$state.removeDuplicates().sink { [weak self] state in
+            guard state == .connected, let self, self.isRecording, let record = self.sessionStartRecord else { return }
+            self.stream.send(record)
+        }
         // ARKit pose samples (10 Hz, main queue).
         arManager.onFrameSample = { [weak self] sample in
             self?.handleFrameSample(sample)
@@ -192,6 +202,7 @@ final class DemoController: ObservableObject {
             note: (health.simulatedDead.isEmpty ? "" : Self.faultsMessage(health.simulatedDead) + " ")
                 + "ARKit is Apple's VIO. Team contribution is the fusion layer, health monitor, and evaluation harness. Phone accuracy, useful depth range and calibration are UNMEASURED for this run. Phone results do not establish robot accuracy or treatment authorization."
         )
+        sessionStartRecord = startRecord
         emit(startRecord)
         if !health.simulatedDead.isEmpty {
             handleEvent(name: "rehearsal_faults", message: Self.faultsMessage(health.simulatedDead))
@@ -376,6 +387,13 @@ final class DemoController: ObservableObject {
         logger.append(record)
         stream.send(record, completion: delivered)
         return true
+    }
+
+    /// The app became active: while recording, the laptop link reconnects now if it was waiting to
+    /// retry, or checks a connected socket is still alive.
+    func appBecameActive() {
+        guard isRecording else { return }
+        stream.appBecameActive()
     }
 
     private func handleEvent(name: String, message: String) {

@@ -18,13 +18,18 @@
 // allowed by the NSAllowsLocalNetworking key in Info.plist. Never point
 // this at a public server.
 //
-// Reconnect policy: exponential backoff 1s, 2s, 4s, 8s, capped at 10s,
-// forever, until the user taps Stop. Messages sent while disconnected
-// are dropped from the stream (they are still in the local log).
+// Reconnect policy (RoverLogic StreamLink, DESIGN): retry after 1 s, then
+// every 2 s, until the user taps Stop; it resets once a handshake completes. Each socket has a task number and callbacks from an old socket
+// are ignored, so a late send completion cannot tear down its replacement.
+// The link reads connected only after the WebSocket open callback. Records
+// sent before that, or while reconnecting, are dropped from the stream
+// (they are still in the local log). A ping every 2 s must answer within
+// 5 s (DESIGN) or the link counts as dead and reconnects.
 
 import Foundation
+import RoverLogic
 
-final class StreamClient: ObservableObject {
+final class StreamClient: NSObject, ObservableObject, URLSessionWebSocketDelegate {
 
     enum ConnectionState: String {
         case disconnected
@@ -36,12 +41,15 @@ final class StreamClient: ObservableObject {
     @Published private(set) var messagesSent: Int = 0
     @Published private(set) var lastError: String?
 
-    private var webSocketTask: URLSessionWebSocketTask?
-    private var session: URLSession?
+    // Everything below is touched on `queue` only.
+    private var link = StreamLink()
     private var url: URL?
-    private var shouldStayConnected = false
-    private var reconnectDelay: TimeInterval = 1.0
+    private var session: URLSession?
+    private var webSocketTask: URLSessionWebSocketTask?
+    /// Task number of each live socket, so a callback can be checked against the current one.
+    private var taskNumbers: [ObjectIdentifier: Int] = [:]
     private var reconnectWorkItem: DispatchWorkItem?
+    private var pingWorkItem: DispatchWorkItem?
     private let queue = DispatchQueue(label: "com.pocketnav.stream", qos: .userInitiated)
     private let encoder: JSONEncoder = {
         let enc = JSONEncoder()
@@ -61,9 +69,8 @@ final class StreamClient: ObservableObject {
         queue.async { [weak self] in
             guard let self else { return }
             self.url = url
-            self.shouldStayConnected = true
-            self.reconnectDelay = 1.0
-            self.openSocket()
+            self.tearDown()
+            self.perform(self.link.start())
         }
     }
 
@@ -71,21 +78,25 @@ final class StreamClient: ObservableObject {
     func disconnect() {
         queue.async { [weak self] in
             guard let self else { return }
-            self.shouldStayConnected = false
-            self.reconnectWorkItem?.cancel()
-            self.reconnectWorkItem = nil
-            self.webSocketTask?.cancel(with: .goingAway, reason: nil)
-            self.webSocketTask = nil
-            self.session?.invalidateAndCancel()
-            self.session = nil
-            DispatchQueue.main.async { self.state = .disconnected }
+            self.link.stop()
+            self.tearDown()
+            self.publish()
+        }
+    }
+
+    /// The app became active while recording: reconnect now if a retry is waiting, or check that
+    /// a connected link is still alive.
+    func appBecameActive() {
+        queue.async { [weak self] in
+            guard let self else { return }
+            self.perform(self.link.becameActive())
         }
     }
 
     /// Send one Codable record as a single WebSocket text message.
-    /// Drops silently while disconnected; the local log is the record.
-    /// `completion` (optional, main queue) reports whether the transport finished the send:
-    /// false when there is no socket, the record cannot be encoded, or the send failed.
+    /// Dropped unless the link is connected; the local log is the record.
+    /// `completion` (optional, main queue) reports whether the transport finished the send on a
+    /// connected socket: false when dropped, not encodable, or the send failed.
     func send<T: Encodable>(_ record: T, completion: ((Bool) -> Void)? = nil) {
         guard let data = try? encoder.encode(record),
               let text = String(data: data, encoding: .utf8) else {
@@ -98,82 +109,165 @@ final class StreamClient: ObservableObject {
     /// Send pre-encoded JSON text as one message. See `send` for `completion`.
     func sendText(_ text: String, completion: ((Bool) -> Void)? = nil) {
         queue.async { [weak self] in
-            guard let self, let task = self.webSocketTask else {
+            guard let self, self.link.acceptsSends, let task = self.webSocketTask else {
                 if let completion { DispatchQueue.main.async { completion(false) } }
                 return
             }
+            let number = self.link.task
             task.send(.string(text)) { [weak self] error in
-                if let error {
-                    DispatchQueue.main.async {
-                        self?.lastError = error.localizedDescription
-                        completion?(false)
-                    }
-                    self?.scheduleReconnect()
-                } else {
-                    DispatchQueue.main.async {
-                        self?.messagesSent += 1
-                        completion?(true)
+                guard let self else { return }
+                self.queue.async {
+                    if let error {
+                        DispatchQueue.main.async { completion?(false) }
+                        self.fail(number, error.localizedDescription)
+                    } else {
+                        DispatchQueue.main.async {
+                            self.messagesSent += 1
+                            completion?(true)
+                        }
                     }
                 }
             }
         }
     }
 
-    // MARK: - Private
+    // MARK: - URLSessionWebSocketDelegate (delegate queue; hop to `queue`)
 
-    private func openSocket() {
-        guard let url else { return }
-        DispatchQueue.main.async { self.state = .connecting }
-        let session = URLSession(configuration: .default)
-        self.session = session
-        let task = session.webSocketTask(with: url)
-        self.webSocketTask = task
-        task.resume()
-        DispatchQueue.main.async {
-            self.state = .connected
-            self.lastError = nil
-        }
-        // URLSessionWebSocketTask answers ping frames automatically.
-        // The receive loop only needs to stay alive so a server-side
-        // close or error surfaces promptly instead of on the next send.
-        receiveLoop()
-    }
-
-    private func receiveLoop() {
-        webSocketTask?.receive { [weak self] result in
-            guard let self else { return }
-            switch result {
-            case .success:
-                // Server messages (acks) are informational only; keep
-                // listening. receiver.py currently sends none.
-                self.receiveLoop()
-            case .failure(let error):
-                DispatchQueue.main.async {
-                    self.lastError = error.localizedDescription
-                }
-                self.scheduleReconnect()
-            }
-        }
-    }
-
-    private func scheduleReconnect() {
+    func urlSession(_ session: URLSession, webSocketTask: URLSessionWebSocketTask,
+                    didOpenWithProtocol protocol: String?) {
         queue.async { [weak self] in
-            guard let self, self.shouldStayConnected else { return }
-            // Tear down the dead task before reconnecting.
-            self.webSocketTask?.cancel(with: .goingAway, reason: nil)
-            self.webSocketTask = nil
-            self.session?.invalidateAndCancel()
-            self.session = nil
-            DispatchQueue.main.async { self.state = .disconnected }
-            self.reconnectWorkItem?.cancel()
-            let delay = self.reconnectDelay
-            self.reconnectDelay = min(self.reconnectDelay * 2, 10.0)
-            let work = DispatchWorkItem { [weak self] in
-                guard let self, self.shouldStayConnected else { return }
-                self.openSocket()
-            }
-            self.reconnectWorkItem = work
-            self.queue.asyncAfter(deadline: .now() + delay, execute: work)
+            guard let self, let number = self.taskNumbers[ObjectIdentifier(webSocketTask)] else { return }
+            guard self.link.opened(task: number) else { return }
+            DispatchQueue.main.async { self.lastError = nil }
+            self.publish()
+            self.receiveLoop(webSocketTask, number)
+            self.schedulePing(number)
         }
+    }
+
+    func urlSession(_ session: URLSession, webSocketTask: URLSessionWebSocketTask,
+                    didCloseWith closeCode: URLSessionWebSocketTask.CloseCode, reason: Data?) {
+        queue.async { [weak self] in
+            guard let self, let number = self.taskNumbers[ObjectIdentifier(webSocketTask)] else { return }
+            self.fail(number, "Laptop closed the connection")
+        }
+    }
+
+    func urlSession(_ session: URLSession, task: URLSessionTask, didCompleteWithError error: Error?) {
+        queue.async { [weak self] in
+            guard let self, let number = self.taskNumbers[ObjectIdentifier(task)] else { return }
+            self.fail(number, error?.localizedDescription ?? "Connection ended")
+        }
+    }
+
+    // MARK: - Private (on `queue`)
+
+    private func perform(_ action: StreamLink.Action) {
+        switch action {
+        case .none:
+            break
+        case .open(let number):
+            openSocket(number)
+        case .retry(let delay):
+            reconnectWorkItem?.cancel()
+            let work = DispatchWorkItem { [weak self] in
+                guard let self else { return }
+                self.perform(self.link.retryFired())
+            }
+            reconnectWorkItem = work
+            queue.asyncAfter(deadline: .now() + delay, execute: work)
+        case .ping(let number):
+            ping(number)
+        }
+        publish()
+    }
+
+    private func openSocket(_ number: Int) {
+        tearDown()
+        guard let url else { return }
+        let session = URLSession(configuration: .default, delegate: self, delegateQueue: nil)
+        let task = session.webSocketTask(with: url)
+        self.session = session
+        webSocketTask = task
+        taskNumbers[ObjectIdentifier(task)] = number
+        task.resume()
+    }
+
+    /// A failure on socket `number`; ignored unless it is the current socket.
+    private func fail(_ number: Int, _ message: String) {
+        let action = link.failed(task: number)
+        guard action != .none else { return }
+        DispatchQueue.main.async { self.lastError = message }
+        tearDown()
+        perform(action)
+    }
+
+    private func receiveLoop(_ task: URLSessionWebSocketTask, _ number: Int) {
+        task.receive { [weak self] result in
+            guard let self else { return }
+            self.queue.async {
+                switch result {
+                case .success:
+                    // Server messages are informational; receiver.py sends none. Keep listening.
+                    if self.link.isCurrent(number) { self.receiveLoop(task, number) }
+                case .failure(let error):
+                    self.fail(number, error.localizedDescription)
+                }
+            }
+        }
+    }
+
+    private func schedulePing(_ number: Int) {
+        pingWorkItem?.cancel()
+        let work = DispatchWorkItem { [weak self] in
+            guard let self, self.link.isCurrent(number), self.link.acceptsSends else { return }
+            self.ping(number)
+        }
+        pingWorkItem = work
+        queue.asyncAfter(deadline: .now() + StreamLink.pingIntervalSeconds, execute: work)
+    }
+
+    /// One ping with a bounded deadline; a late or failed pong marks the socket dead.
+    private func ping(_ number: Int) {
+        guard link.isCurrent(number), let task = webSocketTask else { return }
+        var answered = false
+        let deadline = DispatchWorkItem { [weak self] in
+            guard let self, !answered else { return }
+            self.fail(number, "Laptop did not answer for \(Int(StreamLink.pingDeadlineSeconds)) s")
+        }
+        queue.asyncAfter(deadline: .now() + StreamLink.pingDeadlineSeconds, execute: deadline)
+        task.sendPing { [weak self] error in
+            guard let self else { return }
+            self.queue.async {
+                answered = true
+                deadline.cancel()
+                if let error { self.fail(number, error.localizedDescription) }
+                else { self.schedulePing(number) }
+            }
+        }
+    }
+
+    /// Close the current socket (its later callbacks are ignored: its number is no longer current).
+    private func tearDown() {
+        pingWorkItem?.cancel()
+        pingWorkItem = nil
+        if link.phase == .idle || link.phase == .connecting { reconnectWorkItem?.cancel() }
+        if let task = webSocketTask {
+            taskNumbers[ObjectIdentifier(task)] = nil
+            task.cancel(with: .goingAway, reason: nil)
+        }
+        webSocketTask = nil
+        session?.invalidateAndCancel()
+        session = nil
+    }
+
+    private func publish() {
+        let next: ConnectionState
+        switch link.phase {
+        case .idle: next = .disconnected
+        case .connected: next = .connected
+        case .connecting, .retryPending: next = .connecting
+        }
+        DispatchQueue.main.async { if self.state != next { self.state = next } }
     }
 }
