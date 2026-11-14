@@ -134,3 +134,7 @@ docs/verification/logs/
 
 # SwiftPM build output
 .build/
+
+# Vercel project link and pulled settings (local only)
+.vercel/
+.env*

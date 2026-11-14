@@ -20,7 +20,7 @@ function test(name, fn) {
   console.log('ok ' + name);
 }
 
-const ORIGIN = { lat: 40.0889119, lon: -88.2393319 };
+const ORIGIN = { lat: 40.1047599, lon: -88.2319514 }; // Armory, OSM way 138183432
 
 test('aerial roof UV matches east/north bounds without mirroring or edge clamping', () => {
   const extent = { west: -20, east: 80, south: -30, north: 170 };
@@ -314,13 +314,61 @@ test('validateSite keeps valid features and counts dropped ones', () => {
     landuse: [{ kind: 'farmland', polygon: [[0, 0], [5, 0], [5, 5]] }],
     imagery: null,
     landmarks: [{ name: 'Venue', east: 0, north: 0 }],
+    trees: [{ id: 'node/1', east: 3, north: 4, source: 'OSM natural=tree' }, { id: 'node/2', east: 'x', north: 4 }],
+    tree_rows: [{ id: 'way/3', points: [[0, 0], [20, 0]] }],
     provenance: {},
   };
   const r = core.validateSite(site);
   assert.equal(r.ok, true, r.errors.join('; '));
   assert.equal(r.site.buildings.length, 1);
-  assert.equal(r.dropped, 1);
+  assert.deepEqual(r.site.trees.map((t) => t.id), ['node/1']);
+  assert.equal(r.site.tree_rows.length, 1);
+  assert.equal(r.dropped, 2);
+  assert.deepEqual(core.validateSite({ origin: { ...ORIGIN } }).site.trees, [], 'trees are optional');
   assert.equal(core.validateSite({ origin: { lat: 'x', lon: 0 } }).ok, false);
+});
+
+test('treeRowPoints spaces trees along a mapped tree row', () => {
+  assert.deepEqual(core.treeRowPoints([[0, 0], [20, 0], [20, 10]], 8), [[0, 0], [8, 0], [16, 0], [20, 4], [20, 10]]);
+  assert.deepEqual(core.treeRowPoints([[0, 0], [1, 0]], 0), []);
+});
+
+test('placeLabel moves a label off the panels, never under one', () => {
+  const view = { left: 0, top: 0, right: 1440, bottom: 1000 };
+  const panel = { left: 16, top: 84, right: 344, bottom: 730 }; // left mission panel
+  const legend = { left: 1156, top: 84, right: 1424, bottom: 280 };
+  const free = core.placeLabel({ x: 700, y: 400, w: 200, h: 40 }, [panel, legend], view);
+  assert.deepEqual(free, { x: 700, y: 400 }, 'a clear label stays put');
+  // centred on the panel's right edge: it must end up entirely right of it
+  const hit = core.placeLabel({ x: 340, y: 500, w: 300, h: 60 }, [panel, legend], view);
+  assert.ok(hit && hit.x - 150 >= panel.right, JSON.stringify(hit));
+  assert.equal(hit.y, 500, 'smallest move wins: sideways here');
+  // off the left screen edge and under the panel
+  const edge = core.placeLabel({ x: 20, y: 300, w: 300, h: 60 }, [panel], view);
+  const clear = edge.x - 150 >= panel.right || edge.x + 150 <= panel.left || edge.y <= panel.top || edge.y - 60 >= panel.bottom;
+  assert.ok(clear && edge.x - 150 >= view.left && edge.x + 150 <= view.right && edge.y - 60 >= view.top, JSON.stringify(edge));
+  // nowhere to go: null, so the caller hides it rather than draw it covered
+  const full = { left: 0, top: 0, right: 1440, bottom: 1000 };
+  assert.equal(core.placeLabel({ x: 700, y: 400, w: 200, h: 40 }, [full], view), null);
+});
+
+test('barrelRoof vaults the main hall between its eaves', () => {
+  // Hall 100 m east/west by 40 m north/south with notched corners.
+  const hall = [[-50, -18], [-46, -18], [-46, -20], [46, -20], [46, -18], [50, -18], [50, 18], [46, 18], [46, 20], [-46, 20], [-46, 18], [-50, 18]];
+  const r = core.barrelRoof(hall, 14, 9, 'east', 12);
+  assert.ok(r);
+  const hs = r.pts.map((p) => p[2]);
+  assert.ok(Math.abs(Math.max(...hs) - 23) < 1e-6, 'ridge at eave plus rise');
+  assert.ok(Math.abs(Math.min(...hs) - 14) < 1e-6, 'springs from the eave');
+  for (const [e, n] of r.pts) {
+    assert.ok(e >= -50 - 1e-9 && e <= 50 + 1e-9, 'within the central east/west section');
+    assert.ok(n >= -20 - 1e-9 && n <= 20 + 1e-9, 'within the central north/south section');
+  }
+  const ridge = r.pts.filter((p) => Math.abs(p[2] - 23) < 1e-6);
+  assert.ok(ridge.every((p) => Math.abs(p[1]) < 1e-6), 'ridge runs along the east axis');
+  for (const t of r.tris) for (const i of t) assert.ok(i >= 0 && i < r.pts.length);
+  assert.equal(core.barrelRoof(hall, 14, 0, 'east', 12), null, 'no rise, no vault');
+  assert.equal(core.barrelRoof(hall, 14, 9, 'up', 12), null);
 });
 
 // Upward normal of triangle (a, b, c) given scene [x, y, z] points.
@@ -506,7 +554,7 @@ if (existsSync(replayPath)) {
       assert.notEqual(core.wrongTarget(q).text, 'unavailable', sc.id);
     }
     const byId = Object.fromEntries(doc.scenarios.map((s) => [s.id, s.metrics.quarantine]));
-    assert.equal(core.calibration(byId.healthy).pct, '31%');
+    assert.equal(core.calibration(byId.healthy).pct, '30.8%');
     assert.equal(core.calibration(byId.gps_denial).overconfident, true);
     assert.equal(core.wrongTarget(byId.gps_denial).text, '0 of 9 TREAT');
     assert.equal(core.wrongTarget(byId.imu_drift).text, '1 of 13 TREAT');

@@ -176,6 +176,8 @@ jobs:
         run: (cd web/sim && node test.mjs)
       - name: Simulation replays (SYNTHETIC)
         run: .venv/bin/python web/sim/test_replays.py
+      - name: Static judge site packaging
+        run: .venv/bin/python tools/web/test_build_static.py
 
   cpu-ml:
     # Scope: generated SYNTHETIC data and installed-model smoke, includes

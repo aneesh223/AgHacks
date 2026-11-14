@@ -409,7 +409,10 @@ Geography: the old map frame origin `40.11038,-88.235456` in
 coordinate the venue. The verified OSM address centroid is
 `40.0889119,-88.2393319` (Nominatim, way 138383881); the sim handles
 real geography. The map lane relabels the old frame without
-silently changing the coordinate contract.
+silently changing the coordinate contract. The sim scene is centred
+on the planned test site instead, the Armory (way 138183432,
+`40.1047599,-88.2319514`); its lawn choice is ASSUMED until confirmed
+(`SITE` and `COURSE_LAWN_WAY` in `web/sim/generate_replays.py`).
 
 ## Immediate team handoffs and authoritative update
 
