@@ -1,0 +1,13 @@
+sequence,scenario,mode,gt_label,ate_rmse_m,ate_max_m,ate_mean_m,ate_n,rpe_rmse_m,rpe_mean_m,rpe_n,runtime_s
+organizer,baseline,quarantine,MEASURED (organizer logs),17.26,41.575,14.257,12869,2.722,1.758,12859,1.01
+organizer,baseline,naive,MEASURED (organizer logs),18.314,45.986,15.01,12869,3.132,1.922,12859,0.719
+organizer,gps_denial,quarantine,MEASURED (organizer logs),17.307,41.575,14.317,12869,2.757,1.774,12859,0.981
+organizer,gps_denial,naive,MEASURED (organizer logs),18.341,45.986,15.048,12869,3.155,1.932,12859,0.387
+organizer,gps_multipath,quarantine,MEASURED (organizer logs),17.307,41.575,14.317,12869,2.757,1.774,12859,0.93
+organizer,gps_multipath,naive,MEASURED (organizer logs),18.328,45.986,15.043,12869,3.136,1.924,12859,0.405
+organizer,vio_dropout,quarantine,MEASURED (organizer logs),16.544,41.575,13.319,12869,2.724,1.77,12859,0.919
+organizer,vio_dropout,naive,MEASURED (organizer logs),17.881,45.986,14.57,12869,3.068,1.86,12859,0.387
+organizer,lidar_dropout,quarantine,MEASURED (organizer logs),17.176,41.575,14.043,12869,2.713,1.74,12859,0.983
+organizer,lidar_dropout,naive,MEASURED (organizer logs),18.314,45.986,15.01,12869,3.132,1.922,12859,0.317
+organizer,combined,quarantine,MEASURED (organizer logs),17.039,41.575,13.973,12869,2.698,1.745,12859,0.895
+organizer,combined,naive,MEASURED (organizer logs),18.115,45.986,14.831,12869,3.077,1.884,12859,0.416

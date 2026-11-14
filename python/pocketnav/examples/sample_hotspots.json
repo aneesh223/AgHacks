@@ -1,0 +1,67 @@
+{
+  "generated_at": "2026-11-14T02:35:06.799440+00:00",
+  "frame": "local",
+  "frame_origin": "KITTI odometry sequence 00 frame: origin at first pose, x right, y down, z forward, meters (SAMPLE stand-in only, not the organizer frame)",
+  "hotspots": [
+    {
+      "hotspot_id": "hs-001",
+      "position": {
+        "x": -14.176,
+        "y": -7.194,
+        "z": 251.406
+      },
+      "priority": 1,
+      "radius_m": 15.0,
+      "source": "sample",
+      "evidence": "SAMPLE ONLY: synthetic hotspot placed on the KITTI 00 ground truth path at t=60 s for navigation testing; no pest evidence, not a measured hotspot"
+    },
+    {
+      "hotspot_id": "hs-002",
+      "position": {
+        "x": -11.058,
+        "y": -3.208,
+        "z": 146.379
+      },
+      "priority": 2,
+      "radius_m": 15.0,
+      "source": "sample",
+      "evidence": "SAMPLE ONLY: synthetic hotspot placed on the KITTI 00 ground truth path at t=150 s for navigation testing; no pest evidence, not a measured hotspot"
+    },
+    {
+      "hotspot_id": "hs-003",
+      "position": {
+        "x": 96.182,
+        "y": -10.861,
+        "z": 219.895
+      },
+      "priority": 2,
+      "radius_m": 15.0,
+      "source": "sample",
+      "evidence": "SAMPLE ONLY: synthetic hotspot placed on the KITTI 00 ground truth path at t=240 s for navigation testing; no pest evidence, not a measured hotspot"
+    },
+    {
+      "hotspot_id": "hs-004",
+      "position": {
+        "x": 137.425,
+        "y": -12.266,
+        "z": 222.166
+      },
+      "priority": 3,
+      "radius_m": 15.0,
+      "source": "sample",
+      "evidence": "SAMPLE ONLY: synthetic hotspot placed on the KITTI 00 ground truth path at t=330 s for navigation testing; no pest evidence, not a measured hotspot"
+    },
+    {
+      "hotspot_id": "hs-005",
+      "position": {
+        "x": -188.227,
+        "y": 3.024,
+        "z": 120.762
+      },
+      "priority": 3,
+      "radius_m": 15.0,
+      "source": "sample",
+      "evidence": "SAMPLE ONLY: synthetic hotspot placed on the KITTI 00 ground truth path at t=420 s for navigation testing; no pest evidence, not a measured hotspot"
+    }
+  ]
+}

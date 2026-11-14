@@ -1,6 +1,12 @@
 # AgHacks
 
-AgHack, Nov 13–15, 2026, Track 3, Challenge 1: localization under sensor degradation.
+Current workflow: read TRUTH.md, AGENTS.md, then WORKING_TODO.md. Main is
+the sole permanent shared branch; use the branch quickstart below.
+
+Preserve uncommitted work. Remote main and CI status require actual proof
+in TRUTH.md; local checks and unsigned builds do not prove phone operation.
+
+AgHack, Nov 13-15, 2026, Track 3, Challenge 1: localization under sensor degradation.
 
 **Team:** Aneesh Jonnala (Technical Lead), Aritro Bhattacharjee (Domain Lead), Aarush Laddha, Ansh Codavalli
 
@@ -33,3 +39,60 @@ bash scripts/download_citrusfarm_nav.sh 06 02          # full navigation bags fo
 
 Navigation subset sizes: 06 2.3 GB, 02 3.3 GB, 05 6.0 GB, 04 6.0 GB, 07 7.9 GB, 01 9.6 GB, 03 12.6 GB.
 Split by sequence: tune on 01, and report only on held-out sequences.
+
+## Mobile and hardware quickstart
+
+The primary application target is iPhone 16 Pro. Aritro is currently
+testing on iPhone 17 Pro Max, with a second reported 17 Pro available.
+Physical target-phone behavior remains to be tested.
+
+- Native project: `apps/ios/PocketNav.xcodeproj`. Connect by USB, select
+  your signing team and device in Xcode, then Run.
+- Hardware setup and current limits: [HARDWARE-HANDOFF.md](HARDWARE-HANDOFF.md).
+- Software setup and module ownership: [SOFTWARE-HANDOFF.md](SOFTWARE-HANDOFF.md).
+- Agent working rules and exact checks: [AGENTS.md](AGENTS.md).
+- Checked execution list: [WORKING_TODO.md](WORKING_TODO.md).
+- Verification and known failures: [SETUP-STATUS.md](docs/verification/SETUP-STATUS.md).
+
+Branch quickstart (main is the sole permanent central branch):
+
+```bash
+git fetch origin
+git switch main
+git pull --ff-only
+```
+
+Fetch the reviewed consolidation after its PR lands; check TRUTH.md for
+observed remote main and CI proof. Historical `hardware/phone-arduino` and
+`software/bitecount` are temporary checkpoints until root confirms
+retirement. Preserve uncommitted work; no reset or force-push.
+
+## Current modules
+
+| Path | Purpose |
+|---|---|
+| `apps/ios/` | PocketNav, UWB, phone logs and receiver |
+| `firmware/arduino/` | Mega sonar, Serial1 mirror and Mac bridge |
+| `firmware/esp32cam/` | Camera/AP and sonar UART receiver |
+| `python/pocketnav/` | Localization, integrity gate and frozen evaluation |
+| `python/pest_audio/` | New local insect-activity/background experiment |
+| `python/wingbeat/` | Existing experimental mosquito model and sidecar |
+| `python/jar/` | Feeding-activity counter, not species identification |
+| `python/push/` | Ranging prototypes and tests |
+| `server/` | App, dispatch queue/ledger and plumbing replay |
+| `web/map3d/` | Canonical hotspot map and ingest |
+| `web/sim/` | Geographic UIUC context and SYNTHETIC replay |
+| `hardware/prints/` | Print sources and rendered fixtures |
+| `docs/design/` | Editable OpenPencil designs and previews |
+
+Training runs on the Mac. Phones capture inputs and test the app. The
+current insect-activity model has no validated operating threshold and
+abstains; diagnostic scores are not deployable crop-pest identification.
+The measured replay gate currently refuses all targets, so practical
+targeting and calibration remain unresolved. Read TRUTH before pitching.
+
+Graphify has a local structural graph and `tools/codeindex/` is the
+lightweight fallback. Refresh after source changes. No raw dataset/audio
+files belong in Git. The old pre-reveal scaffold was removed intentionally
+by the team's latest main commit; current setup does not run its deleted
+`check_stack.py`.

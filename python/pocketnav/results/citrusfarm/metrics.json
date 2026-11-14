@@ -1,0 +1,576 @@
+{
+  "provenance": {
+    "ground_truth": "MEASURED (organizer logs)",
+    "sensors": "MEASURED (organizer logs)",
+    "organizer_report": {
+      "directory": "/home/hatch/workspace/hackathon-digital-ag-2026/build/datasets/citrusfarm/organizer_csv",
+      "n_vio_rows": 12869,
+      "n_gt_rows": 12869,
+      "n_gps_rows": 1287,
+      "n_lidar_rows": 12869,
+      "n_loop_rows": 65,
+      "loop_sigma_m": 0.15,
+      "time_range_s": [
+        0.0,
+        1286.720131
+      ],
+      "duration_s": 1286.720131
+    }
+  },
+  "total_runtime_s": 10.499,
+  "n_runs": 12,
+  "scenarios": [
+    "baseline",
+    "gps_denial",
+    "gps_multipath",
+    "vio_dropout",
+    "lidar_dropout",
+    "combined"
+  ],
+  "per_run": [
+    {
+      "sequence": "organizer",
+      "scenario": "baseline",
+      "mode": "quarantine",
+      "gt_label": "MEASURED (organizer logs)",
+      "ate_rmse_m": 17.26,
+      "ate_max_m": 41.575,
+      "ate_mean_m": 14.257,
+      "ate_n": 12869,
+      "rpe_rmse_m": 2.722,
+      "rpe_mean_m": 1.758,
+      "rpe_n": 12859,
+      "runtime_s": 1.01,
+      "filter_stats": {
+        "n_propagations": 12868,
+        "n_gps_updates": 1286,
+        "n_loop_updates": 65,
+        "n_coast_steps": 0,
+        "n_skipped_gps": 0,
+        "n_skipped_vio": 0
+      },
+      "health_summary": {
+        "gps": {
+          "state": "healthy",
+          "score": 1.0,
+          "n_quarantines": 0,
+          "quarantined_duration_s": 0.0
+        },
+        "vio": {
+          "state": "healthy",
+          "score": 1.0,
+          "n_quarantines": 0,
+          "quarantined_duration_s": 0.0
+        },
+        "lidar": {
+          "state": "healthy",
+          "score": 1.0,
+          "n_quarantines": 0,
+          "quarantined_duration_s": 0.0
+        }
+      },
+      "degradation_log": []
+    },
+    {
+      "sequence": "organizer",
+      "scenario": "baseline",
+      "mode": "naive",
+      "gt_label": "MEASURED (organizer logs)",
+      "ate_rmse_m": 18.314,
+      "ate_max_m": 45.986,
+      "ate_mean_m": 15.01,
+      "ate_n": 12869,
+      "rpe_rmse_m": 3.132,
+      "rpe_mean_m": 1.922,
+      "rpe_n": 12859,
+      "runtime_s": 0.719,
+      "filter_stats": {
+        "n_propagations": 12868,
+        "n_gps_updates": 1286,
+        "n_loop_updates": 65,
+        "n_coast_steps": 0,
+        "n_skipped_gps": 0,
+        "n_skipped_vio": 0
+      },
+      "health_summary": {},
+      "degradation_log": []
+    },
+    {
+      "sequence": "organizer",
+      "scenario": "gps_denial",
+      "mode": "quarantine",
+      "gt_label": "MEASURED (organizer logs)",
+      "ate_rmse_m": 17.307,
+      "ate_max_m": 41.575,
+      "ate_mean_m": 14.317,
+      "ate_n": 12869,
+      "rpe_rmse_m": 2.757,
+      "rpe_mean_m": 1.774,
+      "rpe_n": 12859,
+      "runtime_s": 0.981,
+      "filter_stats": {
+        "n_propagations": 12868,
+        "n_gps_updates": 1224,
+        "n_loop_updates": 65,
+        "n_coast_steps": 0,
+        "n_skipped_gps": 2,
+        "n_skipped_vio": 0
+      },
+      "health_summary": {
+        "gps": {
+          "state": "healthy",
+          "score": 1.0,
+          "n_quarantines": 1,
+          "quarantined_duration_s": 60.99
+        },
+        "vio": {
+          "state": "healthy",
+          "score": 1.0,
+          "n_quarantines": 0,
+          "quarantined_duration_s": 0.0
+        },
+        "lidar": {
+          "state": "healthy",
+          "score": 1.0,
+          "n_quarantines": 0,
+          "quarantined_duration_s": 0.0
+        }
+      },
+      "degradation_log": [
+        {
+          "window": "gps_denial",
+          "n_affected": 60
+        }
+      ]
+    },
+    {
+      "sequence": "organizer",
+      "scenario": "gps_denial",
+      "mode": "naive",
+      "gt_label": "MEASURED (organizer logs)",
+      "ate_rmse_m": 18.341,
+      "ate_max_m": 45.986,
+      "ate_mean_m": 15.048,
+      "ate_n": 12869,
+      "rpe_rmse_m": 3.155,
+      "rpe_mean_m": 1.932,
+      "rpe_n": 12859,
+      "runtime_s": 0.387,
+      "filter_stats": {
+        "n_propagations": 12868,
+        "n_gps_updates": 1226,
+        "n_loop_updates": 65,
+        "n_coast_steps": 0,
+        "n_skipped_gps": 0,
+        "n_skipped_vio": 0
+      },
+      "health_summary": {},
+      "degradation_log": [
+        {
+          "window": "gps_denial",
+          "n_affected": 60
+        }
+      ]
+    },
+    {
+      "sequence": "organizer",
+      "scenario": "gps_multipath",
+      "mode": "quarantine",
+      "gt_label": "MEASURED (organizer logs)",
+      "ate_rmse_m": 17.307,
+      "ate_max_m": 41.575,
+      "ate_mean_m": 14.317,
+      "ate_n": 12869,
+      "rpe_rmse_m": 2.757,
+      "rpe_mean_m": 1.774,
+      "rpe_n": 12859,
+      "runtime_s": 0.93,
+      "filter_stats": {
+        "n_propagations": 12868,
+        "n_gps_updates": 1224,
+        "n_loop_updates": 65,
+        "n_coast_steps": 0,
+        "n_skipped_gps": 62,
+        "n_skipped_vio": 0
+      },
+      "health_summary": {
+        "gps": {
+          "state": "healthy",
+          "score": 1.0,
+          "n_quarantines": 1,
+          "quarantined_duration_s": 62.0
+        },
+        "vio": {
+          "state": "healthy",
+          "score": 1.0,
+          "n_quarantines": 0,
+          "quarantined_duration_s": 0.0
+        },
+        "lidar": {
+          "state": "healthy",
+          "score": 1.0,
+          "n_quarantines": 0,
+          "quarantined_duration_s": 0.0
+        }
+      },
+      "degradation_log": [
+        {
+          "window": "gps_multipath",
+          "n_affected": 60
+        }
+      ]
+    },
+    {
+      "sequence": "organizer",
+      "scenario": "gps_multipath",
+      "mode": "naive",
+      "gt_label": "MEASURED (organizer logs)",
+      "ate_rmse_m": 18.328,
+      "ate_max_m": 45.986,
+      "ate_mean_m": 15.043,
+      "ate_n": 12869,
+      "rpe_rmse_m": 3.136,
+      "rpe_mean_m": 1.924,
+      "rpe_n": 12859,
+      "runtime_s": 0.405,
+      "filter_stats": {
+        "n_propagations": 12868,
+        "n_gps_updates": 1286,
+        "n_loop_updates": 65,
+        "n_coast_steps": 0,
+        "n_skipped_gps": 0,
+        "n_skipped_vio": 0
+      },
+      "health_summary": {},
+      "degradation_log": [
+        {
+          "window": "gps_multipath",
+          "n_affected": 60
+        }
+      ]
+    },
+    {
+      "sequence": "organizer",
+      "scenario": "vio_dropout",
+      "mode": "quarantine",
+      "gt_label": "MEASURED (organizer logs)",
+      "ate_rmse_m": 16.544,
+      "ate_max_m": 41.575,
+      "ate_mean_m": 13.319,
+      "ate_n": 12869,
+      "rpe_rmse_m": 2.724,
+      "rpe_mean_m": 1.77,
+      "rpe_n": 12859,
+      "runtime_s": 0.919,
+      "filter_stats": {
+        "n_propagations": 12247,
+        "n_gps_updates": 1286,
+        "n_loop_updates": 62,
+        "n_coast_steps": 621,
+        "n_skipped_gps": 0,
+        "n_skipped_vio": 621
+      },
+      "health_summary": {
+        "gps": {
+          "state": "healthy",
+          "score": 1.0,
+          "n_quarantines": 0,
+          "quarantined_duration_s": 0.0
+        },
+        "vio": {
+          "state": "healthy",
+          "score": 1.0,
+          "n_quarantines": 1,
+          "quarantined_duration_s": 62.09
+        },
+        "lidar": {
+          "state": "healthy",
+          "score": 1.0,
+          "n_quarantines": 0,
+          "quarantined_duration_s": 0.0
+        }
+      },
+      "degradation_log": [
+        {
+          "window": "vio_dropout",
+          "n_affected": 600,
+          "n_loop_dropped": 3
+        }
+      ]
+    },
+    {
+      "sequence": "organizer",
+      "scenario": "vio_dropout",
+      "mode": "naive",
+      "gt_label": "MEASURED (organizer logs)",
+      "ate_rmse_m": 17.881,
+      "ate_max_m": 45.986,
+      "ate_mean_m": 14.57,
+      "ate_n": 12869,
+      "rpe_rmse_m": 3.068,
+      "rpe_mean_m": 1.86,
+      "rpe_n": 12859,
+      "runtime_s": 0.387,
+      "filter_stats": {
+        "n_propagations": 12868,
+        "n_gps_updates": 1286,
+        "n_loop_updates": 62,
+        "n_coast_steps": 0,
+        "n_skipped_gps": 0,
+        "n_skipped_vio": 0
+      },
+      "health_summary": {},
+      "degradation_log": [
+        {
+          "window": "vio_dropout",
+          "n_affected": 600,
+          "n_loop_dropped": 3
+        }
+      ]
+    },
+    {
+      "sequence": "organizer",
+      "scenario": "lidar_dropout",
+      "mode": "quarantine",
+      "gt_label": "MEASURED (organizer logs)",
+      "ate_rmse_m": 17.176,
+      "ate_max_m": 41.575,
+      "ate_mean_m": 14.043,
+      "ate_n": 12869,
+      "rpe_rmse_m": 2.713,
+      "rpe_mean_m": 1.74,
+      "rpe_n": 12859,
+      "runtime_s": 0.983,
+      "filter_stats": {
+        "n_propagations": 12868,
+        "n_gps_updates": 1286,
+        "n_loop_updates": 65,
+        "n_coast_steps": 0,
+        "n_skipped_gps": 0,
+        "n_skipped_vio": 0
+      },
+      "health_summary": {
+        "gps": {
+          "state": "healthy",
+          "score": 1.0,
+          "n_quarantines": 0,
+          "quarantined_duration_s": 0.0
+        },
+        "vio": {
+          "state": "healthy",
+          "score": 1.0,
+          "n_quarantines": 0,
+          "quarantined_duration_s": 0.0
+        },
+        "lidar": {
+          "state": "healthy",
+          "score": 1.0,
+          "n_quarantines": 1,
+          "quarantined_duration_s": 62.09
+        }
+      },
+      "degradation_log": [
+        {
+          "window": "lidar_dropout",
+          "n_affected": 600
+        }
+      ]
+    },
+    {
+      "sequence": "organizer",
+      "scenario": "lidar_dropout",
+      "mode": "naive",
+      "gt_label": "MEASURED (organizer logs)",
+      "ate_rmse_m": 18.314,
+      "ate_max_m": 45.986,
+      "ate_mean_m": 15.01,
+      "ate_n": 12869,
+      "rpe_rmse_m": 3.132,
+      "rpe_mean_m": 1.922,
+      "rpe_n": 12859,
+      "runtime_s": 0.317,
+      "filter_stats": {
+        "n_propagations": 12868,
+        "n_gps_updates": 1286,
+        "n_loop_updates": 65,
+        "n_coast_steps": 0,
+        "n_skipped_gps": 0,
+        "n_skipped_vio": 0
+      },
+      "health_summary": {},
+      "degradation_log": [
+        {
+          "window": "lidar_dropout",
+          "n_affected": 600
+        }
+      ]
+    },
+    {
+      "sequence": "organizer",
+      "scenario": "combined",
+      "mode": "quarantine",
+      "gt_label": "MEASURED (organizer logs)",
+      "ate_rmse_m": 17.039,
+      "ate_max_m": 41.575,
+      "ate_mean_m": 13.973,
+      "ate_n": 12869,
+      "rpe_rmse_m": 2.698,
+      "rpe_mean_m": 1.745,
+      "rpe_n": 12859,
+      "runtime_s": 0.895,
+      "filter_stats": {
+        "n_propagations": 12248,
+        "n_gps_updates": 1224,
+        "n_loop_updates": 62,
+        "n_coast_steps": 620,
+        "n_skipped_gps": 62,
+        "n_skipped_vio": 620
+      },
+      "health_summary": {
+        "gps": {
+          "state": "healthy",
+          "score": 1.0,
+          "n_quarantines": 1,
+          "quarantined_duration_s": 62.0
+        },
+        "vio": {
+          "state": "healthy",
+          "score": 1.0,
+          "n_quarantines": 1,
+          "quarantined_duration_s": 61.98
+        },
+        "lidar": {
+          "state": "healthy",
+          "score": 1.0,
+          "n_quarantines": 0,
+          "quarantined_duration_s": 0.0
+        }
+      },
+      "degradation_log": [
+        {
+          "window": "gps_multipath",
+          "n_affected": 60
+        },
+        {
+          "window": "vio_dropout",
+          "n_affected": 600,
+          "n_loop_dropped": 3
+        }
+      ]
+    },
+    {
+      "sequence": "organizer",
+      "scenario": "combined",
+      "mode": "naive",
+      "gt_label": "MEASURED (organizer logs)",
+      "ate_rmse_m": 18.115,
+      "ate_max_m": 45.986,
+      "ate_mean_m": 14.831,
+      "ate_n": 12869,
+      "rpe_rmse_m": 3.077,
+      "rpe_mean_m": 1.884,
+      "rpe_n": 12859,
+      "runtime_s": 0.416,
+      "filter_stats": {
+        "n_propagations": 12868,
+        "n_gps_updates": 1286,
+        "n_loop_updates": 62,
+        "n_coast_steps": 0,
+        "n_skipped_gps": 0,
+        "n_skipped_vio": 0
+      },
+      "health_summary": {},
+      "degradation_log": [
+        {
+          "window": "gps_multipath",
+          "n_affected": 60
+        },
+        {
+          "window": "vio_dropout",
+          "n_affected": 600,
+          "n_loop_dropped": 3
+        }
+      ]
+    }
+  ],
+  "summary": [
+    {
+      "sequence": "organizer",
+      "scenario": "baseline",
+      "ate_rmse_quarantine_m": 17.26,
+      "ate_rmse_naive_m": 18.314,
+      "ate_rmse_improvement_m": 1.054,
+      "ate_max_quarantine_m": 41.575,
+      "ate_max_naive_m": 45.986,
+      "rpe_rmse_quarantine_m": 2.722,
+      "rpe_rmse_naive_m": 3.132,
+      "ate_n": 12869,
+      "rpe_n": 12859
+    },
+    {
+      "sequence": "organizer",
+      "scenario": "combined",
+      "ate_rmse_quarantine_m": 17.039,
+      "ate_rmse_naive_m": 18.115,
+      "ate_rmse_improvement_m": 1.075,
+      "ate_max_quarantine_m": 41.575,
+      "ate_max_naive_m": 45.986,
+      "rpe_rmse_quarantine_m": 2.698,
+      "rpe_rmse_naive_m": 3.077,
+      "ate_n": 12869,
+      "rpe_n": 12859
+    },
+    {
+      "sequence": "organizer",
+      "scenario": "gps_denial",
+      "ate_rmse_quarantine_m": 17.307,
+      "ate_rmse_naive_m": 18.341,
+      "ate_rmse_improvement_m": 1.035,
+      "ate_max_quarantine_m": 41.575,
+      "ate_max_naive_m": 45.986,
+      "rpe_rmse_quarantine_m": 2.757,
+      "rpe_rmse_naive_m": 3.155,
+      "ate_n": 12869,
+      "rpe_n": 12859
+    },
+    {
+      "sequence": "organizer",
+      "scenario": "gps_multipath",
+      "ate_rmse_quarantine_m": 17.307,
+      "ate_rmse_naive_m": 18.328,
+      "ate_rmse_improvement_m": 1.021,
+      "ate_max_quarantine_m": 41.575,
+      "ate_max_naive_m": 45.986,
+      "rpe_rmse_quarantine_m": 2.757,
+      "rpe_rmse_naive_m": 3.136,
+      "ate_n": 12869,
+      "rpe_n": 12859
+    },
+    {
+      "sequence": "organizer",
+      "scenario": "lidar_dropout",
+      "ate_rmse_quarantine_m": 17.176,
+      "ate_rmse_naive_m": 18.314,
+      "ate_rmse_improvement_m": 1.138,
+      "ate_max_quarantine_m": 41.575,
+      "ate_max_naive_m": 45.986,
+      "rpe_rmse_quarantine_m": 2.713,
+      "rpe_rmse_naive_m": 3.132,
+      "ate_n": 12869,
+      "rpe_n": 12859
+    },
+    {
+      "sequence": "organizer",
+      "scenario": "vio_dropout",
+      "ate_rmse_quarantine_m": 16.544,
+      "ate_rmse_naive_m": 17.881,
+      "ate_rmse_improvement_m": 1.336,
+      "ate_max_quarantine_m": 41.575,
+      "ate_max_naive_m": 45.986,
+      "rpe_rmse_quarantine_m": 2.724,
+      "rpe_rmse_naive_m": 3.068,
+      "ate_n": 12869,
+      "rpe_n": 12859
+    }
+  ]
+}

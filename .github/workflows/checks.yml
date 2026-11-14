@@ -1,0 +1,186 @@
+# Unit and plumbing checks on generated SYNTHETIC fixtures plus one
+# checksummed public fixture (KITTI poses). No real-data eval runs
+# here. Real-data evals, Xcode signing, and connected hardware are
+# separate gates (see AGENTS.md). This workflow never merges or pushes.
+name: checks
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  repo:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Repository checks
+        run: |
+          python - <<'EOF'
+          import pathlib, re, subprocess, sys
+          files = subprocess.run(["git", "ls-files", "-z"], capture_output=True,
+                                 text=True, check=True).stdout.split("\0")
+          files = [f for f in files if f]
+          errors = []
+          # Required entrypoints and runtime assets.
+          ckpts = ["python/wingbeat/out/model.pt", "python/wingbeat/out/seed_0.pt",
+                   "python/wingbeat/out/seed_1.pt", "python/wingbeat/out/seed_2.pt",
+                   "python/pest_audio/models/esc50_local/cnn_seed0.pt",
+                   "python/pest_audio/models/esc50_local/cnn_seed1.pt",
+                   "python/pest_audio/models/esc50_local/cnn_seed2.pt"]
+          for p in ["AGENTS.md", "TRUTH.md", "PLAN.md", "README.md", "CLAUDE.md",
+                    "requirements.txt", ".cursor/rules/bitecount.mdc",
+                    "docs/verification/SETUP-STATUS.md"] + ckpts:
+              if p not in files:
+                  errors.append(f"missing tracked file: {p}")
+          # Only the exact reviewed small checkpoints may be tracked.
+          for f in files:
+              if pathlib.Path(f).suffix in {".pt", ".pth", ".ckpt", ".safetensors", ".onnx"} \
+                      and f not in ckpts:
+                  errors.append(f"{f}: checkpoint outside the whitelist")
+          # No em or en dashes in authored text. graphify-out/ is generated
+          # output (root normalizes it); authored source stays strict.
+          text_ext = {".md", ".mdc", ".py", ".js", ".mjs", ".html", ".css", ".swift",
+                      ".ino", ".sh", ".yml", ".yaml", ".txt", ".scad", ".json"}
+          skip = ("FULL-CONTEXT.md", "BEST-PROMPT.md")
+          for f in files:
+              path = pathlib.Path(f)
+              if (f in skip or "/vendor/" in f or f.startswith("graphify-out/")
+                      or path.suffix not in text_ext):
+                  continue
+              if path.is_symlink() or not path.is_file():
+                  continue
+              text = path.read_text(encoding="utf-8", errors="ignore")
+              for n, line in enumerate(text.splitlines(), 1):
+                  if chr(0x2013) in line or chr(0x2014) in line:
+                      errors.append(f"{f}:{n}: em or en dash")
+          # No tracked file over 50 MB.
+          for f in files:
+              path = pathlib.Path(f)
+              if path.is_file() and path.stat().st_size > 50 * 1024 * 1024:
+                  errors.append(f"{f}: over 50 MB")
+          # Relative Markdown links in the root manuals resolve.
+          for doc in ["AGENTS.md", "README.md", "PLAN.md", "CLAUDE.md",
+                      "docs/local-tools.md", "docs/ui-wireframes.md"]:
+              p = pathlib.Path(doc)
+              if not p.is_file():
+                  continue
+              for target in re.findall(r"\]\(([^)\s]+)\)", p.read_text(encoding="utf-8")):
+                  if re.match(r"[a-z]+:", target) or target.startswith("#"):
+                      continue
+                  if not (p.parent / target.split("#")[0]).exists():
+                      errors.append(f"{doc}: broken link {target}")
+          print("\n".join(errors) or "repository checks OK")
+          sys.exit(1 if errors else 0)
+          EOF
+
+  suites:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      - name: Install the minimal suite dependencies
+        run: |
+          sudo apt-get update && sudo apt-get install -y ffmpeg
+          python -m venv .venv
+          .venv/bin/python -m pip install numpy scipy pillow soundfile
+      # Four PocketNav tests read KITTI 04 poses. This is a fixture for unit
+      # checks, not a real-data eval. Checksum verified, never committed
+      # (python/pocketnav/data/ is gitignored); no fallback skip.
+      - name: Fetch KITTI pose fixture
+        run: |
+          .venv/bin/python - <<'EOF'
+          import hashlib, pathlib, urllib.request, zipfile
+          url = "https://s3.eu-central-1.amazonaws.com/avg-kitti/data_odometry_poses.zip"
+          sha = "a969190799bb3fc4a15f5f0675b1ee6b7067292599b3269bdafc1e5ba883b9e1"
+          out = pathlib.Path("python/pocketnav/data")
+          out.mkdir(parents=True, exist_ok=True)
+          z = out / "data_odometry_poses.zip"
+          urllib.request.urlretrieve(url, z)
+          data = z.read_bytes()
+          assert len(data) == 1309620, f"size {len(data)}"
+          assert hashlib.sha256(data).hexdigest() == sha, "checksum mismatch"
+          with zipfile.ZipFile(z) as zf:
+              for m in zf.namelist():
+                  p = pathlib.PurePosixPath(m)
+                  if p.is_absolute() or ".." in p.parts or "\\" in m \
+                          or p.parts[:2] != ("dataset", "poses"):
+                      raise SystemExit(f"unsafe member: {m}")
+              zf.extractall(out)
+          print("KITTI poses OK:", sorted(x.name for x in (out / "dataset/poses").iterdir()))
+          EOF
+      - name: PocketNav unit tests (KITTI pose fixture)
+        run: (cd python/pocketnav && ../../.venv/bin/python -m unittest discover -s tests -v)
+      - name: Dispatch
+        run: (cd server/dispatch && ../../.venv/bin/python test_dispatch.py)
+      - name: Dispatch arrival bounds
+        run: (cd server/dispatch && ../../.venv/bin/python test_arrival_bounds.py)
+      - name: App core (Node)
+        run: (cd server/app && node test.mjs)
+      - name: App session (Node)
+        run: (cd server/app && node test_session.mjs)
+      - name: Push range fusion
+        run: (cd python/push && ../../.venv/bin/python fusion/test_range_fusion.py)
+      - name: Push acoustic
+        run: (cd python/push && ../../.venv/bin/python acoustic/test_acoustic.py)
+      - name: Push acoustic echo
+        run: (cd python/push && ../../.venv/bin/python acoustic/test_echo.py)
+      - name: Push VLM place
+        run: (cd python/push && ../../.venv/bin/python vlm/test_vlm_place.py)
+      - name: UWB token relay self-test
+        run: (cd python/push && ../../.venv/bin/python uwb/token_relay.py --selftest)
+      - name: Arduino Serial1 mirror check (native C++)
+        run: c++ -std=c++11 -o "${RUNNER_TEMP:-/tmp}/serial1_mirror_check" firmware/arduino/tests/serial1_mirror_check.cpp && "${RUNNER_TEMP:-/tmp}/serial1_mirror_check"
+      - name: Codeindex
+        run: .venv/bin/python tools/codeindex/test_codeindex.py
+      - name: Map ingest (SYNTHETIC jar audio, m4a via ffmpeg)
+        run: (cd web/map3d && ../../.venv/bin/python tests/test_ingest.py)
+      - name: App launcher regressions
+        run: (cd server/app && ../../.venv/bin/python test_launch.py)
+      - name: Pose receiver trust boundary
+        run: (cd apps/ios && ../../.venv/bin/python -m unittest test_receiver_trust -v)
+      - name: CitrusFarm converter (rosbags stubbed)
+        run: (cd datasets/citrusfarm && ../../.venv/bin/python -m unittest test_convert_citrusfarm -v)
+      - name: Integration plumbing runner (DEMO hotspots, SYNTHETIC poses)
+        run: (cd server/integration-bridge && ../../.venv/bin/python test_run_e2e.py)
+      - name: Simulation core (Node, SYNTHETIC)
+        run: (cd web/sim && node test.mjs)
+      - name: Simulation replays (SYNTHETIC)
+        run: .venv/bin/python web/sim/test_replays.py
+
+  cpu-ml:
+    # Scope: generated SYNTHETIC data and installed-model smoke, includes
+    # tiny synthetic training smoke in temp dirs, no real-data fitting/eval
+    # or physical/field proof.
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install CPU PyTorch and audio dependencies
+        run: |
+          sudo apt-get update && sudo apt-get install -y ffmpeg
+          python -m venv .venv
+          .venv/bin/python -m pip install torch --index-url https://download.pytorch.org/whl/cpu
+          .venv/bin/python -m pip install numpy scipy soundfile librosa resampy scikit-learn
+      - name: Wingbeat sidecar cleanup regression
+        run: (cd python/wingbeat && ../../.venv/bin/python test_sidecar_cleanup.py)
+      - name: Wingbeat noise check unit tests
+        run: (cd python/wingbeat && ../../.venv/bin/python test_noise_check.py)
+      - name: Wingbeat train selection regression
+        run: (cd python/wingbeat && ../../.venv/bin/python test_train_selection.py)
+      - name: Pest audio screen unit tests
+        run: (cd python/pest_audio && ../../.venv/bin/python test_audio_screen.py)

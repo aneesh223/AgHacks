@@ -1,0 +1,385 @@
+[
+  {
+    "name": "app-launch",
+    "cwd": "/Users/aritro/Downloads/Agriculture hackathon/server/app",
+    "command": [
+      "/Users/aritro/Downloads/Agriculture hackathon/.venv/bin/python",
+      "test_launch.py"
+    ],
+    "started_utc": "2026-11-14T06:28:06Z",
+    "label": "COMPUTED local test evidence",
+    "exit_status": 0,
+    "status": "PASS",
+    "elapsed_seconds": 5.683,
+    "unittest_count": 14,
+    "log": "/private/tmp/bitecount-setup-5m0sop7x/main-gate/20261114T062806Z/app-launch.log",
+    "checks_passed": 14,
+    "checks_failed": 0
+  },
+  {
+    "name": "app-node",
+    "cwd": "/Users/aritro/Downloads/Agriculture hackathon/server/app",
+    "command": [
+      "node",
+      "test.mjs"
+    ],
+    "started_utc": "2026-11-14T06:28:06Z",
+    "label": "COMPUTED local test evidence",
+    "exit_status": 0,
+    "status": "PASS",
+    "elapsed_seconds": 0.043,
+    "unittest_count": null,
+    "log": "/private/tmp/bitecount-setup-5m0sop7x/main-gate/20261114T062806Z/app-node.log",
+    "checks_passed": 67,
+    "checks_failed": 0
+  },
+  {
+    "name": "app-session",
+    "cwd": "/Users/aritro/Downloads/Agriculture hackathon/server/app",
+    "command": [
+      "node",
+      "test_session.mjs"
+    ],
+    "started_utc": "2026-11-14T06:28:06Z",
+    "label": "COMPUTED local test evidence",
+    "exit_status": 0,
+    "status": "PASS",
+    "elapsed_seconds": 0.051,
+    "unittest_count": null,
+    "log": "/private/tmp/bitecount-setup-5m0sop7x/main-gate/20261114T062806Z/app-session.log",
+    "checks_passed": 39,
+    "checks_failed": 0
+  },
+  {
+    "name": "codeindex",
+    "cwd": "/Users/aritro/Downloads/Agriculture hackathon",
+    "command": [
+      "/Users/aritro/Downloads/Agriculture hackathon/.venv/bin/python",
+      "tools/codeindex/test_codeindex.py"
+    ],
+    "started_utc": "2026-11-14T06:28:07Z",
+    "label": "COMPUTED local test evidence",
+    "exit_status": 0,
+    "status": "PASS",
+    "elapsed_seconds": 0.038,
+    "unittest_count": 12,
+    "log": "/private/tmp/bitecount-setup-5m0sop7x/main-gate/20261114T062806Z/codeindex.log",
+    "checks_passed": 12,
+    "checks_failed": 0
+  },
+  {
+    "name": "converter",
+    "cwd": "/Users/aritro/Downloads/Agriculture hackathon/datasets/citrusfarm",
+    "command": [
+      "/Users/aritro/Downloads/Agriculture hackathon/.venv/bin/python",
+      "-m",
+      "unittest",
+      "test_convert_citrusfarm",
+      "-v"
+    ],
+    "started_utc": "2026-11-14T06:28:06Z",
+    "label": "COMPUTED local test evidence",
+    "exit_status": 0,
+    "status": "PASS",
+    "elapsed_seconds": 0.116,
+    "unittest_count": 13,
+    "log": "/private/tmp/bitecount-setup-5m0sop7x/main-gate/20261114T062806Z/converter.log",
+    "checks_passed": 13,
+    "checks_failed": 0
+  },
+  {
+    "name": "core",
+    "cwd": "/Users/aritro/Downloads/Agriculture hackathon/python/pocketnav",
+    "command": [
+      "/Users/aritro/Downloads/Agriculture hackathon/.venv/bin/python",
+      "-m",
+      "unittest",
+      "discover",
+      "-s",
+      "tests",
+      "-v"
+    ],
+    "started_utc": "2026-11-14T06:28:06Z",
+    "label": "COMPUTED local test evidence",
+    "exit_status": 0,
+    "status": "PASS",
+    "elapsed_seconds": 10.286,
+    "unittest_count": 140,
+    "log": "/private/tmp/bitecount-setup-5m0sop7x/main-gate/20261114T062806Z/core.log",
+    "checks_passed": 140,
+    "checks_failed": 0
+  },
+  {
+    "name": "dispatch",
+    "cwd": "/Users/aritro/Downloads/Agriculture hackathon/server/dispatch",
+    "command": [
+      "/Users/aritro/Downloads/Agriculture hackathon/.venv/bin/python",
+      "test_dispatch.py"
+    ],
+    "started_utc": "2026-11-14T06:28:06Z",
+    "label": "COMPUTED local test evidence",
+    "exit_status": 0,
+    "status": "PASS",
+    "elapsed_seconds": 0.018,
+    "unittest_count": null,
+    "log": "/private/tmp/bitecount-setup-5m0sop7x/main-gate/20261114T062806Z/dispatch.log",
+    "checks_passed": 56,
+    "checks_failed": 0
+  },
+  {
+    "name": "dispatch-arrival",
+    "cwd": "/Users/aritro/Downloads/Agriculture hackathon/server/dispatch",
+    "command": [
+      "/Users/aritro/Downloads/Agriculture hackathon/.venv/bin/python",
+      "test_arrival_bounds.py"
+    ],
+    "started_utc": "2026-11-14T06:28:06Z",
+    "label": "COMPUTED local test evidence",
+    "exit_status": 0,
+    "status": "PASS",
+    "elapsed_seconds": 0.576,
+    "unittest_count": null,
+    "log": "/private/tmp/bitecount-setup-5m0sop7x/main-gate/20261114T062806Z/dispatch-arrival.log",
+    "checks_passed": 50,
+    "checks_failed": 0
+  },
+  {
+    "name": "dispatch-cut-ui",
+    "cwd": "/Users/aritro/Downloads/Agriculture hackathon/server/dispatch",
+    "command": [
+      "/Users/aritro/Downloads/Agriculture hackathon/.venv/bin/python",
+      "test_dispatch_ui.py"
+    ],
+    "started_utc": "2026-11-14T06:28:06Z",
+    "label": "COMPUTED local test evidence",
+    "exit_status": 0,
+    "status": "PASS",
+    "elapsed_seconds": 0.878,
+    "unittest_count": null,
+    "log": "/private/tmp/bitecount-setup-5m0sop7x/main-gate/20261114T062806Z/dispatch-cut-ui.log",
+    "checks_passed": 44,
+    "checks_failed": 0
+  },
+  {
+    "name": "integration-e2e",
+    "cwd": "/Users/aritro/Downloads/Agriculture hackathon",
+    "command": [
+      "bash",
+      "server/integration-bridge/run_e2e.sh"
+    ],
+    "started_utc": "2026-11-14T06:28:07Z",
+    "label": "COMPUTED local test evidence",
+    "exit_status": 0,
+    "status": "PASS",
+    "elapsed_seconds": 16.74,
+    "unittest_count": null,
+    "log": "/private/tmp/bitecount-setup-5m0sop7x/main-gate/20261114T062806Z/integration-e2e.log",
+    "checks_passed": 29,
+    "checks_failed": 0
+  },
+  {
+    "name": "integration-isolation",
+    "cwd": "/Users/aritro/Downloads/Agriculture hackathon/server/integration-bridge",
+    "command": [
+      "/Users/aritro/Downloads/Agriculture hackathon/.venv/bin/python",
+      "test_run_e2e.py"
+    ],
+    "started_utc": "2026-11-14T06:28:07Z",
+    "label": "COMPUTED local test evidence",
+    "exit_status": 0,
+    "status": "PASS",
+    "elapsed_seconds": 16.826,
+    "unittest_count": 1,
+    "log": "/private/tmp/bitecount-setup-5m0sop7x/main-gate/20261114T062806Z/integration-isolation.log",
+    "checks_passed": 1,
+    "checks_failed": 0
+  },
+  {
+    "name": "map-ingest",
+    "cwd": "/Users/aritro/Downloads/Agriculture hackathon/web/map3d",
+    "command": [
+      "/Users/aritro/Downloads/Agriculture hackathon/.venv/bin/python",
+      "tests/test_ingest.py"
+    ],
+    "started_utc": "2026-11-14T06:28:06Z",
+    "label": "COMPUTED local test evidence",
+    "exit_status": 0,
+    "status": "PASS",
+    "elapsed_seconds": 1.988,
+    "unittest_count": null,
+    "log": "/private/tmp/bitecount-setup-5m0sop7x/main-gate/20261114T062806Z/map-ingest.log",
+    "checks_passed": 34,
+    "checks_failed": 0
+  },
+  {
+    "name": "map-xss",
+    "cwd": "/Users/aritro/Downloads/Agriculture hackathon/web/map3d",
+    "command": [
+      "node",
+      "tests/test_map_xss.mjs"
+    ],
+    "started_utc": "2026-11-14T06:28:06Z",
+    "label": "COMPUTED local test evidence",
+    "exit_status": 0,
+    "status": "PASS",
+    "elapsed_seconds": 9.87,
+    "unittest_count": null,
+    "log": "/private/tmp/bitecount-setup-5m0sop7x/main-gate/20261114T062806Z/map-xss.log",
+    "checks_passed": 25,
+    "checks_failed": 0
+  },
+  {
+    "name": "pest-audio",
+    "cwd": "/Users/aritro/Downloads/Agriculture hackathon/python/pest_audio",
+    "command": [
+      "/Users/aritro/Downloads/Agriculture hackathon/.venv/bin/python",
+      "test_audio_screen.py"
+    ],
+    "started_utc": "2026-11-14T06:28:09Z",
+    "label": "COMPUTED local test evidence",
+    "exit_status": 0,
+    "status": "PASS",
+    "elapsed_seconds": 3.284,
+    "unittest_count": 26,
+    "log": "/private/tmp/bitecount-setup-5m0sop7x/main-gate/20261114T062806Z/pest-audio.log",
+    "checks_passed": 26,
+    "checks_failed": 0
+  },
+  {
+    "name": "push-acoustic",
+    "cwd": "/Users/aritro/Downloads/Agriculture hackathon/python/push",
+    "command": [
+      "/Users/aritro/Downloads/Agriculture hackathon/.venv/bin/python",
+      "acoustic/test_acoustic.py"
+    ],
+    "started_utc": "2026-11-14T06:28:06Z",
+    "label": "COMPUTED local test evidence",
+    "exit_status": 0,
+    "status": "PASS",
+    "elapsed_seconds": 0.781,
+    "unittest_count": 16,
+    "log": "/private/tmp/bitecount-setup-5m0sop7x/main-gate/20261114T062806Z/push-acoustic.log",
+    "checks_passed": 16,
+    "checks_failed": 0
+  },
+  {
+    "name": "push-echo",
+    "cwd": "/Users/aritro/Downloads/Agriculture hackathon/python/push",
+    "command": [
+      "/Users/aritro/Downloads/Agriculture hackathon/.venv/bin/python",
+      "acoustic/test_echo.py"
+    ],
+    "started_utc": "2026-11-14T06:28:06Z",
+    "label": "COMPUTED local test evidence",
+    "exit_status": 0,
+    "status": "PASS",
+    "elapsed_seconds": 0.91,
+    "unittest_count": 43,
+    "log": "/private/tmp/bitecount-setup-5m0sop7x/main-gate/20261114T062806Z/push-echo.log",
+    "checks_passed": 43,
+    "checks_failed": 0
+  },
+  {
+    "name": "push-fusion",
+    "cwd": "/Users/aritro/Downloads/Agriculture hackathon/python/push",
+    "command": [
+      "/Users/aritro/Downloads/Agriculture hackathon/.venv/bin/python",
+      "fusion/test_range_fusion.py"
+    ],
+    "started_utc": "2026-11-14T06:28:06Z",
+    "label": "COMPUTED local test evidence",
+    "exit_status": 0,
+    "status": "PASS",
+    "elapsed_seconds": 0.154,
+    "unittest_count": 18,
+    "log": "/private/tmp/bitecount-setup-5m0sop7x/main-gate/20261114T062806Z/push-fusion.log",
+    "checks_passed": 18,
+    "checks_failed": 0
+  },
+  {
+    "name": "push-relay",
+    "cwd": "/Users/aritro/Downloads/Agriculture hackathon/python/push",
+    "command": [
+      "/Users/aritro/Downloads/Agriculture hackathon/.venv/bin/python",
+      "uwb/token_relay.py",
+      "--selftest"
+    ],
+    "started_utc": "2026-11-14T06:28:06Z",
+    "label": "COMPUTED local test evidence",
+    "exit_status": 0,
+    "status": "PASS",
+    "elapsed_seconds": 0.559,
+    "unittest_count": null,
+    "log": "/private/tmp/bitecount-setup-5m0sop7x/main-gate/20261114T062806Z/push-relay.log",
+    "checks_passed": 28,
+    "checks_failed": 0
+  },
+  {
+    "name": "push-vlm",
+    "cwd": "/Users/aritro/Downloads/Agriculture hackathon/python/push",
+    "command": [
+      "/Users/aritro/Downloads/Agriculture hackathon/.venv/bin/python",
+      "vlm/test_vlm_place.py"
+    ],
+    "started_utc": "2026-11-14T06:28:06Z",
+    "label": "COMPUTED local test evidence",
+    "exit_status": 0,
+    "status": "PASS",
+    "elapsed_seconds": 0.043,
+    "unittest_count": 11,
+    "log": "/private/tmp/bitecount-setup-5m0sop7x/main-gate/20261114T062806Z/push-vlm.log",
+    "checks_passed": 11,
+    "checks_failed": 0
+  },
+  {
+    "name": "wingbeat-cleanup",
+    "cwd": "/Users/aritro/Downloads/Agriculture hackathon/python/wingbeat",
+    "command": [
+      "/Users/aritro/Downloads/Agriculture hackathon/.venv/bin/python",
+      "test_sidecar_cleanup.py"
+    ],
+    "started_utc": "2026-11-14T06:28:07Z",
+    "label": "COMPUTED local test evidence",
+    "exit_status": 0,
+    "status": "PASS",
+    "elapsed_seconds": 5.376,
+    "unittest_count": 6,
+    "log": "/private/tmp/bitecount-setup-5m0sop7x/main-gate/20261114T062806Z/wingbeat-cleanup.log",
+    "checks_passed": 6,
+    "checks_failed": 0
+  },
+  {
+    "name": "wingbeat-noise",
+    "cwd": "/Users/aritro/Downloads/Agriculture hackathon/python/wingbeat",
+    "command": [
+      "/Users/aritro/Downloads/Agriculture hackathon/.venv/bin/python",
+      "test_noise_check.py"
+    ],
+    "started_utc": "2026-11-14T06:28:07Z",
+    "label": "COMPUTED local test evidence",
+    "exit_status": 0,
+    "status": "PASS",
+    "elapsed_seconds": 2.554,
+    "unittest_count": 9,
+    "log": "/private/tmp/bitecount-setup-5m0sop7x/main-gate/20261114T062806Z/wingbeat-noise.log",
+    "checks_passed": 9,
+    "checks_failed": 0
+  },
+  {
+    "name": "wingbeat-train-selection",
+    "cwd": "/Users/aritro/Downloads/Agriculture hackathon/python/wingbeat",
+    "command": [
+      "/Users/aritro/Downloads/Agriculture hackathon/.venv/bin/python",
+      "test_train_selection.py"
+    ],
+    "started_utc": "2026-11-14T06:28:08Z",
+    "label": "COMPUTED local test evidence",
+    "exit_status": 0,
+    "status": "PASS",
+    "elapsed_seconds": 1.446,
+    "unittest_count": 3,
+    "log": "/private/tmp/bitecount-setup-5m0sop7x/main-gate/20261114T062806Z/wingbeat-train-selection.log",
+    "checks_passed": 3,
+    "checks_failed": 0
+  }
+]

@@ -1,0 +1,137 @@
+{
+  "status": "predeclared_before_training_and_predictions",
+  "created_utc": "2026-11-14T05:28:55.630626+00:00",
+  "source_inventory_url": "https://ndownloader.figshare.com/files/44527547",
+  "inventory_sha256": "fd91224d4139688808fc96e22064676232a55c89efdd9a83a192060e4bea05ea",
+  "archive_sha256": "3aa802abe49db6f83b42c970a88de26992ee2210c79066c79508a51cf9df6fef",
+  "items": [
+    {
+      "file_id": "A.8",
+      "filename": "A8-sz-lm3r1_f3-0s.wav",
+      "sha256": "3383f5edc99cafb5c10322efcfd0652be5870215dc968449613ade7c380ddfe0",
+      "bytes": 836502,
+      "description": "Sitophilus zeamais larvae in maize [817 kB, 11 s] recorded with microphone",
+      "label": "insect_acoustic_activity",
+      "role": "external_diagnostic_only",
+      "license": "U.S. Public Domain",
+      "source_archive_url": "https://ndownloader.figshare.com/files/44527544",
+      "modality": "microphone per USDA inventory"
+    },
+    {
+      "file_id": "A.9",
+      "filename": "A9-sza-mar1f5-0s.wav",
+      "sha256": "50bcd64789db06e4585a86a14f83a753df1f7d49604baafa9aae17db594d4c48",
+      "bytes": 748096,
+      "description": "Sitophilus zeamais adults in maize [731 kB, 10 s] recorded with microphone",
+      "label": "insect_acoustic_activity",
+      "role": "external_diagnostic_only",
+      "license": "U.S. Public Domain",
+      "source_archive_url": "https://ndownloader.figshare.com/files/44527544",
+      "modality": "microphone per USDA inventory"
+    },
+    {
+      "file_id": "A.10",
+      "filename": "A10-ptr-l-m4r2f4-2s.wav",
+      "sha256": "ba043eeabd619056d0a712508b6059a287b5ebd9afa8d064db85628c3951f842",
+      "bytes": 743562,
+      "description": "Prostephanus truncatus larvae in maize [727 kB, 10 s] recorded with microphone",
+      "label": "insect_acoustic_activity",
+      "role": "external_diagnostic_only",
+      "license": "U.S. Public Domain",
+      "source_archive_url": "https://ndownloader.figshare.com/files/44527544",
+      "modality": "microphone per USDA inventory"
+    },
+    {
+      "file_id": "A.11",
+      "filename": "A11-ptr_adu1-72s.wav",
+      "sha256": "db293220b992971f3dd3c4d0d2f560ed6cb640490cb24ff35b97cc0ea6e9911c",
+      "bytes": 841602,
+      "description": "Prostephanus truncatus adults in maize [822 kB, 11 s] recorded with microphone",
+      "label": "insect_acoustic_activity",
+      "role": "external_diagnostic_only",
+      "license": "U.S. Public Domain",
+      "source_archive_url": "https://ndownloader.figshare.com/files/44527544",
+      "modality": "microphone per USDA inventory"
+    },
+    {
+      "file_id": "F.2",
+      "filename": "F2-cffcall2.wav",
+      "sha256": "7cc18e34590f9f49109379b53637c424e26ba18a1e4f899419b4483b076e4614",
+      "bytes": 360426,
+      "description": "Anastrepha suspensa (Caribbean fruit fly) adult male calling song recorded with Bruel and Kjaer microphone. [489 kb, 9.8 s]",
+      "label": "insect_acoustic_activity",
+      "role": "external_diagnostic_only",
+      "license": "U.S. Public Domain",
+      "source_archive_url": "https://ndownloader.figshare.com/files/44527544",
+      "modality": "microphone per USDA inventory"
+    },
+    {
+      "file_id": "F.4a",
+      "filename": "F4a-medfly11.wav",
+      "sha256": "18eca8fe3d097505cbc5852827b499bf28533fd097218306e04ab20a2534248d",
+      "bytes": 500056,
+      "description": "Ceratitis capitata (Mediterranean fruit fly) adult male calling song recorded by James Anderson with Bruel and Kjaer microphone  [489 kB, 9.8 s]",
+      "label": "insect_acoustic_activity",
+      "role": "external_diagnostic_only",
+      "license": "U.S. Public Domain",
+      "source_archive_url": "https://ndownloader.figshare.com/files/44527544",
+      "modality": "microphone per USDA inventory"
+    },
+    {
+      "file_id": "F.4b",
+      "filename": "F4b-1029-8o.wav",
+      "sha256": "12da6ce1460b1246e8ba8be30515632478e56a4183ff5cc0e7a37a8cb3481e4e",
+      "bytes": 500044,
+      "description": "Ceratitis capitata (Mediterranean fruit fly) adult male courtship song recorded by Everett Foreman with Bruel and Kjaer microphone  [489 kB, 9.8 s]",
+      "label": "insect_acoustic_activity",
+      "role": "external_diagnostic_only",
+      "license": "U.S. Public Domain",
+      "source_archive_url": "https://ndownloader.figshare.com/files/44527544",
+      "modality": "microphone per USDA inventory"
+    },
+    {
+      "file_id": "F.4c",
+      "filename": "F4c-1021-1i.wav",
+      "sha256": "58762461b24aed12887c69c7095419fbf9f53055417a81ccd922d32f40990ae0",
+      "bytes": 500044,
+      "description": "Ceratitis capitata (Mediterranean fruit fly) adult male flight near microphone (Bruel and Kjaer) recorded by Everett Foreman [489 kB, 9.8 s]",
+      "label": "insect_acoustic_activity",
+      "role": "external_diagnostic_only",
+      "license": "U.S. Public Domain",
+      "source_archive_url": "https://ndownloader.figshare.com/files/44527544",
+      "modality": "microphone per USDA inventory"
+    },
+    {
+      "file_id": "F.4d",
+      "filename": "F4d-sound19.wav",
+      "sha256": "81264e6390effeb9408f8198df3d354f20fc625d4da89ddbaa497672d0f07c89",
+      "bytes": 500044,
+      "description": "Ceratitis capitata (Mediterranean fruit fly) adult female flight near microphone (Bruel and Kjaer) recorded by Everett Foreman [489 kB, 9.8 s]",
+      "label": "insect_acoustic_activity",
+      "role": "external_diagnostic_only",
+      "license": "U.S. Public Domain",
+      "source_archive_url": "https://ndownloader.figshare.com/files/44527544",
+      "modality": "microphone per USDA inventory"
+    }
+  ],
+  "limitations": [
+    "selected positive examples only, no negative controls",
+    "not an Illinois field or species benchmark",
+    "some recordings may share individuals/sessions; independence unknown",
+    "feeding sounds differ from ESC flight/cricket positives"
+  ],
+  "excluded_after_modality_audit": [
+    {
+      "file_id": "F.5",
+      "reason": "inventory description does not explicitly name a microphone"
+    },
+    {
+      "file_id": "F.9a",
+      "reason": "inventory description does not explicitly name a microphone"
+    },
+    {
+      "file_id": "F.9b",
+      "reason": "inventory description does not explicitly name a microphone"
+    }
+  ]
+}

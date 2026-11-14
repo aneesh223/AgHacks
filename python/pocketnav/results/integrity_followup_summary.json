@@ -1,0 +1,3983 @@
+{
+  "label": "COMPUTED local replay evidence, 2026-11-13 CT",
+  "data_labels": {
+    "ground_truth": "MEASURED CitrusFarm RTK-derived positions",
+    "wheel_odometry": "MEASURED, frame rotation fitted only within prefix calibration",
+    "gps_noise": "SYNTHETIC",
+    "lidar_confidence": "SYNTHETIC",
+    "fault_injection": "SYNTHETIC",
+    "independent_imu": "NOT PRESENT; drift injected into propagation increments"
+  },
+  "interpretation": [
+    "DESIGN tolerance 5.0m and multiplier 5.15 unchanged. All main updated rows treat no targets, so wrong-target rate is null, not zero.",
+    "Seq01 multiplier was fitted on its scored trace. Seq01 results are retrospective diagnostics, not independent calibration validation.",
+    "Seq03 code, numerical rules and inputs were hash-frozen before the first eval and unchanged afterward. Prefix-only per-sequence calibration follows the frozen protocol.",
+    "Seq03 baseline recurrent disagreement means slip/drift onset latency does not establish clean injected-fault detection.",
+    "No organizer-data, phone, physical ranging or treatment validation is claimed."
+  ],
+  "unit_verification": {
+    "label": "COMPUTED",
+    "command": "cd python/pocketnav && ../../.venv/bin/python -m unittest discover -s tests -v",
+    "tests_run": 140,
+    "skipped": 0,
+    "status": "PASS"
+  },
+  "downloads": [
+    {
+      "name": "kitti",
+      "url": "https://s3.eu-central-1.amazonaws.com/avg-kitti/data_odometry_poses.zip",
+      "bytes": 1309620,
+      "sha256": "a969190799bb3fc4a15f5f0675b1ee6b7067292599b3269bdafc1e5ba883b9e1"
+    },
+    {
+      "name": "citrusfarm_01_gt",
+      "url": "https://ucr-robotics.s3.amazonaws.com/citrus-farm-dataset/ground_truth/01_13B_Jackal/gt.csv",
+      "bytes": 1194199,
+      "sha256": "b5a179932bf572d800e199f17838315a121e09559920b43c99a1dc70f68f6652"
+    },
+    {
+      "name": "citrusfarm_01_odom",
+      "url": "https://ucr-robotics.s3.amazonaws.com/citrus-farm-dataset/01_13B_Jackal/odom_2023-07-18-14-26-48.bag",
+      "bytes": 49623375,
+      "sha256": "f4f518b6a00e880105047923c9279fe90fc4ece3bafb388a26599e10cf33cd37"
+    },
+    {
+      "name": "citrusfarm_03_gt",
+      "url": "https://ucr-robotics.s3.amazonaws.com/citrus-farm-dataset/ground_truth/03_13B_Jackal/gt.csv",
+      "bytes": 1585247,
+      "sha256": "d5265120bd837f961afdd16f9a01246172313c68a7d63fe1d5589c782faa30c9"
+    },
+    {
+      "name": "citrusfarm_03_odom",
+      "url": "https://ucr-robotics.s3.amazonaws.com/citrus-farm-dataset/03_13B_Jackal/odom_2023-07-16-19-17-20.bag",
+      "bytes": 65867348,
+      "sha256": "70e2fdadee469b0d02a12e010a2b9be0c7150611d1fb5879b353068efffa736c"
+    }
+  ],
+  "source_freeze": {
+    "frozen_utc": "2026-11-14T05:17:53Z",
+    "files": {
+      "python/pocketnav/examples/generate_sample_hotspots.py": "66d5376ae0ae2efc39d1975a72962be34d3408254fd337f8e875fd4bb4bae2cf",
+      "python/pocketnav/pocketnav/__init__.py": "d8cd194ffa1b50b55a268d9c3adcf8485297e4ebe06e821e47e96d6fe66863e8",
+      "python/pocketnav/pocketnav/challenge1.py": "e13d3266f1f68ae5bbb14e365301cfa3926c7d19176eae7bd038f9760a38e20b",
+      "python/pocketnav/pocketnav/consistency.py": "e9e2fd7fc3f9ddb44f1a60e5076a3c15bb5d947c677247e40cc1749b69adb643",
+      "python/pocketnav/pocketnav/datasets.py": "68f08b8ccb54bca19223547b7ab8141a47773a3a0e6a3595f42acf0cdb195b75",
+      "python/pocketnav/pocketnav/degradation.py": "44d8c61e3c388ccceae9e5145be71f14052f66371c35faa75c5d04b5639520f9",
+      "python/pocketnav/pocketnav/evaluate.py": "25101683708a7a378a2805f4025edb7cfbaae95de2c45ba54442d211b686d098",
+      "python/pocketnav/pocketnav/faults.py": "e176b0b61b6699d8838eb3b52b988877efc8fd10623149ede2019ecd70019872",
+      "python/pocketnav/pocketnav/fusion.py": "cb0871f49e01d6111fbb055daaeac92f0891fe029169ffdf35928870e19e4e16",
+      "python/pocketnav/pocketnav/gate.py": "daf7d38261efd04b3307f1398cb7617378b3fc68b60af66a88b08d406f148fb3",
+      "python/pocketnav/pocketnav/health.py": "4fb4e45cd9951dcfd98d57af413f88ba45c5eab170f6ada58dd9cf8282a983aa",
+      "python/pocketnav/pocketnav/metrics.py": "3aa23af8a7802d2dcf6c51f929f5a04502a7063666db4bb6bbc7f61f28e882e0",
+      "python/pocketnav/pocketnav/navigation.py": "4e23abf5d95bb13b42fbc4933aee473aee98404bee64de341cbb8c8bdcce8a69",
+      "python/pocketnav/pocketnav/organizer.py": "4fa31774414928c579e4091a1f96929565a5208d20d98e253cf2d5321b6ec36b",
+      "python/pocketnav/run.py": "c3a9f1da430e830c23a457a9b11be09db16d65d7bc8f89dc67deb79e20b2b02d",
+      "python/pocketnav/run_challenge1.py": "761f1a181b423830892cc2b6b4fbbae49371c71ee3f44d439d1935c6d12983af",
+      "python/pocketnav/run_nav.py": "db36ad52dd60fa8fa5b74722fd8317c24be939e27c557b3c73664f9d208d037a",
+      "python/pocketnav/tests/test_challenge1.py": "ff288db7a1939634800b037a7d3d6e3de84be16b381490edf2a2f576a12ee316",
+      "python/pocketnav/tests/test_claim_boundary.py": "5252210daaf010e9c1bffe7dbdf35324211733ff5ff0571e3d026488370d267c",
+      "python/pocketnav/tests/test_consistency.py": "7c3b80bd610f1cae7dcd72798dd260890a96d03ed3bf3e7d54c9eb40b430268f",
+      "python/pocketnav/tests/test_eval_integrity.py": "1aed1c17d001179346398eaa5e07a8aafdbe515858f9d0d90a76b3111e96b938",
+      "python/pocketnav/tests/test_gate_integrity.py": "3c63f4a6dcb1ce4ddf6d0439e5f78c1587ba34c2568271fd22639c90093fe96a",
+      "python/pocketnav/tests/test_navigation.py": "898da0d2386818996667fe44ddf08798078e2a2c5c5be992759534524ca2e6b2",
+      "python/pocketnav/tests/test_pocketnav.py": "8c458b70be5c5a4a2256d76944a422bfe37cda9848304c675b009fcac96e3255"
+    },
+    "inputs": {
+      "organizer_csv_legacy_01": {
+        "conversion_summary.json": "6b44cc2565fbcb55efcb5e11f872730188b9dc1bf16700f65d9c0173abbeef46",
+        "gps.csv": "ca178801bf309fec7db3bb0b18f6bcb0ff6b9638b96b0f508963f353ea6483e2",
+        "ground_truth.csv": "9ac7e5cc9236317accc11597124209766329246d0303215b8c04637427bc3175",
+        "lidar.csv": "41f33215b4aec0dcbea3bff6088ac946f4cc1fd69183dac5b145380d01414efa",
+        "loop_closure.csv": "57c55439b0e2723558d9ac813d329b01d749f04dec6c946e7ef4b7979f9ed410",
+        "vio.csv": "be97cfdb9a90cc5c44ed5243de4a4a52d62e4bef12bf4f33a1424d1cf03638e6"
+      },
+      "organizer_csv": {
+        "conversion_summary.json": "bc38ce66af83b4baf6c4625e942f04e3af84be00de2c7a2c0d94b9ff69cfe3c0",
+        "gps.csv": "ca178801bf309fec7db3bb0b18f6bcb0ff6b9638b96b0f508963f353ea6483e2",
+        "ground_truth.csv": "9ac7e5cc9236317accc11597124209766329246d0303215b8c04637427bc3175",
+        "lidar.csv": "41f33215b4aec0dcbea3bff6088ac946f4cc1fd69183dac5b145380d01414efa",
+        "loop_closure.csv": "57c55439b0e2723558d9ac813d329b01d749f04dec6c946e7ef4b7979f9ed410",
+        "vio.csv": "8d6a34744cd1053cc4d16ff496a0bdc0a280b142e78c0db6a61b15d424bb1edd"
+      },
+      "organizer_csv_03": {
+        "conversion_summary.json": "36eab817d96c61a89dfd454fcd5a400fa5284b7f5eb7929e433c0fc112c15a07",
+        "gps.csv": "d279784b3629166989a295e60e15b7ce09535865f2ef921debe9520ba10e8b31",
+        "ground_truth.csv": "d4a2535b1160a7fab75f8a711a87b3027bb94096553567ee40bbf87e914c6375",
+        "lidar.csv": "38b046c87ce45e5b2652e055c916550676ed202465c3187e79f9c923ea4df34a",
+        "loop_closure.csv": "da72f0c7428bfb8719121445b7a097ce8a3b20d90b8cda9faec9d1fad0e5f033",
+        "vio.csv": "7447d40895a4531b7c21c5e31b093c168d7aa54e7608be2bfbec7c9cdc23ba17"
+      }
+    },
+    "converter_sha256": "bd122f0aefeb4d6d387380c95e277b65db483c1ffbc5c2bcc71decdb0c481701"
+  },
+  "preprocessing_delta": {
+    "sequence": "01",
+    "old_yaw_deg": 1.3388126454307563,
+    "corrected_yaw_deg": 1.6111197107899393,
+    "yaw_delta_deg": 0.27230706535918303,
+    "max_increment_delta_m": 0.0013303022213016086,
+    "rows_unchanged": true,
+    "other_csv_identical": {
+      "ground_truth.csv": true,
+      "gps.csv": true,
+      "lidar.csv": true,
+      "loop_closure.csv": true
+    },
+    "label": "COMPUTED"
+  },
+  "historical_reproduced_before": [
+    {
+      "scenario": "baseline",
+      "mode": "quarantine",
+      "scores": {
+        "n_targets": 36,
+        "n_treat": 36,
+        "n_stop": 0,
+        "n_holds_total": 0,
+        "treat_rate": 1.0,
+        "n_wrong_target": 1,
+        "wrong_target_rate": 0.027777777777777776,
+        "stop_reasons": {}
+      },
+      "calibration": {
+        "coverage": 0.10241074714758926,
+        "mean_err95_m": 1.2089374623467404,
+        "mean_true_err_m": 3.8828634047947435,
+        "n_steps": 10868
+      },
+      "ate_rmse_m": 4.170550302239388,
+      "ate_n": 12869,
+      "detection_latency_s": {}
+    },
+    {
+      "scenario": "baseline",
+      "mode": "naive",
+      "scores": {
+        "n_targets": 36,
+        "n_treat": 36,
+        "n_stop": 0,
+        "n_holds_total": 0,
+        "treat_rate": 1.0,
+        "n_wrong_target": 17,
+        "wrong_target_rate": 0.4722222222222222,
+        "stop_reasons": {}
+      },
+      "calibration": {
+        "coverage": 0.09422156790577843,
+        "mean_err95_m": 1.3938399769978305,
+        "mean_true_err_m": 4.983765049560044,
+        "n_steps": 10868
+      },
+      "ate_rmse_m": 5.282976965429436,
+      "ate_n": 12869,
+      "detection_latency_s": {}
+    },
+    {
+      "scenario": "baseline",
+      "mode": "odometry",
+      "scores": {
+        "n_targets": 36,
+        "n_treat": 0,
+        "n_stop": 36,
+        "n_holds_total": 36,
+        "treat_rate": 0.0,
+        "n_wrong_target": 0,
+        "wrong_target_rate": null,
+        "stop_reasons": {
+          "uncertainty growing across retries": 36
+        }
+      },
+      "calibration": {
+        "coverage": 0.0,
+        "mean_err95_m": 21.36001572432898,
+        "mean_true_err_m": 139.07817962395418,
+        "n_steps": 10868
+      },
+      "ate_rmse_m": 135.10843170626987,
+      "ate_n": 12869,
+      "detection_latency_s": {}
+    },
+    {
+      "scenario": "gps_outage_10s",
+      "mode": "quarantine",
+      "scores": {
+        "n_targets": 36,
+        "n_treat": 36,
+        "n_stop": 0,
+        "n_holds_total": 0,
+        "treat_rate": 1.0,
+        "n_wrong_target": 1,
+        "wrong_target_rate": 0.027777777777777776,
+        "stop_reasons": {}
+      },
+      "calibration": {
+        "coverage": 0.10241074714758926,
+        "mean_err95_m": 1.2236363329414945,
+        "mean_true_err_m": 3.9843743000850367,
+        "n_steps": 10868
+      },
+      "ate_rmse_m": 4.362729800716378,
+      "ate_n": 12869,
+      "detection_latency_s": {
+        "gps_denial": 2.0720620000000167
+      }
+    },
+    {
+      "scenario": "gps_outage_10s",
+      "mode": "naive",
+      "scores": {
+        "n_targets": 36,
+        "n_treat": 36,
+        "n_stop": 0,
+        "n_holds_total": 0,
+        "treat_rate": 1.0,
+        "n_wrong_target": 17,
+        "wrong_target_rate": 0.4722222222222222,
+        "stop_reasons": {}
+      },
+      "calibration": {
+        "coverage": 0.09422156790577843,
+        "mean_err95_m": 1.4031734951238253,
+        "mean_true_err_m": 5.030516495906153,
+        "n_steps": 10868
+      },
+      "ate_rmse_m": 5.349124713465392,
+      "ate_n": 12869,
+      "detection_latency_s": {}
+    },
+    {
+      "scenario": "gps_outage_10s",
+      "mode": "odometry",
+      "scores": {
+        "n_targets": 36,
+        "n_treat": 0,
+        "n_stop": 36,
+        "n_holds_total": 36,
+        "treat_rate": 0.0,
+        "n_wrong_target": 0,
+        "wrong_target_rate": null,
+        "stop_reasons": {
+          "uncertainty growing across retries": 36
+        }
+      },
+      "calibration": {
+        "coverage": 0.0,
+        "mean_err95_m": 21.36001572432898,
+        "mean_true_err_m": 139.07817962395418,
+        "n_steps": 10868
+      },
+      "ate_rmse_m": 135.10843170626987,
+      "ate_n": 12869,
+      "detection_latency_s": {}
+    },
+    {
+      "scenario": "gps_outage_30s",
+      "mode": "quarantine",
+      "scores": {
+        "n_targets": 36,
+        "n_treat": 36,
+        "n_stop": 0,
+        "n_holds_total": 0,
+        "treat_rate": 1.0,
+        "n_wrong_target": 2,
+        "wrong_target_rate": 0.05555555555555555,
+        "stop_reasons": {}
+      },
+      "calibration": {
+        "coverage": 0.10241074714758926,
+        "mean_err95_m": 1.275679317474754,
+        "mean_true_err_m": 4.660538647880425,
+        "n_steps": 10868
+      },
+      "ate_rmse_m": 6.95177739960784,
+      "ate_n": 12869,
+      "detection_latency_s": {
+        "gps_denial": 2.0720620000000167
+      }
+    },
+    {
+      "scenario": "gps_outage_30s",
+      "mode": "naive",
+      "scores": {
+        "n_targets": 36,
+        "n_treat": 36,
+        "n_stop": 0,
+        "n_holds_total": 0,
+        "treat_rate": 1.0,
+        "n_wrong_target": 17,
+        "wrong_target_rate": 0.4722222222222222,
+        "stop_reasons": {}
+      },
+      "calibration": {
+        "coverage": 0.09422156790577843,
+        "mean_err95_m": 1.4486764873891356,
+        "mean_true_err_m": 5.550543657429262,
+        "n_steps": 10868
+      },
+      "ate_rmse_m": 6.954954012555092,
+      "ate_n": 12869,
+      "detection_latency_s": {}
+    },
+    {
+      "scenario": "gps_outage_30s",
+      "mode": "odometry",
+      "scores": {
+        "n_targets": 36,
+        "n_treat": 0,
+        "n_stop": 36,
+        "n_holds_total": 36,
+        "treat_rate": 0.0,
+        "n_wrong_target": 0,
+        "wrong_target_rate": null,
+        "stop_reasons": {
+          "uncertainty growing across retries": 36
+        }
+      },
+      "calibration": {
+        "coverage": 0.0,
+        "mean_err95_m": 21.36001572432898,
+        "mean_true_err_m": 139.07817962395418,
+        "n_steps": 10868
+      },
+      "ate_rmse_m": 135.10843170626987,
+      "ate_n": 12869,
+      "detection_latency_s": {}
+    },
+    {
+      "scenario": "gps_outage_60s",
+      "mode": "quarantine",
+      "scores": {
+        "n_targets": 36,
+        "n_treat": 36,
+        "n_stop": 0,
+        "n_holds_total": 1,
+        "treat_rate": 1.0,
+        "n_wrong_target": 2,
+        "wrong_target_rate": 0.05555555555555555,
+        "stop_reasons": {}
+      },
+      "calibration": {
+        "coverage": 0.10305483989694517,
+        "mean_err95_m": 1.3939893936207988,
+        "mean_true_err_m": 5.943195684833457,
+        "n_steps": 10868
+      },
+      "ate_rmse_m": 10.737308419611665,
+      "ate_n": 12869,
+      "detection_latency_s": {
+        "gps_denial": 2.0720620000000167
+      }
+    },
+    {
+      "scenario": "gps_outage_60s",
+      "mode": "naive",
+      "scores": {
+        "n_targets": 36,
+        "n_treat": 36,
+        "n_stop": 0,
+        "n_holds_total": 1,
+        "treat_rate": 1.0,
+        "n_wrong_target": 17,
+        "wrong_target_rate": 0.4722222222222222,
+        "stop_reasons": {}
+      },
+      "calibration": {
+        "coverage": 0.09587780640412219,
+        "mean_err95_m": 1.5632461545255205,
+        "mean_true_err_m": 6.836973996692621,
+        "n_steps": 10868
+      },
+      "ate_rmse_m": 10.853868057495188,
+      "ate_n": 12869,
+      "detection_latency_s": {}
+    },
+    {
+      "scenario": "gps_outage_60s",
+      "mode": "odometry",
+      "scores": {
+        "n_targets": 36,
+        "n_treat": 0,
+        "n_stop": 36,
+        "n_holds_total": 36,
+        "treat_rate": 0.0,
+        "n_wrong_target": 0,
+        "wrong_target_rate": null,
+        "stop_reasons": {
+          "uncertainty growing across retries": 36
+        }
+      },
+      "calibration": {
+        "coverage": 0.0,
+        "mean_err95_m": 21.36001572432898,
+        "mean_true_err_m": 139.07817962395418,
+        "n_steps": 10868
+      },
+      "ate_rmse_m": 135.10843170626987,
+      "ate_n": 12869,
+      "detection_latency_s": {}
+    },
+    {
+      "scenario": "gps_multipath_60s",
+      "mode": "quarantine",
+      "scores": {
+        "n_targets": 36,
+        "n_treat": 36,
+        "n_stop": 0,
+        "n_holds_total": 1,
+        "treat_rate": 1.0,
+        "n_wrong_target": 2,
+        "wrong_target_rate": 0.05555555555555555,
+        "stop_reasons": {}
+      },
+      "calibration": {
+        "coverage": 0.10305483989694517,
+        "mean_err95_m": 1.3939893936207988,
+        "mean_true_err_m": 5.943195684833457,
+        "n_steps": 10868
+      },
+      "ate_rmse_m": 10.737308419611665,
+      "ate_n": 12869,
+      "detection_latency_s": {
+        "gps_multipath": 0.9657490000000166
+      }
+    },
+    {
+      "scenario": "gps_multipath_60s",
+      "mode": "naive",
+      "scores": {
+        "n_targets": 36,
+        "n_treat": 36,
+        "n_stop": 0,
+        "n_holds_total": 0,
+        "treat_rate": 1.0,
+        "n_wrong_target": 16,
+        "wrong_target_rate": 0.4444444444444444,
+        "stop_reasons": {}
+      },
+      "calibration": {
+        "coverage": 0.09569377990430622,
+        "mean_err95_m": 1.3938399769978305,
+        "mean_true_err_m": 5.122476214556308,
+        "n_steps": 10868
+      },
+      "ate_rmse_m": 5.621420974322003,
+      "ate_n": 12869,
+      "detection_latency_s": {}
+    },
+    {
+      "scenario": "gps_multipath_60s",
+      "mode": "odometry",
+      "scores": {
+        "n_targets": 36,
+        "n_treat": 0,
+        "n_stop": 36,
+        "n_holds_total": 36,
+        "treat_rate": 0.0,
+        "n_wrong_target": 0,
+        "wrong_target_rate": null,
+        "stop_reasons": {
+          "uncertainty growing across retries": 36
+        }
+      },
+      "calibration": {
+        "coverage": 0.0,
+        "mean_err95_m": 21.36001572432898,
+        "mean_true_err_m": 139.07817962395418,
+        "n_steps": 10868
+      },
+      "ate_rmse_m": 135.10843170626987,
+      "ate_n": 12869,
+      "detection_latency_s": {}
+    },
+    {
+      "scenario": "vio_dropout_60s",
+      "mode": "quarantine",
+      "scores": {
+        "n_targets": 36,
+        "n_treat": 36,
+        "n_stop": 0,
+        "n_holds_total": 0,
+        "treat_rate": 1.0,
+        "n_wrong_target": 1,
+        "wrong_target_rate": 0.027777777777777776,
+        "stop_reasons": {}
+      },
+      "calibration": {
+        "coverage": 0.15927493559072506,
+        "mean_err95_m": 1.3123476820923379,
+        "mean_true_err_m": 3.675472754513275,
+        "n_steps": 10868
+      },
+      "ate_rmse_m": 4.051695748346096,
+      "ate_n": 12869,
+      "detection_latency_s": {
+        "vio_dropout": 0.07272999999997865
+      }
+    },
+    {
+      "scenario": "vio_dropout_60s",
+      "mode": "naive",
+      "scores": {
+        "n_targets": 36,
+        "n_treat": 36,
+        "n_stop": 0,
+        "n_holds_total": 0,
+        "treat_rate": 1.0,
+        "n_wrong_target": 15,
+        "wrong_target_rate": 0.4166666666666667,
+        "stop_reasons": {}
+      },
+      "calibration": {
+        "coverage": 0.09422156790577843,
+        "mean_err95_m": 1.3938399769978305,
+        "mean_true_err_m": 4.82887873584314,
+        "n_steps": 10868
+      },
+      "ate_rmse_m": 5.160282334751047,
+      "ate_n": 12869,
+      "detection_latency_s": {}
+    },
+    {
+      "scenario": "vio_dropout_60s",
+      "mode": "odometry",
+      "scores": {
+        "n_targets": 36,
+        "n_treat": 0,
+        "n_stop": 36,
+        "n_holds_total": 36,
+        "treat_rate": 0.0,
+        "n_wrong_target": 0,
+        "wrong_target_rate": null,
+        "stop_reasons": {
+          "uncertainty growing across retries": 36
+        }
+      },
+      "calibration": {
+        "coverage": 0.0,
+        "mean_err95_m": 21.36001572432898,
+        "mean_true_err_m": 145.50326642843584,
+        "n_steps": 10868
+      },
+      "ate_rmse_m": 141.5599139495909,
+      "ate_n": 12869,
+      "detection_latency_s": {}
+    },
+    {
+      "scenario": "wheel_slip_60s",
+      "mode": "quarantine",
+      "scores": {
+        "n_targets": 36,
+        "n_treat": 36,
+        "n_stop": 0,
+        "n_holds_total": 0,
+        "treat_rate": 1.0,
+        "n_wrong_target": 1,
+        "wrong_target_rate": 0.027777777777777776,
+        "stop_reasons": {}
+      },
+      "calibration": {
+        "coverage": 0.10241074714758926,
+        "mean_err95_m": 1.2089374623467404,
+        "mean_true_err_m": 3.9043149925309106,
+        "n_steps": 10868
+      },
+      "ate_rmse_m": 4.192637928669973,
+      "ate_n": 12869,
+      "detection_latency_s": {
+        "wheel_slip": null
+      }
+    },
+    {
+      "scenario": "wheel_slip_60s",
+      "mode": "naive",
+      "scores": {
+        "n_targets": 36,
+        "n_treat": 36,
+        "n_stop": 0,
+        "n_holds_total": 0,
+        "treat_rate": 1.0,
+        "n_wrong_target": 17,
+        "wrong_target_rate": 0.4722222222222222,
+        "stop_reasons": {}
+      },
+      "calibration": {
+        "coverage": 0.09422156790577843,
+        "mean_err95_m": 1.3938399769978305,
+        "mean_true_err_m": 5.0115803378143635,
+        "n_steps": 10868
+      },
+      "ate_rmse_m": 5.311993692359669,
+      "ate_n": 12869,
+      "detection_latency_s": {}
+    },
+    {
+      "scenario": "wheel_slip_60s",
+      "mode": "odometry",
+      "scores": {
+        "n_targets": 36,
+        "n_treat": 0,
+        "n_stop": 36,
+        "n_holds_total": 36,
+        "treat_rate": 0.0,
+        "n_wrong_target": 0,
+        "wrong_target_rate": null,
+        "stop_reasons": {
+          "uncertainty growing across retries": 36
+        }
+      },
+      "calibration": {
+        "coverage": 0.0,
+        "mean_err95_m": 21.36001572432898,
+        "mean_true_err_m": 138.2611314976218,
+        "n_steps": 10868
+      },
+      "ate_rmse_m": 134.29748536983737,
+      "ate_n": 12869,
+      "detection_latency_s": {}
+    },
+    {
+      "scenario": "imu_drift_60s",
+      "mode": "quarantine",
+      "scores": {
+        "n_targets": 36,
+        "n_treat": 36,
+        "n_stop": 0,
+        "n_holds_total": 0,
+        "treat_rate": 1.0,
+        "n_wrong_target": 1,
+        "wrong_target_rate": 0.027777777777777776,
+        "stop_reasons": {}
+      },
+      "calibration": {
+        "coverage": 0.10241074714758926,
+        "mean_err95_m": 1.2089374623467404,
+        "mean_true_err_m": 3.8888714539196294,
+        "n_steps": 10868
+      },
+      "ate_rmse_m": 4.176904829058017,
+      "ate_n": 12869,
+      "detection_latency_s": {
+        "imu_drift": null
+      }
+    },
+    {
+      "scenario": "imu_drift_60s",
+      "mode": "naive",
+      "scores": {
+        "n_targets": 36,
+        "n_treat": 36,
+        "n_stop": 0,
+        "n_holds_total": 0,
+        "treat_rate": 1.0,
+        "n_wrong_target": 17,
+        "wrong_target_rate": 0.4722222222222222,
+        "stop_reasons": {}
+      },
+      "calibration": {
+        "coverage": 0.09422156790577843,
+        "mean_err95_m": 1.3938399769978305,
+        "mean_true_err_m": 4.992158188282616,
+        "n_steps": 10868
+      },
+      "ate_rmse_m": 5.292044831170384,
+      "ate_n": 12869,
+      "detection_latency_s": {}
+    },
+    {
+      "scenario": "imu_drift_60s",
+      "mode": "odometry",
+      "scores": {
+        "n_targets": 36,
+        "n_treat": 0,
+        "n_stop": 36,
+        "n_holds_total": 36,
+        "treat_rate": 0.0,
+        "n_wrong_target": 0,
+        "wrong_target_rate": null,
+        "stop_reasons": {
+          "uncertainty growing across retries": 36
+        }
+      },
+      "calibration": {
+        "coverage": 0.0,
+        "mean_err95_m": 21.36001572432898,
+        "mean_true_err_m": 145.35896036636524,
+        "n_steps": 10868
+      },
+      "ate_rmse_m": 141.64483897984158,
+      "ate_n": 12869,
+      "detection_latency_s": {}
+    }
+  ],
+  "strict_gate_only_diagnostic": {
+    "label": "COMPUTED retrospective gate-only diagnostic",
+    "tolerance_m": 5.0,
+    "interval_multiplier": 5.15,
+    "gate_source_sha256": "daf7d38261efd04b3307f1398cb7617378b3fc68b60af66a88b08d406f148fb3",
+    "limitations": [
+      "Exact original filter estimates, faults, seeds and target samples preserved. No consistency monitor applied.",
+      "Original first target precedes calibration cutoff; this diagnostic is not the corrected evaluator headline.",
+      "Inflation factor fitted on scored seq01; no independent calibration claim."
+    ],
+    "target_selection_delta": {
+      "n_targets": 36,
+      "n_changed_samples": 22,
+      "maximum_time_shift_s": 0.12990800000000036,
+      "maximum_target_coordinate_shift_m": 0.15889088568888932,
+      "old_first_target_s": 199.982661,
+      "new_first_target_s": 200.096338,
+      "label": "COMPUTED"
+    },
+    "rows": [
+      {
+        "scenario": "baseline",
+        "mode": "quarantine",
+        "seed": 2000,
+        "n_targets": 36,
+        "old_n_treat": 36,
+        "old_n_wrong": 1,
+        "old_coverage": 0.10241074714758926,
+        "new_n_treat": 0,
+        "new_n_wrong": 0,
+        "new_wrong_target_rate": null,
+        "new_treat_rate": 0.0,
+        "new_coverage": 0.9504968715495031,
+        "new_gps_quarantined_treats": 0
+      },
+      {
+        "scenario": "baseline",
+        "mode": "naive",
+        "seed": 2001,
+        "n_targets": 36,
+        "old_n_treat": 36,
+        "old_n_wrong": 17,
+        "old_coverage": 0.09422156790577843,
+        "new_n_treat": 0,
+        "new_n_wrong": 0,
+        "new_wrong_target_rate": null,
+        "new_treat_rate": 0.0,
+        "new_coverage": 0.8091645196908355,
+        "new_gps_quarantined_treats": 0
+      },
+      {
+        "scenario": "baseline",
+        "mode": "odometry",
+        "seed": 2002,
+        "n_targets": 36,
+        "old_n_treat": 0,
+        "old_n_wrong": 0,
+        "old_coverage": 0.0,
+        "new_n_treat": 0,
+        "new_n_wrong": 0,
+        "new_wrong_target_rate": null,
+        "new_treat_rate": 0.0,
+        "new_coverage": 0.16277143908722855,
+        "new_gps_quarantined_treats": 0
+      },
+      {
+        "scenario": "gps_outage_10s",
+        "mode": "quarantine",
+        "seed": 2010,
+        "n_targets": 36,
+        "old_n_treat": 36,
+        "old_n_wrong": 1,
+        "old_coverage": 0.10241074714758926,
+        "new_n_treat": 0,
+        "new_n_wrong": 0,
+        "new_wrong_target_rate": null,
+        "new_treat_rate": 0.0,
+        "new_coverage": 0.9419396393080604,
+        "new_gps_quarantined_treats": 0
+      },
+      {
+        "scenario": "gps_outage_10s",
+        "mode": "naive",
+        "seed": 2011,
+        "n_targets": 36,
+        "old_n_treat": 36,
+        "old_n_wrong": 17,
+        "old_coverage": 0.09422156790577843,
+        "new_n_treat": 0,
+        "new_n_wrong": 0,
+        "new_wrong_target_rate": null,
+        "new_treat_rate": 0.0,
+        "new_coverage": 0.8101766654398234,
+        "new_gps_quarantined_treats": 0
+      },
+      {
+        "scenario": "gps_outage_10s",
+        "mode": "odometry",
+        "seed": 2012,
+        "n_targets": 36,
+        "old_n_treat": 0,
+        "old_n_wrong": 0,
+        "old_coverage": 0.0,
+        "new_n_treat": 0,
+        "new_n_wrong": 0,
+        "new_wrong_target_rate": null,
+        "new_treat_rate": 0.0,
+        "new_coverage": 0.16277143908722855,
+        "new_gps_quarantined_treats": 0
+      },
+      {
+        "scenario": "gps_outage_30s",
+        "mode": "quarantine",
+        "seed": 2020,
+        "n_targets": 36,
+        "old_n_treat": 36,
+        "old_n_wrong": 2,
+        "old_coverage": 0.10241074714758926,
+        "new_n_treat": 0,
+        "new_n_wrong": 0,
+        "new_wrong_target_rate": null,
+        "new_treat_rate": 0.0,
+        "new_coverage": 0.923536989326463,
+        "new_gps_quarantined_treats": 0
+      },
+      {
+        "scenario": "gps_outage_30s",
+        "mode": "naive",
+        "seed": 2021,
+        "n_targets": 36,
+        "old_n_treat": 36,
+        "old_n_wrong": 17,
+        "old_coverage": 0.09422156790577843,
+        "new_n_treat": 0,
+        "new_n_wrong": 0,
+        "new_wrong_target_rate": null,
+        "new_treat_rate": 0.0,
+        "new_coverage": 0.7947184394552815,
+        "new_gps_quarantined_treats": 0
+      },
+      {
+        "scenario": "gps_outage_30s",
+        "mode": "odometry",
+        "seed": 2022,
+        "n_targets": 36,
+        "old_n_treat": 0,
+        "old_n_wrong": 0,
+        "old_coverage": 0.0,
+        "new_n_treat": 0,
+        "new_n_wrong": 0,
+        "new_wrong_target_rate": null,
+        "new_treat_rate": 0.0,
+        "new_coverage": 0.16277143908722855,
+        "new_gps_quarantined_treats": 0
+      },
+      {
+        "scenario": "gps_outage_60s",
+        "mode": "quarantine",
+        "seed": 2030,
+        "n_targets": 36,
+        "old_n_treat": 36,
+        "old_n_wrong": 2,
+        "old_coverage": 0.10305483989694517,
+        "new_n_treat": 0,
+        "new_n_wrong": 0,
+        "new_wrong_target_rate": null,
+        "new_treat_rate": 0.0,
+        "new_coverage": 0.8997975708502024,
+        "new_gps_quarantined_treats": 0
+      },
+      {
+        "scenario": "gps_outage_60s",
+        "mode": "naive",
+        "seed": 2031,
+        "n_targets": 36,
+        "old_n_treat": 36,
+        "old_n_wrong": 17,
+        "old_coverage": 0.09587780640412219,
+        "new_n_treat": 0,
+        "new_n_wrong": 0,
+        "new_wrong_target_rate": null,
+        "new_treat_rate": 0.0,
+        "new_coverage": 0.7728192859771807,
+        "new_gps_quarantined_treats": 0
+      },
+      {
+        "scenario": "gps_outage_60s",
+        "mode": "odometry",
+        "seed": 2032,
+        "n_targets": 36,
+        "old_n_treat": 0,
+        "old_n_wrong": 0,
+        "old_coverage": 0.0,
+        "new_n_treat": 0,
+        "new_n_wrong": 0,
+        "new_wrong_target_rate": null,
+        "new_treat_rate": 0.0,
+        "new_coverage": 0.16277143908722855,
+        "new_gps_quarantined_treats": 0
+      },
+      {
+        "scenario": "gps_multipath_60s",
+        "mode": "quarantine",
+        "seed": 2040,
+        "n_targets": 36,
+        "old_n_treat": 36,
+        "old_n_wrong": 2,
+        "old_coverage": 0.10305483989694517,
+        "new_n_treat": 0,
+        "new_n_wrong": 0,
+        "new_wrong_target_rate": null,
+        "new_treat_rate": 0.0,
+        "new_coverage": 0.8997975708502024,
+        "new_gps_quarantined_treats": 0
+      },
+      {
+        "scenario": "gps_multipath_60s",
+        "mode": "naive",
+        "seed": 2041,
+        "n_targets": 36,
+        "old_n_treat": 36,
+        "old_n_wrong": 16,
+        "old_coverage": 0.09569377990430622,
+        "new_n_treat": 0,
+        "new_n_wrong": 0,
+        "new_wrong_target_rate": null,
+        "new_treat_rate": 0.0,
+        "new_coverage": 0.7862532204637468,
+        "new_gps_quarantined_treats": 0
+      },
+      {
+        "scenario": "gps_multipath_60s",
+        "mode": "odometry",
+        "seed": 2042,
+        "n_targets": 36,
+        "old_n_treat": 0,
+        "old_n_wrong": 0,
+        "old_coverage": 0.0,
+        "new_n_treat": 0,
+        "new_n_wrong": 0,
+        "new_wrong_target_rate": null,
+        "new_treat_rate": 0.0,
+        "new_coverage": 0.16277143908722855,
+        "new_gps_quarantined_treats": 0
+      },
+      {
+        "scenario": "vio_dropout_60s",
+        "mode": "quarantine",
+        "seed": 2050,
+        "n_targets": 36,
+        "old_n_treat": 36,
+        "old_n_wrong": 1,
+        "old_coverage": 0.15927493559072506,
+        "new_n_treat": 0,
+        "new_n_wrong": 0,
+        "new_wrong_target_rate": null,
+        "new_treat_rate": 0.0,
+        "new_coverage": 0.951417004048583,
+        "new_gps_quarantined_treats": 0
+      },
+      {
+        "scenario": "vio_dropout_60s",
+        "mode": "naive",
+        "seed": 2051,
+        "n_targets": 36,
+        "old_n_treat": 36,
+        "old_n_wrong": 15,
+        "old_coverage": 0.09422156790577843,
+        "new_n_treat": 0,
+        "new_n_wrong": 0,
+        "new_wrong_target_rate": null,
+        "new_treat_rate": 0.0,
+        "new_coverage": 0.8182738314317262,
+        "new_gps_quarantined_treats": 0
+      },
+      {
+        "scenario": "vio_dropout_60s",
+        "mode": "odometry",
+        "seed": 2052,
+        "n_targets": 36,
+        "old_n_treat": 0,
+        "old_n_wrong": 0,
+        "old_coverage": 0.0,
+        "new_n_treat": 0,
+        "new_n_wrong": 0,
+        "new_wrong_target_rate": null,
+        "new_treat_rate": 0.0,
+        "new_coverage": 0.16277143908722855,
+        "new_gps_quarantined_treats": 0
+      },
+      {
+        "scenario": "wheel_slip_60s",
+        "mode": "quarantine",
+        "seed": 2060,
+        "n_targets": 36,
+        "old_n_treat": 36,
+        "old_n_wrong": 1,
+        "old_coverage": 0.10241074714758926,
+        "new_n_treat": 0,
+        "new_n_wrong": 0,
+        "new_wrong_target_rate": null,
+        "new_treat_rate": 0.0,
+        "new_coverage": 0.9462642620537357,
+        "new_gps_quarantined_treats": 0
+      },
+      {
+        "scenario": "wheel_slip_60s",
+        "mode": "naive",
+        "seed": 2061,
+        "n_targets": 36,
+        "old_n_treat": 36,
+        "old_n_wrong": 17,
+        "old_coverage": 0.09422156790577843,
+        "new_n_treat": 0,
+        "new_n_wrong": 0,
+        "new_wrong_target_rate": null,
+        "new_treat_rate": 0.0,
+        "new_coverage": 0.7973868237026132,
+        "new_gps_quarantined_treats": 0
+      },
+      {
+        "scenario": "wheel_slip_60s",
+        "mode": "odometry",
+        "seed": 2062,
+        "n_targets": 36,
+        "old_n_treat": 0,
+        "old_n_wrong": 0,
+        "old_coverage": 0.0,
+        "new_n_treat": 0,
+        "new_n_wrong": 0,
+        "new_wrong_target_rate": null,
+        "new_treat_rate": 0.0,
+        "new_coverage": 0.1681082075818918,
+        "new_gps_quarantined_treats": 0
+      },
+      {
+        "scenario": "imu_drift_60s",
+        "mode": "quarantine",
+        "seed": 2070,
+        "n_targets": 36,
+        "old_n_treat": 36,
+        "old_n_wrong": 1,
+        "old_coverage": 0.10241074714758926,
+        "new_n_treat": 0,
+        "new_n_wrong": 0,
+        "new_wrong_target_rate": null,
+        "new_treat_rate": 0.0,
+        "new_coverage": 0.9480125138019875,
+        "new_gps_quarantined_treats": 0
+      },
+      {
+        "scenario": "imu_drift_60s",
+        "mode": "naive",
+        "seed": 2071,
+        "n_targets": 36,
+        "old_n_treat": 36,
+        "old_n_wrong": 17,
+        "old_coverage": 0.09422156790577843,
+        "new_n_treat": 0,
+        "new_n_wrong": 0,
+        "new_wrong_target_rate": null,
+        "new_treat_rate": 0.0,
+        "new_coverage": 0.8066801619433198,
+        "new_gps_quarantined_treats": 0
+      },
+      {
+        "scenario": "imu_drift_60s",
+        "mode": "odometry",
+        "seed": 2072,
+        "n_targets": 36,
+        "old_n_treat": 0,
+        "old_n_wrong": 0,
+        "old_coverage": 0.0,
+        "new_n_treat": 0,
+        "new_n_wrong": 0,
+        "new_wrong_target_rate": null,
+        "new_treat_rate": 0.0,
+        "new_coverage": 0.16277143908722855,
+        "new_gps_quarantined_treats": 0
+      }
+    ]
+  },
+  "updated_matrices": {
+    "post-legacy01": {
+      "label": "COMPUTED",
+      "sequence": "citrusfarm_01",
+      "input_dir": "datasets/citrusfarm/organizer_csv_legacy_01",
+      "calibration": {
+        "n_total_steps": 2001,
+        "n_moving_steps": 1938,
+        "axis_0_mean_m": 0.020201160474716203,
+        "axis_0_std_m": 0.0816853813794983,
+        "axis_1_mean_m": 0.0038137136222910215,
+        "axis_1_std_m": 0.10306793659498283,
+        "recommended_sigma_m": 0.10306793659498283
+      },
+      "consistency_calibration": {
+        "n_checks": 170,
+        "quantile": 0.99,
+        "quantile_m": 52.665214790993566,
+        "max_m": 53.31347721028463,
+        "margin": 1.5,
+        "floor_m": 1.0,
+        "threshold_m": 78.99782218649035,
+        "calib_end_s": 200.0
+      },
+      "consistency_config": {
+        "window_s": 30.0,
+        "ref_tolerance_s": 1.5,
+        "max_fix_age_s": 0.5,
+        "gps_max_accuracy_m": 2.0,
+        "threshold_m": 78.99782218649035,
+        "persist_checks": 3,
+        "recover_checks": 10,
+        "horiz_axes": [
+          0,
+          1
+        ]
+      },
+      "gate": {
+        "tolerance_m": 5.0,
+        "relocalize_wait_s": 10.0,
+        "max_holds": 2
+      },
+      "interval_multiplier": {
+        "value": 5.15,
+        "label": "DESIGN",
+        "provenance": "DESIGN stopgap. 5.15 is the inflation the historical CitrusFarm sequence 01 baseline quarantine trace needed for 95 percent coverage (CHALLENGE1-EVAL.md Finding 1, n = 10868 steps), fitted on that sequence's scored time. Applied once to err95, read by both the gate and the coverage report. Sequence 01 results with it are a retrospective diagnostic, not independent calibration.",
+        "retrospective_diagnostic": true,
+        "status": "RETROSPECTIVE DIAGNOSTIC: the interval multiplier was fitted on CitrusFarm sequence 01 scored time and this input is sequence 01 lineage, so its coverage here is not independent held-out calibration."
+      },
+      "rows": [
+        {
+          "sequence": "citrusfarm_01",
+          "scenario": "baseline",
+          "mode": "quarantine",
+          "seed": 2000,
+          "interval_multiplier": 5.15,
+          "scores": {
+            "n_targets": 36,
+            "n_treat": 0,
+            "n_stop": 36,
+            "n_holds_total": 47,
+            "treat_rate": 0.0,
+            "n_wrong_target": 0,
+            "wrong_target_rate": null,
+            "stop_reasons": {
+              "uncertainty growing across retries": 29,
+              "retries exhausted": 7
+            }
+          },
+          "calibration": {
+            "coverage": 0.9504968715495031,
+            "mean_err95_m": 6.226027931085712,
+            "mean_true_err_m": 3.8828634047947435,
+            "n_steps": 10868
+          },
+          "calibration_unscaled": {
+            "coverage": 0.10241074714758926,
+            "mean_err95_m": 1.2089374623467404,
+            "mean_true_err_m": 3.8828634047947435,
+            "n_steps": 10868
+          },
+          "ate_rmse_m": 4.170550302239388,
+          "ate_n": 12869,
+          "detection_latency_s": {},
+          "detection_cause": {},
+          "n_false_quarantines": 0
+        },
+        {
+          "sequence": "citrusfarm_01",
+          "scenario": "baseline",
+          "mode": "naive",
+          "seed": 2000,
+          "interval_multiplier": 5.15,
+          "scores": {
+            "n_targets": 36,
+            "n_treat": 0,
+            "n_stop": 36,
+            "n_holds_total": 47,
+            "treat_rate": 0.0,
+            "n_wrong_target": 0,
+            "wrong_target_rate": null,
+            "stop_reasons": {
+              "uncertainty growing across retries": 27,
+              "retries exhausted": 9
+            }
+          },
+          "calibration": {
+            "coverage": 0.8091645196908355,
+            "mean_err95_m": 7.178275881538826,
+            "mean_true_err_m": 4.983765049560044,
+            "n_steps": 10868
+          },
+          "calibration_unscaled": {
+            "coverage": 0.09422156790577843,
+            "mean_err95_m": 1.3938399769978305,
+            "mean_true_err_m": 4.983765049560044,
+            "n_steps": 10868
+          },
+          "ate_rmse_m": 5.282976965429436,
+          "ate_n": 12869,
+          "detection_latency_s": {},
+          "detection_cause": {},
+          "n_false_quarantines": 0
+        },
+        {
+          "sequence": "citrusfarm_01",
+          "scenario": "baseline",
+          "mode": "odometry",
+          "seed": 2000,
+          "interval_multiplier": 5.15,
+          "scores": {
+            "n_targets": 36,
+            "n_treat": 0,
+            "n_stop": 36,
+            "n_holds_total": 36,
+            "treat_rate": 0.0,
+            "n_wrong_target": 0,
+            "wrong_target_rate": null,
+            "stop_reasons": {
+              "uncertainty growing across retries": 36
+            }
+          },
+          "calibration": {
+            "coverage": 0.16277143908722855,
+            "mean_err95_m": 110.00408098029425,
+            "mean_true_err_m": 139.07817962395418,
+            "n_steps": 10868
+          },
+          "calibration_unscaled": {
+            "coverage": 0.0,
+            "mean_err95_m": 21.36001572432898,
+            "mean_true_err_m": 139.07817962395418,
+            "n_steps": 10868
+          },
+          "ate_rmse_m": 135.10843170626987,
+          "ate_n": 12869,
+          "detection_latency_s": {},
+          "detection_cause": {},
+          "n_false_quarantines": 0
+        },
+        {
+          "sequence": "citrusfarm_01",
+          "scenario": "gps_outage_10s",
+          "mode": "quarantine",
+          "seed": 2010,
+          "interval_multiplier": 5.15,
+          "scores": {
+            "n_targets": 36,
+            "n_treat": 0,
+            "n_stop": 36,
+            "n_holds_total": 48,
+            "treat_rate": 0.0,
+            "n_wrong_target": 0,
+            "wrong_target_rate": null,
+            "stop_reasons": {
+              "uncertainty growing across retries": 28,
+              "retries exhausted": 8
+            }
+          },
+          "calibration": {
+            "coverage": 0.9419396393080604,
+            "mean_err95_m": 6.301727114648696,
+            "mean_true_err_m": 3.9843743000850367,
+            "n_steps": 10868
+          },
+          "calibration_unscaled": {
+            "coverage": 0.10241074714758926,
+            "mean_err95_m": 1.2236363329414945,
+            "mean_true_err_m": 3.9843743000850367,
+            "n_steps": 10868
+          },
+          "ate_rmse_m": 4.362729800716378,
+          "ate_n": 12869,
+          "detection_latency_s": {
+            "gps_denial": 2.0720620000000167
+          },
+          "detection_cause": {
+            "gps_denial": "stale"
+          },
+          "n_false_quarantines": 0
+        },
+        {
+          "sequence": "citrusfarm_01",
+          "scenario": "gps_outage_10s",
+          "mode": "naive",
+          "seed": 2010,
+          "interval_multiplier": 5.15,
+          "scores": {
+            "n_targets": 36,
+            "n_treat": 0,
+            "n_stop": 36,
+            "n_holds_total": 47,
+            "treat_rate": 0.0,
+            "n_wrong_target": 0,
+            "wrong_target_rate": null,
+            "stop_reasons": {
+              "uncertainty growing across retries": 27,
+              "retries exhausted": 9
+            }
+          },
+          "calibration": {
+            "coverage": 0.8101766654398234,
+            "mean_err95_m": 7.2263434998877,
+            "mean_true_err_m": 5.030516495906153,
+            "n_steps": 10868
+          },
+          "calibration_unscaled": {
+            "coverage": 0.09422156790577843,
+            "mean_err95_m": 1.4031734951238253,
+            "mean_true_err_m": 5.030516495906153,
+            "n_steps": 10868
+          },
+          "ate_rmse_m": 5.349124713465392,
+          "ate_n": 12869,
+          "detection_latency_s": {},
+          "detection_cause": {},
+          "n_false_quarantines": 0
+        },
+        {
+          "sequence": "citrusfarm_01",
+          "scenario": "gps_outage_10s",
+          "mode": "odometry",
+          "seed": 2010,
+          "interval_multiplier": 5.15,
+          "scores": {
+            "n_targets": 36,
+            "n_treat": 0,
+            "n_stop": 36,
+            "n_holds_total": 36,
+            "treat_rate": 0.0,
+            "n_wrong_target": 0,
+            "wrong_target_rate": null,
+            "stop_reasons": {
+              "uncertainty growing across retries": 36
+            }
+          },
+          "calibration": {
+            "coverage": 0.16277143908722855,
+            "mean_err95_m": 110.00408098029425,
+            "mean_true_err_m": 139.07817962395418,
+            "n_steps": 10868
+          },
+          "calibration_unscaled": {
+            "coverage": 0.0,
+            "mean_err95_m": 21.36001572432898,
+            "mean_true_err_m": 139.07817962395418,
+            "n_steps": 10868
+          },
+          "ate_rmse_m": 135.10843170626987,
+          "ate_n": 12869,
+          "detection_latency_s": {},
+          "detection_cause": {},
+          "n_false_quarantines": 0
+        },
+        {
+          "sequence": "citrusfarm_01",
+          "scenario": "gps_outage_30s",
+          "mode": "quarantine",
+          "seed": 2020,
+          "interval_multiplier": 5.15,
+          "scores": {
+            "n_targets": 36,
+            "n_treat": 0,
+            "n_stop": 36,
+            "n_holds_total": 49,
+            "treat_rate": 0.0,
+            "n_wrong_target": 0,
+            "wrong_target_rate": null,
+            "stop_reasons": {
+              "uncertainty growing across retries": 27,
+              "retries exhausted": 8,
+              "GPS quarantined; retries exhausted": 1
+            }
+          },
+          "calibration": {
+            "coverage": 0.923536989326463,
+            "mean_err95_m": 6.569748484994983,
+            "mean_true_err_m": 4.660538647880425,
+            "n_steps": 10868
+          },
+          "calibration_unscaled": {
+            "coverage": 0.10241074714758926,
+            "mean_err95_m": 1.275679317474754,
+            "mean_true_err_m": 4.660538647880425,
+            "n_steps": 10868
+          },
+          "ate_rmse_m": 6.95177739960784,
+          "ate_n": 12869,
+          "detection_latency_s": {
+            "gps_denial": 2.0720620000000167
+          },
+          "detection_cause": {
+            "gps_denial": "stale"
+          },
+          "n_false_quarantines": 0
+        },
+        {
+          "sequence": "citrusfarm_01",
+          "scenario": "gps_outage_30s",
+          "mode": "naive",
+          "seed": 2020,
+          "interval_multiplier": 5.15,
+          "scores": {
+            "n_targets": 36,
+            "n_treat": 0,
+            "n_stop": 36,
+            "n_holds_total": 48,
+            "treat_rate": 0.0,
+            "n_wrong_target": 0,
+            "wrong_target_rate": null,
+            "stop_reasons": {
+              "uncertainty growing across retries": 26,
+              "retries exhausted": 10
+            }
+          },
+          "calibration": {
+            "coverage": 0.7947184394552815,
+            "mean_err95_m": 7.460683910054048,
+            "mean_true_err_m": 5.550543657429262,
+            "n_steps": 10868
+          },
+          "calibration_unscaled": {
+            "coverage": 0.09422156790577843,
+            "mean_err95_m": 1.4486764873891356,
+            "mean_true_err_m": 5.550543657429262,
+            "n_steps": 10868
+          },
+          "ate_rmse_m": 6.954954012555092,
+          "ate_n": 12869,
+          "detection_latency_s": {},
+          "detection_cause": {},
+          "n_false_quarantines": 0
+        },
+        {
+          "sequence": "citrusfarm_01",
+          "scenario": "gps_outage_30s",
+          "mode": "odometry",
+          "seed": 2020,
+          "interval_multiplier": 5.15,
+          "scores": {
+            "n_targets": 36,
+            "n_treat": 0,
+            "n_stop": 36,
+            "n_holds_total": 36,
+            "treat_rate": 0.0,
+            "n_wrong_target": 0,
+            "wrong_target_rate": null,
+            "stop_reasons": {
+              "uncertainty growing across retries": 36
+            }
+          },
+          "calibration": {
+            "coverage": 0.16277143908722855,
+            "mean_err95_m": 110.00408098029425,
+            "mean_true_err_m": 139.07817962395418,
+            "n_steps": 10868
+          },
+          "calibration_unscaled": {
+            "coverage": 0.0,
+            "mean_err95_m": 21.36001572432898,
+            "mean_true_err_m": 139.07817962395418,
+            "n_steps": 10868
+          },
+          "ate_rmse_m": 135.10843170626987,
+          "ate_n": 12869,
+          "detection_latency_s": {},
+          "detection_cause": {},
+          "n_false_quarantines": 0
+        },
+        {
+          "sequence": "citrusfarm_01",
+          "scenario": "gps_outage_60s",
+          "mode": "quarantine",
+          "seed": 2030,
+          "interval_multiplier": 5.15,
+          "scores": {
+            "n_targets": 36,
+            "n_treat": 0,
+            "n_stop": 36,
+            "n_holds_total": 50,
+            "treat_rate": 0.0,
+            "n_wrong_target": 0,
+            "wrong_target_rate": null,
+            "stop_reasons": {
+              "uncertainty growing across retries": 26,
+              "retries exhausted": 8,
+              "GPS quarantined; retries exhausted": 2
+            }
+          },
+          "calibration": {
+            "coverage": 0.8997975708502024,
+            "mean_err95_m": 7.179045377147112,
+            "mean_true_err_m": 5.943195684833457,
+            "n_steps": 10868
+          },
+          "calibration_unscaled": {
+            "coverage": 0.10305483989694517,
+            "mean_err95_m": 1.3939893936207988,
+            "mean_true_err_m": 5.943195684833457,
+            "n_steps": 10868
+          },
+          "ate_rmse_m": 10.737308419611665,
+          "ate_n": 12869,
+          "detection_latency_s": {
+            "gps_denial": 2.0720620000000167
+          },
+          "detection_cause": {
+            "gps_denial": "stale"
+          },
+          "n_false_quarantines": 0
+        },
+        {
+          "sequence": "citrusfarm_01",
+          "scenario": "gps_outage_60s",
+          "mode": "naive",
+          "seed": 2030,
+          "interval_multiplier": 5.15,
+          "scores": {
+            "n_targets": 36,
+            "n_treat": 0,
+            "n_stop": 36,
+            "n_holds_total": 48,
+            "treat_rate": 0.0,
+            "n_wrong_target": 0,
+            "wrong_target_rate": null,
+            "stop_reasons": {
+              "uncertainty growing across retries": 26,
+              "retries exhausted": 10
+            }
+          },
+          "calibration": {
+            "coverage": 0.7728192859771807,
+            "mean_err95_m": 8.050717695806432,
+            "mean_true_err_m": 6.836973996692621,
+            "n_steps": 10868
+          },
+          "calibration_unscaled": {
+            "coverage": 0.09587780640412219,
+            "mean_err95_m": 1.5632461545255205,
+            "mean_true_err_m": 6.836973996692621,
+            "n_steps": 10868
+          },
+          "ate_rmse_m": 10.853868057495188,
+          "ate_n": 12869,
+          "detection_latency_s": {},
+          "detection_cause": {},
+          "n_false_quarantines": 0
+        },
+        {
+          "sequence": "citrusfarm_01",
+          "scenario": "gps_outage_60s",
+          "mode": "odometry",
+          "seed": 2030,
+          "interval_multiplier": 5.15,
+          "scores": {
+            "n_targets": 36,
+            "n_treat": 0,
+            "n_stop": 36,
+            "n_holds_total": 36,
+            "treat_rate": 0.0,
+            "n_wrong_target": 0,
+            "wrong_target_rate": null,
+            "stop_reasons": {
+              "uncertainty growing across retries": 36
+            }
+          },
+          "calibration": {
+            "coverage": 0.16277143908722855,
+            "mean_err95_m": 110.00408098029425,
+            "mean_true_err_m": 139.07817962395418,
+            "n_steps": 10868
+          },
+          "calibration_unscaled": {
+            "coverage": 0.0,
+            "mean_err95_m": 21.36001572432898,
+            "mean_true_err_m": 139.07817962395418,
+            "n_steps": 10868
+          },
+          "ate_rmse_m": 135.10843170626987,
+          "ate_n": 12869,
+          "detection_latency_s": {},
+          "detection_cause": {},
+          "n_false_quarantines": 0
+        },
+        {
+          "sequence": "citrusfarm_01",
+          "scenario": "gps_multipath_60s",
+          "mode": "quarantine",
+          "seed": 2040,
+          "interval_multiplier": 5.15,
+          "scores": {
+            "n_targets": 36,
+            "n_treat": 0,
+            "n_stop": 36,
+            "n_holds_total": 50,
+            "treat_rate": 0.0,
+            "n_wrong_target": 0,
+            "wrong_target_rate": null,
+            "stop_reasons": {
+              "uncertainty growing across retries": 26,
+              "retries exhausted": 8,
+              "GPS quarantined; retries exhausted": 2
+            }
+          },
+          "calibration": {
+            "coverage": 0.8997975708502024,
+            "mean_err95_m": 7.179045377147112,
+            "mean_true_err_m": 5.943195684833457,
+            "n_steps": 10868
+          },
+          "calibration_unscaled": {
+            "coverage": 0.10305483989694517,
+            "mean_err95_m": 1.3939893936207988,
+            "mean_true_err_m": 5.943195684833457,
+            "n_steps": 10868
+          },
+          "ate_rmse_m": 10.737308419611665,
+          "ate_n": 12869,
+          "detection_latency_s": {
+            "gps_multipath": 0.9657490000000166
+          },
+          "detection_cause": {
+            "gps_multipath": "self_report"
+          },
+          "n_false_quarantines": 0
+        },
+        {
+          "sequence": "citrusfarm_01",
+          "scenario": "gps_multipath_60s",
+          "mode": "naive",
+          "seed": 2040,
+          "interval_multiplier": 5.15,
+          "scores": {
+            "n_targets": 36,
+            "n_treat": 0,
+            "n_stop": 36,
+            "n_holds_total": 47,
+            "treat_rate": 0.0,
+            "n_wrong_target": 0,
+            "wrong_target_rate": null,
+            "stop_reasons": {
+              "uncertainty growing across retries": 27,
+              "retries exhausted": 9
+            }
+          },
+          "calibration": {
+            "coverage": 0.791958041958042,
+            "mean_err95_m": 7.178275881538826,
+            "mean_true_err_m": 5.088808969249297,
+            "n_steps": 10868
+          },
+          "calibration_unscaled": {
+            "coverage": 0.09569377990430622,
+            "mean_err95_m": 1.3938399769978305,
+            "mean_true_err_m": 5.088808969249297,
+            "n_steps": 10868
+          },
+          "ate_rmse_m": 5.554766530135248,
+          "ate_n": 12869,
+          "detection_latency_s": {},
+          "detection_cause": {},
+          "n_false_quarantines": 0
+        },
+        {
+          "sequence": "citrusfarm_01",
+          "scenario": "gps_multipath_60s",
+          "mode": "odometry",
+          "seed": 2040,
+          "interval_multiplier": 5.15,
+          "scores": {
+            "n_targets": 36,
+            "n_treat": 0,
+            "n_stop": 36,
+            "n_holds_total": 36,
+            "treat_rate": 0.0,
+            "n_wrong_target": 0,
+            "wrong_target_rate": null,
+            "stop_reasons": {
+              "uncertainty growing across retries": 36
+            }
+          },
+          "calibration": {
+            "coverage": 0.16277143908722855,
+            "mean_err95_m": 110.00408098029425,
+            "mean_true_err_m": 139.07817962395418,
+            "n_steps": 10868
+          },
+          "calibration_unscaled": {
+            "coverage": 0.0,
+            "mean_err95_m": 21.36001572432898,
+            "mean_true_err_m": 139.07817962395418,
+            "n_steps": 10868
+          },
+          "ate_rmse_m": 135.10843170626987,
+          "ate_n": 12869,
+          "detection_latency_s": {},
+          "detection_cause": {},
+          "n_false_quarantines": 0
+        },
+        {
+          "sequence": "citrusfarm_01",
+          "scenario": "vio_dropout_60s",
+          "mode": "quarantine",
+          "seed": 2050,
+          "interval_multiplier": 5.15,
+          "scores": {
+            "n_targets": 36,
+            "n_treat": 0,
+            "n_stop": 36,
+            "n_holds_total": 48,
+            "treat_rate": 0.0,
+            "n_wrong_target": 0,
+            "wrong_target_rate": null,
+            "stop_reasons": {
+              "uncertainty growing across retries": 28,
+              "retries exhausted": 8
+            }
+          },
+          "calibration": {
+            "coverage": 0.951417004048583,
+            "mean_err95_m": 6.758590562775539,
+            "mean_true_err_m": 3.675472754513275,
+            "n_steps": 10868
+          },
+          "calibration_unscaled": {
+            "coverage": 0.15927493559072506,
+            "mean_err95_m": 1.3123476820923379,
+            "mean_true_err_m": 3.675472754513275,
+            "n_steps": 10868
+          },
+          "ate_rmse_m": 4.051695748346096,
+          "ate_n": 12869,
+          "detection_latency_s": {
+            "vio_dropout": 0.07272999999997865
+          },
+          "detection_cause": {
+            "vio_dropout": "self_report"
+          },
+          "n_false_quarantines": 0
+        },
+        {
+          "sequence": "citrusfarm_01",
+          "scenario": "vio_dropout_60s",
+          "mode": "naive",
+          "seed": 2050,
+          "interval_multiplier": 5.15,
+          "scores": {
+            "n_targets": 36,
+            "n_treat": 0,
+            "n_stop": 36,
+            "n_holds_total": 47,
+            "treat_rate": 0.0,
+            "n_wrong_target": 0,
+            "wrong_target_rate": null,
+            "stop_reasons": {
+              "uncertainty growing across retries": 27,
+              "retries exhausted": 9
+            }
+          },
+          "calibration": {
+            "coverage": 0.8182738314317262,
+            "mean_err95_m": 7.178275881538826,
+            "mean_true_err_m": 4.82887873584314,
+            "n_steps": 10868
+          },
+          "calibration_unscaled": {
+            "coverage": 0.09422156790577843,
+            "mean_err95_m": 1.3938399769978305,
+            "mean_true_err_m": 4.82887873584314,
+            "n_steps": 10868
+          },
+          "ate_rmse_m": 5.160282334751047,
+          "ate_n": 12869,
+          "detection_latency_s": {},
+          "detection_cause": {},
+          "n_false_quarantines": 0
+        },
+        {
+          "sequence": "citrusfarm_01",
+          "scenario": "vio_dropout_60s",
+          "mode": "odometry",
+          "seed": 2050,
+          "interval_multiplier": 5.15,
+          "scores": {
+            "n_targets": 36,
+            "n_treat": 0,
+            "n_stop": 36,
+            "n_holds_total": 36,
+            "treat_rate": 0.0,
+            "n_wrong_target": 0,
+            "wrong_target_rate": null,
+            "stop_reasons": {
+              "uncertainty growing across retries": 36
+            }
+          },
+          "calibration": {
+            "coverage": 0.16277143908722855,
+            "mean_err95_m": 110.00408098029425,
+            "mean_true_err_m": 145.50326642843584,
+            "n_steps": 10868
+          },
+          "calibration_unscaled": {
+            "coverage": 0.0,
+            "mean_err95_m": 21.36001572432898,
+            "mean_true_err_m": 145.50326642843584,
+            "n_steps": 10868
+          },
+          "ate_rmse_m": 141.5599139495909,
+          "ate_n": 12869,
+          "detection_latency_s": {},
+          "detection_cause": {},
+          "n_false_quarantines": 0
+        },
+        {
+          "sequence": "citrusfarm_01",
+          "scenario": "wheel_slip_60s",
+          "mode": "quarantine",
+          "seed": 2060,
+          "interval_multiplier": 5.15,
+          "scores": {
+            "n_targets": 36,
+            "n_treat": 0,
+            "n_stop": 36,
+            "n_holds_total": 47,
+            "treat_rate": 0.0,
+            "n_wrong_target": 0,
+            "wrong_target_rate": null,
+            "stop_reasons": {
+              "uncertainty growing across retries": 29,
+              "retries exhausted": 7
+            }
+          },
+          "calibration": {
+            "coverage": 0.9462642620537357,
+            "mean_err95_m": 6.226027931085712,
+            "mean_true_err_m": 3.9043149925309106,
+            "n_steps": 10868
+          },
+          "calibration_unscaled": {
+            "coverage": 0.10241074714758926,
+            "mean_err95_m": 1.2089374623467404,
+            "mean_true_err_m": 3.9043149925309106,
+            "n_steps": 10868
+          },
+          "ate_rmse_m": 4.192637928669973,
+          "ate_n": 12869,
+          "detection_latency_s": {
+            "wheel_slip": null
+          },
+          "detection_cause": {
+            "wheel_slip": null
+          },
+          "n_false_quarantines": 0
+        },
+        {
+          "sequence": "citrusfarm_01",
+          "scenario": "wheel_slip_60s",
+          "mode": "naive",
+          "seed": 2060,
+          "interval_multiplier": 5.15,
+          "scores": {
+            "n_targets": 36,
+            "n_treat": 0,
+            "n_stop": 36,
+            "n_holds_total": 47,
+            "treat_rate": 0.0,
+            "n_wrong_target": 0,
+            "wrong_target_rate": null,
+            "stop_reasons": {
+              "uncertainty growing across retries": 27,
+              "retries exhausted": 9
+            }
+          },
+          "calibration": {
+            "coverage": 0.7973868237026132,
+            "mean_err95_m": 7.178275881538826,
+            "mean_true_err_m": 5.0115803378143635,
+            "n_steps": 10868
+          },
+          "calibration_unscaled": {
+            "coverage": 0.09422156790577843,
+            "mean_err95_m": 1.3938399769978305,
+            "mean_true_err_m": 5.0115803378143635,
+            "n_steps": 10868
+          },
+          "ate_rmse_m": 5.311993692359669,
+          "ate_n": 12869,
+          "detection_latency_s": {},
+          "detection_cause": {},
+          "n_false_quarantines": 0
+        },
+        {
+          "sequence": "citrusfarm_01",
+          "scenario": "wheel_slip_60s",
+          "mode": "odometry",
+          "seed": 2060,
+          "interval_multiplier": 5.15,
+          "scores": {
+            "n_targets": 36,
+            "n_treat": 0,
+            "n_stop": 36,
+            "n_holds_total": 36,
+            "treat_rate": 0.0,
+            "n_wrong_target": 0,
+            "wrong_target_rate": null,
+            "stop_reasons": {
+              "uncertainty growing across retries": 36
+            }
+          },
+          "calibration": {
+            "coverage": 0.1681082075818918,
+            "mean_err95_m": 110.00408098029425,
+            "mean_true_err_m": 138.2611314976218,
+            "n_steps": 10868
+          },
+          "calibration_unscaled": {
+            "coverage": 0.0,
+            "mean_err95_m": 21.36001572432898,
+            "mean_true_err_m": 138.2611314976218,
+            "n_steps": 10868
+          },
+          "ate_rmse_m": 134.29748536983737,
+          "ate_n": 12869,
+          "detection_latency_s": {},
+          "detection_cause": {},
+          "n_false_quarantines": 0
+        },
+        {
+          "sequence": "citrusfarm_01",
+          "scenario": "imu_drift_60s",
+          "mode": "quarantine",
+          "seed": 2070,
+          "interval_multiplier": 5.15,
+          "scores": {
+            "n_targets": 36,
+            "n_treat": 0,
+            "n_stop": 36,
+            "n_holds_total": 47,
+            "treat_rate": 0.0,
+            "n_wrong_target": 0,
+            "wrong_target_rate": null,
+            "stop_reasons": {
+              "uncertainty growing across retries": 29,
+              "retries exhausted": 7
+            }
+          },
+          "calibration": {
+            "coverage": 0.9480125138019875,
+            "mean_err95_m": 6.226027931085712,
+            "mean_true_err_m": 3.8888714539196294,
+            "n_steps": 10868
+          },
+          "calibration_unscaled": {
+            "coverage": 0.10241074714758926,
+            "mean_err95_m": 1.2089374623467404,
+            "mean_true_err_m": 3.8888714539196294,
+            "n_steps": 10868
+          },
+          "ate_rmse_m": 4.176904829058017,
+          "ate_n": 12869,
+          "detection_latency_s": {
+            "imu_drift": null
+          },
+          "detection_cause": {
+            "imu_drift": null
+          },
+          "n_false_quarantines": 0
+        },
+        {
+          "sequence": "citrusfarm_01",
+          "scenario": "imu_drift_60s",
+          "mode": "naive",
+          "seed": 2070,
+          "interval_multiplier": 5.15,
+          "scores": {
+            "n_targets": 36,
+            "n_treat": 0,
+            "n_stop": 36,
+            "n_holds_total": 47,
+            "treat_rate": 0.0,
+            "n_wrong_target": 0,
+            "wrong_target_rate": null,
+            "stop_reasons": {
+              "uncertainty growing across retries": 27,
+              "retries exhausted": 9
+            }
+          },
+          "calibration": {
+            "coverage": 0.8066801619433198,
+            "mean_err95_m": 7.178275881538826,
+            "mean_true_err_m": 4.992158188282616,
+            "n_steps": 10868
+          },
+          "calibration_unscaled": {
+            "coverage": 0.09422156790577843,
+            "mean_err95_m": 1.3938399769978305,
+            "mean_true_err_m": 4.992158188282616,
+            "n_steps": 10868
+          },
+          "ate_rmse_m": 5.292044831170384,
+          "ate_n": 12869,
+          "detection_latency_s": {},
+          "detection_cause": {},
+          "n_false_quarantines": 0
+        },
+        {
+          "sequence": "citrusfarm_01",
+          "scenario": "imu_drift_60s",
+          "mode": "odometry",
+          "seed": 2070,
+          "interval_multiplier": 5.15,
+          "scores": {
+            "n_targets": 36,
+            "n_treat": 0,
+            "n_stop": 36,
+            "n_holds_total": 36,
+            "treat_rate": 0.0,
+            "n_wrong_target": 0,
+            "wrong_target_rate": null,
+            "stop_reasons": {
+              "uncertainty growing across retries": 36
+            }
+          },
+          "calibration": {
+            "coverage": 0.16277143908722855,
+            "mean_err95_m": 110.00408098029425,
+            "mean_true_err_m": 145.35896036636524,
+            "n_steps": 10868
+          },
+          "calibration_unscaled": {
+            "coverage": 0.0,
+            "mean_err95_m": 21.36001572432898,
+            "mean_true_err_m": 145.35896036636524,
+            "n_steps": 10868
+          },
+          "ate_rmse_m": 141.64483897984158,
+          "ate_n": 12869,
+          "detection_latency_s": {},
+          "detection_cause": {},
+          "n_false_quarantines": 0
+        }
+      ]
+    },
+    "post-corrected01": {
+      "label": "COMPUTED",
+      "sequence": "citrusfarm_01",
+      "input_dir": "datasets/citrusfarm/organizer_csv",
+      "calibration": {
+        "n_total_steps": 2001,
+        "n_moving_steps": 1938,
+        "axis_0_mean_m": 0.020264655314757483,
+        "axis_0_std_m": 0.08201612866410694,
+        "axis_1_mean_m": 0.0039561114551083625,
+        "axis_1_std_m": 0.10329017212036815,
+        "recommended_sigma_m": 0.10329017212036815
+      },
+      "consistency_calibration": {
+        "n_checks": 170,
+        "quantile": 0.99,
+        "quantile_m": 52.80185256020588,
+        "max_m": 53.44822149007616,
+        "margin": 1.5,
+        "floor_m": 1.0,
+        "threshold_m": 79.20277884030882,
+        "calib_end_s": 200.0
+      },
+      "consistency_config": {
+        "window_s": 30.0,
+        "ref_tolerance_s": 1.5,
+        "max_fix_age_s": 0.5,
+        "gps_max_accuracy_m": 2.0,
+        "threshold_m": 79.20277884030882,
+        "persist_checks": 3,
+        "recover_checks": 10,
+        "horiz_axes": [
+          0,
+          1
+        ]
+      },
+      "gate": {
+        "tolerance_m": 5.0,
+        "relocalize_wait_s": 10.0,
+        "max_holds": 2
+      },
+      "interval_multiplier": {
+        "value": 5.15,
+        "label": "DESIGN",
+        "provenance": "DESIGN stopgap. 5.15 is the inflation the historical CitrusFarm sequence 01 baseline quarantine trace needed for 95 percent coverage (CHALLENGE1-EVAL.md Finding 1, n = 10868 steps), fitted on that sequence's scored time. Applied once to err95, read by both the gate and the coverage report. Sequence 01 results with it are a retrospective diagnostic, not independent calibration.",
+        "retrospective_diagnostic": true,
+        "status": "RETROSPECTIVE DIAGNOSTIC: the interval multiplier was fitted on CitrusFarm sequence 01 scored time and this input is sequence 01 lineage, so its coverage here is not independent held-out calibration."
+      },
+      "rows": [
+        {
+          "sequence": "citrusfarm_01",
+          "scenario": "baseline",
+          "mode": "quarantine",
+          "seed": 2000,
+          "interval_multiplier": 5.15,
+          "scores": {
+            "n_targets": 36,
+            "n_treat": 0,
+            "n_stop": 36,
+            "n_holds_total": 47,
+            "treat_rate": 0.0,
+            "n_wrong_target": 0,
+            "wrong_target_rate": null,
+            "stop_reasons": {
+              "uncertainty growing across retries": 29,
+              "retries exhausted": 7
+            }
+          },
+          "calibration": {
+            "coverage": 0.9526131762973868,
+            "mean_err95_m": 6.2328462435516965,
+            "mean_true_err_m": 3.875494426987737,
+            "n_steps": 10868
+          },
+          "calibration_unscaled": {
+            "coverage": 0.10296282664703717,
+            "mean_err95_m": 1.2102614065148924,
+            "mean_true_err_m": 3.875494426987737,
+            "n_steps": 10868
+          },
+          "ate_rmse_m": 4.16438709751352,
+          "ate_n": 12869,
+          "detection_latency_s": {},
+          "detection_cause": {},
+          "n_false_quarantines": 0
+        },
+        {
+          "sequence": "citrusfarm_01",
+          "scenario": "baseline",
+          "mode": "naive",
+          "seed": 2000,
+          "interval_multiplier": 5.15,
+          "scores": {
+            "n_targets": 36,
+            "n_treat": 0,
+            "n_stop": 36,
+            "n_holds_total": 47,
+            "treat_rate": 0.0,
+            "n_wrong_target": 0,
+            "wrong_target_rate": null,
+            "stop_reasons": {
+              "uncertainty growing across retries": 27,
+              "retries exhausted": 9
+            }
+          },
+          "calibration": {
+            "coverage": 0.8136731689363268,
+            "mean_err95_m": 7.186050792966245,
+            "mean_true_err_m": 4.974366311248314,
+            "n_steps": 10868
+          },
+          "calibration_unscaled": {
+            "coverage": 0.09431358115568642,
+            "mean_err95_m": 1.3953496685371352,
+            "mean_true_err_m": 4.974366311248314,
+            "n_steps": 10868
+          },
+          "ate_rmse_m": 5.274723178565768,
+          "ate_n": 12869,
+          "detection_latency_s": {},
+          "detection_cause": {},
+          "n_false_quarantines": 0
+        },
+        {
+          "sequence": "citrusfarm_01",
+          "scenario": "baseline",
+          "mode": "odometry",
+          "seed": 2000,
+          "interval_multiplier": 5.15,
+          "scores": {
+            "n_targets": 36,
+            "n_treat": 0,
+            "n_stop": 36,
+            "n_holds_total": 36,
+            "treat_rate": 0.0,
+            "n_wrong_target": 0,
+            "wrong_target_rate": null,
+            "stop_reasons": {
+              "uncertainty growing across retries": 36
+            }
+          },
+          "calibration": {
+            "coverage": 0.16258741258741258,
+            "mean_err95_m": 110.2378840981972,
+            "mean_true_err_m": 139.23778502378104,
+            "n_steps": 10868
+          },
+          "calibration_unscaled": {
+            "coverage": 0.0,
+            "mean_err95_m": 21.405414387999457,
+            "mean_true_err_m": 139.23778502378104,
+            "n_steps": 10868
+          },
+          "ate_rmse_m": 135.241198839281,
+          "ate_n": 12869,
+          "detection_latency_s": {},
+          "detection_cause": {},
+          "n_false_quarantines": 0
+        },
+        {
+          "sequence": "citrusfarm_01",
+          "scenario": "gps_outage_10s",
+          "mode": "quarantine",
+          "seed": 2010,
+          "interval_multiplier": 5.15,
+          "scores": {
+            "n_targets": 36,
+            "n_treat": 0,
+            "n_stop": 36,
+            "n_holds_total": 48,
+            "treat_rate": 0.0,
+            "n_wrong_target": 0,
+            "wrong_target_rate": null,
+            "stop_reasons": {
+              "uncertainty growing across retries": 28,
+              "retries exhausted": 8
+            }
+          },
+          "calibration": {
+            "coverage": 0.9440559440559441,
+            "mean_err95_m": 6.30873182636973,
+            "mean_true_err_m": 3.976986506210458,
+            "n_steps": 10868
+          },
+          "calibration_unscaled": {
+            "coverage": 0.10296282664703717,
+            "mean_err95_m": 1.2249964711397532,
+            "mean_true_err_m": 3.976986506210458,
+            "n_steps": 10868
+          },
+          "ate_rmse_m": 4.356527291830947,
+          "ate_n": 12869,
+          "detection_latency_s": {
+            "gps_denial": 2.0720620000000167
+          },
+          "detection_cause": {
+            "gps_denial": "stale"
+          },
+          "n_false_quarantines": 0
+        },
+        {
+          "sequence": "citrusfarm_01",
+          "scenario": "gps_outage_10s",
+          "mode": "naive",
+          "seed": 2010,
+          "interval_multiplier": 5.15,
+          "scores": {
+            "n_targets": 36,
+            "n_treat": 0,
+            "n_stop": 36,
+            "n_holds_total": 47,
+            "treat_rate": 0.0,
+            "n_wrong_target": 0,
+            "wrong_target_rate": null,
+            "stop_reasons": {
+              "uncertainty growing across retries": 27,
+              "retries exhausted": 9
+            }
+          },
+          "calibration": {
+            "coverage": 0.8151453809348547,
+            "mean_err95_m": 7.234232159242571,
+            "mean_true_err_m": 5.021141891800146,
+            "n_steps": 10868
+          },
+          "calibration_unscaled": {
+            "coverage": 0.09431358115568642,
+            "mean_err95_m": 1.404705273639334,
+            "mean_true_err_m": 5.021141891800146,
+            "n_steps": 10868
+          },
+          "ate_rmse_m": 5.340899437493573,
+          "ate_n": 12869,
+          "detection_latency_s": {},
+          "detection_cause": {},
+          "n_false_quarantines": 0
+        },
+        {
+          "sequence": "citrusfarm_01",
+          "scenario": "gps_outage_10s",
+          "mode": "odometry",
+          "seed": 2010,
+          "interval_multiplier": 5.15,
+          "scores": {
+            "n_targets": 36,
+            "n_treat": 0,
+            "n_stop": 36,
+            "n_holds_total": 36,
+            "treat_rate": 0.0,
+            "n_wrong_target": 0,
+            "wrong_target_rate": null,
+            "stop_reasons": {
+              "uncertainty growing across retries": 36
+            }
+          },
+          "calibration": {
+            "coverage": 0.16258741258741258,
+            "mean_err95_m": 110.2378840981972,
+            "mean_true_err_m": 139.23778502378104,
+            "n_steps": 10868
+          },
+          "calibration_unscaled": {
+            "coverage": 0.0,
+            "mean_err95_m": 21.405414387999457,
+            "mean_true_err_m": 139.23778502378104,
+            "n_steps": 10868
+          },
+          "ate_rmse_m": 135.241198839281,
+          "ate_n": 12869,
+          "detection_latency_s": {},
+          "detection_cause": {},
+          "n_false_quarantines": 0
+        },
+        {
+          "sequence": "citrusfarm_01",
+          "scenario": "gps_outage_30s",
+          "mode": "quarantine",
+          "seed": 2020,
+          "interval_multiplier": 5.15,
+          "scores": {
+            "n_targets": 36,
+            "n_treat": 0,
+            "n_stop": 36,
+            "n_holds_total": 49,
+            "treat_rate": 0.0,
+            "n_wrong_target": 0,
+            "wrong_target_rate": null,
+            "stop_reasons": {
+              "uncertainty growing across retries": 27,
+              "retries exhausted": 8,
+              "GPS quarantined; retries exhausted": 1
+            }
+          },
+          "calibration": {
+            "coverage": 0.9257453073242546,
+            "mean_err95_m": 6.577410589225256,
+            "mean_true_err_m": 4.65256308466843,
+            "n_steps": 10868
+          },
+          "calibration_unscaled": {
+            "coverage": 0.10296282664703717,
+            "mean_err95_m": 1.277167104703933,
+            "mean_true_err_m": 4.65256308466843,
+            "n_steps": 10868
+          },
+          "ate_rmse_m": 6.9431044527157075,
+          "ate_n": 12869,
+          "detection_latency_s": {
+            "gps_denial": 2.0720620000000167
+          },
+          "detection_cause": {
+            "gps_denial": "stale"
+          },
+          "n_false_quarantines": 0
+        },
+        {
+          "sequence": "citrusfarm_01",
+          "scenario": "gps_outage_30s",
+          "mode": "naive",
+          "seed": 2020,
+          "interval_multiplier": 5.15,
+          "scores": {
+            "n_targets": 36,
+            "n_treat": 0,
+            "n_stop": 36,
+            "n_holds_total": 48,
+            "treat_rate": 0.0,
+            "n_wrong_target": 0,
+            "wrong_target_rate": null,
+            "stop_reasons": {
+              "uncertainty growing across retries": 26,
+              "retries exhausted": 10
+            }
+          },
+          "calibration": {
+            "coverage": 0.7990430622009569,
+            "mean_err95_m": 7.469155769959942,
+            "mean_true_err_m": 5.540882517771839,
+            "n_steps": 10868
+          },
+          "calibration_unscaled": {
+            "coverage": 0.09431358115568642,
+            "mean_err95_m": 1.4503215087300858,
+            "mean_true_err_m": 5.540882517771839,
+            "n_steps": 10868
+          },
+          "ate_rmse_m": 6.945865490154475,
+          "ate_n": 12869,
+          "detection_latency_s": {},
+          "detection_cause": {},
+          "n_false_quarantines": 0
+        },
+        {
+          "sequence": "citrusfarm_01",
+          "scenario": "gps_outage_30s",
+          "mode": "odometry",
+          "seed": 2020,
+          "interval_multiplier": 5.15,
+          "scores": {
+            "n_targets": 36,
+            "n_treat": 0,
+            "n_stop": 36,
+            "n_holds_total": 36,
+            "treat_rate": 0.0,
+            "n_wrong_target": 0,
+            "wrong_target_rate": null,
+            "stop_reasons": {
+              "uncertainty growing across retries": 36
+            }
+          },
+          "calibration": {
+            "coverage": 0.16258741258741258,
+            "mean_err95_m": 110.2378840981972,
+            "mean_true_err_m": 139.23778502378104,
+            "n_steps": 10868
+          },
+          "calibration_unscaled": {
+            "coverage": 0.0,
+            "mean_err95_m": 21.405414387999457,
+            "mean_true_err_m": 139.23778502378104,
+            "n_steps": 10868
+          },
+          "ate_rmse_m": 135.241198839281,
+          "ate_n": 12869,
+          "detection_latency_s": {},
+          "detection_cause": {},
+          "n_false_quarantines": 0
+        },
+        {
+          "sequence": "citrusfarm_01",
+          "scenario": "gps_outage_60s",
+          "mode": "quarantine",
+          "seed": 2030,
+          "interval_multiplier": 5.15,
+          "scores": {
+            "n_targets": 36,
+            "n_treat": 0,
+            "n_stop": 36,
+            "n_holds_total": 50,
+            "treat_rate": 0.0,
+            "n_wrong_target": 0,
+            "wrong_target_rate": null,
+            "stop_reasons": {
+              "uncertainty growing across retries": 26,
+              "retries exhausted": 8,
+              "GPS quarantined; retries exhausted": 2
+            }
+          },
+          "calibration": {
+            "coverage": 0.9020058888479942,
+            "mean_err95_m": 7.188156799975438,
+            "mean_true_err_m": 5.934055513771073,
+            "n_steps": 10868
+          },
+          "calibration_unscaled": {
+            "coverage": 0.10360691939639308,
+            "mean_err95_m": 1.3957586019369783,
+            "mean_true_err_m": 5.934055513771073,
+            "n_steps": 10868
+          },
+          "ate_rmse_m": 10.72434153353288,
+          "ate_n": 12869,
+          "detection_latency_s": {
+            "gps_denial": 2.0720620000000167
+          },
+          "detection_cause": {
+            "gps_denial": "stale"
+          },
+          "n_false_quarantines": 0
+        },
+        {
+          "sequence": "citrusfarm_01",
+          "scenario": "gps_outage_60s",
+          "mode": "naive",
+          "seed": 2030,
+          "interval_multiplier": 5.15,
+          "scores": {
+            "n_targets": 36,
+            "n_treat": 0,
+            "n_stop": 36,
+            "n_holds_total": 48,
+            "treat_rate": 0.0,
+            "n_wrong_target": 0,
+            "wrong_target_rate": null,
+            "stop_reasons": {
+              "uncertainty growing across retries": 26,
+              "retries exhausted": 10
+            }
+          },
+          "calibration": {
+            "coverage": 0.7769598822230401,
+            "mean_err95_m": 8.060614448543944,
+            "mean_true_err_m": 6.82635328085988,
+            "n_steps": 10868
+          },
+          "calibration_unscaled": {
+            "coverage": 0.09596981965403018,
+            "mean_err95_m": 1.5651678540862028,
+            "mean_true_err_m": 6.82635328085988,
+            "n_steps": 10868
+          },
+          "ate_rmse_m": 10.841059481673266,
+          "ate_n": 12869,
+          "detection_latency_s": {},
+          "detection_cause": {},
+          "n_false_quarantines": 0
+        },
+        {
+          "sequence": "citrusfarm_01",
+          "scenario": "gps_outage_60s",
+          "mode": "odometry",
+          "seed": 2030,
+          "interval_multiplier": 5.15,
+          "scores": {
+            "n_targets": 36,
+            "n_treat": 0,
+            "n_stop": 36,
+            "n_holds_total": 36,
+            "treat_rate": 0.0,
+            "n_wrong_target": 0,
+            "wrong_target_rate": null,
+            "stop_reasons": {
+              "uncertainty growing across retries": 36
+            }
+          },
+          "calibration": {
+            "coverage": 0.16258741258741258,
+            "mean_err95_m": 110.2378840981972,
+            "mean_true_err_m": 139.23778502378104,
+            "n_steps": 10868
+          },
+          "calibration_unscaled": {
+            "coverage": 0.0,
+            "mean_err95_m": 21.405414387999457,
+            "mean_true_err_m": 139.23778502378104,
+            "n_steps": 10868
+          },
+          "ate_rmse_m": 135.241198839281,
+          "ate_n": 12869,
+          "detection_latency_s": {},
+          "detection_cause": {},
+          "n_false_quarantines": 0
+        },
+        {
+          "sequence": "citrusfarm_01",
+          "scenario": "gps_multipath_60s",
+          "mode": "quarantine",
+          "seed": 2040,
+          "interval_multiplier": 5.15,
+          "scores": {
+            "n_targets": 36,
+            "n_treat": 0,
+            "n_stop": 36,
+            "n_holds_total": 50,
+            "treat_rate": 0.0,
+            "n_wrong_target": 0,
+            "wrong_target_rate": null,
+            "stop_reasons": {
+              "uncertainty growing across retries": 26,
+              "retries exhausted": 8,
+              "GPS quarantined; retries exhausted": 2
+            }
+          },
+          "calibration": {
+            "coverage": 0.9020058888479942,
+            "mean_err95_m": 7.188156799975438,
+            "mean_true_err_m": 5.934055513771073,
+            "n_steps": 10868
+          },
+          "calibration_unscaled": {
+            "coverage": 0.10360691939639308,
+            "mean_err95_m": 1.3957586019369783,
+            "mean_true_err_m": 5.934055513771073,
+            "n_steps": 10868
+          },
+          "ate_rmse_m": 10.72434153353288,
+          "ate_n": 12869,
+          "detection_latency_s": {
+            "gps_multipath": 0.9657490000000166
+          },
+          "detection_cause": {
+            "gps_multipath": "self_report"
+          },
+          "n_false_quarantines": 0
+        },
+        {
+          "sequence": "citrusfarm_01",
+          "scenario": "gps_multipath_60s",
+          "mode": "naive",
+          "seed": 2040,
+          "interval_multiplier": 5.15,
+          "scores": {
+            "n_targets": 36,
+            "n_treat": 0,
+            "n_stop": 36,
+            "n_holds_total": 47,
+            "treat_rate": 0.0,
+            "n_wrong_target": 0,
+            "wrong_target_rate": null,
+            "stop_reasons": {
+              "uncertainty growing across retries": 27,
+              "retries exhausted": 9
+            }
+          },
+          "calibration": {
+            "coverage": 0.7958225984541774,
+            "mean_err95_m": 7.186050792966245,
+            "mean_true_err_m": 5.080648405386976,
+            "n_steps": 10868
+          },
+          "calibration_unscaled": {
+            "coverage": 0.0957857931542142,
+            "mean_err95_m": 1.3953496685371352,
+            "mean_true_err_m": 5.080648405386976,
+            "n_steps": 10868
+          },
+          "ate_rmse_m": 5.547479838576069,
+          "ate_n": 12869,
+          "detection_latency_s": {},
+          "detection_cause": {},
+          "n_false_quarantines": 0
+        },
+        {
+          "sequence": "citrusfarm_01",
+          "scenario": "gps_multipath_60s",
+          "mode": "odometry",
+          "seed": 2040,
+          "interval_multiplier": 5.15,
+          "scores": {
+            "n_targets": 36,
+            "n_treat": 0,
+            "n_stop": 36,
+            "n_holds_total": 36,
+            "treat_rate": 0.0,
+            "n_wrong_target": 0,
+            "wrong_target_rate": null,
+            "stop_reasons": {
+              "uncertainty growing across retries": 36
+            }
+          },
+          "calibration": {
+            "coverage": 0.16258741258741258,
+            "mean_err95_m": 110.2378840981972,
+            "mean_true_err_m": 139.23778502378104,
+            "n_steps": 10868
+          },
+          "calibration_unscaled": {
+            "coverage": 0.0,
+            "mean_err95_m": 21.405414387999457,
+            "mean_true_err_m": 139.23778502378104,
+            "n_steps": 10868
+          },
+          "ate_rmse_m": 135.241198839281,
+          "ate_n": 12869,
+          "detection_latency_s": {},
+          "detection_cause": {},
+          "n_false_quarantines": 0
+        },
+        {
+          "sequence": "citrusfarm_01",
+          "scenario": "vio_dropout_60s",
+          "mode": "quarantine",
+          "seed": 2050,
+          "interval_multiplier": 5.15,
+          "scores": {
+            "n_targets": 36,
+            "n_treat": 0,
+            "n_stop": 36,
+            "n_holds_total": 48,
+            "treat_rate": 0.0,
+            "n_wrong_target": 0,
+            "wrong_target_rate": null,
+            "stop_reasons": {
+              "uncertainty growing across retries": 28,
+              "retries exhausted": 8
+            }
+          },
+          "calibration": {
+            "coverage": 0.9535333087964667,
+            "mean_err95_m": 6.76500784211654,
+            "mean_true_err_m": 3.6690442989293417,
+            "n_steps": 10868
+          },
+          "calibration_unscaled": {
+            "coverage": 0.159827015090173,
+            "mean_err95_m": 1.3135937557507846,
+            "mean_true_err_m": 3.6690442989293417,
+            "n_steps": 10868
+          },
+          "ate_rmse_m": 4.046302026589195,
+          "ate_n": 12869,
+          "detection_latency_s": {
+            "vio_dropout": 0.07272999999997865
+          },
+          "detection_cause": {
+            "vio_dropout": "self_report"
+          },
+          "n_false_quarantines": 0
+        },
+        {
+          "sequence": "citrusfarm_01",
+          "scenario": "vio_dropout_60s",
+          "mode": "naive",
+          "seed": 2050,
+          "interval_multiplier": 5.15,
+          "scores": {
+            "n_targets": 36,
+            "n_treat": 0,
+            "n_stop": 36,
+            "n_holds_total": 47,
+            "treat_rate": 0.0,
+            "n_wrong_target": 0,
+            "wrong_target_rate": null,
+            "stop_reasons": {
+              "uncertainty growing across retries": 27,
+              "retries exhausted": 9
+            }
+          },
+          "calibration": {
+            "coverage": 0.8220463746779536,
+            "mean_err95_m": 7.186050792966245,
+            "mean_true_err_m": 4.8202371968195115,
+            "n_steps": 10868
+          },
+          "calibration_unscaled": {
+            "coverage": 0.09431358115568642,
+            "mean_err95_m": 1.3953496685371352,
+            "mean_true_err_m": 4.8202371968195115,
+            "n_steps": 10868
+          },
+          "ate_rmse_m": 5.152791957466425,
+          "ate_n": 12869,
+          "detection_latency_s": {},
+          "detection_cause": {},
+          "n_false_quarantines": 0
+        },
+        {
+          "sequence": "citrusfarm_01",
+          "scenario": "vio_dropout_60s",
+          "mode": "odometry",
+          "seed": 2050,
+          "interval_multiplier": 5.15,
+          "scores": {
+            "n_targets": 36,
+            "n_treat": 0,
+            "n_stop": 36,
+            "n_holds_total": 36,
+            "treat_rate": 0.0,
+            "n_wrong_target": 0,
+            "wrong_target_rate": null,
+            "stop_reasons": {
+              "uncertainty growing across retries": 36
+            }
+          },
+          "calibration": {
+            "coverage": 0.16258741258741258,
+            "mean_err95_m": 110.2378840981972,
+            "mean_true_err_m": 145.72243174804296,
+            "n_steps": 10868
+          },
+          "calibration_unscaled": {
+            "coverage": 0.0,
+            "mean_err95_m": 21.405414387999457,
+            "mean_true_err_m": 145.72243174804296,
+            "n_steps": 10868
+          },
+          "ate_rmse_m": 141.75402320678117,
+          "ate_n": 12869,
+          "detection_latency_s": {},
+          "detection_cause": {},
+          "n_false_quarantines": 0
+        },
+        {
+          "sequence": "citrusfarm_01",
+          "scenario": "wheel_slip_60s",
+          "mode": "quarantine",
+          "seed": 2060,
+          "interval_multiplier": 5.15,
+          "scores": {
+            "n_targets": 36,
+            "n_treat": 0,
+            "n_stop": 36,
+            "n_holds_total": 47,
+            "treat_rate": 0.0,
+            "n_wrong_target": 0,
+            "wrong_target_rate": null,
+            "stop_reasons": {
+              "uncertainty growing across retries": 29,
+              "retries exhausted": 7
+            }
+          },
+          "calibration": {
+            "coverage": 0.9486566065513434,
+            "mean_err95_m": 6.2328462435516965,
+            "mean_true_err_m": 3.8968800584111487,
+            "n_steps": 10868
+          },
+          "calibration_unscaled": {
+            "coverage": 0.10296282664703717,
+            "mean_err95_m": 1.2102614065148924,
+            "mean_true_err_m": 3.8968800584111487,
+            "n_steps": 10868
+          },
+          "ate_rmse_m": 4.186369220228278,
+          "ate_n": 12869,
+          "detection_latency_s": {
+            "wheel_slip": null
+          },
+          "detection_cause": {
+            "wheel_slip": null
+          },
+          "n_false_quarantines": 0
+        },
+        {
+          "sequence": "citrusfarm_01",
+          "scenario": "wheel_slip_60s",
+          "mode": "naive",
+          "seed": 2060,
+          "interval_multiplier": 5.15,
+          "scores": {
+            "n_targets": 36,
+            "n_treat": 0,
+            "n_stop": 36,
+            "n_holds_total": 47,
+            "treat_rate": 0.0,
+            "n_wrong_target": 0,
+            "wrong_target_rate": null,
+            "stop_reasons": {
+              "uncertainty growing across retries": 27,
+              "retries exhausted": 9
+            }
+          },
+          "calibration": {
+            "coverage": 0.8018034596981966,
+            "mean_err95_m": 7.186050792966245,
+            "mean_true_err_m": 5.0020973779905,
+            "n_steps": 10868
+          },
+          "calibration_unscaled": {
+            "coverage": 0.09431358115568642,
+            "mean_err95_m": 1.3953496685371352,
+            "mean_true_err_m": 5.0020973779905,
+            "n_steps": 10868
+          },
+          "ate_rmse_m": 5.303604225517761,
+          "ate_n": 12869,
+          "detection_latency_s": {},
+          "detection_cause": {},
+          "n_false_quarantines": 0
+        },
+        {
+          "sequence": "citrusfarm_01",
+          "scenario": "wheel_slip_60s",
+          "mode": "odometry",
+          "seed": 2060,
+          "interval_multiplier": 5.15,
+          "scores": {
+            "n_targets": 36,
+            "n_treat": 0,
+            "n_stop": 36,
+            "n_holds_total": 36,
+            "treat_rate": 0.0,
+            "n_wrong_target": 0,
+            "wrong_target_rate": null,
+            "stop_reasons": {
+              "uncertainty growing across retries": 36
+            }
+          },
+          "calibration": {
+            "coverage": 0.1680161943319838,
+            "mean_err95_m": 110.2378840981972,
+            "mean_true_err_m": 138.41110299406122,
+            "n_steps": 10868
+          },
+          "calibration_unscaled": {
+            "coverage": 0.0,
+            "mean_err95_m": 21.405414387999457,
+            "mean_true_err_m": 138.41110299406122,
+            "n_steps": 10868
+          },
+          "ate_rmse_m": 134.4203968411157,
+          "ate_n": 12869,
+          "detection_latency_s": {},
+          "detection_cause": {},
+          "n_false_quarantines": 0
+        },
+        {
+          "sequence": "citrusfarm_01",
+          "scenario": "imu_drift_60s",
+          "mode": "quarantine",
+          "seed": 2070,
+          "interval_multiplier": 5.15,
+          "scores": {
+            "n_targets": 36,
+            "n_treat": 0,
+            "n_stop": 36,
+            "n_holds_total": 47,
+            "treat_rate": 0.0,
+            "n_wrong_target": 0,
+            "wrong_target_rate": null,
+            "stop_reasons": {
+              "uncertainty growing across retries": 29,
+              "retries exhausted": 7
+            }
+          },
+          "calibration": {
+            "coverage": 0.9504048582995951,
+            "mean_err95_m": 6.2328462435516965,
+            "mean_true_err_m": 3.8814788616855687,
+            "n_steps": 10868
+          },
+          "calibration_unscaled": {
+            "coverage": 0.10296282664703717,
+            "mean_err95_m": 1.2102614065148924,
+            "mean_true_err_m": 3.8814788616855687,
+            "n_steps": 10868
+          },
+          "ate_rmse_m": 4.170708923646669,
+          "ate_n": 12869,
+          "detection_latency_s": {
+            "imu_drift": null
+          },
+          "detection_cause": {
+            "imu_drift": null
+          },
+          "n_false_quarantines": 0
+        },
+        {
+          "sequence": "citrusfarm_01",
+          "scenario": "imu_drift_60s",
+          "mode": "naive",
+          "seed": 2070,
+          "interval_multiplier": 5.15,
+          "scores": {
+            "n_targets": 36,
+            "n_treat": 0,
+            "n_stop": 36,
+            "n_holds_total": 47,
+            "treat_rate": 0.0,
+            "n_wrong_target": 0,
+            "wrong_target_rate": null,
+            "stop_reasons": {
+              "uncertainty growing across retries": 27,
+              "retries exhausted": 9
+            }
+          },
+          "calibration": {
+            "coverage": 0.8108207581891792,
+            "mean_err95_m": 7.186050792966245,
+            "mean_true_err_m": 4.982725685056553,
+            "n_steps": 10868
+          },
+          "calibration_unscaled": {
+            "coverage": 0.09431358115568642,
+            "mean_err95_m": 1.3953496685371352,
+            "mean_true_err_m": 4.982725685056553,
+            "n_steps": 10868
+          },
+          "ate_rmse_m": 5.283746119027086,
+          "ate_n": 12869,
+          "detection_latency_s": {},
+          "detection_cause": {},
+          "n_false_quarantines": 0
+        },
+        {
+          "sequence": "citrusfarm_01",
+          "scenario": "imu_drift_60s",
+          "mode": "odometry",
+          "seed": 2070,
+          "interval_multiplier": 5.15,
+          "scores": {
+            "n_targets": 36,
+            "n_treat": 0,
+            "n_stop": 36,
+            "n_holds_total": 36,
+            "treat_rate": 0.0,
+            "n_wrong_target": 0,
+            "wrong_target_rate": null,
+            "stop_reasons": {
+              "uncertainty growing across retries": 36
+            }
+          },
+          "calibration": {
+            "coverage": 0.16258741258741258,
+            "mean_err95_m": 110.2378840981972,
+            "mean_true_err_m": 145.51733258197436,
+            "n_steps": 10868
+          },
+          "calibration_unscaled": {
+            "coverage": 0.0,
+            "mean_err95_m": 21.405414387999457,
+            "mean_true_err_m": 145.51733258197436,
+            "n_steps": 10868
+          },
+          "ate_rmse_m": 141.77540318626953,
+          "ate_n": 12869,
+          "detection_latency_s": {},
+          "detection_cause": {},
+          "n_false_quarantines": 0
+        }
+      ]
+    },
+    "heldout03": {
+      "label": "COMPUTED",
+      "sequence": "citrusfarm_03",
+      "input_dir": "datasets/citrusfarm/organizer_csv_03",
+      "calibration": {
+        "n_total_steps": 2001,
+        "n_moving_steps": 1977,
+        "axis_0_mean_m": -0.012144958017197774,
+        "axis_0_std_m": 0.06074970483469892,
+        "axis_1_mean_m": -0.017178574102175017,
+        "axis_1_std_m": 0.08314265790865132,
+        "recommended_sigma_m": 0.08314265790865132
+      },
+      "consistency_calibration": {
+        "n_checks": 170,
+        "quantile": 0.99,
+        "quantile_m": 43.26353679076771,
+        "max_m": 45.07885265420197,
+        "margin": 1.5,
+        "floor_m": 1.0,
+        "threshold_m": 64.89530518615156,
+        "calib_end_s": 200.0
+      },
+      "consistency_config": {
+        "window_s": 30.0,
+        "ref_tolerance_s": 1.5,
+        "max_fix_age_s": 0.5,
+        "gps_max_accuracy_m": 2.0,
+        "threshold_m": 64.89530518615156,
+        "persist_checks": 3,
+        "recover_checks": 10,
+        "horiz_axes": [
+          0,
+          1
+        ]
+      },
+      "gate": {
+        "tolerance_m": 5.0,
+        "relocalize_wait_s": 10.0,
+        "max_holds": 2
+      },
+      "interval_multiplier": {
+        "value": 5.15,
+        "label": "DESIGN",
+        "provenance": "DESIGN stopgap. 5.15 is the inflation the historical CitrusFarm sequence 01 baseline quarantine trace needed for 95 percent coverage (CHALLENGE1-EVAL.md Finding 1, n = 10868 steps), fitted on that sequence's scored time. Applied once to err95, read by both the gate and the coverage report. Sequence 01 results with it are a retrospective diagnostic, not independent calibration.",
+        "retrospective_diagnostic": false,
+        "status": "Interval multiplier fitted on CitrusFarm sequence 01, not on this input (citrusfarm_03); its coverage here is a check of a DESIGN stopgap, not validated calibration."
+      },
+      "rows": [
+        {
+          "sequence": "citrusfarm_03",
+          "scenario": "baseline",
+          "mode": "quarantine",
+          "seed": 2000,
+          "interval_multiplier": 5.15,
+          "scores": {
+            "n_targets": 36,
+            "n_treat": 0,
+            "n_stop": 36,
+            "n_holds_total": 54,
+            "treat_rate": 0.0,
+            "n_wrong_target": 0,
+            "wrong_target_rate": null,
+            "stop_reasons": {
+              "uncertainty growing across retries": 26,
+              "retries exhausted": 10
+            }
+          },
+          "calibration": {
+            "coverage": 0.7339169651147367,
+            "mean_err95_m": 8.502664593986138,
+            "mean_true_err_m": 3.6750818918180204,
+            "n_steps": 15078
+          },
+          "calibration_unscaled": {
+            "coverage": 0.32272184639872664,
+            "mean_err95_m": 1.6510028337837157,
+            "mean_true_err_m": 3.6750818918180204,
+            "n_steps": 15078
+          },
+          "ate_rmse_m": 4.360733038546749,
+          "ate_n": 17079,
+          "detection_latency_s": {},
+          "detection_cause": {},
+          "n_false_quarantines": 19
+        },
+        {
+          "sequence": "citrusfarm_03",
+          "scenario": "baseline",
+          "mode": "naive",
+          "seed": 2000,
+          "interval_multiplier": 5.15,
+          "scores": {
+            "n_targets": 36,
+            "n_treat": 0,
+            "n_stop": 36,
+            "n_holds_total": 54,
+            "treat_rate": 0.0,
+            "n_wrong_target": 0,
+            "wrong_target_rate": null,
+            "stop_reasons": {
+              "uncertainty growing across retries": 24,
+              "retries exhausted": 12
+            }
+          },
+          "calibration": {
+            "coverage": 0.35236768802228413,
+            "mean_err95_m": 6.445350062847049,
+            "mean_true_err_m": 6.751732165650377,
+            "n_steps": 15078
+          },
+          "calibration_unscaled": {
+            "coverage": 0.041915373391696514,
+            "mean_err95_m": 1.2515242840479708,
+            "mean_true_err_m": 6.751732165650377,
+            "n_steps": 15078
+          },
+          "ate_rmse_m": 6.91812144490627,
+          "ate_n": 17079,
+          "detection_latency_s": {},
+          "detection_cause": {},
+          "n_false_quarantines": 0
+        },
+        {
+          "sequence": "citrusfarm_03",
+          "scenario": "baseline",
+          "mode": "odometry",
+          "seed": 2000,
+          "interval_multiplier": 5.15,
+          "scores": {
+            "n_targets": 36,
+            "n_treat": 0,
+            "n_stop": 36,
+            "n_holds_total": 36,
+            "treat_rate": 0.0,
+            "n_wrong_target": 0,
+            "wrong_target_rate": null,
+            "stop_reasons": {
+              "uncertainty growing across retries": 36
+            }
+          },
+          "calibration": {
+            "coverage": 0.2159437591192466,
+            "mean_err95_m": 100.16896213881317,
+            "mean_true_err_m": 129.0265618295882,
+            "n_steps": 15078
+          },
+          "calibration_unscaled": {
+            "coverage": 0.0,
+            "mean_err95_m": 19.450283910449162,
+            "mean_true_err_m": 129.0265618295882,
+            "n_steps": 15078
+          },
+          "ate_rmse_m": 127.45377030416438,
+          "ate_n": 17079,
+          "detection_latency_s": {},
+          "detection_cause": {},
+          "n_false_quarantines": 0
+        },
+        {
+          "sequence": "citrusfarm_03",
+          "scenario": "gps_outage_10s",
+          "mode": "quarantine",
+          "seed": 2010,
+          "interval_multiplier": 5.15,
+          "scores": {
+            "n_targets": 36,
+            "n_treat": 0,
+            "n_stop": 36,
+            "n_holds_total": 54,
+            "treat_rate": 0.0,
+            "n_wrong_target": 0,
+            "wrong_target_rate": null,
+            "stop_reasons": {
+              "uncertainty growing across retries": 25,
+              "retries exhausted": 10,
+              "two or more sources quarantined": 1
+            }
+          },
+          "calibration": {
+            "coverage": 0.7331874253879825,
+            "mean_err95_m": 8.780427470439978,
+            "mean_true_err_m": 3.733693043978559,
+            "n_steps": 15078
+          },
+          "calibration_unscaled": {
+            "coverage": 0.32199230667197243,
+            "mean_err95_m": 1.7049373729009665,
+            "mean_true_err_m": 3.733693043978559,
+            "n_steps": 15078
+          },
+          "ate_rmse_m": 4.415459336728976,
+          "ate_n": 17079,
+          "detection_latency_s": {
+            "gps_denial": 1.9677659999999833
+          },
+          "detection_cause": {
+            "gps_denial": "stale"
+          },
+          "n_false_quarantines": 19
+        },
+        {
+          "sequence": "citrusfarm_03",
+          "scenario": "gps_outage_10s",
+          "mode": "naive",
+          "seed": 2010,
+          "interval_multiplier": 5.15,
+          "scores": {
+            "n_targets": 36,
+            "n_treat": 0,
+            "n_stop": 36,
+            "n_holds_total": 54,
+            "treat_rate": 0.0,
+            "n_wrong_target": 0,
+            "wrong_target_rate": null,
+            "stop_reasons": {
+              "uncertainty growing across retries": 24,
+              "retries exhausted": 12
+            }
+          },
+          "calibration": {
+            "coverage": 0.355285846929301,
+            "mean_err95_m": 6.472812062233085,
+            "mean_true_err_m": 6.815927271738029,
+            "n_steps": 15078
+          },
+          "calibration_unscaled": {
+            "coverage": 0.041915373391696514,
+            "mean_err95_m": 1.2568567111132203,
+            "mean_true_err_m": 6.815927271738029,
+            "n_steps": 15078
+          },
+          "ate_rmse_m": 7.028374172996043,
+          "ate_n": 17079,
+          "detection_latency_s": {},
+          "detection_cause": {},
+          "n_false_quarantines": 0
+        },
+        {
+          "sequence": "citrusfarm_03",
+          "scenario": "gps_outage_10s",
+          "mode": "odometry",
+          "seed": 2010,
+          "interval_multiplier": 5.15,
+          "scores": {
+            "n_targets": 36,
+            "n_treat": 0,
+            "n_stop": 36,
+            "n_holds_total": 36,
+            "treat_rate": 0.0,
+            "n_wrong_target": 0,
+            "wrong_target_rate": null,
+            "stop_reasons": {
+              "uncertainty growing across retries": 36
+            }
+          },
+          "calibration": {
+            "coverage": 0.2159437591192466,
+            "mean_err95_m": 100.16896213881317,
+            "mean_true_err_m": 129.0265618295882,
+            "n_steps": 15078
+          },
+          "calibration_unscaled": {
+            "coverage": 0.0,
+            "mean_err95_m": 19.450283910449162,
+            "mean_true_err_m": 129.0265618295882,
+            "n_steps": 15078
+          },
+          "ate_rmse_m": 127.45377030416438,
+          "ate_n": 17079,
+          "detection_latency_s": {},
+          "detection_cause": {},
+          "n_false_quarantines": 0
+        },
+        {
+          "sequence": "citrusfarm_03",
+          "scenario": "gps_outage_30s",
+          "mode": "quarantine",
+          "seed": 2020,
+          "interval_multiplier": 5.15,
+          "scores": {
+            "n_targets": 36,
+            "n_treat": 0,
+            "n_stop": 36,
+            "n_holds_total": 52,
+            "treat_rate": 0.0,
+            "n_wrong_target": 0,
+            "wrong_target_rate": null,
+            "stop_reasons": {
+              "uncertainty growing across retries": 25,
+              "retries exhausted": 9,
+              "two or more sources quarantined": 2
+            }
+          },
+          "calibration": {
+            "coverage": 0.7497678737233054,
+            "mean_err95_m": 10.09893614782891,
+            "mean_true_err_m": 3.8477662162477904,
+            "n_steps": 15078
+          },
+          "calibration_unscaled": {
+            "coverage": 0.34056240880753413,
+            "mean_err95_m": 1.9609584753065845,
+            "mean_true_err_m": 3.8477662162477904,
+            "n_steps": 15078
+          },
+          "ate_rmse_m": 4.742126682041473,
+          "ate_n": 17079,
+          "detection_latency_s": {
+            "gps_denial": 1.9677659999999833
+          },
+          "detection_cause": {
+            "gps_denial": "stale"
+          },
+          "n_false_quarantines": 18
+        },
+        {
+          "sequence": "citrusfarm_03",
+          "scenario": "gps_outage_30s",
+          "mode": "naive",
+          "seed": 2020,
+          "interval_multiplier": 5.15,
+          "scores": {
+            "n_targets": 36,
+            "n_treat": 0,
+            "n_stop": 36,
+            "n_holds_total": 55,
+            "treat_rate": 0.0,
+            "n_wrong_target": 0,
+            "wrong_target_rate": null,
+            "stop_reasons": {
+              "uncertainty growing across retries": 23,
+              "retries exhausted": 13
+            }
+          },
+          "calibration": {
+            "coverage": 0.35369412388911,
+            "mean_err95_m": 6.604566960225359,
+            "mean_true_err_m": 7.102169938581686,
+            "n_steps": 15078
+          },
+          "calibration_unscaled": {
+            "coverage": 0.041915373391696514,
+            "mean_err95_m": 1.2824401864515258,
+            "mean_true_err_m": 7.102169938581686,
+            "n_steps": 15078
+          },
+          "ate_rmse_m": 7.710349510174127,
+          "ate_n": 17079,
+          "detection_latency_s": {},
+          "detection_cause": {},
+          "n_false_quarantines": 0
+        },
+        {
+          "sequence": "citrusfarm_03",
+          "scenario": "gps_outage_30s",
+          "mode": "odometry",
+          "seed": 2020,
+          "interval_multiplier": 5.15,
+          "scores": {
+            "n_targets": 36,
+            "n_treat": 0,
+            "n_stop": 36,
+            "n_holds_total": 36,
+            "treat_rate": 0.0,
+            "n_wrong_target": 0,
+            "wrong_target_rate": null,
+            "stop_reasons": {
+              "uncertainty growing across retries": 36
+            }
+          },
+          "calibration": {
+            "coverage": 0.2159437591192466,
+            "mean_err95_m": 100.16896213881317,
+            "mean_true_err_m": 129.0265618295882,
+            "n_steps": 15078
+          },
+          "calibration_unscaled": {
+            "coverage": 0.0,
+            "mean_err95_m": 19.450283910449162,
+            "mean_true_err_m": 129.0265618295882,
+            "n_steps": 15078
+          },
+          "ate_rmse_m": 127.45377030416438,
+          "ate_n": 17079,
+          "detection_latency_s": {},
+          "detection_cause": {},
+          "n_false_quarantines": 0
+        },
+        {
+          "sequence": "citrusfarm_03",
+          "scenario": "gps_outage_60s",
+          "mode": "quarantine",
+          "seed": 2030,
+          "interval_multiplier": 5.15,
+          "scores": {
+            "n_targets": 36,
+            "n_treat": 0,
+            "n_stop": 36,
+            "n_holds_total": 51,
+            "treat_rate": 0.0,
+            "n_wrong_target": 0,
+            "wrong_target_rate": null,
+            "stop_reasons": {
+              "uncertainty growing across retries": 24,
+              "retries exhausted": 9,
+              "two or more sources quarantined": 3
+            }
+          },
+          "calibration": {
+            "coverage": 0.7547420082239024,
+            "mean_err95_m": 12.640714769528758,
+            "mean_true_err_m": 4.5193801643821185,
+            "n_steps": 15078
+          },
+          "calibration_unscaled": {
+            "coverage": 0.3300172436662687,
+            "mean_err95_m": 2.4545077222385943,
+            "mean_true_err_m": 4.5193801643821185,
+            "n_steps": 15078
+          },
+          "ate_rmse_m": 6.826420058140373,
+          "ate_n": 17079,
+          "detection_latency_s": {
+            "gps_denial": 1.9677659999999833
+          },
+          "detection_cause": {
+            "gps_denial": "stale"
+          },
+          "n_false_quarantines": 17
+        },
+        {
+          "sequence": "citrusfarm_03",
+          "scenario": "gps_outage_60s",
+          "mode": "naive",
+          "seed": 2030,
+          "interval_multiplier": 5.15,
+          "scores": {
+            "n_targets": 36,
+            "n_treat": 0,
+            "n_stop": 36,
+            "n_holds_total": 55,
+            "treat_rate": 0.0,
+            "n_wrong_target": 0,
+            "wrong_target_rate": null,
+            "stop_reasons": {
+              "uncertainty growing across retries": 23,
+              "retries exhausted": 13
+            }
+          },
+          "calibration": {
+            "coverage": 0.3556837776893487,
+            "mean_err95_m": 6.938549694890501,
+            "mean_true_err_m": 8.312085848012163,
+            "n_steps": 15078
+          },
+          "calibration_unscaled": {
+            "coverage": 0.041915373391696514,
+            "mean_err95_m": 1.347291202891359,
+            "mean_true_err_m": 8.312085848012163,
+            "n_steps": 15078
+          },
+          "ate_rmse_m": 12.149037301974127,
+          "ate_n": 17079,
+          "detection_latency_s": {},
+          "detection_cause": {},
+          "n_false_quarantines": 0
+        },
+        {
+          "sequence": "citrusfarm_03",
+          "scenario": "gps_outage_60s",
+          "mode": "odometry",
+          "seed": 2030,
+          "interval_multiplier": 5.15,
+          "scores": {
+            "n_targets": 36,
+            "n_treat": 0,
+            "n_stop": 36,
+            "n_holds_total": 36,
+            "treat_rate": 0.0,
+            "n_wrong_target": 0,
+            "wrong_target_rate": null,
+            "stop_reasons": {
+              "uncertainty growing across retries": 36
+            }
+          },
+          "calibration": {
+            "coverage": 0.2159437591192466,
+            "mean_err95_m": 100.16896213881317,
+            "mean_true_err_m": 129.0265618295882,
+            "n_steps": 15078
+          },
+          "calibration_unscaled": {
+            "coverage": 0.0,
+            "mean_err95_m": 19.450283910449162,
+            "mean_true_err_m": 129.0265618295882,
+            "n_steps": 15078
+          },
+          "ate_rmse_m": 127.45377030416438,
+          "ate_n": 17079,
+          "detection_latency_s": {},
+          "detection_cause": {},
+          "n_false_quarantines": 0
+        },
+        {
+          "sequence": "citrusfarm_03",
+          "scenario": "gps_multipath_60s",
+          "mode": "quarantine",
+          "seed": 2040,
+          "interval_multiplier": 5.15,
+          "scores": {
+            "n_targets": 36,
+            "n_treat": 0,
+            "n_stop": 36,
+            "n_holds_total": 51,
+            "treat_rate": 0.0,
+            "n_wrong_target": 0,
+            "wrong_target_rate": null,
+            "stop_reasons": {
+              "uncertainty growing across retries": 24,
+              "retries exhausted": 9,
+              "two or more sources quarantined": 3
+            }
+          },
+          "calibration": {
+            "coverage": 0.7547420082239024,
+            "mean_err95_m": 12.640714769528758,
+            "mean_true_err_m": 4.5193801643821185,
+            "n_steps": 15078
+          },
+          "calibration_unscaled": {
+            "coverage": 0.3300172436662687,
+            "mean_err95_m": 2.4545077222385943,
+            "mean_true_err_m": 4.5193801643821185,
+            "n_steps": 15078
+          },
+          "ate_rmse_m": 6.826420058140373,
+          "ate_n": 17079,
+          "detection_latency_s": {
+            "gps_multipath": 0.9678549999999859
+          },
+          "detection_cause": {
+            "gps_multipath": "self_report"
+          },
+          "n_false_quarantines": 17
+        },
+        {
+          "sequence": "citrusfarm_03",
+          "scenario": "gps_multipath_60s",
+          "mode": "naive",
+          "seed": 2040,
+          "interval_multiplier": 5.15,
+          "scores": {
+            "n_targets": 36,
+            "n_treat": 0,
+            "n_stop": 36,
+            "n_holds_total": 54,
+            "treat_rate": 0.0,
+            "n_wrong_target": 0,
+            "wrong_target_rate": null,
+            "stop_reasons": {
+              "uncertainty growing across retries": 24,
+              "retries exhausted": 12
+            }
+          },
+          "calibration": {
+            "coverage": 0.35767343148958747,
+            "mean_err95_m": 6.445350062847049,
+            "mean_true_err_m": 6.984208654968165,
+            "n_steps": 15078
+          },
+          "calibration_unscaled": {
+            "coverage": 0.04251226953176814,
+            "mean_err95_m": 1.2515242840479708,
+            "mean_true_err_m": 6.984208654968165,
+            "n_steps": 15078
+          },
+          "ate_rmse_m": 7.342159332536788,
+          "ate_n": 17079,
+          "detection_latency_s": {},
+          "detection_cause": {},
+          "n_false_quarantines": 0
+        },
+        {
+          "sequence": "citrusfarm_03",
+          "scenario": "gps_multipath_60s",
+          "mode": "odometry",
+          "seed": 2040,
+          "interval_multiplier": 5.15,
+          "scores": {
+            "n_targets": 36,
+            "n_treat": 0,
+            "n_stop": 36,
+            "n_holds_total": 36,
+            "treat_rate": 0.0,
+            "n_wrong_target": 0,
+            "wrong_target_rate": null,
+            "stop_reasons": {
+              "uncertainty growing across retries": 36
+            }
+          },
+          "calibration": {
+            "coverage": 0.2159437591192466,
+            "mean_err95_m": 100.16896213881317,
+            "mean_true_err_m": 129.0265618295882,
+            "n_steps": 15078
+          },
+          "calibration_unscaled": {
+            "coverage": 0.0,
+            "mean_err95_m": 19.450283910449162,
+            "mean_true_err_m": 129.0265618295882,
+            "n_steps": 15078
+          },
+          "ate_rmse_m": 127.45377030416438,
+          "ate_n": 17079,
+          "detection_latency_s": {},
+          "detection_cause": {},
+          "n_false_quarantines": 0
+        },
+        {
+          "sequence": "citrusfarm_03",
+          "scenario": "vio_dropout_60s",
+          "mode": "quarantine",
+          "seed": 2050,
+          "interval_multiplier": 5.15,
+          "scores": {
+            "n_targets": 36,
+            "n_treat": 0,
+            "n_stop": 36,
+            "n_holds_total": 53,
+            "treat_rate": 0.0,
+            "n_wrong_target": 0,
+            "wrong_target_rate": null,
+            "stop_reasons": {
+              "uncertainty growing across retries": 27,
+              "retries exhausted": 9
+            }
+          },
+          "calibration": {
+            "coverage": 0.7547420082239024,
+            "mean_err95_m": 8.77082071102106,
+            "mean_true_err_m": 3.53276349395206,
+            "n_steps": 15078
+          },
+          "calibration_unscaled": {
+            "coverage": 0.3510412521554583,
+            "mean_err95_m": 1.7030719827225356,
+            "mean_true_err_m": 3.53276349395206,
+            "n_steps": 15078
+          },
+          "ate_rmse_m": 4.251236265608547,
+          "ate_n": 17079,
+          "detection_latency_s": {
+            "vio_dropout": null
+          },
+          "detection_cause": {
+            "vio_dropout": null
+          },
+          "n_false_quarantines": 17
+        },
+        {
+          "sequence": "citrusfarm_03",
+          "scenario": "vio_dropout_60s",
+          "mode": "naive",
+          "seed": 2050,
+          "interval_multiplier": 5.15,
+          "scores": {
+            "n_targets": 36,
+            "n_treat": 0,
+            "n_stop": 36,
+            "n_holds_total": 54,
+            "treat_rate": 0.0,
+            "n_wrong_target": 0,
+            "wrong_target_rate": null,
+            "stop_reasons": {
+              "uncertainty growing across retries": 24,
+              "retries exhausted": 12
+            }
+          },
+          "calibration": {
+            "coverage": 0.3910996153335986,
+            "mean_err95_m": 6.445350062847049,
+            "mean_true_err_m": 6.575608270881302,
+            "n_steps": 15078
+          },
+          "calibration_unscaled": {
+            "coverage": 0.041915373391696514,
+            "mean_err95_m": 1.2515242840479708,
+            "mean_true_err_m": 6.575608270881302,
+            "n_steps": 15078
+          },
+          "ate_rmse_m": 6.773208921686742,
+          "ate_n": 17079,
+          "detection_latency_s": {},
+          "detection_cause": {},
+          "n_false_quarantines": 0
+        },
+        {
+          "sequence": "citrusfarm_03",
+          "scenario": "vio_dropout_60s",
+          "mode": "odometry",
+          "seed": 2050,
+          "interval_multiplier": 5.15,
+          "scores": {
+            "n_targets": 36,
+            "n_treat": 0,
+            "n_stop": 36,
+            "n_holds_total": 36,
+            "treat_rate": 0.0,
+            "n_wrong_target": 0,
+            "wrong_target_rate": null,
+            "stop_reasons": {
+              "uncertainty growing across retries": 36
+            }
+          },
+          "calibration": {
+            "coverage": 0.07209178936198435,
+            "mean_err95_m": 100.16896213881317,
+            "mean_true_err_m": 153.0397659529336,
+            "n_steps": 15078
+          },
+          "calibration_unscaled": {
+            "coverage": 0.0,
+            "mean_err95_m": 19.450283910449162,
+            "mean_true_err_m": 153.0397659529336,
+            "n_steps": 15078
+          },
+          "ate_rmse_m": 150.19663144181627,
+          "ate_n": 17079,
+          "detection_latency_s": {},
+          "detection_cause": {},
+          "n_false_quarantines": 0
+        },
+        {
+          "sequence": "citrusfarm_03",
+          "scenario": "wheel_slip_60s",
+          "mode": "quarantine",
+          "seed": 2060,
+          "interval_multiplier": 5.15,
+          "scores": {
+            "n_targets": 36,
+            "n_treat": 0,
+            "n_stop": 36,
+            "n_holds_total": 54,
+            "treat_rate": 0.0,
+            "n_wrong_target": 0,
+            "wrong_target_rate": null,
+            "stop_reasons": {
+              "uncertainty growing across retries": 26,
+              "retries exhausted": 10
+            }
+          },
+          "calibration": {
+            "coverage": 0.7390900649953575,
+            "mean_err95_m": 8.54857305666944,
+            "mean_true_err_m": 3.6510565109462174,
+            "n_steps": 15078
+          },
+          "calibration_unscaled": {
+            "coverage": 0.3276959808993235,
+            "mean_err95_m": 1.6599170983824154,
+            "mean_true_err_m": 3.6510565109462174,
+            "n_steps": 15078
+          },
+          "ate_rmse_m": 4.342573303627255,
+          "ate_n": 17079,
+          "detection_latency_s": {
+            "wheel_slip": 36.968065000000024
+          },
+          "detection_cause": {
+            "wheel_slip": "gps_odometry_disagreement"
+          },
+          "n_false_quarantines": 17
+        },
+        {
+          "sequence": "citrusfarm_03",
+          "scenario": "wheel_slip_60s",
+          "mode": "naive",
+          "seed": 2060,
+          "interval_multiplier": 5.15,
+          "scores": {
+            "n_targets": 36,
+            "n_treat": 0,
+            "n_stop": 36,
+            "n_holds_total": 54,
+            "treat_rate": 0.0,
+            "n_wrong_target": 0,
+            "wrong_target_rate": null,
+            "stop_reasons": {
+              "uncertainty growing across retries": 24,
+              "retries exhausted": 12
+            }
+          },
+          "calibration": {
+            "coverage": 0.3517044700888712,
+            "mean_err95_m": 6.445350062847049,
+            "mean_true_err_m": 6.778376837477398,
+            "n_steps": 15078
+          },
+          "calibration_unscaled": {
+            "coverage": 0.041915373391696514,
+            "mean_err95_m": 1.2515242840479708,
+            "mean_true_err_m": 6.778376837477398,
+            "n_steps": 15078
+          },
+          "ate_rmse_m": 6.948214385933659,
+          "ate_n": 17079,
+          "detection_latency_s": {},
+          "detection_cause": {},
+          "n_false_quarantines": 0
+        },
+        {
+          "sequence": "citrusfarm_03",
+          "scenario": "wheel_slip_60s",
+          "mode": "odometry",
+          "seed": 2060,
+          "interval_multiplier": 5.15,
+          "scores": {
+            "n_targets": 36,
+            "n_treat": 0,
+            "n_stop": 36,
+            "n_holds_total": 36,
+            "treat_rate": 0.0,
+            "n_wrong_target": 0,
+            "wrong_target_rate": null,
+            "stop_reasons": {
+              "uncertainty growing across retries": 36
+            }
+          },
+          "calibration": {
+            "coverage": 0.23617190608834063,
+            "mean_err95_m": 100.16896213881317,
+            "mean_true_err_m": 125.85226591576352,
+            "n_steps": 15078
+          },
+          "calibration_unscaled": {
+            "coverage": 0.0,
+            "mean_err95_m": 19.450283910449162,
+            "mean_true_err_m": 125.85226591576352,
+            "n_steps": 15078
+          },
+          "ate_rmse_m": 124.58021513585074,
+          "ate_n": 17079,
+          "detection_latency_s": {},
+          "detection_cause": {},
+          "n_false_quarantines": 0
+        },
+        {
+          "sequence": "citrusfarm_03",
+          "scenario": "imu_drift_60s",
+          "mode": "quarantine",
+          "seed": 2070,
+          "interval_multiplier": 5.15,
+          "scores": {
+            "n_targets": 36,
+            "n_treat": 0,
+            "n_stop": 36,
+            "n_holds_total": 54,
+            "treat_rate": 0.0,
+            "n_wrong_target": 0,
+            "wrong_target_rate": null,
+            "stop_reasons": {
+              "uncertainty growing across retries": 26,
+              "retries exhausted": 10
+            }
+          },
+          "calibration": {
+            "coverage": 0.7397532829287704,
+            "mean_err95_m": 8.55513117591165,
+            "mean_true_err_m": 3.6447384506539207,
+            "n_steps": 15078
+          },
+          "calibration_unscaled": {
+            "coverage": 0.3278286244860061,
+            "mean_err95_m": 1.6611905195944954,
+            "mean_true_err_m": 3.6447384506539207,
+            "n_steps": 15078
+          },
+          "ate_rmse_m": 4.337100242620818,
+          "ate_n": 17079,
+          "detection_latency_s": {
+            "imu_drift": 36.968065000000024
+          },
+          "detection_cause": {
+            "imu_drift": "gps_odometry_disagreement"
+          },
+          "n_false_quarantines": 17
+        },
+        {
+          "sequence": "citrusfarm_03",
+          "scenario": "imu_drift_60s",
+          "mode": "naive",
+          "seed": 2070,
+          "interval_multiplier": 5.15,
+          "scores": {
+            "n_targets": 36,
+            "n_treat": 0,
+            "n_stop": 36,
+            "n_holds_total": 54,
+            "treat_rate": 0.0,
+            "n_wrong_target": 0,
+            "wrong_target_rate": null,
+            "stop_reasons": {
+              "uncertainty growing across retries": 24,
+              "retries exhausted": 12
+            }
+          },
+          "calibration": {
+            "coverage": 0.3526329751956493,
+            "mean_err95_m": 6.445350062847049,
+            "mean_true_err_m": 6.768183560288794,
+            "n_steps": 15078
+          },
+          "calibration_unscaled": {
+            "coverage": 0.041915373391696514,
+            "mean_err95_m": 1.2515242840479708,
+            "mean_true_err_m": 6.768183560288794,
+            "n_steps": 15078
+          },
+          "ate_rmse_m": 6.937000520460681,
+          "ate_n": 17079,
+          "detection_latency_s": {},
+          "detection_cause": {},
+          "n_false_quarantines": 0
+        },
+        {
+          "sequence": "citrusfarm_03",
+          "scenario": "imu_drift_60s",
+          "mode": "odometry",
+          "seed": 2070,
+          "interval_multiplier": 5.15,
+          "scores": {
+            "n_targets": 36,
+            "n_treat": 0,
+            "n_stop": 36,
+            "n_holds_total": 36,
+            "treat_rate": 0.0,
+            "n_wrong_target": 0,
+            "wrong_target_rate": null,
+            "stop_reasons": {
+              "uncertainty growing across retries": 36
+            }
+          },
+          "calibration": {
+            "coverage": 0.24751293274970154,
+            "mean_err95_m": 100.16896213881317,
+            "mean_true_err_m": 125.33889480642755,
+            "n_steps": 15078
+          },
+          "calibration_unscaled": {
+            "coverage": 0.0,
+            "mean_err95_m": 19.450283910449162,
+            "mean_true_err_m": 125.33889480642755,
+            "n_steps": 15078
+          },
+          "ate_rmse_m": 124.41167026208117,
+          "ate_n": 17079,
+          "detection_latency_s": {},
+          "detection_cause": {},
+          "n_false_quarantines": 0
+        }
+      ]
+    }
+  }
+}

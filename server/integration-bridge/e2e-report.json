@@ -1,0 +1,210 @@
+{
+  "checks": [
+    {
+      "check": "level-to-tier mapping consistent everywhere",
+      "pass": true,
+      "detail": "6/6 rows agree"
+    },
+    {
+      "check": "dispatch loads adapted map3d hotspots",
+      "pass": true,
+      "detail": "HTTP 200, 3 tasks"
+    },
+    {
+      "check": "task order is pressure first",
+      "pass": true,
+      "detail": "got ['task-HS-001', 'task-HS-002', 'task-HS-005']"
+    },
+    {
+      "check": "all demo tasks are inspect (no whitefly identified)",
+      "pass": true,
+      "detail": "3 inspect, 0 treat"
+    },
+    {
+      "check": "HS-001 tier is TREAT NOW",
+      "pass": true,
+      "detail": "tier=TREAT NOW pressure=0.855"
+    },
+    {
+      "check": "dispatch task 1 (HS-001)",
+      "pass": true,
+      "detail": "HTTP 200"
+    },
+    {
+      "check": "outbox task file written",
+      "pass": true,
+      "detail": "/tmp/bitecount-e2e/dispatch/outbox/task_task-HS-001.json"
+    },
+    {
+      "check": "outbox goal matches map3d ENU coordinates",
+      "pass": true,
+      "detail": "goal={'x_m': -25.51, 'y_m': 44.48, 'tolerance_m': 0.5}"
+    },
+    {
+      "check": "pocketnav Navigator confirms arrival (HS-001)",
+      "pass": true,
+      "detail": "1 events, 948 steps, 94.7 s simulated drive"
+    },
+    {
+      "check": "spray event carries safety_clear false",
+      "pass": true,
+      "detail": "pose_uncertainty_m=0.12"
+    },
+    {
+      "check": "arrival POST moves task to spraying",
+      "pass": true,
+      "detail": "HTTP 200"
+    },
+    {
+      "check": "governor inhibits at 1.4 m (caution zone)",
+      "pass": true,
+      "detail": "zone=caution v_max=0.55 reason=person_in_zone"
+    },
+    {
+      "check": "inhibit POST pauses the activity",
+      "pass": true,
+      "detail": "HTTP 200"
+    },
+    {
+      "check": "task shows activity_paused true",
+      "pass": true,
+      "detail": "activity_seconds=0.0"
+    },
+    {
+      "check": "activity clock frozen while inhibited",
+      "pass": true,
+      "detail": "0.0 s before and after a 2 s wait"
+    },
+    {
+      "check": "governor clears at 4.2 m (safe zone)",
+      "pass": true,
+      "detail": "zone=safe"
+    },
+    {
+      "check": "inhibit clear POST resumes the activity",
+      "pass": true,
+      "detail": "HTTP 200"
+    },
+    {
+      "check": "task shows activity_paused false",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "activity clock advances after resume",
+      "pass": true,
+      "detail": "0.0 s -> 2.0 s over a 2 s wait"
+    },
+    {
+      "check": "task 1 completes at 100x sim speed",
+      "pass": true,
+      "detail": "status=done"
+    },
+    {
+      "check": "task 1 covers its full planned area",
+      "pass": true,
+      "detail": "covered 78.54 of 78.54 m2"
+    },
+    {
+      "check": "inspect task uses no product",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "check": "dispatch task 2 (HS-002) after task 1 done",
+      "pass": true,
+      "detail": "HTTP 200"
+    },
+    {
+      "check": "pocketnav Navigator confirms arrival (HS-002)",
+      "pass": true,
+      "detail": "1438 steps, 143.7 s simulated drive"
+    },
+    {
+      "check": "arrival POST moves task 2 to spraying",
+      "pass": true,
+      "detail": "HTTP 200"
+    },
+    {
+      "check": "stop early reports honest partial coverage",
+      "pass": true,
+      "detail": "covered 1.67 of 78.54 m2"
+    },
+    {
+      "check": "order cards are traps plus BotaniGard option only",
+      "pass": true,
+      "detail": "cards=['botanigard_qt', 'traps_25']"
+    },
+    {
+      "check": "ledger holds the full audit trail",
+      "pass": true,
+      "detail": "18 events, missing=[]"
+    }
+  ],
+  "n_pass": 28,
+  "n_fail": 0,
+  "adapted_hotspots": "hotspots-dispatch.json",
+  "total_area_m2": 22936.78,
+  "mapping_rows": [
+    {
+      "id": "HS-001",
+      "level": "severe",
+      "impulses_per_min": 34.2,
+      "pressure_index": 0.855,
+      "tier": "TREAT NOW",
+      "task": "yes",
+      "area_m2": 78.54,
+      "species": null
+    },
+    {
+      "id": "HS-002",
+      "level": "treat",
+      "impulses_per_min": 21.7,
+      "pressure_index": 0.5425,
+      "tier": "TREAT SOON",
+      "task": "yes",
+      "area_m2": 78.54,
+      "species": null
+    },
+    {
+      "id": "HS-003",
+      "level": "monitor",
+      "impulses_per_min": 9.3,
+      "pressure_index": 0.2325,
+      "tier": "MONITOR",
+      "task": "no",
+      "area_m2": 78.54,
+      "species": null
+    },
+    {
+      "id": "HS-004",
+      "level": "clear",
+      "impulses_per_min": 2.1,
+      "pressure_index": 0.0525,
+      "tier": "MONITOR",
+      "task": "no",
+      "area_m2": 78.54,
+      "species": null
+    },
+    {
+      "id": "HS-005",
+      "level": "treat",
+      "impulses_per_min": 18.9,
+      "pressure_index": 0.4725,
+      "tier": "TREAT SOON",
+      "task": "yes",
+      "area_m2": 78.54,
+      "species": "yellow_fever_mosquito"
+    },
+    {
+      "id": "HS-006",
+      "level": "monitor",
+      "impulses_per_min": 6.8,
+      "pressure_index": 0.17,
+      "tier": "MONITOR",
+      "task": "no",
+      "area_m2": 78.54,
+      "species": null
+    }
+  ]
+}

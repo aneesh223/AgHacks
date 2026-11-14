@@ -1,0 +1,25 @@
+sequence,scenario,mode,gt_label,ate_rmse_m,ate_max_m,ate_mean_m,ate_n,rpe_rmse_m,rpe_mean_m,rpe_n,runtime_s
+kitti_00,baseline,quarantine,MEASURED (KITTI),1.239,2.463,1.147,4541,0.185,0.124,4531,0.18
+kitti_00,baseline,naive,MEASURED (KITTI),1.358,2.814,1.252,4541,0.21,0.122,4531,0.09
+kitti_00,gps_denial,quarantine,MEASURED (KITTI),1.321,2.463,1.217,4541,0.206,0.128,4531,0.12
+kitti_00,gps_denial,naive,MEASURED (KITTI),1.413,2.814,1.298,4541,0.227,0.126,4531,0.078
+kitti_00,gps_multipath,quarantine,MEASURED (KITTI),1.321,2.463,1.217,4541,0.206,0.128,4531,0.19
+kitti_00,gps_multipath,naive,MEASURED (KITTI),1.523,3.465,1.401,4541,0.253,0.144,4531,0.027
+kitti_00,vio_dropout,quarantine,MEASURED (KITTI),2.584,13.01,1.783,4541,1.075,0.474,4531,0.177
+kitti_00,vio_dropout,naive,MEASURED (KITTI),49.273,186.033,21.194,4541,5.745,1.262,4531,0.084
+kitti_00,lidar_dropout,quarantine,MEASURED (KITTI),1.153,2.463,1.04,4541,0.246,0.167,4531,0.12
+kitti_00,lidar_dropout,naive,MEASURED (KITTI),1.375,2.814,1.264,4541,0.217,0.129,4531,0.084
+kitti_00,combined,quarantine,MEASURED (KITTI),35.772,207.766,10.795,4541,9.832,1.363,4531,0.109
+kitti_00,combined,naive,MEASURED (KITTI),42.05,183.613,17.633,4541,5.651,1.199,4531,0.077
+kitti_05,baseline,quarantine,MEASURED (KITTI),1.142,1.848,1.072,2761,0.178,0.125,2751,0.031
+kitti_05,baseline,naive,MEASURED (KITTI),1.266,1.927,1.187,2761,0.203,0.122,2751,0.064
+kitti_05,gps_denial,quarantine,MEASURED (KITTI),1.28,2.567,1.175,2761,0.219,0.132,2751,0.032
+kitti_05,gps_denial,naive,MEASURED (KITTI),1.36,2.562,1.258,2761,0.234,0.129,2751,0.067
+kitti_05,gps_multipath,quarantine,MEASURED (KITTI),1.28,2.567,1.175,2761,0.219,0.132,2751,0.093
+kitti_05,gps_multipath,naive,MEASURED (KITTI),1.395,3.306,1.271,2761,0.248,0.155,2751,0.014
+kitti_05,vio_dropout,quarantine,MEASURED (KITTI),3.271,13.27,2.1,2761,1.404,0.721,2751,0.079
+kitti_05,vio_dropout,naive,MEASURED (KITTI),57.98,168.571,28.903,2761,6.725,1.958,2751,0.014
+kitti_05,lidar_dropout,quarantine,MEASURED (KITTI),0.988,1.774,0.908,2761,0.26,0.188,2751,0.085
+kitti_05,lidar_dropout,naive,MEASURED (KITTI),1.283,2.192,1.197,2761,0.212,0.131,2751,0.014
+kitti_05,combined,quarantine,MEASURED (KITTI),59.212,277.453,20.754,2761,16.324,2.436,2751,0.083
+kitti_05,combined,naive,MEASURED (KITTI),72.948,235.156,37.371,2761,8.884,1.997,2751,0.014

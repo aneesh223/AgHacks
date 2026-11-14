@@ -1,0 +1,113 @@
+{
+  "label": "COMPUTED: 3-seed ensemble (mean softmax) on the held-out test set, grouped split by original recording.",
+  "test_accuracy": 0.739,
+  "macro_f1": 0.7258,
+  "n_test_windows": 3452,
+  "n_test_files": 771,
+  "per_class": {
+    "ae aegypti": {
+      "precision": 0.4094,
+      "recall": 0.6863,
+      "f1": 0.5128,
+      "support": 102
+    },
+    "an arabiensis": {
+      "precision": 0.8388,
+      "recall": 0.6618,
+      "f1": 0.7399,
+      "support": 1313
+    },
+    "an funestus ss": {
+      "precision": 0.5173,
+      "recall": 0.7775,
+      "f1": 0.6213,
+      "support": 481
+    },
+    "an gambiae ss": {
+      "precision": 0.9747,
+      "recall": 0.9809,
+      "f1": 0.9778,
+      "support": 157
+    },
+    "culex pipiens complex": {
+      "precision": 0.5827,
+      "recall": 0.518,
+      "f1": 0.5484,
+      "support": 612
+    },
+    "culex quinquefasciatus": {
+      "precision": 0.9354,
+      "recall": 0.9746,
+      "f1": 0.9546,
+      "support": 787
+    }
+  },
+  "confusion_matrix": {
+    "rows_true": [
+      "ae aegypti",
+      "an arabiensis",
+      "an funestus ss",
+      "an gambiae ss",
+      "culex pipiens complex",
+      "culex quinquefasciatus"
+    ],
+    "cols_pred": [
+      "ae aegypti",
+      "an arabiensis",
+      "an funestus ss",
+      "an gambiae ss",
+      "culex pipiens complex",
+      "culex quinquefasciatus"
+    ],
+    "matrix": [
+      [
+        70,
+        3,
+        23,
+        0,
+        6,
+        0
+      ],
+      [
+        23,
+        869,
+        181,
+        0,
+        196,
+        44
+      ],
+      [
+        38,
+        46,
+        374,
+        0,
+        23,
+        0
+      ],
+      [
+        0,
+        2,
+        0,
+        154,
+        0,
+        1
+      ],
+      [
+        38,
+        104,
+        145,
+        0,
+        317,
+        8
+      ],
+      [
+        2,
+        12,
+        0,
+        4,
+        2,
+        767
+      ]
+    ]
+  }
+}

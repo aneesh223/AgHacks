@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>NSCameraUsageDescription</key>
+	<string>PocketNav uses the camera for ARKit visual-inertial tracking and checkpoint detection.</string>
+	<key>NSLocationWhenInUseUsageDescription</key>
+	<string>PocketNav uses GPS as one localization source, with its accuracy radius reported honestly as the measurement uncertainty.</string>
+	<key>NSNearbyInteractionUsageDescription</key>
+	<string>PocketNav measures UWB distance to the other team phone and logs it next to the other sensors. A missing distance is logged as missing.</string>
+	<key>NSLocalNetworkUsageDescription</key>
+	<string>PocketNav connects to the team laptop on the local network to stream run logs and to exchange nearby-phone tokens with the other team phone.</string>
+	<key>NSAppTransportSecurity</key>
+	<dict>
+		<!-- Cleartext WebSocket to the laptop on the local network only.
+		     No arbitrary loads: remote cleartext stays blocked. -->
+		<key>NSAllowsLocalNetworking</key>
+		<true/>
+	</dict>
+	<key>UIRequiredDeviceCapabilities</key>
+	<array>
+		<string>armv7</string>
+		<string>arkit</string>
+	</array>
+	<key>UISupportedInterfaceOrientations</key>
+	<array>
+		<string>UIInterfaceOrientationPortrait</string>
+		<string>UIInterfaceOrientationLandscapeLeft</string>
+		<string>UIInterfaceOrientationLandscapeRight</string>
+	</array>
+</dict>
+</plist>

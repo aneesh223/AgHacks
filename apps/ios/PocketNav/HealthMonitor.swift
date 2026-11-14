@@ -1,0 +1,336 @@
+// HealthMonitor.swift
+// PocketNav iOS demo app
+//
+// Per-source health scoring and quarantine. This is the integrity layer
+// on the phone side: the same thresholds and state machine run in the
+// Python fusion layer on organizer robot logs, so behavior matches
+// across both sensor suites. The code is the contribution; ARKit pose
+// output and CoreLocation fixes are inputs, not team-built estimators.
+//
+// PROVED vs COMPUTED: every number here is COMPUTED from live sensor
+// data using the heuristics below. Nothing here is a proved bound.
+// Thresholds are starting values to calibrate Friday night against the
+// real venue (see BUILD.md checklist). If a threshold is wrong, the
+// failure mode is a wrong go/slow/stop call, so calibrate them.
+//
+// State machine per source: ok -> degraded -> quarantined, with
+// hysteresis so a single bad frame does not quarantine a source and a
+// single good frame does not reintegrate one.
+// - Quarantine: score in the bad band continuously for 1.0 s.
+// - Reintegrate: score in the good band continuously for 2.0 s.
+// Degraded sources get inflated covariance in the fusion layer;
+// quarantined sources are excluded entirely until reintegrated.
+
+import Foundation
+
+enum SourceKind: String, CaseIterable {
+    case gps
+    case vio
+    case lidar
+}
+
+enum HealthState: String {
+    case ok
+    case degraded
+    case quarantined
+}
+
+struct SourceStatus {
+    var state: HealthState = .ok
+    var score: Double = 1.0   // 0.0 to 1.0, 1.0 is perfect
+    var detail: String = "no data yet"
+    var badSince: Double?     // t_mono when the bad band started, nil if not bad
+    var goodSince: Double?    // t_mono when the good band started, nil if not good
+    // Last real measurement, kept while a source is simulated dead so
+    // removing the toggle re-scores from real data, not from the
+    // forced zero. Not part of the streamed record.
+    var lastRealScore: Double = 1.0
+    var lastRealDetail: String = "no data yet"
+
+    var asRecord: SourceHealth {
+        SourceHealth(state: state.rawValue, score: score, detail: detail)
+    }
+}
+
+final class HealthMonitor: ObservableObject {
+
+    // MARK: Tunable thresholds (calibrate Friday night)
+
+    /// Seconds of continuous bad score before quarantine.
+    static let quarantineAfterBadSeconds: Double = 1.0
+    /// Seconds of continuous good score before reintegration.
+    static let reintegrateAfterGoodSeconds: Double = 2.0
+    /// Score at or above this is the good band.
+    static let goodThreshold: Double = 0.6
+    /// Score below this is the bad band; between bad and good is degraded.
+    static let badThreshold: Double = 0.25
+
+    /// GPS horizontal accuracy (m) that maps to a perfect score.
+    static let gpsGoodAccM: Double = 2.0
+    /// GPS horizontal accuracy (m) that maps to a zero score.
+    static let gpsBadAccM: Double = 10.0
+    /// Seconds without a GPS fix before GPS scores zero (stale fix).
+    static let gpsStaleSeconds: Double = 5.0
+
+    /// Drift model for the uncertainty readout: meters of added 1-sigma
+    /// uncertainty per meter traveled since the last anchor (a good GPS
+    /// fix or a checkpoint crossing). 0.02 = 2 percent. PLACEHOLDER:
+    /// measure the real drift Friday night and update this number.
+    static let driftPerMeter: Double = 0.02
+    /// Cap on the drift term so sigma stays bounded on a long run.
+    static let maxDriftM: Double = 1.0
+    /// Base 1-sigma (m) when VIO is healthy. Placeholder from the
+    /// MobileEgo Vicon range (9-15 cm ATE); measure on the taped course.
+    static let baseSigmaVIOOkM: Double = 0.10
+    /// Base 1-sigma (m) when VIO is degraded but not quarantined.
+    static let baseSigmaVIODegradedM: Double = 0.30
+    /// Base 1-sigma (m) when VIO is quarantined and GPS is the anchor.
+    /// Uses the live GPS accuracy radius instead when GPS is healthy.
+    static let baseSigmaNoVIOM: Double = 2.0
+
+    /// Sigma below this recommends GO.
+    static let goBelowSigmaM: Double = 0.15
+    /// Sigma below this recommends SLOW; at or above, STOP.
+    static let slowBelowSigmaM: Double = 0.50
+
+    // MARK: Published state (for the UI)
+
+    @Published private(set) var gps = SourceStatus()
+    @Published private(set) var vio = SourceStatus()
+    @Published private(set) var lidar = SourceStatus()
+    @Published private(set) var sigmaM: Double = 0.0
+    @Published private(set) var recommendation: String = "stop"
+    /// Sources forced dead by the rehearsal toggles. The UI always
+    /// labels these SIMULATED. Physical kills need no toggle: they show
+    /// up as real degradation in the scores above. Changing the set
+    /// re-scores immediately so a toggle takes effect at once instead
+    /// of waiting for the next measurement.
+    @Published var simulatedDead: Set<SourceKind> = [] {
+        didSet { rescoreAll() }
+    }
+
+    var quarantined: [SourceKind] {
+        SourceKind.allCases.filter { status(for: $0).state == .quarantined }
+    }
+
+    // MARK: Inputs (call on every new measurement)
+
+    /// Distance in meters since the last anchor. Maintained by
+    /// ARSessionManager: reset to zero on a good GPS fix or a
+    /// checkpoint crossing, incremented by trajectory steps otherwise.
+    var distanceSinceAnchorM: Double = 0
+
+    /// Last GPS fix time (t_mono) and accuracy, for staleness scoring.
+    private var lastGPSMono: Double?
+    private var lastGPSAccM: Double?
+
+    func status(for kind: SourceKind) -> SourceStatus {
+        switch kind {
+        case .gps: return gps
+        case .vio: return vio
+        case .lidar: return lidar
+        }
+    }
+
+    /// GPS update. hAccM is CoreLocation horizontalAccuracy in meters.
+    /// Negative accuracy means an invalid fix and scores zero.
+    func updateGPS(hAccM: Double, tMono: Double) {
+        lastGPSMono = tMono
+        lastGPSAccM = hAccM
+        let score: Double
+        let detail: String
+        if hAccM < 0 {
+            score = 0
+            detail = "invalid fix"
+        } else if hAccM <= Self.gpsGoodAccM {
+            score = 1.0
+            detail = String(format: "h_acc %.1f m", hAccM)
+        } else if hAccM >= Self.gpsBadAccM {
+            score = 0
+            detail = String(format: "h_acc %.1f m", hAccM)
+        } else {
+            // Linear interpolation between the good and bad anchors.
+            score = 1.0 - (hAccM - Self.gpsGoodAccM) / (Self.gpsBadAccM - Self.gpsGoodAccM)
+            detail = String(format: "h_acc %.1f m", hAccM)
+        }
+        applyScore(.gps, score: score, detail: detail, tMono: tMono)
+        refreshUncertainty(tMono: tMono)
+    }
+
+    /// VIO update from the ARKit camera tracking state.
+    /// - trackingState: "normal", "limited", or "not_available".
+    /// - reason: the ARKit limited reason string, or nil.
+    func updateVIO(trackingState: String, reason: String?, tMono: Double) {
+        let score: Double
+        let detail: String
+        switch trackingState {
+        case "normal":
+            score = 1.0
+            detail = "tracking normal"
+        case "limited":
+            // insufficient_features is the worst limited reason for a
+            // texture-poor row; relocalizing usually recovers fast.
+            if reason == "insufficient_features" {
+                score = 0.2
+            } else if reason == "relocalizing" {
+                score = 0.35
+            } else {
+                score = 0.4
+            }
+            detail = "limited: \(reason ?? "unknown")"
+        default:
+            score = 0
+            detail = "tracking unavailable"
+        }
+        applyScore(.vio, score: score, detail: detail, tMono: tMono)
+        refreshUncertainty(tMono: tMono)
+    }
+
+    /// LiDAR update from the per-frame depth health fraction.
+    /// The score is the fraction itself: a blank wall or sun glare
+    /// collapses it, and the collapse is the signal.
+    func updateLiDAR(fractionMedHigh: Double, valid: Bool, tMono: Double) {
+        let score = valid ? fractionMedHigh : 0
+        let detail = valid
+            ? String(format: "depth conf %.0f%% med/high", fractionMedHigh * 100)
+            : "no depth map"
+        applyScore(.lidar, score: score, detail: detail, tMono: tMono)
+        refreshUncertainty(tMono: tMono)
+    }
+
+    /// Called on a timer (1 Hz) so GPS staleness is scored even when no
+    /// new fix arrives. A GPS that goes silent under the cloth canopy
+    /// must degrade without waiting for a bad fix to arrive.
+    func tick(tMono: Double) {
+        if let last = lastGPSMono, tMono - last > Self.gpsStaleSeconds {
+            applyScore(.gps, score: 0, detail: "no fix for \(Int(tMono - last)) s", tMono: tMono)
+        }
+        refreshUncertainty(tMono: tMono)
+    }
+
+    /// Reset all state for a new run.
+    func reset() {
+        gps = SourceStatus()
+        vio = SourceStatus()
+        lidar = SourceStatus()
+        sigmaM = 0
+        recommendation = "stop"
+        distanceSinceAnchorM = 0
+        lastGPSMono = nil
+        lastGPSAccM = nil
+    }
+
+    // MARK: Snapshot for the stream
+
+    func snapshot(t: Double, tMono: Double, seq: Int, runID: String) -> HealthRecord {
+        HealthRecord(
+            t: t, tMono: tMono, seq: seq, type: MessageType.health, runID: runID,
+            gps: gps.asRecord, vio: vio.asRecord, lidar: lidar.asRecord,
+            quarantined: quarantined.map { $0.rawValue },
+            simulatedDead: simulatedDead.map { $0.rawValue }.sorted(),
+            sigmaM: sigmaM, recommendation: recommendation
+        )
+    }
+
+    // MARK: - Private
+
+    /// Re-apply the current stored scores, used when the simulated-dead
+    /// set changes so toggles take effect immediately. A source that
+    /// was simulated dead and is now live re-enters through the normal
+    /// hysteresis: it stays quarantined until 2.0 s of good evidence.
+    private func rescoreAll() {
+        let now = ProcessInfo.processInfo.systemUptime
+        for kind in SourceKind.allCases {
+            let s = status(for: kind)
+            applyScore(kind, score: s.lastRealScore, detail: s.lastRealDetail, tMono: now)
+        }
+        refreshUncertainty(tMono: now)
+    }
+
+    private func setStatus(_ kind: SourceKind, _ status: SourceStatus) {
+        switch kind {
+        case .gps: gps = status
+        case .vio: vio = status
+        case .lidar: lidar = status
+        }
+    }
+
+    /// Apply a new score with the quarantine/reintegration hysteresis.
+    /// A simulated-dead source is pinned to score 0 and quarantined;
+    /// the SIMULATED label on the UI is what keeps this honest.
+    private func applyScore(_ kind: SourceKind, score: Double, detail: String, tMono: Double) {
+        var s = status(for: kind)
+        if simulatedDead.contains(kind) {
+            // Keep the last real score stored so toggle-off re-scores
+            // from real data; the reported score is forced to zero.
+            s.score = 0
+            s.detail = "SIMULATED dead (rehearsal toggle)"
+            s.state = .quarantined
+            s.badSince = s.badSince ?? tMono
+            s.goodSince = nil
+            setStatus(kind, s)
+            return
+        }
+        s.lastRealScore = score
+        s.lastRealDetail = detail
+        s.score = score
+        s.detail = detail
+        if score < Self.badThreshold {
+            // Bad band: start or continue the bad timer.
+            if s.badSince == nil { s.badSince = tMono }
+            s.goodSince = nil
+            if let badSince = s.badSince, tMono - badSince >= Self.quarantineAfterBadSeconds {
+                s.state = .quarantined
+            } else if s.state != .quarantined {
+                s.state = .degraded
+            }
+        } else if score >= Self.goodThreshold {
+            // Good band: start or continue the good timer.
+            if s.goodSince == nil { s.goodSince = tMono }
+            s.badSince = nil
+            if s.state == .quarantined {
+                // Reintegration needs sustained good evidence.
+                if let goodSince = s.goodSince,
+                   tMono - goodSince >= Self.reintegrateAfterGoodSeconds {
+                    s.state = .ok
+                }
+            } else {
+                s.state = .ok
+            }
+        } else {
+            // Middle band: degraded, and neither timer runs.
+            s.badSince = nil
+            s.goodSince = nil
+            if s.state != .quarantined {
+                s.state = .degraded
+            }
+        }
+        setStatus(kind, s)
+    }
+
+    /// Recompute the uncertainty readout and the go/slow/stop call.
+    /// COMPUTED heuristic, not a proved bound. Base sigma comes from
+    /// the best live source; the drift term grows with distance since
+    /// the last anchor and is reset by a good GPS fix or checkpoint.
+    private func refreshUncertainty(tMono: Double) {
+        let drift = min(Self.driftPerMeter * distanceSinceAnchorM, Self.maxDriftM)
+        let base: Double
+        if vio.state == .ok {
+            base = Self.baseSigmaVIOOkM
+        } else if vio.state == .degraded {
+            base = Self.baseSigmaVIODegradedM
+        } else if gps.state == .ok, let acc = lastGPSAccM, acc >= 0 {
+            base = max(acc, 0.5)
+        } else {
+            base = Self.baseSigmaNoVIOM
+        }
+        sigmaM = base + drift
+        if sigmaM < Self.goBelowSigmaM {
+            recommendation = "go"
+        } else if sigmaM < Self.slowBelowSigmaM {
+            recommendation = "slow"
+        } else {
+            recommendation = "stop"
+        }
+    }
+}

@@ -1,0 +1,746 @@
+[
+  {
+    "file": "demo_clips_10s/ae_aegypti_220321_10s.wav",
+    "duration_sec": 10.0,
+    "n_windows": 9,
+    "prediction": "ae aegypti",
+    "confidence": 0.3526,
+    "probabilities": {
+      "ae aegypti": 0.3526,
+      "an arabiensis": 0.1221,
+      "an funestus ss": 0.1893,
+      "an gambiae ss": 0.0003,
+      "culex pipiens complex": 0.3317,
+      "culex quinquefasciatus": 0.0039
+    },
+    "per_window": [
+      {
+        "window": 0,
+        "prediction": "ae aegypti",
+        "confidence": 0.3456
+      },
+      {
+        "window": 1,
+        "prediction": "ae aegypti",
+        "confidence": 0.4974
+      },
+      {
+        "window": 2,
+        "prediction": "ae aegypti",
+        "confidence": 0.5791
+      },
+      {
+        "window": 3,
+        "prediction": "an funestus ss",
+        "confidence": 0.3398
+      },
+      {
+        "window": 4,
+        "prediction": "an funestus ss",
+        "confidence": 0.3664
+      },
+      {
+        "window": 5,
+        "prediction": "culex pipiens complex",
+        "confidence": 0.3516
+      },
+      {
+        "window": 6,
+        "prediction": "culex pipiens complex",
+        "confidence": 0.5195
+      },
+      {
+        "window": 7,
+        "prediction": "culex pipiens complex",
+        "confidence": 0.5999
+      },
+      {
+        "window": 8,
+        "prediction": "culex pipiens complex",
+        "confidence": 0.3549
+      }
+    ]
+  },
+  {
+    "file": "demo_clips_10s/ae_aegypti_220463_10s.wav",
+    "duration_sec": 10.0,
+    "n_windows": 9,
+    "prediction": "ae aegypti",
+    "confidence": 0.3285,
+    "probabilities": {
+      "ae aegypti": 0.3285,
+      "an arabiensis": 0.1661,
+      "an funestus ss": 0.3271,
+      "an gambiae ss": 0.0007,
+      "culex pipiens complex": 0.1694,
+      "culex quinquefasciatus": 0.0082
+    },
+    "per_window": [
+      {
+        "window": 0,
+        "prediction": "culex pipiens complex",
+        "confidence": 0.3662
+      },
+      {
+        "window": 1,
+        "prediction": "ae aegypti",
+        "confidence": 0.4868
+      },
+      {
+        "window": 2,
+        "prediction": "an funestus ss",
+        "confidence": 0.498
+      },
+      {
+        "window": 3,
+        "prediction": "ae aegypti",
+        "confidence": 0.6478
+      },
+      {
+        "window": 4,
+        "prediction": "ae aegypti",
+        "confidence": 0.5006
+      },
+      {
+        "window": 5,
+        "prediction": "an arabiensis",
+        "confidence": 0.2643
+      },
+      {
+        "window": 6,
+        "prediction": "an funestus ss",
+        "confidence": 0.5135
+      },
+      {
+        "window": 7,
+        "prediction": "an funestus ss",
+        "confidence": 0.5851
+      },
+      {
+        "window": 8,
+        "prediction": "an funestus ss",
+        "confidence": 0.3747
+      }
+    ]
+  },
+  {
+    "file": "demo_clips_10s/an_arabiensis_222018_10s.wav",
+    "duration_sec": 10.0,
+    "n_windows": 9,
+    "prediction": "an arabiensis",
+    "confidence": 0.7964,
+    "probabilities": {
+      "ae aegypti": 0.0263,
+      "an arabiensis": 0.7964,
+      "an funestus ss": 0.0676,
+      "an gambiae ss": 0.0004,
+      "culex pipiens complex": 0.1053,
+      "culex quinquefasciatus": 0.0041
+    },
+    "per_window": [
+      {
+        "window": 0,
+        "prediction": "an arabiensis",
+        "confidence": 0.6349
+      },
+      {
+        "window": 1,
+        "prediction": "an arabiensis",
+        "confidence": 0.8925
+      },
+      {
+        "window": 2,
+        "prediction": "an arabiensis",
+        "confidence": 0.8831
+      },
+      {
+        "window": 3,
+        "prediction": "an arabiensis",
+        "confidence": 0.8844
+      },
+      {
+        "window": 4,
+        "prediction": "an arabiensis",
+        "confidence": 0.7164
+      },
+      {
+        "window": 5,
+        "prediction": "an arabiensis",
+        "confidence": 0.649
+      },
+      {
+        "window": 6,
+        "prediction": "an arabiensis",
+        "confidence": 0.8514
+      },
+      {
+        "window": 7,
+        "prediction": "an arabiensis",
+        "confidence": 0.8229
+      },
+      {
+        "window": 8,
+        "prediction": "an arabiensis",
+        "confidence": 0.8327
+      }
+    ]
+  },
+  {
+    "file": "demo_clips_10s/an_arabiensis_222513_10s.wav",
+    "duration_sec": 10.0,
+    "n_windows": 9,
+    "prediction": "an arabiensis",
+    "confidence": 0.6454,
+    "probabilities": {
+      "ae aegypti": 0.0351,
+      "an arabiensis": 0.6454,
+      "an funestus ss": 0.1762,
+      "an gambiae ss": 0.001,
+      "culex pipiens complex": 0.1371,
+      "culex quinquefasciatus": 0.0052
+    },
+    "per_window": [
+      {
+        "window": 0,
+        "prediction": "an arabiensis",
+        "confidence": 0.6067
+      },
+      {
+        "window": 1,
+        "prediction": "an arabiensis",
+        "confidence": 0.6466
+      },
+      {
+        "window": 2,
+        "prediction": "an arabiensis",
+        "confidence": 0.6018
+      },
+      {
+        "window": 3,
+        "prediction": "an arabiensis",
+        "confidence": 0.5416
+      },
+      {
+        "window": 4,
+        "prediction": "an arabiensis",
+        "confidence": 0.4754
+      },
+      {
+        "window": 5,
+        "prediction": "an arabiensis",
+        "confidence": 0.7277
+      },
+      {
+        "window": 6,
+        "prediction": "an arabiensis",
+        "confidence": 0.7598
+      },
+      {
+        "window": 7,
+        "prediction": "an arabiensis",
+        "confidence": 0.6819
+      },
+      {
+        "window": 8,
+        "prediction": "an arabiensis",
+        "confidence": 0.7672
+      }
+    ]
+  },
+  {
+    "file": "demo_clips_10s/an_funestus_ss_222044_10s.wav",
+    "duration_sec": 10.0,
+    "n_windows": 9,
+    "prediction": "culex pipiens complex",
+    "confidence": 0.3628,
+    "probabilities": {
+      "ae aegypti": 0.1499,
+      "an arabiensis": 0.224,
+      "an funestus ss": 0.2534,
+      "an gambiae ss": 0.0033,
+      "culex pipiens complex": 0.3628,
+      "culex quinquefasciatus": 0.0066
+    },
+    "per_window": [
+      {
+        "window": 0,
+        "prediction": "an funestus ss",
+        "confidence": 0.3993
+      },
+      {
+        "window": 1,
+        "prediction": "culex pipiens complex",
+        "confidence": 0.4533
+      },
+      {
+        "window": 2,
+        "prediction": "culex pipiens complex",
+        "confidence": 0.6637
+      },
+      {
+        "window": 3,
+        "prediction": "culex pipiens complex",
+        "confidence": 0.5948
+      },
+      {
+        "window": 4,
+        "prediction": "an funestus ss",
+        "confidence": 0.3373
+      },
+      {
+        "window": 5,
+        "prediction": "an funestus ss",
+        "confidence": 0.3663
+      },
+      {
+        "window": 6,
+        "prediction": "culex pipiens complex",
+        "confidence": 0.3052
+      },
+      {
+        "window": 7,
+        "prediction": "culex pipiens complex",
+        "confidence": 0.3115
+      },
+      {
+        "window": 8,
+        "prediction": "an arabiensis",
+        "confidence": 0.2996
+      }
+    ]
+  },
+  {
+    "file": "demo_clips_10s/an_funestus_ss_222606_10s.wav",
+    "duration_sec": 10.0,
+    "n_windows": 9,
+    "prediction": "an funestus ss",
+    "confidence": 0.4343,
+    "probabilities": {
+      "ae aegypti": 0.0628,
+      "an arabiensis": 0.2711,
+      "an funestus ss": 0.4343,
+      "an gambiae ss": 0.0001,
+      "culex pipiens complex": 0.2272,
+      "culex quinquefasciatus": 0.0044
+    },
+    "per_window": [
+      {
+        "window": 0,
+        "prediction": "an funestus ss",
+        "confidence": 0.5304
+      },
+      {
+        "window": 1,
+        "prediction": "an funestus ss",
+        "confidence": 0.5231
+      },
+      {
+        "window": 2,
+        "prediction": "an arabiensis",
+        "confidence": 0.362
+      },
+      {
+        "window": 3,
+        "prediction": "an funestus ss",
+        "confidence": 0.4284
+      },
+      {
+        "window": 4,
+        "prediction": "an funestus ss",
+        "confidence": 0.4684
+      },
+      {
+        "window": 5,
+        "prediction": "an arabiensis",
+        "confidence": 0.3527
+      },
+      {
+        "window": 6,
+        "prediction": "an funestus ss",
+        "confidence": 0.3752
+      },
+      {
+        "window": 7,
+        "prediction": "culex pipiens complex",
+        "confidence": 0.3312
+      },
+      {
+        "window": 8,
+        "prediction": "an funestus ss",
+        "confidence": 0.6146
+      }
+    ]
+  },
+  {
+    "file": "demo_clips_10s/an_gambiae_ss_218978_10s.wav",
+    "duration_sec": 10.0,
+    "n_windows": 9,
+    "prediction": "an gambiae ss",
+    "confidence": 0.9122,
+    "probabilities": {
+      "ae aegypti": 0.0004,
+      "an arabiensis": 0.019,
+      "an funestus ss": 0.0022,
+      "an gambiae ss": 0.9122,
+      "culex pipiens complex": 0.0015,
+      "culex quinquefasciatus": 0.0647
+    },
+    "per_window": [
+      {
+        "window": 0,
+        "prediction": "an gambiae ss",
+        "confidence": 0.8923
+      },
+      {
+        "window": 1,
+        "prediction": "an gambiae ss",
+        "confidence": 0.9399
+      },
+      {
+        "window": 2,
+        "prediction": "an gambiae ss",
+        "confidence": 0.9462
+      },
+      {
+        "window": 3,
+        "prediction": "an gambiae ss",
+        "confidence": 0.9468
+      },
+      {
+        "window": 4,
+        "prediction": "an gambiae ss",
+        "confidence": 0.9157
+      },
+      {
+        "window": 5,
+        "prediction": "an gambiae ss",
+        "confidence": 0.8762
+      },
+      {
+        "window": 6,
+        "prediction": "an gambiae ss",
+        "confidence": 0.9334
+      },
+      {
+        "window": 7,
+        "prediction": "an gambiae ss",
+        "confidence": 0.9166
+      },
+      {
+        "window": 8,
+        "prediction": "an gambiae ss",
+        "confidence": 0.8425
+      }
+    ]
+  },
+  {
+    "file": "demo_clips_10s/an_gambiae_ss_219773_10s.wav",
+    "duration_sec": 10.0,
+    "n_windows": 9,
+    "prediction": "an gambiae ss",
+    "confidence": 0.98,
+    "probabilities": {
+      "ae aegypti": 0.0011,
+      "an arabiensis": 0.0058,
+      "an funestus ss": 0.0044,
+      "an gambiae ss": 0.98,
+      "culex pipiens complex": 0.0009,
+      "culex quinquefasciatus": 0.0078
+    },
+    "per_window": [
+      {
+        "window": 0,
+        "prediction": "an gambiae ss",
+        "confidence": 0.9843
+      },
+      {
+        "window": 1,
+        "prediction": "an gambiae ss",
+        "confidence": 0.9593
+      },
+      {
+        "window": 2,
+        "prediction": "an gambiae ss",
+        "confidence": 0.9737
+      },
+      {
+        "window": 3,
+        "prediction": "an gambiae ss",
+        "confidence": 0.9789
+      },
+      {
+        "window": 4,
+        "prediction": "an gambiae ss",
+        "confidence": 0.982
+      },
+      {
+        "window": 5,
+        "prediction": "an gambiae ss",
+        "confidence": 0.9814
+      },
+      {
+        "window": 6,
+        "prediction": "an gambiae ss",
+        "confidence": 0.9861
+      },
+      {
+        "window": 7,
+        "prediction": "an gambiae ss",
+        "confidence": 0.9887
+      },
+      {
+        "window": 8,
+        "prediction": "an gambiae ss",
+        "confidence": 0.986
+      }
+    ]
+  },
+  {
+    "file": "demo_clips_10s/culex_pipiens_complex_220935_10s.wav",
+    "duration_sec": 10.0,
+    "n_windows": 9,
+    "prediction": "culex pipiens complex",
+    "confidence": 0.6525,
+    "probabilities": {
+      "ae aegypti": 0.011,
+      "an arabiensis": 0.2363,
+      "an funestus ss": 0.0895,
+      "an gambiae ss": 0.0002,
+      "culex pipiens complex": 0.6525,
+      "culex quinquefasciatus": 0.0106
+    },
+    "per_window": [
+      {
+        "window": 0,
+        "prediction": "culex pipiens complex",
+        "confidence": 0.4878
+      },
+      {
+        "window": 1,
+        "prediction": "culex pipiens complex",
+        "confidence": 0.572
+      },
+      {
+        "window": 2,
+        "prediction": "culex pipiens complex",
+        "confidence": 0.502
+      },
+      {
+        "window": 3,
+        "prediction": "culex pipiens complex",
+        "confidence": 0.6891
+      },
+      {
+        "window": 4,
+        "prediction": "culex pipiens complex",
+        "confidence": 0.744
+      },
+      {
+        "window": 5,
+        "prediction": "culex pipiens complex",
+        "confidence": 0.6832
+      },
+      {
+        "window": 6,
+        "prediction": "culex pipiens complex",
+        "confidence": 0.754
+      },
+      {
+        "window": 7,
+        "prediction": "culex pipiens complex",
+        "confidence": 0.6149
+      },
+      {
+        "window": 8,
+        "prediction": "culex pipiens complex",
+        "confidence": 0.8254
+      }
+    ]
+  },
+  {
+    "file": "demo_clips_10s/culex_pipiens_complex_222179_10s.wav",
+    "duration_sec": 10.0,
+    "n_windows": 9,
+    "prediction": "an funestus ss",
+    "confidence": 0.4277,
+    "probabilities": {
+      "ae aegypti": 0.0838,
+      "an arabiensis": 0.3482,
+      "an funestus ss": 0.4277,
+      "an gambiae ss": 0.0033,
+      "culex pipiens complex": 0.1346,
+      "culex quinquefasciatus": 0.0025
+    },
+    "per_window": [
+      {
+        "window": 0,
+        "prediction": "an funestus ss",
+        "confidence": 0.3532
+      },
+      {
+        "window": 1,
+        "prediction": "an funestus ss",
+        "confidence": 0.345
+      },
+      {
+        "window": 2,
+        "prediction": "an funestus ss",
+        "confidence": 0.5211
+      },
+      {
+        "window": 3,
+        "prediction": "an funestus ss",
+        "confidence": 0.4754
+      },
+      {
+        "window": 4,
+        "prediction": "an arabiensis",
+        "confidence": 0.5347
+      },
+      {
+        "window": 5,
+        "prediction": "an funestus ss",
+        "confidence": 0.4259
+      },
+      {
+        "window": 6,
+        "prediction": "an funestus ss",
+        "confidence": 0.5123
+      },
+      {
+        "window": 7,
+        "prediction": "an funestus ss",
+        "confidence": 0.4645
+      },
+      {
+        "window": 8,
+        "prediction": "an arabiensis",
+        "confidence": 0.4472
+      }
+    ]
+  },
+  {
+    "file": "demo_clips_10s/culex_quinquefasciatus_199939_10s.wav",
+    "duration_sec": 10.0,
+    "n_windows": 9,
+    "prediction": "culex quinquefasciatus",
+    "confidence": 0.7583,
+    "probabilities": {
+      "ae aegypti": 0.0007,
+      "an arabiensis": 0.0669,
+      "an funestus ss": 0.0116,
+      "an gambiae ss": 0.1577,
+      "culex pipiens complex": 0.0048,
+      "culex quinquefasciatus": 0.7583
+    },
+    "per_window": [
+      {
+        "window": 0,
+        "prediction": "culex quinquefasciatus",
+        "confidence": 0.7034
+      },
+      {
+        "window": 1,
+        "prediction": "culex quinquefasciatus",
+        "confidence": 0.6627
+      },
+      {
+        "window": 2,
+        "prediction": "culex quinquefasciatus",
+        "confidence": 0.7965
+      },
+      {
+        "window": 3,
+        "prediction": "culex quinquefasciatus",
+        "confidence": 0.6885
+      },
+      {
+        "window": 4,
+        "prediction": "culex quinquefasciatus",
+        "confidence": 0.8117
+      },
+      {
+        "window": 5,
+        "prediction": "culex quinquefasciatus",
+        "confidence": 0.8233
+      },
+      {
+        "window": 6,
+        "prediction": "culex quinquefasciatus",
+        "confidence": 0.762
+      },
+      {
+        "window": 7,
+        "prediction": "culex quinquefasciatus",
+        "confidence": 0.766
+      },
+      {
+        "window": 8,
+        "prediction": "culex quinquefasciatus",
+        "confidence": 0.8104
+      }
+    ]
+  },
+  {
+    "file": "demo_clips_10s/culex_quinquefasciatus_607_10s.wav",
+    "duration_sec": 10.0,
+    "n_windows": 9,
+    "prediction": "culex quinquefasciatus",
+    "confidence": 0.9551,
+    "probabilities": {
+      "ae aegypti": 0.0016,
+      "an arabiensis": 0.0088,
+      "an funestus ss": 0.0184,
+      "an gambiae ss": 0.0002,
+      "culex pipiens complex": 0.016,
+      "culex quinquefasciatus": 0.9551
+    },
+    "per_window": [
+      {
+        "window": 0,
+        "prediction": "culex quinquefasciatus",
+        "confidence": 0.9858
+      },
+      {
+        "window": 1,
+        "prediction": "culex quinquefasciatus",
+        "confidence": 0.9952
+      },
+      {
+        "window": 2,
+        "prediction": "culex quinquefasciatus",
+        "confidence": 0.9547
+      },
+      {
+        "window": 3,
+        "prediction": "culex quinquefasciatus",
+        "confidence": 0.9535
+      },
+      {
+        "window": 4,
+        "prediction": "culex quinquefasciatus",
+        "confidence": 0.9712
+      },
+      {
+        "window": 5,
+        "prediction": "culex quinquefasciatus",
+        "confidence": 0.9432
+      },
+      {
+        "window": 6,
+        "prediction": "culex quinquefasciatus",
+        "confidence": 0.966
+      },
+      {
+        "window": 7,
+        "prediction": "culex quinquefasciatus",
+        "confidence": 0.8781
+      },
+      {
+        "window": 8,
+        "prediction": "culex quinquefasciatus",
+        "confidence": 0.9479
+      }
+    ]
+  }
+]

@@ -1,0 +1,255 @@
+{
+  "version": 1,
+  "generatedAt": "2026-11-14T02:39:39.891573Z",
+  "source": "demo",
+  "origin": {
+    "lat": 40.11038,
+    "lon": -88.235456,
+    "label": "DEMO arbitrary ENU frame, not venue coordinates"
+  },
+  "frame": "ENU",
+  "hotspots": [
+    {
+      "id": "HS-001",
+      "label": "North edge, near the fence",
+      "lat": 40.11078,
+      "lon": -88.235756,
+      "local": {
+        "x": -25.51,
+        "y": 44.48,
+        "z": 0.0
+      },
+      "radiusM": 5.0,
+      "locationSource": "photo_exif_gps",
+      "activity": {
+        "impulsesPerMin": 34.2,
+        "ciLow": 27.0,
+        "ciHigh": 41.4,
+        "nImpulses": 86,
+        "durationS": 151.0,
+        "level": "severe",
+        "source": "jar_counter",
+        "modelVersion": "jar-v1"
+      },
+      "species": null,
+      "timestamp": "2026-11-13T19:05:10-06:00",
+      "photo": "photos/demo-HS-001.jpg",
+      "photoTimestamp": "2026-11-13T19:05:10-06:00",
+      "pairing": {
+        "audioFile": "incoming/DEMO-session-001.m4a",
+        "photoFile": "incoming/DEMO-IMG-001.jpg",
+        "timeGapS": 37
+      },
+      "dataLabel": "DEMO"
+    },
+    {
+      "id": "HS-002",
+      "label": "East row, by the bins",
+      "lat": 40.11048,
+      "lon": -88.234956,
+      "local": {
+        "x": 42.52,
+        "y": 11.12,
+        "z": 0.0
+      },
+      "radiusM": 5.0,
+      "locationSource": "photo_exif_gps",
+      "activity": {
+        "impulsesPerMin": 21.7,
+        "ciLow": 15.9,
+        "ciHigh": 27.5,
+        "nImpulses": 54,
+        "durationS": 149.0,
+        "level": "treat",
+        "source": "jar_counter",
+        "modelVersion": "jar-v1"
+      },
+      "species": null,
+      "timestamp": "2026-11-13T19:17:10-06:00",
+      "photo": "photos/demo-HS-002.jpg",
+      "photoTimestamp": "2026-11-13T19:17:10-06:00",
+      "pairing": {
+        "audioFile": "incoming/DEMO-session-002.m4a",
+        "photoFile": "incoming/DEMO-IMG-002.jpg",
+        "timeGapS": 37
+      },
+      "dataLabel": "DEMO"
+    },
+    {
+      "id": "HS-003",
+      "label": "South corner, damp patch",
+      "lat": 40.10988,
+      "lon": -88.235256,
+      "local": {
+        "x": 17.01,
+        "y": -55.6,
+        "z": 0.0
+      },
+      "radiusM": 5.0,
+      "locationSource": "photo_exif_gps",
+      "activity": {
+        "impulsesPerMin": 9.3,
+        "ciLow": 5.5,
+        "ciHigh": 13.1,
+        "nImpulses": 23,
+        "durationS": 148.0,
+        "level": "monitor",
+        "source": "jar_counter",
+        "modelVersion": "jar-v1"
+      },
+      "species": null,
+      "timestamp": "2026-11-13T19:29:10-06:00",
+      "photo": "photos/demo-HS-003.jpg",
+      "photoTimestamp": "2026-11-13T19:29:10-06:00",
+      "pairing": {
+        "audioFile": "incoming/DEMO-session-003.m4a",
+        "photoFile": "incoming/DEMO-IMG-003.jpg",
+        "timeGapS": 37
+      },
+      "dataLabel": "DEMO"
+    },
+    {
+      "id": "HS-004",
+      "label": "West lot, dry ground",
+      "lat": 40.11018,
+      "lon": -88.236056,
+      "local": {
+        "x": -51.03,
+        "y": -22.24,
+        "z": 0.0
+      },
+      "radiusM": 5.0,
+      "locationSource": "photo_exif_gps",
+      "activity": {
+        "impulsesPerMin": 2.1,
+        "ciLow": 0.3,
+        "ciHigh": 3.9,
+        "nImpulses": 5,
+        "durationS": 143.0,
+        "level": "clear",
+        "source": "jar_counter",
+        "modelVersion": "jar-v1"
+      },
+      "species": null,
+      "timestamp": "2026-11-13T19:41:10-06:00",
+      "photo": "photos/demo-HS-004.jpg",
+      "photoTimestamp": "2026-11-13T19:41:10-06:00",
+      "pairing": {
+        "audioFile": "incoming/DEMO-session-004.m4a",
+        "photoFile": "incoming/DEMO-IMG-004.jpg",
+        "timeGapS": 37
+      },
+      "dataLabel": "DEMO"
+    },
+    {
+      "id": "HS-005",
+      "label": "North row, mosquito trap",
+      "lat": 40.11108,
+      "lon": -88.235356,
+      "local": {
+        "x": 8.5,
+        "y": 77.84,
+        "z": 0.0
+      },
+      "radiusM": 5.0,
+      "locationSource": "photo_exif_gps",
+      "activity": {
+        "impulsesPerMin": 18.9,
+        "ciLow": 13.5,
+        "ciHigh": 24.3,
+        "nImpulses": 47,
+        "durationS": 149.0,
+        "level": "treat",
+        "source": "jar_counter",
+        "modelVersion": "jar-v1"
+      },
+      "species": {
+        "scientific": "Aedes aegypti",
+        "common": "yellow fever mosquito",
+        "confidence": 0.91,
+        "model": "wingbeat-v1"
+      },
+      "timestamp": "2026-11-13T19:53:10-06:00",
+      "photo": "photos/demo-HS-005.jpg",
+      "photoTimestamp": "2026-11-13T19:53:10-06:00",
+      "pairing": {
+        "audioFile": "incoming/DEMO-session-005.m4a",
+        "photoFile": "incoming/DEMO-IMG-005.jpg",
+        "timeGapS": 37
+      },
+      "dataLabel": "DEMO"
+    },
+    {
+      "id": "HS-006",
+      "label": "Center plot, by the door",
+      "lat": 40.11038,
+      "lon": -88.235556,
+      "local": {
+        "x": -8.5,
+        "y": 0.0,
+        "z": 0.0
+      },
+      "radiusM": 5.0,
+      "locationSource": "photo_exif_gps",
+      "activity": {
+        "impulsesPerMin": 6.8,
+        "ciLow": 3.6,
+        "ciHigh": 10.0,
+        "nImpulses": 17,
+        "durationS": 150.0,
+        "level": "monitor",
+        "source": "jar_counter",
+        "modelVersion": "jar-v1"
+      },
+      "species": null,
+      "timestamp": "2026-11-13T20:05:10-06:00",
+      "photo": "photos/demo-HS-006.jpg",
+      "photoTimestamp": "2026-11-13T20:05:10-06:00",
+      "pairing": {
+        "audioFile": "incoming/DEMO-session-006.m4a",
+        "photoFile": "incoming/DEMO-IMG-006.jpg",
+        "timeGapS": 37
+      },
+      "dataLabel": "DEMO"
+    }
+  ],
+  "surveyed": [
+    {
+      "label": "IMG_DEMO_101.jpg",
+      "kind": "photo",
+      "lat": 40.11068,
+      "lon": -88.234756,
+      "local": {
+        "x": 59.53,
+        "y": 33.36,
+        "z": 0.0
+      },
+      "radiusM": 5.0,
+      "timestamp": "2026-11-13T20:05:00-06:00",
+      "photo": "photos/demo-survey-1.jpg",
+      "dataLabel": "DEMO"
+    },
+    {
+      "label": "IMG_DEMO_102.jpg",
+      "kind": "photo",
+      "lat": 40.10968,
+      "lon": -88.235656,
+      "local": {
+        "x": -17.01,
+        "y": -77.84,
+        "z": 0.0
+      },
+      "radiusM": 5.0,
+      "timestamp": "2026-11-13T20:05:00-06:00",
+      "photo": "photos/demo-survey-2.jpg",
+      "dataLabel": "DEMO"
+    }
+  ],
+  "unlocated": [
+    {
+      "file": "incoming/DEMO-late-session.m4a",
+      "timestamp": "2026-11-13T20:40:00-06:00",
+      "reason": "no photo or video within 600 s (nearest gap: 1840 s)"
+    }
+  ]
+}

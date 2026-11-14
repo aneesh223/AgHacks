@@ -1,3 +1,4 @@
+# Shared Challenge 1 environment. Python 3.11.
 numpy
 pandas
 scipy
@@ -6,3 +7,11 @@ rosbags
 pyserial
 streamlit
 plotly
+torch
+scikit-learn
+librosa
+soundfile
+resampy
+pillow
+pillow-heif
+opencv-python

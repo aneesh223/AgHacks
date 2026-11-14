@@ -1,0 +1,64 @@
+# Paths Graphify must not index. Gitignore syntax.
+# Environments, VCS, caches
+.venv/
+venv/
+.git/
+__pycache__/
+node_modules/
+.codeindex/
+DerivedData/
+*.xcuserstate
+xcuserdata/
+
+# Generated graphs, reports, and verification scratch
+graphify-out/
+docs/verification/logs/
+python/pocketnav/results/
+python/forecaster/results/
+server/integration-bridge/e2e-report.json
+
+# Model checkpoints and serialized models
+*.pt
+*.pth
+*.onnx
+*.pkl
+*.ckpt
+*.safetensors
+*.joblib
+
+# Raw data and media
+data/
+**/organizer_csv*/
+**/raw_citrusfarm*/
+datasets/citrusfarm/*.csv
+datasets/aghri/*.csv
+datasets/aghri/annotations/
+datasets/aghri/pocketguard_csv/
+*.bag
+*.zip
+*.wav
+*.m4a
+*.mp3
+*.jpg
+*.jpeg
+*.png
+*.heic
+*.stl
+web/map3d/incoming/
+web/map3d/photos/
+apps/ios/markers/
+
+# Vendored JavaScript
+web/map3d/vendor/
+
+# Scratch and runtime output
+pocketnav-runs/
+uwb-runs/
+server/dispatch/outbox/
+*.log
+*.jsonl
+
+# Bundled geographic and replay artifacts are generated data
+web/sim/assets/
+python/pest_audio/models/
+python/pest_audio/results/

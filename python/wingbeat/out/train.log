@@ -1,0 +1,16 @@
+train subsampled: 23671 -> 5760 windows (cap 1000 per class)
+train windows=5760 val=3753 test=3452
+train class counts=[760.0, 1000.0, 1000.0, 1000.0, 1000.0, 1000.0]
+class weights=[1.2630000114440918, 0.9599999785423279, 0.9599999785423279, 0.9599999785423279, 0.9599999785423279, 0.9599999785423279]
+seed 0: val_acc=0.7213 test_acc=0.7152 runtime=900s (checkpoint saved)
+seed 1: val_acc=0.7341 test_acc=0.7286 runtime=662s (checkpoint saved)
+seed 2: val_acc=0.6970 test_acc=0.7132 runtime=750s (checkpoint saved)
+
+Test accuracy: 0.7190 +- 0.0068 across 3 seeds (n_test=3452 windows, 771 files)
+Macro F1: 0.6995 +- 0.0028
+  ae aegypti: F1 0.430 +- 0.021 (support 102)
+  an arabiensis: F1 0.715 +- 0.014 (support 1313)
+  an funestus ss: F1 0.603 +- 0.021 (support 481)
+  an gambiae ss: F1 0.973 +- 0.004 (support 157)
+  culex pipiens complex: F1 0.523 +- 0.008 (support 612)
+  culex quinquefasciatus: F1 0.954 +- 0.004 (support 787)

@@ -1,0 +1,7 @@
+---
+description: BiteCount Auto agent manual pointer
+alwaysApply: true
+---
+
+Read and follow `AGENTS.md` at the repo root. It is the only agent
+manual for this repo; this rule adds nothing to it.
