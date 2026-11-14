@@ -2,8 +2,18 @@
 
 Every accepted record is stamped with the controller's own receive time
 on the injected clock. Phone times (t, t_mono) are never compared with
-laptop time; within a run a non-increasing seq or t_mono for a record
+laptop time directly; within a run a non-increasing seq or t_mono for a record
 type invalidates that type until a strictly newer record arrives.
+
+Late phone data: for each phone record type the feed keeps the running
+minimum of rx - t_mono (receive time minus phone time). A record that
+arrives later than that best case by some lag is stamped lag seconds
+earlier than its receive time, so a Wi-Fi or TCP backlog ages like
+missing data and the state machine HOLDs once the lag passes the type's
+staleness threshold. Limits: a backlog already present at the first
+record is not seen, and clock drift between phone and laptop counts as
+lag (a slower phone clock adds its drift, for example 50 ppm is 0.18 s
+per hour, ASSUMED rate).
 
 File reads are bounded: at most 256 KiB and 1000 lines per poll
 (DESIGN), and a record over MAX_RECORD_BYTES (DESIGN, 64 KiB) is
@@ -271,6 +281,7 @@ class PhoneFeedBase:
         self.run_id = run_id
         self.latest = {"pose": None, "health": None}
         self.high = {}  # type -> (seq, t_mono) high-water mark
+        self.min_offset = {}  # type -> least rx - t_mono seen this run
         self.bad = 0
         self.order_violations = 0
         self.refused = 0
@@ -311,7 +322,12 @@ class PhoneFeedBase:
             self.latest[rtype] = None
             return False
         self.high[rtype] = key
-        self.latest[rtype] = Stamped(obj, self.clock.now())
+        now = self.clock.now()
+        offset = now - obj["t_mono"]
+        best = min(self.min_offset.get(rtype, offset), offset)
+        self.min_offset[rtype] = best
+        # Stamped lag seconds early: the backlog counts toward staleness.
+        self.latest[rtype] = Stamped(obj, now - (offset - best))
         return True
 
 

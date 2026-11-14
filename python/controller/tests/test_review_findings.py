@@ -18,7 +18,7 @@ import numpy as np
 from controller.audio import MicAudioSource
 from controller.fakes import SIM_RUN_ID, FakeMega, SimWorld, SyntheticPhone
 from controller.feeds import (MAX_RECORD_BYTES, JsonlFileFeed, PhoneFileFeed,
-                              validate_gate)
+                              ScriptedPhoneFeed, validate_gate)
 from controller.serial_link import FakeTransport
 from controller.state_machine import ARRIVED, HOLD
 
@@ -252,6 +252,65 @@ class TestBootWait(unittest.TestCase):
         mega.boot()
         w.step()
         self.assertEqual(new.written, [b"HOLD\n", b"PING\n"])
+
+
+class CrawlingPhone:
+    """SYNTHETIC backlogged phone: a record every tick, but its phone time
+    (t_mono) advances only `rate` seconds per laptop second, as when a
+    Wi-Fi or TCP backlog drains old data."""
+
+    def __init__(self, w, last, rate=0.01):
+        self.w, self.rate = w, rate
+        self.t0 = w.clock.now()
+        self.last = dict(last)
+        self.k = 0
+
+    def tick(self):
+        t_mono = self.last["pose"]["t_mono"] + 0.001 + self.rate * (
+            self.w.clock.now() - self.t0)
+        for kind in ("pose", "health"):
+            self.k += 1
+            rec = dict(self.last[kind], seq=self.last[kind]["seq"] + 1000 + self.k,
+                       t_mono=t_mono)
+            self.w.phone_feed.push(rec)
+
+
+class TestLatePhoneDataIsStale(unittest.TestCase):
+    """Review item B: a record whose phone time lags the laptop clock by
+    more than the type's staleness threshold is stale, so HOLD."""
+
+    def setUp(self):
+        self.dir = tempfile.mkdtemp(prefix="controller-review-test-")
+        self.addCleanup(shutil.rmtree, self.dir, True)
+
+    def test_backlogged_phone_stops_treat(self):
+        w = SimWorld(self.dir, tick_s=TICK, sound_at=4.0, bearing_at=5.0,
+                     bearing_deg=5.0)
+        w.run_until(12.0)
+        self.assertEqual(w.history[-1][1].mega_cmd, "TREAT")
+        last = {"pose": w.phone_feed.pose.value, "health": w.phone_feed.health.value}
+        w.streams.remove(w.phone)
+        w.streams.insert(0, CrawlingPhone(w, last))
+        t0 = w.clock.now()
+        w.run_until(t0 + 1.0)
+        out = w.history[-1][1]
+        self.assertNotEqual(out.mega_cmd, "TREAT", out)
+        self.assertTrue(any(r.startswith("pose stale") for r in out.reasons),
+                        out.reasons)
+
+    def test_lag_counts_as_age(self):
+        from controller.clock import FakeClock
+        from helpers import RUN_ID, pose
+        clock = FakeClock(100.0)
+        feed = ScriptedPhoneFeed(clock, RUN_ID)
+        self.assertTrue(feed.push(pose(1, 1.0)))
+        self.assertAlmostEqual(clock.now() - feed.pose.rx, 0.0)
+        clock.advance(10.0)
+        self.assertTrue(feed.push(pose(2, 1.1)))  # phone time moved 0.1 s
+        self.assertAlmostEqual(clock.now() - feed.pose.rx, 9.9)
+        clock.advance(1.0)
+        self.assertTrue(feed.push(pose(3, 1.0 + 11.0)))  # caught up
+        self.assertAlmostEqual(clock.now() - feed.pose.rx, 0.0)
 
 
 if __name__ == "__main__":

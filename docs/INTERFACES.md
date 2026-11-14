@@ -202,9 +202,17 @@ There is no role field in the records. Reads are bounded; a record over
 symlinks are refused.
 
 Every record: `t` (phone epoch s), `t_mono`, `seq`, `type`, `run_id`.
-Phone times are never compared with laptop time. Within a run a
-non-increasing `seq` or `t_mono` (per record type) marks the feed
+Phone times are never compared with laptop time directly. Within a run
+a non-increasing `seq` or `t_mono` (per record type) marks the feed
 invalid until a newer record arrives.
+
+Late data: per record type the controller keeps the running minimum of
+receive time minus `t_mono`. A record received later than that by some
+lag counts as already lag seconds old, so a Wi-Fi or TCP backlog goes
+stale (and HOLDs) once the lag passes the type's staleness threshold in
+section 4. Limits: a backlog present at the first record of a run is not
+seen, and a phone clock slower than the laptop's adds its drift to the
+lag (for example 50 ppm is 0.18 s per hour, ASSUMED rate).
 
 | Record | Rate | Fields the controller reads |
 |---|---|---|

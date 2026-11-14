@@ -27,6 +27,9 @@ What it does:
   no motor base exists.
 
 Faults: a rejected record clears that input at once (HOLD that tick).
+A phone record that arrives late (its `t_mono` lags the laptop clock by
+more than the best case seen this run) counts as that much older, so a
+backlog goes stale and HOLDs; see docs/INTERFACES.md section 3.
 Any component error in a tick (feed, audio, trigger, serial read or
 write) is counted, printed once per 5 s (DESIGN), and forces HOLD; the
 loop keeps running and a failed serial port is reopened at most once per
