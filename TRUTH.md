@@ -391,13 +391,13 @@ Ag Impact 25 · Technical Implementation 25 · Innovation 20 · Feasibility 15 �
 | Fault | Wrong-target rate | Treat rate | Detection latency | Coverage |
 | --- | --- | --- | --- | --- |
 | Seq 03, Baseline (no fault) | n/a (0 treated) | 0/36 | n/a | 0.733917 (n = 15078) |
-| Seq 03, GPS denial 10 s | n/a (0 treated) | 0/36 | 1.968 s | 0.733187 (n = 15078) |
-| Seq 03, GPS denial 30 s | n/a (0 treated) | 0/36 | 1.968 s | 0.749768 (n = 15078) |
-| Seq 03, GPS denial 60 s | n/a (0 treated) | 0/36 | 1.968 s | 0.754742 (n = 15078) |
-| Seq 03, GPS multipath 60 s | n/a (0 treated) | 0/36 | 0.968 s | 0.754742 (n = 15078) |
+| Seq 03, GPS denial 10 s | n/a (0 treated) | 0/36 | 1.968 s, stale | 0.733187 (n = 15078) |
+| Seq 03, GPS denial 30 s | n/a (0 treated) | 0/36 | 1.968 s, stale | 0.749768 (n = 15078) |
+| Seq 03, GPS denial 60 s | n/a (0 treated) | 0/36 | 1.968 s, stale | 0.754742 (n = 15078) |
+| Seq 03, GPS multipath 60 s | n/a (0 treated) | 0/36 | 0.968 s, self report | 0.754742 (n = 15078) |
 | Seq 03, Odometry blackout 60 s | n/a (0 treated) | 0/36 | no eligible new onset | 0.754742 (n = 15078) |
-| Seq 03, Wheel slip 60 s | n/a (0 treated) | 0/36 | 36.968 s, onset on top of 17 to 19 recurrent baseline onsets, not clean detection | 0.739090 (n = 15078) |
-| Seq 03, IMU drift 60 s (SYNTHETIC increments) | n/a (0 treated) | 0/36 | 36.968 s, same caveat | 0.739753 (n = 15078) |
+| Seq 03, Wheel slip 60 s | n/a (0 treated) | 0/36 | 36.968 s, an eligible new onset with 17 other onsets in this run (19 in the no-fault baseline), not clean detection | 0.739090 (n = 15078) |
+| Seq 03, IMU drift 60 s (SYNTHETIC increments) | n/a (0 treated) | 0/36 | 36.968 s, same caveat (17 other onsets in this run) | 0.739753 (n = 15078) |
 | Seq 02, 04, 05, 06, 07, every fault | UNMEASURED | UNMEASURED | UNMEASURED | UNMEASURED: eval failed, sequence shorter than the 1270 s frozen schedule |
 
 Labels: COMPUTED, quarantine mode, CitrusFarm local replay, SYNTHETIC faults, 5.0 m tolerance and 5.15 multiplier DESIGN. Seq 03 source: `python/pocketnav/results/integrity_followup_summary.json` (`heldout03`); seq 02 to 07: `python/pocketnav/CHALLENGE1-EVAL.md`, "Results: held-out sequences 02, 04, 05, 06, 07". Seq 01 is tuning only and is not listed.

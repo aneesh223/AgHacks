@@ -259,10 +259,14 @@ held-out evaluation. Evidence from 02 to 07 would need a new,
 separately pre-registered schedule, which is a protocol change for
 the module owner and is not made here.
 
-Deviation from the plan, file names only: `run.log` and
-`conversion.log` are committed as `run_log.txt` and
-`conversion_log.txt` because `.gitignore` excludes `*.log`. Contents
-are unchanged. Raw and converted input hashes:
+Deviations from the plan, files only: `run.log` and the conversion
+log are committed as `run_log.txt` and `conversion_log.txt` because
+`.gitignore` excludes `*.log` (contents unchanged), and
+`conversion_exit_code` and `conversion_log.txt` are extra provenance
+files not listed in the plan. "Unseen run" in the captions means a
+different recording of the same CitrusFarm site, not an unseen farm.
+The GPS denial latency is a staleness detection (fixes stopped
+arriving). Raw and converted input hashes:
 `results/citrusfarm_heldout_02_07/inputs_sha256.json`.
 
 Candidate captions for a 15 second shot. None of them rests on
@@ -271,10 +275,10 @@ mode, SYNTHETIC faults, `integrity_followup_summary.json`,
 `heldout03`), and none claims a right-tree treatment, because 0 of
 36 targets were treated:
 
-1. "On an unseen farm run the gate treated 0 of 36 targets at a 5 m
+1. "On an unseen run the gate treated 0 of 36 targets at a 5 m
    tolerance: it refuses rather than guesses."
-2. "A simulated GPS cut was flagged in 2.0 seconds on an unseen farm
-   run."
+2. "When a simulated GPS cut stopped the fixes, the robot flagged GPS
+   as stale in 2.0 seconds on an unseen run."
 3. "Its 95 percent position bound held for 73 percent of 15,078
    steps on an unseen run, short of the 95 percent target, and we
    say so."
