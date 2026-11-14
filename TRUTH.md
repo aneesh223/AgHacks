@@ -1,5 +1,13 @@
 # TRUTH.md: the verified-facts ledger
 
+## Reviewed OpenRover main handoff
+
+- PROVED remote observation: reviewed code and teammate ownership merge are on main at `c7950ef1bc5d9e34419da65ec070d1708054d7de`. Teammate commit `bfa535e511b16d24968c510353015ce270cb646e` is retained in ancestry. The pull-before-push document conflicts were resolved and independently reviewed.
+- COMPUTED remote CI: [GitHub Actions run](https://github.com/aneesh223/AgHacks/actions/runs/43572548020) completed SUCCESS on that code checkpoint. Repository, suites and CPU ML jobs all passed. Native iOS signing/device and standalone simulator checks are separate local evidence, not Linux CI.
+- PROVED device observation: final signed OpenRover build, physical update installation and normal launch succeeded after the native idle-assistant cleanup fix. The local Qwen generation benchmark is retained below; actual insect recognition and physical microphone/ranging calibration are not established by it.
+- PROVED remote inventory: only main was present after the push; local working changes for this follow-up are documentation only. This handoff records the verified code checkpoint rather than claiming to verify its own future documentation commit.
+- Remaining UNTESTED: primary iPhone 16 Pro physical operation/model budget, regular iPhone 17 Anchor pairing and taped UWB accuracy, microphone/speaker/haptic behavior, manual loaded-model Stop/Unload, Arduino uploads and bench calibration. The acoustic operational policy remains uncertain. No measured held-out localization result was changed by this app work.
+
 ## Mobile, local model and showcase update
 
 This checkpoint supersedes earlier wireframe/unsigned-only status. Device launch,

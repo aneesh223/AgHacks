@@ -32,7 +32,8 @@ Read TRUTH.md and AGENTS.md first; FULL-CONTEXT.md is historical.
 - [x] Close confirmed preview-server private-file exposure; synthetic regressions and live HTTP/HTTPS denial checks pass.
 - [x] Finish high-detail UIUC visual reconstruction and full browser QA.
 - [x] Cross-review settled phone/reconstruction/server changes and run affected checks; fix canceled-stream completion bug.
-- [ ] Refresh TRUTH, checklist and Graphify, fetch/pull teammate updates, then push reviewed main.
+- [x] Refresh TRUTH, checklist and Graphify, pull/merge teammate updates with independent conflict review, then push reviewed main.
+- [x] Observe the new code checkpoint's successful remote CI result and record the handoff; physical checks stay separate.
 
 This is the execution checklist. Detailed commands and evidence go in
 docs/verification/SETUP-STATUS.md; measured claims go in TRUTH.md.

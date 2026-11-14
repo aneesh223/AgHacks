@@ -140,6 +140,10 @@ graphify cluster-only . --no-label --no-viz
 graphify diagnose multigraph
 ```
 
+Swift unqualified method names can resolve to unrelated receiver types. Treat
+INFERRED call edges as search hints and verify their source locations before
+using them as architectural evidence.
+
 Limits: `--code-only` skips Markdown, so docs are not in the
 structural graph. A docs semantic graph needs a separate, labeled
 build; it does not exist yet. Swift and Arduino coverage depends on

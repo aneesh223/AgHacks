@@ -163,3 +163,17 @@ MLX-cache guard, then passed. These tests deliberately do not start sensors,
 record/emit audio or load a model. Actual device model runtime has its own
 artifact. Final signed OpenRover build, physical installation and normal launch
 passed. Source review found no remaining critical finding.
+
+## Reviewed remote OpenRover checkpoint
+
+Main code checkpoint `c7950ef1bc5d9e34419da65ec070d1708054d7de` includes
+reviewed OpenRover changes plus the pulled teammate ownership update.
+[Its GitHub Actions run](https://github.com/aneesh223/AgHacks/actions/runs/43572548020)
+completed SUCCESS for repository, suites and CPU ML jobs. The remote branch
+inventory contained only main. This records an actual code-checkpoint result;
+it does not claim remote proof for this subsequent documentation edit.
+
+Final signed OpenRover installation and normal launch passed on the connected
+physical test phone. Primary-target and paired-phone calibration remain on
+the physical checklist. Local judge routes `/showcase/` and `/sim/` answer on
+the staged app server; they are local previews, not a public deployment.
