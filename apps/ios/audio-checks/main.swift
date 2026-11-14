@@ -29,4 +29,10 @@ check(saved.firstSampleTime == 10 && saved.firstHostTime == 100, "preserve raw t
 check(saved.reasons.contains("input_sample_gap"), "dropped frames invalidate integrity")
 check(!capture.append([1], at: 17, hostTime: 107, id: id), "closed capture rejects late callback")
 check(capture.close(id: id).samples.isEmpty, "close consumes once")
+// A route notification only stops the capture when the route really changed (R1).
+let builtIn = "in=MicrophoneBuiltIn:iPhone Microphone;out=Speaker:Speaker"
+check(AudioBenchPolicy.routeChangeStop(recorded: builtIn, current: builtIn) == nil, "same route keeps recording")
+check(AudioBenchPolicy.routeChangeStop(recorded: builtIn, current: "in=BluetoothHFP:AirPods;out=BluetoothHFP:AirPods")
+      == "route_changed", "different route stops with route_changed")
+check(AudioBenchPolicy.routeChangeStop(recorded: nil, current: builtIn) == "route_changed", "missing recorded route stops (fail safe)")
 print("COMPUTED SYNTHETIC audio policy checks pass: \(checks)")

@@ -3,6 +3,15 @@ import Foundation
 // DESIGN values, matching Python EchoConfig. Physical response is UNTESTED.
 enum AudioBenchPolicy {
     static let amplitude = 0.05
+
+    /// What a route-change notification does to a running capture: nil keeps recording when the
+    /// route is the one recorded at its start (the bench's own session setup and same-port category
+    /// changes also post the notification); a different route, or no recorded route (fail safe),
+    /// stops it with "route_changed". The end-of-capture route check is separate and unchanged.
+    static func routeChangeStop(recorded: String?, current: String) -> String? {
+        guard let recorded, recorded == current else { return "route_changed" }
+        return nil
+    }
     static func supportsChirp(rate: Double) -> Bool {
         rate.isFinite && rate >= 22_000 * 2 / 0.95 && rate <= 192_000
     }

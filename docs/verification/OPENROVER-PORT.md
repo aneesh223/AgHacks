@@ -112,6 +112,10 @@ ground rejection at the real mount height, haptic feel, the microphone path,
 the sound classifier on a real capture, the assistant model on the phone,
 camera scanning of the laptop code, UWB ranging, two phones together, battery
 and heat, and the `listen_result` event reaching the laptop from the phone.
+UNTESTED on the phone: the screen stays awake (Auto-Lock off) while a Run capture records and the
+earlier setting returns when it stops (`ScreenAwake` in RoverLogic, applied in `DemoController`).
+UNTESTED on the phone: the audio bench keeps recording through a route notification whose route is
+unchanged, and still stops with `route_changed` when the route differs (`AudioBenchPolicy.routeChangeStop`).
 
 ## Sound classifier (Listen)
 

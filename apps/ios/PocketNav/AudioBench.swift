@@ -171,7 +171,15 @@ final class AudioBench: ObservableObject {
                 }
             }
             tapInstalled = true
-            observe(AVAudioSession.routeChangeNotification, id: id, reason: "route_changed")
+            // Stops only when the route differs from the one in metadata["route"] (R1).
+            observers.append(NotificationCenter.default.addObserver(forName: AVAudioSession.routeChangeNotification,
+                                                                    object: nil, queue: .main) { [weak self] _ in
+                guard let self = self, self.generation == id,
+                      let reason = AudioBenchPolicy.routeChangeStop(
+                        recorded: self.metadata["route"] as? String,
+                        current: self.routeDescription(AVAudioSession.sharedInstance())) else { return }
+                self.stop(reason: reason)
+            })
             observe(AVAudioSession.interruptionNotification, id: id, reason: "audio_interrupted")
             observe(AVAudioSession.mediaServicesWereResetNotification, id: id, reason: "audio_services_reset")
             observe(UIApplication.willResignActiveNotification, id: id, reason: "app_inactive")
