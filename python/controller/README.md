@@ -120,6 +120,15 @@ requirements.txt):
 .venv/bin/python python/controller/try_mic.py --synthetic --seconds 5
 ```
 
+`--device` takes a sounddevice index (`--device 0`) or part of a device
+name; list them with `.venv/bin/python -m sounddevice`. Frames captured in
+the first 0.25 s after the stream opens are dropped before the trigger sees
+them (`--warmup`, DESIGN), because the MacBook Air built-in microphone gave 4
+digital zero frames there (COMPUTED, Sat Nov 14). The summary line reports
+how many were dropped. If every frame is silent, macOS is blocking the
+microphone: allow the terminal app in System Settings, Privacy and Security,
+Microphone, then quit and reopen it.
+
 ## PROPOSED laptop keyboard drive (UNTESTED on hardware)
 
 A motor base is reported in hand. No motor, microphone stop, serial drive,

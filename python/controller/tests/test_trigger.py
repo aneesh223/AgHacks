@@ -145,5 +145,76 @@ class TestMicSource(unittest.TestCase):
         self.assertTrue(any("trigger" in line for line in text))
 
 
+class _ZeroStartMic:
+    """Fake mic: the first 4 frames are digital zero (as the MacBook Air
+    built-in mic gave on Sat Nov 14), then low room noise. SYNTHETIC."""
+
+    instances = []
+
+    def __init__(self, clock, sr=SR, frame=FRAME, device=None):
+        self.clock, self.sr, self.frame, self.device = clock, sr, frame, device
+        self.k = 0
+        self.rng = np.random.default_rng(0)
+        _ZeroStartMic.instances.append(self)
+
+    def start(self):
+        self.t0 = self.clock.now()
+
+    def stop(self):
+        pass
+
+    def poll(self):
+        out = []
+        due = int((self.clock.now() - self.t0) / FD + 1e-9)
+        while self.k < due:
+            if self.k < 4:
+                x = np.zeros(self.frame, dtype=np.float32)
+            else:
+                x = (1e-3 * self.rng.standard_normal(self.frame)).astype(np.float32)
+            self.k += 1
+            out.append((self.t0 + self.k * FD, x))
+        return out
+
+
+class TryMicWarmupTest(unittest.TestCase):
+    def _run_mic(self, argv):
+        import try_mic
+        clock = FakeClock(100.0)
+        _ZeroStartMic.instances = []
+        out = io.StringIO()
+        with mock.patch.object(try_mic, "MicAudioSource", _ZeroStartMic), \
+                mock.patch.object(try_mic, "MonotonicClock", lambda: clock), \
+                mock.patch.object(try_mic.time, "sleep", clock.advance), \
+                redirect_stdout(out):
+            code = try_mic.main(argv)
+        self.assertEqual(code, 0)
+        return out.getvalue()
+
+    def test_default_warmup_drops_startup_zero_frames(self):
+        text = self._run_mic(["--seconds", "3"])
+        self.assertIn("0 silent frames", text)
+        # Frames end-stamped at 32 ms steps: 7 of them end before 0.25 s.
+        self.assertIn("7 warm-up frames discarded", text)
+        self.assertIn("warm-up 0.25 s", text)
+
+    def test_warmup_zero_counts_startup_frames_as_silent(self):
+        text = self._run_mic(["--seconds", "3", "--warmup", "0"])
+        self.assertIn("4 silent frames", text)
+        self.assertIn("0 warm-up frames discarded", text)
+
+    def test_numeric_device_is_an_index_and_text_is_a_name(self):
+        self._run_mic(["--seconds", "1", "--device", "0"])
+        self.assertEqual(_ZeroStartMic.instances[-1].device, 0)
+        self._run_mic(["--seconds", "1", "--device", "MacBook Air Microphone"])
+        self.assertEqual(_ZeroStartMic.instances[-1].device, "MacBook Air Microphone")
+        self._run_mic(["--seconds", "1"])
+        self.assertIsNone(_ZeroStartMic.instances[-1].device)
+
+    def test_negative_warmup_is_rejected(self):
+        import try_mic
+        with redirect_stderr(io.StringIO()), self.assertRaises(SystemExit):
+            try_mic.main(["--synthetic", "--warmup", "-1"])
+
+
 if __name__ == "__main__":
     unittest.main()
