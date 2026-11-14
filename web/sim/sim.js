@@ -1187,10 +1187,12 @@ function createScene() {
         const x0 = 0.1 * w + k * pw;
         for (let yy = y(0.13) - rowH; yy > -rowH; yy -= rowH) for (let c = 0; c < cols; c++) {
           const px = x0 + 10 + (c * (pw - 20)) / cols; const cw = (pw - 20) / cols;
-          const roll = rng();
-          if (roll < 0.16) { g.fillStyle = '#cfccc1'; g.fillRect(px, yy, cw, rowH); }
-          else if (roll < 0.24) { g.fillStyle = '#8f9390'; g.fillRect(px, yy, cw, rowH); g.fillStyle = 'rgba(30,30,30,0.45)'; for (let ly = yy + 2; ly < yy + rowH; ly += 4) g.fillRect(px, ly, cw, 1.5); }
-          else { const v = 170 + rng() * 55; g.fillStyle = `rgb(${v - 8},${v},${v + 2})`; g.fillRect(px, yy, cw, rowH); g.fillStyle = 'rgba(255,255,255,0.18)'; g.fillRect(px, yy, cw * 0.4, rowH); }
+          // mostly uniform milky panes; louvres only in a band in every third
+          // bay and a rare opaque panel, as in the photographs
+          const row = Math.round((y(0.13) - yy) / rowH);
+          if (k % 3 === 1 && (row === 6 || row === 7)) { g.fillStyle = '#8f9390'; g.fillRect(px, yy, cw, rowH); g.fillStyle = 'rgba(30,30,30,0.45)'; for (let ly = yy + 2; ly < yy + rowH; ly += 4) g.fillRect(px, ly, cw, 1.5); }
+          else if (rng() < 0.03) { g.fillStyle = '#cfccc1'; g.fillRect(px, yy, cw, rowH); }
+          else { const v = 196 + rng() * 10; g.fillStyle = `rgb(${v - 6},${v},${v + 2})`; g.fillRect(px, yy, cw, rowH); g.fillStyle = 'rgba(255,255,255,0.12)'; g.fillRect(px, yy, cw * 0.4, rowH); }
           g.fillStyle = '#e8e5dc'; g.fillRect(px, yy, cw, 2); g.fillRect(px, yy, 2, rowH);
         }
       }
@@ -1561,9 +1563,9 @@ function createScene() {
     const s = sc.samples;
     const qColor = col(AMBER); const oColor = col(ORANGE); const tColor = col(TRUTH); const nColor = col(NAIVE);
     paths = { list: [
-      buildPath(s, 'true', 0.04, () => 0.2, () => tColor, false, groups.truth),
-      buildPath(s, 'naive', 0.045, () => 0.17, () => nColor, true, groups.naive),
-      buildPath(s, 'estimate', 0.05, (i) => (s[i].quarantined.length ? 0.38 : 0.24), (i) => (s[i].quarantined.length ? qColor : oColor), false, groups.estimate),
+      buildPath(s, 'true', 0.033, () => 0.2, () => tColor, false, groups.truth),
+      buildPath(s, 'naive', 0.036, () => 0.17, () => nColor, true, groups.naive),
+      buildPath(s, 'estimate', 0.039, (i) => (s[i].quarantined.length ? 0.38 : 0.24), (i) => (s[i].quarantined.length ? qColor : oColor), false, groups.estimate),
     ] };
     tolRing.scale.setScalar(tol);
     for (const g of sc.targets) {
@@ -1710,8 +1712,8 @@ function createScene() {
         discMat.color.copy(c); discEdgeMat.color.copy(c);
         discMat.opacity = over ? 0.26 : 0.18;
       }
-      for (const o of [disc, discEdge]) o.position.set(s.estimate[0], 0.055, -s.estimate[1]);
-      tolRing.position.set(s.estimate[0], 0.06, -s.estimate[1]);
+      for (const o of [disc, discEdge]) o.position.set(s.estimate[0], 0.042, -s.estimate[1]);
+      tolRing.position.set(s.estimate[0], 0.045, -s.estimate[1]);
       const tp = tether.geometry.attributes.position;
       tp.setXYZ(0, s.estimate[0], 0.3, -s.estimate[1]);
       tp.setXYZ(1, s.true[0], 0.3, -s.true[1]);
