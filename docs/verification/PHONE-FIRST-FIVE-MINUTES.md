@@ -3,14 +3,18 @@
 For whoever holds the Brain phone (iPhone 17 Pro Max) before the shoot. It
 exercises every risky transition once: Run capture, Listen while the capture
 records, the result reaching the laptop, the assistant, and a second capture.
-No cable is needed on Aritro's iPhone 17 Pro Max: a signed build of `main` at
-`258f9f0` is installed (PROVED once, Sat Nov 14) and has never been launched.
-That build predates two capture fixes now on `main` (pull request 24: the
+No cable is needed on Aritro's iPhone 17 Pro Max: a signed build of `main` is
+installed and launched once (PROVED once, Sat Nov 14, see `TRUTH.md` top
+section). The `258f9f0` build installed at 11:44 predates two capture fixes now on `main` (pull request 24: the
 screen stays awake while a capture records, and the recorder stops only on a
 real audio route change). A phone installed from `main` after that has them; on
 the `258f9f0` build keep Auto-Lock Never and retry Record ambient once. Everything below is UNTESTED on
 the phone; this script is how it gets tested. It comes from a code review
 against Apple's documentation, not from a run.
+
+This script does not cover gate G4 (camera height, lanes against the real
+markers, covering the camera, the marker reset); that runs on the lawn with the
+course (`docs/DEMO-PLAN.md` section 10).
 
 Write down what happened at each step, with the exact text on screen, and add
 it to `TRUTH.md` afterwards (what passed is PROVED once for this build).
@@ -21,8 +25,11 @@ it to `TRUTH.md` afterwards (what passed is PROVED once for this build).
   screen awake, so an untouched phone locks and that ends the capture.
 - Do Not Disturb on. No headphones, AirPods case closed, the phone not paired
   to the speaker. Do not drive it through iPhone Mirroring.
-- Laptop: `python3 apps/ios/receiver.py` running (on a hotspot add
-  `--advertise-host <laptop address>`), phone paired by the QR code.
+- Laptop: `(cd apps/ios && python3 receiver.py)` running in a real terminal
+  window (on a hotspot add `--advertise-host <laptop address>`), phone paired by
+  the QR code. Starting it from `apps/ios` puts the run files in
+  `apps/ios/pocketnav-runs`, the folder the pose gap command below and the
+  controller's default `--receiver-dir` read.
 - Speaker playing the looped cricket clip (`docs/demo/clips/cricket.wav`) under
   1 m (ASSUMED) in front of the phone.
 - If you will screen record on the shoot, start the Control Center screen
@@ -40,7 +47,7 @@ it to `TRUTH.md` afterwards (what passed is PROVED once for this build).
    Leave it there.
 4. Listen. Record ambient. Allow the microphone. Hands off until the counter
    reaches 10 (DESIGN, seconds). Note the clock time of the tap: starting the
-   recording can stall the pose stream (R3), and the check for that is the
+   recording can stall the pose stream, and the check for that is the
    pose gap command below, run after the test. If the laptop controller is
    also running, the same stall shows as a HOLD of about 2 s (DESIGN) right
    after the tap. You should feel no vibration during the recording; if you
@@ -50,7 +57,7 @@ it to `TRUTH.md` afterwards (what passed is PROVED once for this build).
    long "Analyzing" took. If you see something else, see the table below.
 6. Sense. No "Haptics fault" pill. Feel the cue again within a few seconds.
    Dead or faulted: switch the toggle off and on and tap Near; if still dead,
-   shoot with it off (R4).
+   shoot with it off.
 7. Listen. Record ambient a second time, straight away. Same pass rule. This is
    the repeat with the audio session already in record mode.
 8. Stop capture only after "Sent to laptop". Then Listen, Explain with
@@ -82,16 +89,16 @@ shows up only as ARKit interruptions or slow generation.
 
 | On screen | Meaning | Do this |
 |---|---|---|
-| "Stopped. No audio samples saved." or "Saved, INVALID: route_changed" | The recorder stopped on an audio route notification (R1) | Tap Record ambient again once. Twice in a row: use the safe order below |
-| "Saved, INVALID: app_inactive" | A system prompt or Control Center appeared during the recording (R2) | Clear every prompt, then retry |
-| "Error: Unsupported input format or sample-rate mismatch" | The input rate differs while the capture runs (R5) | Safe order |
+| "Stopped. No audio samples saved." or "Saved, INVALID: route_changed" | The recorder stopped on an audio route notification | Tap Record ambient again once. Twice in a row: use the safe order below |
+| "Saved, INVALID: app_inactive" | A system prompt or Control Center appeared during the recording | Clear every prompt, then retry |
+| "Error: Unsupported input format or sample-rate mismatch" | The input rate differs while the capture runs | Safe order |
 | "Error: Built-in microphone and speaker required" | External audio is attached | Disconnect it |
 | "Error: ... OSStatus error 561017449" | A call holds the audio session | End the call |
-| "Saved, INVALID: input_sample_gap" or "capture_timeout" | Dropped audio buffers under load (R6) | Retry without the screen recording |
+| "Saved, INVALID: input_sample_gap" or "capture_timeout" | Dropped audio buffers under load | Retry without the screen recording |
 | "No call. Too quiet." | The microphone delivered silence | Move the speaker closer |
 | "No call. Classifier could not run." | The model could not take this recording | Share audio and read `sample_rate_hz` in `capture.json` |
-| "Not sent: laptop not connected" | The capture had stopped or the link was down when analysis finished (R8) | Check the pill; keep the capture running until "Sent to laptop" |
-| "Insufficient available app memory: ..." under Load model | The assistant's memory guard tripped after a capture (R7) | Write down the byte counts it prints. Force quit, relaunch, Record ambient with no capture, then Explain |
+| "Not sent: laptop not connected" | The capture had stopped or the link was down when analysis finished | Check the pill; keep the capture running until "Sent to laptop" |
+| "Insufficient available app memory: ..." under Load model | The assistant's memory guard tripped after a capture | Write down the byte counts it prints. Force quit, relaunch, Record ambient with no capture, then Explain |
 
 Safe order, if Listen keeps failing while the capture records: Stop capture,
 then Record ambient, then the assistant. The result then does not reach the

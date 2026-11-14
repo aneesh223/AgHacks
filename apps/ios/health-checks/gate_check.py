@@ -1,8 +1,8 @@
 """COMPUTED check on SYNTHETIC records: what the laptop controller's DEMO gate decides for each
-health record the phone would send. The controller lives on origin/main; export it first:
-  git archive origin/main python/controller python/pocketnav firmware/arduino/bridge.py | tar -x -C <scratch>
-  HEALTH_RECORDS_OUT=<scratch>/records.jsonl /private/tmp/openrover-health-check
-  python3 -I apps/ios/health-checks/gate_check.py <scratch> <scratch>/records.jsonl --expect-no-treat
+health record the phone would send. From the repo root, after building /private/tmp/health-check
+with the health check command in docs/verification/OPENROVER-PORT.md ("Checks"):
+  HEALTH_RECORDS_OUT=/private/tmp/records.jsonl /private/tmp/health-check
+  python3 -I apps/ios/health-checks/gate_check.py . /private/tmp/records.jsonl --expect-no-treat
 Records whose run_id starts with "control" may say TREAT (real GPS and VIO healthy)."""
 import json, sys
 repo, path = sys.argv[1], sys.argv[2]

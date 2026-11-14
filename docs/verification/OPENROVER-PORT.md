@@ -68,9 +68,14 @@ every tab in dark, light and the largest text size.
 
 ## Pair the phone with the laptop
 
-1. On the laptop: `python3 apps/ios/receiver.py`. It prints a QR code and the
-   link `openrover://pair?host=<host>&port=<port>`. On a phone hotspot pass
-   `--advertise-host <address the phone can reach>`; `--no-qr` hides the code.
+1. On the laptop, in a real terminal window: `(cd apps/ios && python3 receiver.py)`.
+   Run files then land in `apps/ios/pocketnav-runs`, the laptop controller's
+   default `--receiver-dir`. It prints a QR code and the link
+   `openrover://pair?host=<host>&port=<port>`; a pipe or an agent's shell prints
+   the link only. On a phone hotspot pass `--advertise-host <address the phone
+   can reach>`; `--no-qr` hides the code. If it stops with `OSError: [Errno 48]
+   Address already in use`, another receiver holds the port: stop it, or pass
+   `--port <free port>` and pair the phone again with the new code.
 2. On the phone: Tools, "Scan laptop code", or scan with the Camera app. Confirm
    on the sheet. The address and port persist across launches.
 3. Start capture on Run. The pill reads "Laptop connected" and the receiver
@@ -95,11 +100,17 @@ xcrun swiftc apps/ios/PocketNav/LocalAssistantPolicy.swift apps/ios/assistant-ch
   -o /private/tmp/policy-check && /private/tmp/policy-check
 (cd python/slm && python3 -m unittest test_scorer test_observation test_build_eval test_invariants \
   test_guard test_pipeline test_composed test_fixtures_current)
+xcrun swiftc apps/ios/PocketNav/AudioBenchPolicy.swift apps/ios/audio-checks/main.swift \
+  -o /private/tmp/audio-check && /private/tmp/audio-check          # audio policy, including routeChangeStop
 ```
+
+The "56 sound model tests" below are the model card's Python tests
+(`python/pest_audio/multiclass/README.md`, "Commands"); they need the separate
+ML venv under `OPENROVER_ML_DIR` (torch and torchaudio), not the root `.venv`.
 
 `apps/ios/health-checks/gate_check.py` shows what the laptop controller's DEMO
 gate decides for the health records the phone sends; its header gives the
-command. UI tests: `apps/ios/ui-checks/README.md` (47 XCUITests since the Listen result event, COMPUTED count, simulator only).
+command. UI tests: `apps/ios/ui-checks/README.md` (48 test functions in the functional suite after pull request 30, static count, excluding the skipped TourTests and ExploreTests; simulator only).
 
 Results on the assembled tree, Sat Nov 14, all COMPUTED on one Mac:
 159 Swift logic tests, 13 pairing tests and 15 receiver trust tests (Python 3.11
@@ -113,6 +124,11 @@ Later the same day, after the Listen result event and the PROPOSED teleop path
 merged (COMPUTED on one Mac; details in the top section of `TRUTH.md`): 164 Swift
 logic tests, 29 pairing and receiver tests, 275 controller tests and 117 contract
 checks, and the UI suite at 47 of 47 with the real receiver.
+
+Current `main` after pull requests 29 and 30 (COMPUTED on one Mac): 167 Swift
+logic tests, 29 pairing and receiver tests (13 plus 16), 351 controller tests
+(345 with 1 skipped when `coremltools` is absent, as in CI), 117 contract
+checks; the UI suite has 48 test functions (static count, not rerun).
 
 ## What is verified and what is not
 
