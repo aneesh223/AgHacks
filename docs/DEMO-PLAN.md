@@ -181,14 +181,10 @@ Trims T1 to T5 remove 30 s and give the 2:00 cut. Never trim a label. Never
 film the drift STOP as the sound stop; if it happens it can be shown only as
 "it stops trusting its position after 20 m without a fix".
 
-Optional extras, only after the 2:00 cut is uploaded:
-
-| Length | Shot | Label |
-|---|---|---|
-| 15 s | `web/sim` replay of the Armory west lawn with the gate ledger | "SYNTHETIC replay, a different lawn, illustrative course" |
-| 10 s | `run.py --simulate` reaching APPROACH and ARRIVED | "SYNTHETIC run on fake devices. Planned logic. No treatment exists." |
-| 10 s | UWB pill, only if a two-phone bench passes | "Radio range to the second phone, not to the sound" |
-| 15 s | Frozen held-out CitrusFarm sequence 03: TREAT 0/36, coverage 0.734 (COMPUTED) | "Recorded dataset replay, COMPUTED" |
+Optional extras, only after the 2:00 cut is uploaded: the `web/sim` replay
+("SYNTHETIC replay, a different lawn"), the UWB pill after its check ("Radio
+range to the second phone, not to the sound"), the frozen held-out CitrusFarm
+sequence 03 line, TREAT 0/36, coverage 0.734 (COMPUTED).
 
 ## 6. Site plan
 
@@ -214,15 +210,19 @@ Layout (DESIGN, measured with the tape on the day):
  A                     marker M2 at S. Camera A: tripod 4 m south of L1, 1.5 m high
 ```
 
-Drift: aisle 1 plus the turn plus aisle 2 is about 28 m, about 16 m from M1 to
-the end of aisle 2, and the approach to S about 5 m (COMPUTED from the layout).
-Without a reset the phone reads STOP after 20 m (COMPUTED), so print checkpoint
-markers per `apps/ios/MARKERS.md` and tape M1 at the north turn and M2 at S,
-facing the phone's camera. Marker detection on this build is UNTESTED (G4). A
-good GPS fix also resets it; watch the GPS tile.
+Drift: aisle 1, turn and aisle 2 are about 28 m; from M1 at the turn to S is
+about 18 m (COMPUTED from the layout), under the 20 m STOP limit with little
+margin. Print checkpoint markers per `apps/ios/MARKERS.md`, tape M1 at the
+north turn and M2 at S facing the camera's path. Detection on this build is
+UNTESTED (G4). A good GPS fix also resets the drift; watch the GPS tile.
 
+- Row markers must stand clear of the lane floor cutoff: samples under 25 cm
+  above the ground are dropped as ground (DESIGN, `LaneMath.swift` line 159).
+  Use cones or staked flags 50 cm or taller, and enter the measured camera
+  height on Sense (the app starts at an ASSUMED 95 cm, `DepthLanes.swift`
+  line 49). G4 checks the real markers at the mounted height.
 - Cones or flags on grass; tape only on pavement.
-- Speaker at S about 0.5 m up; the 16 Pro on a tripod at S as a B-camera.
+- Speaker at S about 0.5 m up; the second phone on a tripod at S.
 - At least 5 m from paths and roads; avoid tree canopy (worse GPS).
 
 ## 7. The sound source
@@ -231,16 +231,16 @@ good GPS fix also resets it; watch the GPS tile.
   `/Users/aritro/Downloads/openrover-ml/demo-clips/cricket.wav` (first choice)
   and `cicada.wav` (backup), cut from the held-out recordings behind the
   committed check fixtures.
-- Bench (COMPUTED, one indoor take each, a USB speaker and a USB webcam
-  microphone on a Mac, Python reference of the app pipeline, not the phone):
-  cricket named at 0.992 with 2 of 2 windows and the trigger fired; cicada
-  0.980, 2 of 2; grasshopper, crow and starling gave No call. Model card:
-  precision when answering 0.979 cricket, 0.976 cicada (COMPUTED). Avoid
-  katydid: noise is often called katydid.
-- Credits for the description. Cricket: "Cricket recording: iNaturalist
-  observation 310379520, CC0 1.0." Cicada (required if used): "Cicada
-  recording: (c) Mary, some rights reserved (CC BY), iNaturalist observation
-  388337544, licensed under CC BY 4.0; excerpted and resampled."
+- Bench (COMPUTED, one indoor take each, Mac, USB speaker and microphone,
+  Python reference of the app pipeline, not the phone): cricket 0.992 and
+  cicada 0.980, 2 of 2 windows each; grasshopper, crow, starling No call.
+  Model card precision when answering: 0.979 cricket, 0.976 cicada (COMPUTED).
+- Both clips are staged on the speaker phone before travel, each with its own
+  shot 5 caption and credit. Cricket: "Cricket recording: iNaturalist
+  observation 310379520, CC0 1.0." Cicada (credit required, on the end card
+  and in the description): "Cicada recording: (c) Mary, some rights reserved
+  (CC BY), iNaturalist observation 388337544, licensed under CC BY 4.0;
+  excerpted and resampled." Pick one per take and log which.
 - These are held-out test recordings, so a right answer on playback is a demo,
   not a new measurement. Always introduced as "a recorded clip played from a
   speaker".
@@ -252,11 +252,13 @@ good GPS fix also resets it; watch the GPS tile.
   A trigger alone does not prove the clip was heard: keep the set quiet, and
   the laptop line is only "energy in the band".
 
-"No call" on camera: the card says "No call" and a reason such as "Not
-confident enough." The model names a class only above its frozen threshold
-0.69 and answers on 0.766 of clean public windows (both COMPUTED). Refusing to
-guess is the designed safe answer, so we keep the take and caption it; a wrong
-class is kept and captioned as said. On No call, move the speaker closer and
+"No call" on camera: the model names a class only above its frozen threshold
+0.69 and answers on 0.766 of clean public windows (both COMPUTED); refusing to
+guess is the designed safe answer, so that take is kept and captioned, and a
+wrong class is kept and captioned as said. "No call" also covers a missing
+model, a load failure, an unclean capture and an inference failure
+(`ListenModel.swift` lines 32 to 46): narrate the reason shown, and say "not
+confident" only for "Not confident enough.". Then move the speaker closer and
 record again; do not switch clips mid-shoot.
 
 Take log (Ansh): per take, time, phone to speaker distance, whether the
@@ -268,27 +270,33 @@ states "Listen named cricket in N of M takes".
 | Item | Role and notes | Charge or bring |
 |---|---|---|
 | iPhone 17 Pro Max | Brain on the cart, portrait. Only handset with a signed OpenRover install on record. The printed mount fits the 16 Pro size (`phone_mount.scad` line 15): use a clamp | 100 percent, power bank |
-| iPhone 16 Pro | B-camera at S; backup AirDrop target. Anchor and UWB only after a two-phone bench | 100 percent |
-| MacBook on the cart | Receiver, controller or `try_mic.py`, Mega USB, USB mic, run logs | 100 percent, charger |
-| USB microphone, wind cover | The bench trigger used one | cable |
+| Second iPhone | Reported as a 16 Pro by the owner; TRUTH.md line 76 says the second handset's identity is unverified. G0: read Settings, General, About and record it. B-camera at S; backup AirDrop target; Anchor only after the UWB check | 100 percent |
+| MacBook on the cart, USB microphone with wind cover | Receiver, controller or `try_mic.py`, Mega USB, run logs; the bench trigger used a USB mic | 100 percent, charger |
 | Mega 2560 plus HC-SR04 | Needed by the live controller; F1 first | long USB-B cable |
 | Motor base (if G7) | Kill switch in reach, blocks for wheels-up tests | its battery |
 | Speaker plus a teammate's phone | Plays the clip | charged |
 | Hotspot phone (a teammate's own) | Network for the iPhone and the laptop | charged, power bank |
 | Two filming phones, two tripods, clamp, 15 cones, 2 printed markers, tape measure | Cameras and course | free storage |
 
-Laptop, from the repo root (commands from the repo docs):
+Laptop, from the repo root of the checkout used on the cart. A fresh worktree
+has no `.venv`; bootstrap it (AGENTS.md "Setup"), add the two packages the
+live tools need, and check both import before G5 and G6:
 
 ```bash
-.venv/bin/python -m pip install sounddevice        # done on the orchestrator Mac; repeat on the shoot laptop
-.venv/bin/python python/controller/try_mic.py --seconds 20
+python3.11 -m venv .venv
+.venv/bin/python -m pip install -r requirements.txt
+.venv/bin/python -m pip install sounddevice        # not in requirements.txt; pyserial is
+.venv/bin/python -c "import serial, sounddevice"
+.venv/bin/python python/controller/try_mic.py --seconds 900   # covers setup plus one take; restart per take
 ipconfig getifaddr en0                              # laptop address on the hotspot
 (cd apps/ios && ../../.venv/bin/python receiver.py --port 8765 --advertise-host <laptop address>)
 ```
 
 Start the receiver from `apps/ios` so `./pocketnav-runs` matches the
-controller's default folder. On a hotspot `--advertise-host` fixes the QR
-code. Campus Wi-Fi likely isolates clients (ASSUMED); use the hotspot.
+controller's default folder. On a hotspot `--advertise-host` fixes the
+address in the QR code only; it does not make the laptop reachable, so G2 on
+the shoot network is the real check. Campus Wi-Fi likely isolates clients
+(ASSUMED); use the hotspot.
 Pairing: Brain, Tools, "Scan laptop code", confirm (refused while recording).
 Choose Brain on Run, Start capture, copy the run id from the receiver console.
 
@@ -305,6 +313,13 @@ Use the port `board list` shows. No `--demo-gate` and no `--bearing-file`, so
 it never reaches ARRIVED and never sends TREAT; every live line starts with
 UNTESTED. Each Start tap makes a new run id: restart the controller. Grant
 the terminal microphone permission. Close the Arduino Serial Monitor first.
+
+UWB stays out unless this passes: follow `docs/verification/PHONE-PAIRING.md`
+end to end (relay on 8766, both phones on the laptop host, complementary
+roles, both apps in the foreground with runs started) and see `uwb` records
+with non-null `distance_m` in the run file. It is radio range to the second
+phone, never a sound bearing.
+
 Screen recordings: Brain via Control Center with the microphone off; laptop
 via macOS screen recording with a large terminal font.
 
@@ -319,19 +334,17 @@ via macOS screen recording with a large terminal font.
 
 ## 10. Schedule, Sat 10:00 to Sun 13:00
 
-Clock times DESIGN. Sunset about 16:40 (ASSUMED); usable light ends near
-16:15. The owner has the Brain phone this morning: G1 to G4 start when the
-phone is back. The 12:00 slot below assumes it is back by 11:00; every hour
-later moves G1 to G4, GATE 1 and the dry run by the same hour. If GATE 1
-moves past 13:30, the dry run is cut short and the shoot starts no later than
-14:30; if the phone is not back by 13:00, plan for Plan C footage plus a
-Sunday 08:00 shoot.
+Clock times DESIGN. Sunset about 16:40 (ASSUMED); light ends near 16:15. The
+owner has the Brain phone this morning, so G1 to G4 start when it is back
+(target 11:00). Each hour later moves G1 to G4, GATE 1 and the dry run by an
+hour; the shoot still starts by 14:30. Not back by 13:00: Plan C footage plus
+a Sunday 08:00 shoot.
 
 | When | What | Owner | Gate |
 |---|---|---|---|
 | 10:00 to 10:30 | Owner answers Q1 to Q9; rover and B1 decisions into TRUTH.md | Aneesh | |
 | 10:00 to 12:00 | B1 build and review, simulator exit check | Aritro | |
-| 10:00 to 12:00 | G5: `try_mic.py` on the cricket clip at 1, 2 and 4 m, and on silence | Aneesh | |
+| 10:00 to 13:00 | Venv bootstrap and import check; G5 on the clip at 1, 2 and 4 m and on silence; then stage and save Plan D (section 11) before travel | Aneesh | |
 | 10:00 to 11:30 | F1 on the Mega, then G6 | Aarush | |
 | 10:30 to 13:30 | Drive sketch, wiring, laptop side, wheels-up tests | Aarush, Ansh, Aneesh | |
 | 10:00 to 12:00 | Print markers, pack kit, charge, scout lawn | Ansh | |
@@ -343,27 +356,25 @@ Sunday 08:00 shoot.
 | 14:30 to 16:15 | Shoot: at least 3 full takes, then pickups | all | |
 | 16:30 | GATE 3: one usable take of every shot? Else Sunday 08:00 to 09:30 | Aritro | go or no-go |
 | 17:00 to 20:00 | Edit 2:30 and 2:00 versions | Aritro | |
-| 20:00 | GATE 4: every caption checked against section 12 and TRUTH.md | Aneesh | blocks upload |
+| 20:00 | GATE 4: every caption and the description checked against section 12 (including the disclosure) and TRUTH.md | Aneesh | blocks upload |
 | 20:30 to 21:00 | Upload unlisted, test the link logged out | Aneesh | |
 | 22:00 | Feature freeze: no builds after this | all | |
 | Sun 08:00 to 10:30 | Reshoot and re-edit only if GATE 3 failed | Aritro | |
 | Sun 11:00, 12:00 | Internal submit; iKompete deadline | Aneesh | |
 | Sun 12:00 to 13:00 | Buffer, stage setup | all | |
 
-Gates, all UNTESTED today:
+Gates, all UNTESTED today, each with its fallback:
 
-- G1. The assembled build (with B1 if merged) installs and launches on the Brain.
-- G2. Camera scan pairs; "Laptop connected"; a run file appears.
-- G3. With Run capture on, Record ambient next to the speaker gives a card
-  (class or No call); with B1, the receiver prints the `listen_result` event;
-  after Stop capture the assistant card loads; Share audio reaches the laptop.
-- G4. Sense lanes show a cone at a taped 1 m and 2 m; covering the camera
-  changes the Run word; walking 25 m past M1 shows the drift reset (Run word
-  stays below STOP).
-- G5. `try_mic.py` fires on the clip at the planned stop distance and does not
-  fire in 20 s of on-site silence.
-- G6. After F1: live controller prints SEARCH, then TRIGGERED on the clip.
-- G7. Section 4 exit check.
+| Gate | Check | If it fails |
+|---|---|---|
+| G0 | Second handset model read on the device and recorded | Captions and kit name only "second phone" |
+| G1 | The assembled build (with B1 only if merged) installs and launches on the Brain | Plan C if the older installed build launches; else Plan D |
+| G2 | Camera scan pairs on the shoot network; "Laptop connected"; a run file appears | Type the address in Tools; still failing: phone shots without the laptop log, shot 10 by AirDrop only |
+| G3 | Capture on, Record ambient beside the speaker gives a clean card (a class or "Not confident enough."); with B1 the receiver prints `listen_result`; after Stop capture the assistant card loads; Share audio reaches the laptop | Listen after Stop capture (B1 cannot log, AirDrop instead); assistant fails: shot 9 is the Listen card; Listen fails: Plan D for shots 8 to 10 |
+| G4 | Camera height entered; lanes show the real markers at a taped 1 m and 2 m; covering the camera changes the Run word; passing M1 resets the drift (the Run word drops back from SLOW) | No LiDAR caption; drop shot 4; shorten the course to stay under 20 m (COMPUTED limit) between resets |
+| G5 | `try_mic.py` fires on the clip at the planned stop distance and not in 20 s of on-site silence | Move S closer; still false-firing: drop the laptop line, the stop is captioned as a person's |
+| G6 | After F1: live controller prints SEARCH, then TRIGGERED on the clip | Plan B |
+| G7 | Section 4 exit check | Pushed track |
 
 ## 11. Fallback ladder
 
@@ -374,11 +385,15 @@ Gates, all UNTESTED today:
 | C | Indoors (the dry run footage), same pieces as A or B | "Indoor rehearsal, not the lawn." |
 | D | `web/sim` replay, `run.py --simulate`, Listen in the iOS simulator on a file (`--classify-file`) | "SYNTHETIC replay." "SYNTHETIC run on fake devices." "FILE input in the simulator, not a microphone." |
 
-D commands: `.venv/bin/python python/controller/run.py --simulate --seconds 20`;
-`(cd server/app && ../../.venv/bin/python server.py --https --port 8000)` and
-open `/sim/` (check it loads first). Simulator launch arguments:
-`docs/verification/OPENROVER-PORT.md`. A replay is a replay; a clip is
-introduced as recorded.
+Plan D is staged and saved before anyone leaves the building (owner Aneesh),
+with the simulator steps from `apps/ios/ui-checks/README.md`: `tools/ios/sync_sources.sh`
+(do not commit the pbxproj it touches), the simulator `xcodebuild ... build`,
+`xcrun simctl install`, and `python3 apps/ios/ui-checks/make_audio_inputs.py /private/tmp/or-audio`;
+then `xcrun simctl launch <simulator udid> com.pocketnav.demo --initial-tab listen --classify-file /private/tmp/or-audio/cricket_16k.wav`
+and screen-record the result (COMPUTED Sat Nov 14 on one simulator: the card shows FILE, EXPERIMENTAL and Cricket). Also record `.venv/bin/python python/controller/run.py --simulate --seconds 20`
+and the `web/sim` page (`(cd server/app && ../../.venv/bin/python server.py --https --port 8000)`,
+open `/sim/`). Keep the clips on the laptop disk. A replay is a replay; a
+clip is introduced as recorded.
 
 ## 12. What we say and what we never say
 
@@ -394,27 +409,31 @@ introduced as recorded.
 | "we bring it to the sound; direction finding is not built" | "it located the sound"; UWB as "distance to the sound" |
 | "a treatment decision stays with a licensed person" | any pesticide, product, dose, "TREAT" or "spray" on live footage |
 
-If an accuracy number is needed, only: "On held-out public recordings, when
-it names a class it is right 0.959 of the time (COMPUTED, 4812 windows). Field
-performance is UNMEASURED." Cuts stay cut: no PocketGuard or person tracking,
-no one-tap ordering, no rootworm story.
+If an accuracy number is needed, only: "On held-out public recordings, scored
+one 5 s window at a time, it named a class on 3687 of 4812 windows (coverage
+0.7662) and was right on 0.9588 of those it named (COMPUTED). The app averages
+its windows, and outdoor capture is UNMEASURED." Cuts stay cut: no PocketGuard
+or person tracking, no one-tap ordering, no rootworm story.
+
+Disclosure, in the submission description and on GATE 4's checklist: "The
+app's design system and several phone modules reuse the team's pre-event
+OpenCane project (aritroBh/OpenCane, commit fe86e10, committed October 4,
+2026), edited here; the organizers ask that event code be written during the
+hackathon, so we disclose this reuse and make no eligibility claim." (TRUTH.md
+lines 16 and 75.) Add the clip credit and "classifier for non-commercial demo
+use only".
 
 ## 13. Risks and mitigations
 
 | Risk | Mitigation |
 |---|---|
+| Any gate fails | The fallback in its row of the section 10 gate table |
 | Phone back late | Schedule slips as in section 10; Plan C plus Sunday shoot if not back by 13:00 |
-| Build will not install or launch | Start G1 the moment the phone is back; Plan C or D |
-| B1 not merged in time | AirDrop version of shot 10 |
-| Live controller stuck in HOLD | F1 first; else Plan B with `try_mic.py` |
 | Drift STOP mid-course (after 20 m, COMPUTED) holds the controller and halts a driven base | Markers M1 and M2, watch the GPS tile, G4 check; never caption it as the sound stop |
 | Trigger fires on room sound, talk, traffic or wind (outdoors UNTESTED) | Silent set, voiceover later, wind cover, G5 silence check, take log notes early fires |
-| Assistant fails to load on the phone (UNMEASURED) | Shot 9 becomes the Listen card plus caption |
-| Listen and AR capture conflict | G3; if it fails, Listen after Stop capture and B1 cannot log it, use AirDrop |
 | No call or a wrong class | Keep, caption, log; state the take count |
 | Base runs away or does not stop | Wheels-up tests, deadman, kill switch, low speed; any miss fails G7 |
 | Drive work eats phone and edit time | Hard stop at 13:30; the pushed track needs none of it |
-| Hotspot or pairing fails | Pair before the run, `--advertise-host` |
 | Rain, cold, no permission | Plan C footage; Sunday window |
 | Glare; battery or heat (UNMEASURED) | Screen recordings for every screen; full charge, shade between takes |
 | Overclaim in the edit | GATE 4 by someone who did not edit |
@@ -428,7 +447,7 @@ no one-tap ordering, no rootworm story.
 4. "How to get rid of it": the model will not say it. The only rule-safe form is a fixed, human-written, cited reference line in the edit, labelled DEMO, for example "Treatment decisions stay with a licensed applicator; see [cited extension source]." Cost: Aritro finds and checks the citation (about 30 min), both leads approve it as a team decision in TRUTH.md, and it lives in the video caption only. In the app it would change the reviewed assistant sentences and need a new red team, not possible before freeze. [No line.]
 5. When is the Brain phone back? [By 11:00.]
 6. Keep the camera-cover shot? [Yes, if G4 passes.]
-7. Brain: 17 Pro Max with a clamp, or 16 Pro in the printed mount? [17 Pro Max.]
+7. Brain: 17 Pro Max with a clamp, or the second phone (reported 16 Pro, G0) in the printed mount? [17 Pro Max.]
 8. Voiceover, and who narrates? [Voiceover; Aritro.]
 9. YouTube or MediaSpace? [YouTube unlisted.]
 
@@ -439,22 +458,23 @@ no one-tap ordering, no rootworm story.
 - [ ] Hotspot on; Brain and laptop joined
 - [ ] Receiver started from `apps/ios` with `--advertise-host`
 - [ ] Brain paired by QR, role Brain, "Laptop connected"
-- [ ] Plan A: Mega with F1, Serial Monitor closed, controller on the new run id prints SEARCH
-- [ ] Plan B: `try_mic.py` running; 20 s silence check passed on site
+- [ ] Speaker check done first, with `try_mic.py` only (it uses up a controller trigger)
+- [ ] Before every take: fresh Run capture, controller (Plan A, Mega with F1, Serial Monitor closed) or `try_mic.py --seconds 900` (Plan B) restarted on the new run id, laptop shows SEARCH, then roll
+- [ ] 20 s on-site silence check passed (no trigger)
 - [ ] Terminal microphone permission granted
 - [ ] Markers M1 and M2 taped and facing the camera's path
 - [ ] Driven track only: kill switch and HALT tested once on site
-- [ ] Course measured; speaker at S; clip plays at least 10 s
+- [ ] Course measured; markers 50 cm or taller; camera height entered on Sense
+- [ ] Speaker at S; both clips staged with their credits; clip plays at least 10 s
+- [ ] Plan D footage saved on the laptop disk
 - [ ] Screen recordings on (Brain microphone off; laptop)
 - [ ] Cameras rolling; take number on a slate card, not by voice
 - [ ] Take log ready, including "trigger before clip?"; silent set
 
 ## 16. How this relates to `docs/DEMO-SCRIPT.md`
 
-`docs/DEMO-SCRIPT.md` is the older 5-minute indoor stage script. This plan
-replaces it for the video only. Superseded or cut from it: the PocketGuard
-spray inhibit and person tracking (cut, AGENTS.md rule 9), the one-tap order
-screen (cut), the cart that "drives" to a hotspot, the jar and map pin blocks,
-and its phone and team list. Kept: introduce every clip as recorded, say limits
-out loud, a backup clip for every live element. The 5-minute talk needs its
-own refresh and can play this video as its 2-minute segment.
+That older 5-minute stage script is superseded for the video. Cut from it:
+the PocketGuard inhibit and person tracking and the one-tap order screen (cuts
+stay cut), the "driving" cart, the jar and map blocks, its phone and team list.
+Kept: clips introduced as recorded, limits said out loud, a backup per live
+element. The 5-minute talk needs its own refresh and can play this video.
