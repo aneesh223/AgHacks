@@ -35,4 +35,24 @@ check(AudioBenchPolicy.routeChangeStop(recorded: builtIn, current: builtIn) == n
 check(AudioBenchPolicy.routeChangeStop(recorded: builtIn, current: "in=BluetoothHFP:AirPods;out=BluetoothHFP:AirPods")
       == "route_changed", "different route stops with route_changed")
 check(AudioBenchPolicy.routeChangeStop(recorded: nil, current: builtIn) == "route_changed", "missing recorded route stops (fail safe)")
+// A recording that ended before its first sample must say why. On the first real phone run during
+// a capture (Sat Nov 14) Listen showed only "Stopped. No audio samples saved." within about 1.3 s
+// and the reason was lost, because nothing is saved in that case.
+let emptyDefault = "Stopped. No audio samples saved."
+check(AudioBenchPolicy.emptyStopStatus(reason: nil) == emptyDefault, "no reason keeps the plain line")
+check(AudioBenchPolicy.emptyStopStatus(reason: "operator_stop") == emptyDefault, "operator stop keeps the plain line")
+for reason in ["route_changed", "app_inactive", "audio_interrupted", "audio_services_reset", "capture_timeout"] {
+    let text = AudioBenchPolicy.emptyStopStatus(reason: reason)
+    check(text != emptyDefault && text.hasPrefix("Stopped: "), "\(reason) is named")
+    check(text.contains("No audio samples saved."), "\(reason) still says nothing was saved")
+    check(text.hasSuffix("Tap Record again."), "\(reason) says what to do")
+}
+check(Set(["route_changed", "app_inactive", "audio_interrupted", "audio_services_reset", "capture_timeout"]
+    .map { AudioBenchPolicy.emptyStopStatus(reason: $0) }).count == 5, "each reason reads differently")
+check(AudioBenchPolicy.emptyStopStatus(reason: "route_changed").contains("route"), "route change is called a route change")
+check(AudioBenchPolicy.emptyStopStatus(reason: "app_inactive").contains("focus"), "inactive is explained as lost focus")
+check(AudioBenchPolicy.emptyStopStatus(reason: "some_new_code").contains("some_new_code"), "an unknown reason is shown, not hidden")
+check(!["route_changed", "app_inactive", "audio_interrupted", "audio_services_reset", "capture_timeout", "x"]
+    .map { AudioBenchPolicy.emptyStopStatus(reason: $0) }.joined().unicodeScalars
+    .contains { $0.value == 0x2013 || $0.value == 0x2014 }, "no dashes in operator text")
 print("COMPUTED SYNTHETIC audio policy checks pass: \(checks)")

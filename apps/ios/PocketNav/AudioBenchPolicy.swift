@@ -12,6 +12,23 @@ enum AudioBenchPolicy {
         guard let recorded, recorded == current else { return "route_changed" }
         return nil
     }
+    /// What Listen says when a recording ended before its first sample. Nothing is saved in that
+    /// case, so without this the reason is lost (first real phone run, Sat Nov 14: this state
+    /// appeared about 1.3 s after Record during a capture and nobody could tell why). An unknown
+    /// reason code is shown as is rather than hidden.
+    static func emptyStopStatus(reason: String?) -> String {
+        let why: String
+        switch reason {
+        case nil, "operator_stop": return "Stopped. No audio samples saved."
+        case "route_changed": why = "the audio route changed"
+        case "app_inactive": why = "the app lost focus (an alert, Control Center or a side button)"
+        case "audio_interrupted": why = "a call or another app took the microphone"
+        case "audio_services_reset": why = "iOS reset its audio services"
+        case "capture_timeout": why = "the microphone delivered nothing"
+        case let other?: why = other
+        }
+        return "Stopped: \(why). No audio samples saved. Tap Record again."
+    }
     static func supportsChirp(rate: Double) -> Bool {
         rate.isFinite && rate >= 22_000 * 2 / 0.95 && rate <= 192_000
     }

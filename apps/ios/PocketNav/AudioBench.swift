@@ -242,7 +242,7 @@ final class AudioBench: ObservableObject {
         if let reason = reason { value.reasons.append(reason) }
         if changed { value.reasons.append("route_or_rate_changed") }
         if chirpMode && metadata["probe_scheduled"] == nil { value.reasons.append("probe_not_scheduled") }
-        guard !value.samples.isEmpty else { status = "Stopped. No audio samples saved."; return }
+        guard !value.samples.isEmpty else { status = AudioBenchPolicy.emptyStopStatus(reason: reason); return }
         pending = value; needsSave = true
         save()
     }
