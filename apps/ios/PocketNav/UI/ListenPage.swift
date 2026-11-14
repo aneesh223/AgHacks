@@ -75,6 +75,11 @@ struct ListenPage: View {
             ListenResultBody(result: result, assistantBlocked: controller.isRecording) {
                 openAssistant()
             }
+            if let note = bench.laptopNote {
+                Text(note)
+                    .font(CKFont.qualifier).foregroundStyle(CKColor.textSecondary)
+                    .accessibilityIdentifier("listenLaptopNote")
+            }
         }
         .accessibilityLabel("Result")
     }

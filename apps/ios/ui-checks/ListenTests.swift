@@ -159,6 +159,49 @@ final class ListenTests: QACase {
         XCTAssertTrue(silence.isEmpty, "silence must not produce a ranked class: \(silence)")
     }
 
+    /// Without a running capture and a connected laptop nothing is sent, and the card says so.
+    func testListenResultNotSentWithoutLaptop() {
+        launch(["--initial-tab", "listen", "--simulated-audio", "confident"])
+        let note = app.descendants(matching: .any)["listenLaptopNote"]
+        XCTAssertTrue(note.waitForExistence(timeout: 5), "laptop caption on the result card")
+        XCTAssertEqual(note.label, "Not sent: laptop not connected")
+        shot("listen-not-sent")
+    }
+
+    /// End to end against the real receiver: a capture runs, the committed cricket fixture is
+    /// classified through --classify-file, and the receiver's run file holds exactly one
+    /// listen_result event naming the class. Needs TEST_RUNNER_QA_RECEIVER_PORT (receiver.py
+    /// listening on this Mac), TEST_RUNNER_QA_RECEIVER_DIR (its --out folder) and the audio inputs.
+    func testListenResultReachesLaptop() throws {
+        let env = ProcessInfo.processInfo.environment
+        guard let port = env["QA_RECEIVER_PORT"], !port.isEmpty, let dir = env["QA_RECEIVER_DIR"], !dir.isEmpty,
+              let inputs = Self.inputs else {
+            throw XCTSkip("set TEST_RUNNER_QA_RECEIVER_PORT, TEST_RUNNER_QA_RECEIVER_DIR and TEST_RUNNER_QA_AUDIO_INPUTS")
+        }
+        let before = Set((try? FileManager.default.contentsOfDirectory(atPath: dir)) ?? [])
+        // Argument-domain defaults point the app at the receiver without typing into the fields.
+        launch(["--initial-tab", "listen", "--auto-start-capture", "--classify-file", inputs + "cricket_16k.wav",
+                "-pocketnav.server_host", "127.0.0.1", "-pocketnav.server_port", port])
+        let springboard = XCUIApplication(bundleIdentifier: "com.apple.springboard")
+        if springboard.buttons["Allow"].waitForExistence(timeout: 3) { springboard.buttons["Allow"].tap() }
+        let note = app.descendants(matching: .any)["listenLaptopNote"]
+        XCTAssertTrue(note.waitForExistence(timeout: 60), "laptop caption on the result card")
+        XCTAssertEqual(note.label, "Sent to laptop")
+        shot("listen-sent")
+        stopCapture()
+        // The receiver writes one JSONL file per run; find this run's file and its listen_result lines.
+        let files = ((try? FileManager.default.contentsOfDirectory(atPath: dir)) ?? [])
+            .filter { $0.hasSuffix(".jsonl") && !before.contains($0) }
+        XCTAssertEqual(files.count, 1, "one new run file: \(files)")
+        let text = files.first.flatMap { try? String(contentsOfFile: (dir as NSString).appendingPathComponent($0), encoding: .utf8) } ?? ""
+        let events = text.split(separator: "\n").filter { $0.contains("\"name\":\"listen_result\"") }
+        print("QA_LISTEN_EVENT \(events)")
+        XCTAssertEqual(events.count, 1, "exactly one listen_result event")
+        let line = String(events.first ?? "")
+        XCTAssertTrue(line.lowercased().contains("class=cricket"), "names the cricket class: \(line)")
+        XCTAssertTrue(line.contains("model=pest-sound-m3; source=file; not field validated"), "model, source and caveat: \(line)")
+    }
+
     func testOpenAssistantArgument() throws {
         guard let inputs = Self.inputs else {
             throw XCTSkip("run make_audio_inputs.py and set TEST_RUNNER_QA_AUDIO_INPUTS to its folder")

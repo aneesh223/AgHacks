@@ -1,5 +1,6 @@
 // New for OpenRover: the Listen result model, plain-words reason mapping and simulator-only fixtures.
 import Foundation
+import RoverLogic
 
 /// What Listen shows for the last completed capture. Built from the classifier seam
 /// (`PestSoundResult`) plus the existing binary diagnostic's raw score.
@@ -71,6 +72,32 @@ struct ORAudioResult: Equatable {
         out.modelVersion = classifier?.modelVersion
         out.captureSeconds = captureSeconds
         return out
+    }
+
+    /// Where the samples came from, for the laptop event.
+    var source: ListenSource {
+        if simulated { return .simulated }
+#if targetEnvironment(simulator)
+        if fileSource != nil { return .file }
+#endif
+        return .microphone
+    }
+
+    /// The `listen_result` event message (RoverLogic `ListenResultEvent`): the top shown class or
+    /// No call, with only bundled, never-name-free names and closed-set reasons.
+    func laptopEventMessage(allowedNames: Set<String>, neverNames: Set<String>) -> String {
+        let top = isConfident ? displayedClasses.first : nil
+        return ListenResultEvent.message(topName: top?.displayName, probability: top?.probability, reason: reason,
+                                         integrityFlagged: integrityFlagged, source: source,
+                                         allowedNames: allowedNames, neverNames: neverNames,
+                                         knownReasons: LocalAssistantPolicy.knownReasons)
+    }
+
+    /// Display names of the never_name classes in the bundled labels.
+    static func neverNames(bundle: Bundle = .main) -> Set<String> {
+        guard let url = bundle.url(forResource: "PestSoundLabels", withExtension: "json"),
+              let data = try? Data(contentsOf: url) else { return [] }
+        return AssistantObservation.neverNamedNames(labelsJSON: data)
     }
 
     /// DESIGN display rule shared with AssistantObservation: at most 3 rows, each rounding to at

@@ -19,6 +19,7 @@
 //    --reset-laptop                           simulator only: clears the stored laptop address and port
 //
 
+import RoverLogic
 import SwiftUI
 import UIKit
 
@@ -48,7 +49,10 @@ struct ContentView: View {
     static let pageFade: TimeInterval = 0.16
 
     @EnvironmentObject var controller: DemoController
+    @EnvironmentObject var bench: AudioBench
     @StateObject private var router = AppRouter()
+    /// The last Listen result offered to the laptop (`AudioBench.resultSerial`), so each is sent once.
+    @State private var offeredSerial = 0
     @State private var keyboardUp = false
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
@@ -94,6 +98,10 @@ struct ContentView: View {
         .sensoryFeedback(.start, trigger: controller.isRecording) { _, recording in recording }
         .sensoryFeedback(.stop, trigger: controller.isRecording) { _, recording in !recording }
         .task { await handleLaunchArguments() }
+        // Every finished Listen classification is offered to the laptop once, from the shell, so it
+        // goes out whichever tab is showing.
+        .onAppear { offerListenResult() }
+        .onChange(of: bench.resultSerial) { _, _ in offerListenResult() }
         .environmentObject(router)
     }
 
@@ -135,6 +143,25 @@ struct ContentView: View {
             // Give the first frame a moment so the start lands on a settled screen.
             try? await Task.sleep(nanoseconds: 1_000_000_000)
             controller.startRun()
+#if targetEnvironment(simulator)
+            // --classify-file with a capture: classify once the laptop link is up (at most 10 s,
+            // DESIGN), so the result is offered to a connected laptop.
+            for _ in 0..<100 where controller.stream.state != .connected {
+                try? await Task.sleep(nanoseconds: 100_000_000)
+            }
+            bench.classifyPendingFile()
+#endif
         }
+    }
+
+    /// Sends the current Listen result as one `listen_result` event when a capture is running and
+    /// the laptop is connected; otherwise sends nothing. Either way the result card says which.
+    private func offerListenResult() {
+        guard let result = bench.result, bench.resultSerial != offeredSerial else { return }
+        offeredSerial = bench.resultSerial
+        let message = result.laptopEventMessage(allowedNames: ORAudioResult.allowedNames(),
+                                                neverNames: ORAudioResult.neverNames())
+        let sent = controller.sendEventToLaptop(name: ListenResultEvent.name, message: message)
+        bench.laptopNote = sent ? "Sent to laptop" : "Not sent: laptop not connected"
     }
 }
