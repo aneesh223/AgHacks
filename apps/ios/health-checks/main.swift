@@ -359,6 +359,34 @@ frame(shortGap, at: shortGapLast + HealthMonitor.vioStaleSeconds - 0.01)
 require(shortGap.vio.state == .ok && shortGap.lidar.state == .ok && shortGap.recommendation == "go",
         "A 0.99 s gap is under the limit and stays ok")
 
+// The same for GPS: two good fixes further apart than the 5.0 s stale limit, with no tick in the
+// stale window, are not 2.0 s of continuous good evidence.
+let gpsGap = HealthMonitor()
+gpsGap.updateGPS(hAccM: 30, tMono: 9000.0)
+gpsGap.updateGPS(hAccM: 1.0, tMono: 9010.0)
+for s in [0.9, 1.9, 2.9, 3.9, 4.9] { gpsGap.tick(tMono: 9010.0 + s) }
+require(gpsGap.gps.state == .quarantined && gpsGap.gps.score == 1.0, "One good fix does not reintegrate GPS")
+gpsGap.updateGPS(hAccM: 1.0, tMono: 9015.5)
+require(gpsGap.gps.state == .quarantined, "Two good fixes 5.5 s apart do not reintegrate GPS")
+gpsGap.tick(tMono: 9015.9)
+gpsGap.updateGPS(hAccM: 1.0, tMono: 9016.5)
+require(gpsGap.gps.state == .quarantined, "1.0 s of fixes after the gap is not enough")
+gpsGap.updateGPS(hAccM: 1.0, tMono: 9017.5)
+require(gpsGap.gps.state == .ok, "GPS is back after 2.0 s of fixes")
+// Unchanged: an ok GPS is ok again on the first fix after such a gap, and fixes inside the limit
+// still count as continuous.
+let gpsOkGap = HealthMonitor()
+gpsOkGap.updateGPS(hAccM: 1.0, tMono: 9100.0)
+gpsOkGap.updateGPS(hAccM: 1.0, tMono: 9102.0)
+for s in [0.9, 1.9, 2.9, 3.9, 4.9] { gpsOkGap.tick(tMono: 9102.0 + s) }
+gpsOkGap.updateGPS(hAccM: 1.0, tMono: 9107.5)
+require(gpsOkGap.gps.state == .ok && gpsOkGap.gps.score == 1.0 && gpsOkGap.gps.detail == "h_acc 1.0 m",
+        "An ok GPS is ok on the first fix after a 5.5 s gap")
+let gpsSlow = HealthMonitor()
+gpsSlow.updateGPS(hAccM: 1.0, tMono: 9200.0)
+gpsSlow.updateGPS(hAccM: 1.0, tMono: 9204.9)
+require(gpsSlow.gps.state == .ok, "Fixes 4.9 s apart are inside the limit and reintegrate GPS")
+
 // Optional: write the records the phone would send, for the controller gate check.
 if let out = ProcessInfo.processInfo.environment["HEALTH_RECORDS_OUT"] {
     func record(_ m: HealthMonitor, _ label: String) -> String {
@@ -413,8 +441,8 @@ if let out = ProcessInfo.processInfo.environment["HEALTH_RECORDS_OUT"] {
     arResuming.arSessionInterrupted(tMono: 6002.05)
     for i in 0..<20 { frame(arResuming, at: 6003.0 + Double(i) * framePeriod) }
     arResuming.updateGPS(hAccM: 1.5, tMono: 6004.9)
-    // Gaps that end between two ticks: a 1.5 s frame gap, and the same during recovery from an
-    // interruption (0.6 s of frames after the gap).
+    // Gaps that end between two ticks: a 1.5 s frame gap, the same during recovery from an
+    // interruption (0.6 s of frames after the gap), and GPS fixes 5.5 s apart.
     let arGap = allHealthy(from: 6000.0)
     arGap.tick(tMono: 6002.9)
     arGap.updateGPS(hAccM: 1.5, tMono: 6003.0)
@@ -428,6 +456,14 @@ if let out = ProcessInfo.processInfo.environment["HEALTH_RECORDS_OUT"] {
         if i == 4 { arRecoveryGap.updateGPS(hAccM: 1.5, tMono: 6005.0); arRecoveryGap.tick(tMono: 6005.0) }
         frame(arRecoveryGap, at: 6004.6 + Double(i) * framePeriod)
     }
+    let gpsFixGap = HealthMonitor(); gpsFixGap.reset()
+    for i in 0...160 {
+        let t = 6000.0 + Double(i) * framePeriod
+        if i == 0 { gpsFixGap.updateGPS(hAccM: 30, tMono: t) }
+        if i == 100 || i == 155 { gpsFixGap.updateGPS(hAccM: 1.5, tMono: t) }
+        frame(gpsFixGap, at: t)
+        if i % 10 == 9 { gpsFixGap.tick(tMono: t) }
+    }
     let lines = [
         record(preData, "pre_data"), record(forcedOnly, "forced_gps_no_data"),
         record(lidarOnly, "lidar_only"), record(vioOnly, "vio_only"), record(vioLidar, "vio_and_lidar"),
@@ -435,6 +471,7 @@ if let out = ProcessInfo.processInfo.environment["HEALTH_RECORDS_OUT"] {
         record(arStalled, "ar_stalled_gps_healthy"), record(arInterrupted, "ar_interrupted_gps_healthy"),
         record(arResuming, "ar_resumed_under_2_s"),
         record(arGap, "ar_gap_between_ticks"), record(arRecoveryGap, "ar_recovery_gap_between_ticks"),
+        record(gpsFixGap, "gps_fixes_over_stale_limit"),
         record(forcedLidarAll, "control_forced_lidar_real_gps_vio"), record(all, "control_all_reporting"),
     ]
     try! (lines.joined(separator: "\n") + "\n").write(toFile: out, atomically: true, encoding: .utf8)

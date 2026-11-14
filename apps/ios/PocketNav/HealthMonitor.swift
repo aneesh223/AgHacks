@@ -185,6 +185,9 @@ final class HealthMonitor: ObservableObject {
     /// Negative accuracy means an invalid fix and scores zero.
     func updateGPS(hAccM: Double, tMono: Double) {
         reported.insert(.gps)
+        // A stale gap can end between two ticks: score it before this fix replaces the fix time,
+        // so two good fixes further apart than the limit are not one run of good evidence.
+        expireGPSIfStale(tMono: tMono)
         lastGPSMono = tMono
         lastGPSAccM = hAccM
         let score: Double
@@ -263,9 +266,7 @@ final class HealthMonitor: ObservableObject {
     /// VIO and LiDAR expire the same way when ARKit stops delivering frames: a stalled capture
     /// sends no bad frame, so nothing else would ever lower their score.
     func tick(tMono: Double) {
-        if let last = lastGPSMono, tMono - last > Self.gpsStaleSeconds {
-            applyScore(.gps, score: 0, detail: "no fix for \(Int(tMono - last)) s", tMono: tMono)
-        }
+        expireGPSIfStale(tMono: tMono)
         expireIfStale(.vio, last: lastVIOMono, limit: Self.vioStaleSeconds, tMono: tMono)
         expireIfStale(.lidar, last: lastLiDARMono, limit: Self.lidarStaleSeconds, tMono: tMono)
         refreshUncertainty(tMono: tMono)
@@ -342,13 +343,21 @@ final class HealthMonitor: ObservableObject {
         refreshUncertainty(tMono: now)
     }
 
-    /// Called from the tick and, because a gap can start and end between two ticks, from the
-    /// update before it stores the new frame time; the stale score also ends any good run, so the
-    /// 2.0 s of good evidence starts again at the frame after the gap.
+    /// No GPS fix for longer than the stale limit: GPS scores zero, with the bad time counted
+    /// from this call as before. Called from the tick and from the next fix.
+    private func expireGPSIfStale(tMono: Double) {
+        if let last = lastGPSMono, tMono - last > Self.gpsStaleSeconds {
+            applyScore(.gps, score: 0, detail: "no fix for \(Int(tMono - last)) s", tMono: tMono)
+        }
+    }
+
     /// No frame sample for longer than `limit`: the source scores zero. Its bad time counts from
     /// the last frame, where the evidence stopped, not from the tick that noticed. With the 1.0 s
     /// limits the first stale tick therefore quarantines; counting from the tick would stream one
     /// record with VIO only degraded and a sigma the laptop gate could still pass.
+    /// Called from the tick and, because a gap can start and end between two ticks, from the
+    /// update before it stores the new frame time. The stale score also ends any good run, so the
+    /// 2.0 s of good evidence starts again at the frame after the gap.
     private func expireIfStale(_ kind: SourceKind, last: Double?, limit: Double, tMono: Double) {
         guard let last, tMono - last > limit else { return }
         var s = status(for: kind)
