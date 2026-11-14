@@ -318,7 +318,7 @@ into the target; the unsigned build result is summarized by root in
 `docs/verification/SETUP-STATUS.md`.
 
 Native UI regressions use the SDK-only standalone runner under
-`apps/ios/ui-checks/` (44 XCUITests). Follow its README to install the app on a
+`apps/ios/ui-checks/` (47 XCUITests, COMPUTED count, simulator only). Follow its README to install the app on a
 dedicated simulator first. It starts and stops captures in the simulator, where
 there is no LiDAR, microphone, GPS or UWB, and it never loads the language
 model. It is a local macOS check, not Linux CI or physical sensor validation.

@@ -75,7 +75,7 @@ xcrun swiftc apps/ios/PocketNav/LocalAssistantPolicy.swift apps/ios/assistant-ch
 
 `apps/ios/health-checks/gate_check.py` shows what the laptop controller's DEMO
 gate decides for the health records the phone sends; its header gives the
-command. UI tests: `apps/ios/ui-checks/README.md` (44 XCUITests, simulator only).
+command. UI tests: `apps/ios/ui-checks/README.md` (47 XCUITests since the Listen result event, COMPUTED count, simulator only).
 
 Results on the assembled tree, Sat Nov 14, all COMPUTED on one Mac:
 159 Swift logic tests, 13 pairing tests and 15 receiver trust tests (Python 3.11
@@ -84,6 +84,11 @@ tests, 56 sound model tests, the sound check at 492 checks with 0 failures, the
 assistant policy check at 199 guard and 902 answer fixtures, 44 observation
 fixtures. The UI suite passes 44 of 44 on the final build in the simulator, run with
 the real receiver.
+
+Later the same day, after the Listen result event and the PROPOSED teleop path
+merged (COMPUTED on one Mac; details in the top section of `TRUTH.md`): 164 Swift
+logic tests, 29 pairing and receiver tests, 275 controller tests and 117 contract
+checks, and the UI suite at 47 of 47 with the real receiver.
 
 ## What is verified and what is not
 
