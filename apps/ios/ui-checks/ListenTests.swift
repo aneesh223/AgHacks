@@ -1,0 +1,176 @@
+import XCTest
+
+/// Spec 4.5: Listen is a page; idle, SIMULATED confident and abstained fixtures, assistant guard.
+/// Never taps Record ambient, Capture chirp or Load model (no microphone or model in the simulator).
+final class ListenTests: QACase {
+    private var explain: XCUIElement { app.buttons["Explain with assistant"] }
+
+    func testIdle() {
+        launch(["--initial-tab", "listen"])
+        XCTAssertTrue(navTitle("Listen").waitForExistence(timeout: 5))
+        XCTAssertEqual(app.sheets.count, 0, "Listen is a page, not a sheet")
+        let ambient = app.buttons["Record ambient"], chirp = app.buttons["Capture chirp"]
+        XCTAssertTrue(ambient.exists && ambient.isEnabled, "Record ambient present and enabled")
+        XCTAssertTrue(chirp.exists && chirp.isEnabled, "Capture chirp present and enabled")
+        XCTAssertFalse(explain.exists, "no Explain before any result")
+        XCTAssertFalse(app.buttons["retrySave"].exists, "no Retry save without unsaved audio")
+        XCTAssertFalse(startButton.exists, "no Start capture on Listen")
+        shot("listen-idle")
+    }
+
+    func testConfidentFixture() {
+        launch(["--initial-tab", "listen", "--simulated-audio", "confident"])
+        XCTAssertTrue(explain.waitForExistence(timeout: 5), "Explain with assistant")
+        XCTAssertTrue(anyElement(label: "Simulated").exists, "SIMULATED tag on fixture")
+        // Rows in rank order; the score is spoken as a percent, never printed (design decision:
+        // a printed number reads as a field-validated probability).
+        for row in ["Insect activity, 82 percent, not field validated", "Wind, 11 percent, not field validated",
+                    "Bird, 4 percent, not field validated"] {
+            XCTAssertTrue(anyElement(label: row).exists, "ranked row '\(row)'")
+        }
+        let printed = app.staticTexts.matching(NSPredicate(
+            format: "label MATCHES %@", "^\\s*[0-9]+([.,][0-9]+)?\\s*%?\\s*$")).allElementsBoundByIndex.map(\.label)
+        XCTAssertTrue(printed.isEmpty, "no static text prints a score: \(printed)")
+        for score in ["0.82", "0.11", "0.04", "82%", "11%", "4%"] {
+            XCTAssertFalse(app.staticTexts.matching(NSPredicate(format: "label == %@", score)).firstMatch.exists,
+                           "score \(score) not printed")
+        }
+        XCTAssertTrue(explain.isEnabled, "Explain enabled when idle")
+        scrollTo(explain)
+        shot("listen-confident")
+    }
+
+    func testAbstainedFixture() {
+        launch(["--initial-tab", "listen", "--simulated-audio", "abstained"])
+        XCTAssertTrue(explain.waitForExistence(timeout: 5))
+        XCTAssertTrue(anyElement(label: "Simulated").exists, "SIMULATED tag on fixture")
+        XCTAssertFalse(app.descendants(matching: .any).matching(NSPredicate(format: "label BEGINSWITH 'Rank '")).firstMatch.exists,
+                       "no ranked rows when the model abstained")
+        let texts = app.otherElements["Result"].staticTexts.allElementsBoundByIndex.map(\.label)
+        print("QA_ABSTAIN_TEXTS \(texts)")
+        XCTAssertTrue(explain.isEnabled)
+        shot("listen-abstained")
+    }
+
+    func testUnsavedDiscardCancelAndConfirm() {
+        launch(["--initial-tab", "listen", "--simulated-audio", "unsaved"])
+        let retry = app.buttons["retrySave"], discard = app.buttons["discardRecording"]
+        XCTAssertTrue(retry.waitForExistence(timeout: 5), "Retry save")
+        XCTAssertTrue(discard.exists, "Discard recording")
+        XCTAssertTrue(anyElement(label: "Simulated").exists, "SIMULATED tag on the unsaved fixture")
+        let ambient = app.buttons["Record ambient"]
+        XCTAssertFalse(ambient.exists && ambient.isEnabled, "recording blocked while audio is unsaved")
+        shot("listen-unsaved")
+        discard.tap()
+        let confirm = app.buttons.matching(identifier: "confirmDiscardRecording").firstMatch
+        XCTAssertTrue(confirm.waitForExistence(timeout: 3), "confirmation dialog")
+        let cancel = app.buttons.matching(NSPredicate(format: "label == 'Cancel'")).firstMatch
+        print("QA_DISCARD confirm=\(app.buttons.matching(identifier: "confirmDiscardRecording").count) cancel=\(cancel.exists) label=\(confirm.label)")
+        shot("listen-unsaved-dialog")
+        XCTAssertTrue(cancel.exists, "the dialog must offer a visible Cancel")
+        if cancel.exists { cancel.tap() } else { app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.12)).tap() }
+        XCTAssertTrue(waitGone(confirm, 3), "dialog closes without discarding")
+        XCTAssertTrue(retry.exists && discard.exists, "cancel keeps the unsaved state")
+        discard.tap()
+        XCTAssertTrue(confirm.waitForExistence(timeout: 3))
+        confirm.tap()
+        XCTAssertTrue(waitGone(retry, 3), "Retry save gone after discard")
+        XCTAssertFalse(discard.exists, "Discard gone after discard")
+        XCTAssertTrue(ambient.waitForExistence(timeout: 3) && ambient.isEnabled, "Record ambient back and enabled")
+        XCTAssertTrue(app.buttons["Capture chirp"].isEnabled, "Capture chirp enabled")
+        shot("listen-unsaved-discarded")
+    }
+
+    func testExplainDisabledWhileRecordingAndPushWhenIdle() {
+        launch(["--initial-tab", "listen", "--simulated-audio", "confident", "--auto-start-capture"])
+        XCTAssertTrue(stopButton.waitForExistence(timeout: 8), "auto start capture")
+        XCTAssertTrue(scrollTo(explain))
+        XCTAssertFalse(explain.isEnabled, "Explain disabled while recording")
+        explain.tap()
+        XCTAssertFalse(app.navigationBars["Local assistant"].waitForExistence(timeout: 2), "disabled Explain must not push")
+        print("QA_LISTEN_REC_WHILE_CAPTURE ambient=\(app.buttons["Record ambient"].isEnabled) chirp=\(app.buttons["Capture chirp"].isEnabled)")
+        shot("listen-confident-while-recording")
+        stopCapture()
+        XCTAssertTrue(waitFor(explain, "enabled == true", 3), "Explain re-enabled after stop")
+        explain.tap()
+        let bar = app.navigationBars["Local assistant"]
+        XCTAssertTrue(bar.waitForExistence(timeout: 5), "assistant pushed")
+        XCTAssertFalse(tabBar().exists, "pushed page draws no tab bar")
+        let back = bar.buttons.firstMatch
+        XCTAssertTrue(back.exists && back.isHittable, "back button")
+        XCTAssertTrue(app.buttons["Load model"].exists && app.buttons["Load model"].isEnabled, "Load model present, enabled")
+        let observation = app.descendants(matching: .any)["assistantObservation"]
+        print("QA_LISTEN_OBSERVATION \((observation.label).prefix(200))")
+        shot("listen-assistant-pushed")
+        back.tap()
+        XCTAssertTrue(navTitle("Listen").waitForExistence(timeout: 5), "back returns to Listen")
+        XCTAssertTrue(tabBar().exists && tabButton("Listen").isSelected)
+        XCTAssertTrue(explain.exists, "result still shown after back")
+    }
+
+    // MARK: --classify-file (simulator only, real classifier on a real file)
+
+    /// Folder written by `apps/ios/ui-checks/make_audio_inputs.py`, passed to the runner as
+    /// `TEST_RUNNER_QA_AUDIO_INPUTS`. Without it the file-input test is skipped.
+    static var inputs: String? {
+        guard let dir = ProcessInfo.processInfo.environment["QA_AUDIO_INPUTS"], !dir.isEmpty else { return nil }
+        return dir.hasSuffix("/") ? dir : dir + "/"
+    }
+
+    /// Runs the classifier on one file and returns the result card's texts.
+    @discardableResult
+    private func classify(_ file: String, extra: [String] = []) -> [String] {
+        launch(["--initial-tab", "listen", "--classify-file", (Self.inputs ?? "") + file] + extra)
+        let fileTag = app.descendants(matching: .any)["From an audio file in the simulator, not the microphone"]
+        XCTAssertTrue(fileTag.waitForExistence(timeout: 60), "FILE tag for \(file)")
+        // A class row is spoken as "<name>, <N> percent, not field validated".
+        let rows = app.descendants(matching: .any)
+            .matching(NSPredicate(format: "label ENDSWITH ' percent, not field validated'"))
+            .allElementsBoundByIndex.map(\.label)
+        let texts = app.otherElements["Result"].descendants(matching: .any).allElementsBoundByIndex
+            .map(\.label).filter { !$0.isEmpty }
+        print("QA_CLASSIFY \(file) rows=\(rows) texts=\(texts)")
+        for r in rows {
+            XCTAssertFalse(r.lowercased().contains("deer") || r.lowercased().contains("boar"), "never-named class shown: \(r)")
+        }
+        shot("listen-classify-\(file.replacingOccurrences(of: ".wav", with: ""))")
+        return rows
+    }
+
+    func testClassifyAnimalNoiseSilence() throws {
+        guard Self.inputs != nil else {
+            throw XCTSkip("run make_audio_inputs.py and set TEST_RUNNER_QA_AUDIO_INPUTS to its folder")
+        }
+        let cricket = classify("cricket_16k.wav")
+        XCTAssertTrue(cricket.first?.lowercased().hasPrefix("cricket") == true, "cricket clip names cricket first: \(cricket)")
+        let explainButton = explain
+        XCTAssertTrue(explainButton.waitForExistence(timeout: 5) && explainButton.isEnabled, "Explain after a file result")
+        explainButton.tap()
+        XCTAssertTrue(app.navigationBars["Local assistant"].waitForExistence(timeout: 5), "assistant pushed")
+        let observation = app.descendants(matching: .any)["assistantObservation"]
+        XCTAssertTrue(observation.waitForExistence(timeout: 3), "handed observation")
+        print("QA_CLASSIFY_OBSERVATION \(observation.label.prefix(400))")
+        XCTAssertFalse(observation.label.isEmpty, "observation not empty")
+        shot("listen-classify-cricket-assistant")
+        app.navigationBars["Local assistant"].buttons.firstMatch.tap()
+        let noise = classify("white_noise_48k.wav")
+        let silence = classify("silence_48k.wav")
+        print("QA_CLASSIFY_SUMMARY noise_rows=\(noise.count) silence_rows=\(silence.count)")
+        XCTAssertTrue(silence.isEmpty, "silence must not produce a ranked class: \(silence)")
+    }
+
+    func testOpenAssistantArgument() throws {
+        guard let inputs = Self.inputs else {
+            throw XCTSkip("run make_audio_inputs.py and set TEST_RUNNER_QA_AUDIO_INPUTS to its folder")
+        }
+        launch(["--initial-tab", "listen", "--classify-file", inputs + "cricket_16k.wav", "--open-assistant"], waitForTabs: false)
+        let bar = app.navigationBars["Local assistant"]
+        XCTAssertTrue(bar.waitForExistence(timeout: 60), "--open-assistant pushes the assistant once a result exists")
+        print("QA_OPEN_ASSISTANT \(app.descendants(matching: .any)["assistantObservation"].label.prefix(300))")
+        shot("listen-open-assistant")
+        bar.buttons.firstMatch.tap()
+        XCTAssertTrue(navTitle("Listen").waitForExistence(timeout: 5), "back to Listen")
+        sleep(1)
+        XCTAssertFalse(bar.exists, "assistant pushed once")
+    }
+}
