@@ -39,8 +39,8 @@
  *   Serial 115200 baud: DESIGN.
  */
 
-const int TRIG_PIN = 16;
-const int ECHO_PIN = 0;
+const int TRIG_PIN = 9;   // matches header wiring; pin 0 is RX0 (USB serial/upload)
+const int ECHO_PIN = 10;
 
 const unsigned long MEASURE_INTERVAL_MS = 100;   // 10 Hz, DESIGN
 const unsigned long HEARTBEAT_INTERVAL_MS = 1000; // 1 Hz, DESIGN
