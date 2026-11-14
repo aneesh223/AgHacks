@@ -70,6 +70,18 @@ int main() {
          Serial1.baud);
   if (!beginOk) failures++;
 
+  // Contract boot reply (docs/INTERFACES.md section 1, PROPOSED): exactly one
+  // decision line on USB at boot, state HOLD, cause boot. Not mirrored to
+  // Serial1, which carries sonar and heartbeat lines for the ESP32-CAM only.
+  const std::string bootLine = "{\"type\":\"decision\",\"t_ms\":0,\"state\":\"HOLD\",\"cause\":\"boot\"}\r\n";
+  bool bootOk = Serial.out == bootLine && Serial1.out.empty();
+  printf("%s boot decision reply\n  USB:     %s  Serial1: %s", bootOk ? "PASS" : "FAIL",
+         Serial.out.empty() ? "(nothing)\n" : Serial.out.c_str(),
+         Serial1.out.empty() ? "(nothing)\n" : Serial1.out.c_str());
+  if (!bootOk) failures++;
+  Serial.out.clear();
+  Serial1.out.clear();
+
   fakePulseUs = 7685;  // 7685 / 58.0 = 132.5 cm, inside 2 to 400 cm
   measureOnce(123450);
   check("valid reading", "{\"type\":\"sonar\",\"t_ms\":123450,\"distance_cm\":132.5,\"valid\":true}\r\n");
