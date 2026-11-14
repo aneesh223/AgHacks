@@ -1,0 +1,11 @@
+torch
+torchvision
+ultralytics==8.4.212
+opencv-python
+numpy
+pandas
+scikit-learn
+streamlit
+plotly
+kaggle
+gdown
