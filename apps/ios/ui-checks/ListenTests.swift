@@ -242,6 +242,7 @@ final class ListenTests: QACase {
         XCTAssertEqual(events.count, 1, "exactly one listen_result event")
         let line = String(events.first ?? "")
         XCTAssertTrue(line.lowercased().contains("class=cricket"), "names the cricket class: \(line)")
+        XCTAssertFalse(line.contains("percent=100"), "calibrated percent capped at 99: \(line)")
         XCTAssertTrue(line.contains("model=pest-sound-m3; source=file; not field validated"), "model, source and caveat: \(line)")
     }
 
