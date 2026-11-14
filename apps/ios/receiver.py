@@ -15,8 +15,8 @@ Usage:
     python3 receiver.py
     python3 receiver.py --port 8765 --outdir ./pocketnav-runs
 
-At startup the receiver prints the laptop LAN IP. Type that IP into
-the "Laptop IP" field in the iOS app and tap Start run.
+At startup the receiver prints a pairing URL and, on a terminal, its QR
+code. Scan it with the phone and confirm the laptop connection.
 
 Output:
     <outdir>/<run_id>.jsonl   one file per run, named by the run_id
@@ -49,6 +49,8 @@ import threading
 import time
 from datetime import datetime, timezone
 
+from pairing_qr import pairing_url, qr_matrix, render_terminal
+
 WS_GUID = "258EAFA5-E914-47DA-95CA-C5AB0DC85B11"
 
 # Record types printed in full as they arrive. Pose, IMU, and GPS are
@@ -68,6 +70,37 @@ RUN_ID_RE = re.compile(r"[A-Za-z0-9][A-Za-z0-9_.-]{0,127}")
 # Largest accepted WebSocket message, one frame or a fragmented total.
 # Phone records are well under 4 KB.
 MAX_MESSAGE_BYTES = 1024 * 1024
+
+
+# DESIGN. Deepest bracket nesting accepted in one message. The app's
+# records nest at most 3 deep. Checked by a linear scan because whether
+# json.loads raises on deep nesting depends on the Python version (it
+# does on 3.11, it does not on 3.14).
+MAX_JSON_DEPTH = 32
+
+
+def json_nests_deeper_than(text, limit):
+    """True when brackets outside JSON strings nest deeper than limit."""
+    depth = 0
+    in_string = False
+    escaped = False
+    for ch in text:
+        if in_string:
+            if escaped:
+                escaped = False
+            elif ch == "\\":
+                escaped = True
+            elif ch == '"':
+                in_string = False
+        elif ch == '"':
+            in_string = True
+        elif ch in "[{":
+            depth += 1
+            if depth > limit:
+                return True
+        elif ch in "]}":
+            depth -= 1
+    return False
 
 
 def valid_run_id(run_id):
@@ -359,10 +392,13 @@ class PocketNavHandler(socketserver.StreamRequestHandler):
     def _on_message(self, payload, opcode):
         try:
             text = payload.decode("utf-8")
+            if json_nests_deeper_than(text, MAX_JSON_DEPTH):
+                raise ValueError("nesting over limit")
             record = json.loads(text)
         except (UnicodeDecodeError, ValueError, RecursionError):
-            # ValueError covers JSONDecodeError and an int past Python's
-            # digit limit; RecursionError covers deep nesting.
+            # ValueError covers JSONDecodeError, nesting over the limit and
+            # an int past Python's digit limit; RecursionError is kept for
+            # interpreters that still raise it.
             print("[receiver] WARNING: dropped a non-JSON message (%d bytes)" % len(payload), flush=True)
             return
         rtype = record.get("type") if isinstance(record, dict) else None
@@ -412,18 +448,25 @@ def status_loop(server, interval=5.0):
             print("[receiver] %s: %s" % (run_id, " ".join(parts)), flush=True)
 
 
-def run_server(host, port, outdir, quiet=False):
+def run_server(host, port, outdir, quiet=False, no_qr=False, advertise_host=None):
     writer = RunWriter(outdir)
     server = PocketNavServer((host, port), writer, quiet)
-    actual_port = server.server_address[1]
-    ip = lan_ip()
-    print("PocketNav receiver listening on %s:%d" % (host, actual_port), flush=True)
-    print("In the iOS app, set Laptop IP to: %s   Port: %d" % (ip, actual_port), flush=True)
-    print("Full URL: ws://%s:%d" % (ip, actual_port), flush=True)
-    print("Writing runs to: %s" % os.path.abspath(outdir), flush=True)
-    print("Press Ctrl-C to stop.", flush=True)
-    threading.Thread(target=status_loop, args=(server,), daemon=True).start()
     try:
+        actual_port = server.server_address[1]
+        ip = lan_ip() if advertise_host is None else advertise_host
+        url = pairing_url(ip, actual_port)
+        print("PocketNav receiver listening on %s:%d" % (host, actual_port), flush=True)
+        print("In the iOS app, set Laptop IP to: %s   Port: %d" % (ip, actual_port), flush=True)
+        print("Full URL: ws://%s:%d" % (ip, actual_port), flush=True)
+        print("Writing runs to: %s" % os.path.abspath(outdir), flush=True)
+        print("Press Ctrl-C to stop.", flush=True)
+        print("Pairing URL: %s" % url, flush=True)
+        if not no_qr and sys.stdout.isatty():
+            try:
+                print(render_terminal(qr_matrix(url.encode("ascii"))), flush=True)
+            except ValueError as exc:
+                print("QR unavailable: %s. Use the pairing URL above." % exc, flush=True)
+        threading.Thread(target=status_loop, args=(server,), daemon=True).start()
         server.serve_forever()
     except KeyboardInterrupt:
         print("\n[receiver] stopping", flush=True)
@@ -570,12 +613,19 @@ def main(argv=None):
     parser.add_argument("--outdir", default="./pocketnav-runs",
                         help="output directory for run JSONL files")
     parser.add_argument("--quiet", action="store_true", help="suppress per-record lines")
+    parser.add_argument("--no-qr", action="store_true", help="hide the terminal pairing QR code")
+    parser.add_argument("--advertise-host", metavar="HOST",
+                        help="pairing host instead of detected LAN IP (for phone hotspots)")
     parser.add_argument("--selftest", action="store_true",
                         help="run the built-in round-trip test and exit")
     args = parser.parse_args(argv)
     if args.selftest:
         return selftest()
-    run_server(args.host, args.port, args.outdir, quiet=args.quiet)
+    try:
+        run_server(args.host, args.port, args.outdir, quiet=args.quiet,
+                   no_qr=args.no_qr, advertise_host=args.advertise_host)
+    except ValueError as exc:
+        parser.error(str(exc))
     return 0
 
 
