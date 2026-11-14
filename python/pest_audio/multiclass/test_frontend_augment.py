@@ -145,5 +145,34 @@ class SynthTest(unittest.TestCase):
         self.assertFalse(np.array_equal(t[0][2], a[0][2]))
 
 
+class SeedCompatibilityTest(unittest.TestCase):
+    """Codex P2: with p_speaker and p_reverb at 0 the shared generator must advance exactly as
+    on origin/main (which had no channel step), so the m3 command reproduces its augmentation."""
+
+    def batches(self, use_channel, n=4):
+        import train
+        gen = torch.Generator().manual_seed(20261114)
+        cfg = dict(train.DEFAULTS)
+        out = []
+        for b in range(n):
+            x = torch.randn(6, 32000, generator=torch.Generator().manual_seed(b))
+            if use_channel:
+                x = train.speaker_room_channel(x, cfg, gen)
+            x = augment.phone_bandwidth(x, 32000, gen)
+            out.append(x)
+        return out
+
+    def test_disabled_channel_draws_nothing(self):
+        for a, b in zip(self.batches(True), self.batches(False)):
+            self.assertTrue(torch.equal(a, b))
+
+    def test_enabled_channel_changes_signal(self):
+        import train
+        cfg = dict(train.DEFAULTS, p_speaker=1.0, p_reverb=1.0)
+        x = torch.randn(2, 32000, generator=torch.Generator().manual_seed(1))
+        y = train.speaker_room_channel(x.clone(), cfg, torch.Generator().manual_seed(2))
+        self.assertFalse(torch.equal(x, y))
+
+
 if __name__ == '__main__':
     unittest.main()

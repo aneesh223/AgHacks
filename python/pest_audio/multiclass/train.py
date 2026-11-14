@@ -67,6 +67,21 @@ def noise_crop(noise, babble_idx, rng, cfg):
     return noise.random_crop(int(rng.integers(len(noise.rows))), rng)
 
 
+def speaker_room_channel(x, cfg, gen):
+    """Training-only speaker band and reverb (candidate m4). No generator draw happens when a
+    probability is 0, so the m3 command keeps its seeded augmentation sequence; with both
+    probabilities above 0 the draws are the same as in the m4 run."""
+    if cfg['p_speaker'] > 0:
+        spk = torch.rand(len(x), generator=gen) < cfg['p_speaker']
+        if spk.any():
+            x[spk] = augment.speaker_band(x[spk], fe.SR, gen)
+    if cfg['p_reverb'] > 0:
+        rev = torch.rand(len(x), generator=gen) < cfg['p_reverb']
+        if rev.any():
+            x[rev] = augment.random_reverb(x[rev], fe.SR, gen)
+    return x
+
+
 def spec_augment(m, cfg, gen):
     b, f, t = m.shape
     for _ in range(cfg['freq_masks']):
@@ -160,12 +175,7 @@ def main():
             x = torch.tensor(np.stack([train.random_crop(i, rng) for i in idx]))
             y = torch.tensor([classes.index(l) for l in lab])
             # speaker and room channel on the signal before ambient noise (off unless configured)
-            spk = torch.rand(len(idx), generator=gen) < cfg['p_speaker']
-            if spk.any():
-                x[spk] = augment.speaker_band(x[spk], fe.SR, gen)
-            rev = torch.rand(len(idx), generator=gen) < cfg['p_reverb']
-            if rev.any():
-                x[rev] = augment.random_reverb(x[rev], fe.SR, gen)
+            x = speaker_room_channel(x, cfg, gen)
             # noise mixing only for foreground classes, noise from training split only
             nz = torch.tensor(np.stack([noise_crop(noise, babble_idx, rng, cfg) for _ in idx]))
             wind = rng.random(len(idx)) < cfg['p_wind']
