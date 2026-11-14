@@ -1,9 +1,16 @@
 {
  "origin": {
-  "lat": 40.0889119,
-  "lon": -88.2393319,
+  "lat": 40.1047599,
+  "lon": -88.2319514,
   "crs": "WGS84",
-  "source": "OSM Nominatim centroid of way/138383881 (Info Tech Center Z3, 2021 South First Street); venue address per researchpark.illinois.edu John Deere Technology Innovation Center page"
+  "source": "OSM Nominatim centroid of way/138183432 (Armory, 505 East Armory Avenue, Champaign, Illinois), looked up 2026-11-14"
+ },
+ "test_lawn": {
+  "label": "ASSUMED",
+  "osm_id": "way/1442948307",
+  "kind": "landuse=grass",
+  "choice": "Largest mapped grass polygon directly beside the Armory: the west lawn on Fourth Street, split by two diagonal footpaths into this piece and smaller ones (way/1442948306, way/1442948309, way/1442948318, way/1442948322). The owner asked for the grassy area near the Armory but has not said which lawn; this is ASSUMED until the owner confirms it.",
+  "other_adjacent_grass": "OSM maps the Armory surroundings as many small landuse=grass strips, way/1442948306 to way/1442948334."
  },
  "frame": "local east/north metres, spherical ENU about origin (pocketnav.navigation.latlon_to_enu, R 6371000 m)",
  "osm": {
@@ -11,63 +18,46 @@
   "license": "ODbL 1.0",
   "attribution": "(c) OpenStreetMap contributors, ODbL",
   "bbox_s_w_n_e": [
-   40.076,
-   -88.256,
-   40.098,
-   -88.223
+   40.1007,
+   -88.2372,
+   40.1088,
+   -88.2267
   ],
-  "fetched_utc": "2026-11-14T05:11:11Z",
-  "osm_base_timestamp": "2026-11-14T05:10:40Z",
-  "n_buildings": 1102,
-  "n_roads": 1899,
-  "n_landuse": 83,
+  "fetched_utc": "2026-11-14T09:08:44Z",
+  "osm_base_timestamp": "2026-11-14T09:06:51Z",
+  "n_buildings": 159,
+  "n_roads": 1293,
+  "n_landuse": 132,
+  "n_trees_osm": 418,
+  "n_tree_rows": 0,
   "derivation": "closed ways to polygons, others to polylines, projected with pocketnav latlon_to_enu, 0.1 m rounding"
  },
  "imagery": {
-  "request_url": "https://basemap.nationalmap.gov/arcgis/rest/services/USGSImageryOnly/MapServer/export?bbox=-88.2440340%2C40.0781200%2C-88.2252257%2C40.0925092&bboxSR=4326&imageSR=4326&size=2614%2C2000&format=jpg&f=json",
-  "requested_bbox_wgs84": "-88.2440340,40.0781200,-88.2252257,40.0925092",
+  "request_url": "https://basemap.nationalmap.gov/arcgis/rest/services/USGSImageryOnly/MapServer/export?bbox=-88.2354788%2C40.1020619%2C-88.2284240%2C40.1074579&bboxSR=4326&imageSR=4326&size=2678%2C2048&format=jpg&f=json",
+  "requested_bbox_wgs84": "-88.2354788,40.1020619,-88.2284240,40.1074579",
   "returned_extent_wgs84": {
-   "xmin": -88.24403400000001,
-   "ymin": 40.0781193819434,
-   "xmax": -88.22522570000001,
-   "ymax": 40.09250981805664
+   "xmin": -88.23547935117185,
+   "ymin": 40.1020619,
+   "xmax": -88.2284234488281,
+   "ymax": 40.1074579
   },
   "size_px": [
-   2614,
-   2000
+   2678,
+   2048
   ],
   "crs": "EPSG:4326 (bboxSR and imageSR)",
-  "fetched_utc": "2026-11-14T05:15:00Z",
-  "bytes": 817621,
-  "sha256": "873d4d554f659257c72548f08b77d64745b55d3cde4a600daf6553dd79b90654",
+  "fetched_utc": "2026-11-14T09:16:34Z",
+  "bytes": 656251,
+  "sha256": "849fbe450344af2adedbb61361d1b844fad1cad927ff677ed8bf15f32f5d8b4d",
   "format": "JPEG as returned by the service, not re-encoded",
   "attribution": "USDA, USGS The National Map: Orthoimagery. Data refreshed June, 2024.v1.2",
   "license": "public domain",
   "caveat": "Historical NAIP orthoimagery (service notes 2017 to 2021 CONUS sources). Geographic reference only, not current crop condition."
  },
  "heights": "ASSUMED unless height_source is OSM height tag",
+ "roofs": "Flat unless a building carries roof; the Armory barrel vault rise is ASSUMED (OSM has no roof tags)",
+ "trees": "Trees with a node id are OSM natural=tree positions (ODbL); trees with a synthetic id are SYNTHETIC, placed on a 8 m grid on mapped grass where the historical aerial reads as canopy. Every tree's size and structure is SYNTHETIC",
  "road_widths": "ASSUMED by OSM highway class",
- "course": "SYNTHETIC illustrative overlay, not a surveyed or approved route, not a citrus planting at UIUC",
- "context": "Illinois South Farms research facilities: https://cropsci.illinois.edu/research/research-centers-programs",
- "context_sources": [
-  {
-   "label": "PROVED",
-   "source": "https://researchpark.illinois.edu/wp-content/uploads/2019/08/ResearchParkUpdatedMap2.0.pdf",
-   "supports": "Official Research Park map identifies the John Deere venue on South First Street.",
-   "verified_utc_date": "2026-11-14"
-  },
-  {
-   "label": "PROVED",
-   "source": "https://cropsci.illinois.edu/research/research-centers-programs",
-   "supports": "South Farms is agricultural research south of campus, including row crop production. Does not approve the illustrative parcel.",
-   "verified_utc_date": "2026-11-14"
-  },
-  {
-   "label": "PROVED",
-   "source": "https://extension.illinois.edu/csrec",
-   "supports": "Illinois Extension identifies the Crop Science Research and Education Center as South Farms. Regional context only.",
-   "verified_utc_date": "2026-11-14"
-  }
- ],
- "rendering": "Historical aerial projected onto mapped roof caps; heights and facades ASSUMED unless source tagged; flat terrain; no photogrammetry or surveyed roof structure. Cart geometry DESIGN. All added vegetation SYNTHETIC."
+ "course": "SYNTHETIC illustrative overlay on an ASSUMED lawn, not a surveyed or approved route, not a citrus planting at UIUC",
+ "rendering": "Historical aerial projected onto mapped roof caps; heights, the Armory vault and facades ASSUMED unless source tagged; flat terrain; no photogrammetry or surveyed roof structure. Grass detail and tufts on mapped grass, and the size and form of every tree, are SYNTHETIC. Cart geometry DESIGN."
 }
