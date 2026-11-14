@@ -84,25 +84,35 @@ final class StreamClient: ObservableObject {
 
     /// Send one Codable record as a single WebSocket text message.
     /// Drops silently while disconnected; the local log is the record.
-    func send<T: Encodable>(_ record: T) {
+    /// `completion` (optional, main queue) reports whether the transport finished the send:
+    /// false when there is no socket, the record cannot be encoded, or the send failed.
+    func send<T: Encodable>(_ record: T, completion: ((Bool) -> Void)? = nil) {
         guard let data = try? encoder.encode(record),
-              let text = String(data: data, encoding: .utf8) else { return }
-        sendText(text)
+              let text = String(data: data, encoding: .utf8) else {
+            if let completion { DispatchQueue.main.async { completion(false) } }
+            return
+        }
+        sendText(text, completion: completion)
     }
 
-    /// Send pre-encoded JSON text as one message.
-    func sendText(_ text: String) {
+    /// Send pre-encoded JSON text as one message. See `send` for `completion`.
+    func sendText(_ text: String, completion: ((Bool) -> Void)? = nil) {
         queue.async { [weak self] in
-            guard let self, let task = self.webSocketTask else { return }
+            guard let self, let task = self.webSocketTask else {
+                if let completion { DispatchQueue.main.async { completion(false) } }
+                return
+            }
             task.send(.string(text)) { [weak self] error in
                 if let error {
                     DispatchQueue.main.async {
                         self?.lastError = error.localizedDescription
+                        completion?(false)
                     }
                     self?.scheduleReconnect()
                 } else {
                     DispatchQueue.main.async {
                         self?.messagesSent += 1
+                        completion?(true)
                     }
                 }
             }
