@@ -25,7 +25,8 @@ class Result:
     detail: str = ""
 
     def __str__(self):
-        return "%s %s%s" % ("PASS" if self.ok else "FAIL", self.name,
+        status = "NOT RUN" if self.ok is None else ("PASS" if self.ok else "FAIL")
+        return "%s %s%s" % (status, self.name,
                             (": " + self.detail) if self.detail else "")
 
 
@@ -216,7 +217,20 @@ def run_drive(h, vectors):
     A separate drive reply makes a drive-only sketch checkable without LEDs,
     sonar, or decision replies. Serial status never proves physical motion.
     """
-    results = []
+    invalid = vectors["host_to_mega_invalid"] + vectors["drive_to_mega_invalid"]
+    names = (["boot_halted"] + [c["name"] for c in vectors["drive_to_mega_valid"]]
+             + ["deadman_setup", "deadman_not_early", "deadman_halts"]
+             + [prefix + c["name"] for c in invalid for prefix in ("setup_", "malformed_")]
+             + ["halt_wins_left", "halt_wins_right", "halt_wins", "halt_stays_halted"])
+    results = [Result("drive:" + name, None, "not run after drive group stopped") for name in names]
+
+    class DriveFailed(Exception):
+        pass
+
+    def record(name, ok, detail=""):
+        results[names.index(name)] = Result("drive:" + name, ok, detail)
+        if not ok:
+            raise DriveFailed()  # no more motion commands; finally attempts HALT immediately
 
     def expect(name, state, cause, within_ms=300):
         end = h.clock.now() + within_ms / 1000.
@@ -226,8 +240,7 @@ def run_drive(h, vectors):
             h.pump()
         msg = h.pending_drive.popleft() if h.pending_drive else None
         ok = msg is not None and (msg.state, msg.cause) == (state, cause)
-        results.append(Result("drive:" + name, ok, "" if ok else
-                              "expected %s/%s, got %s" % (state, cause, msg)))
+        record(name, ok, "" if ok else "expected %s/%s, got %s" % (state, cause, msg))
 
     try:
         h.reset()
@@ -235,12 +248,17 @@ def run_drive(h, vectors):
         for case in vectors["drive_to_mega_valid"]:
             h.send(case["line"])
             expect(case["name"], case["token"], "cmd")
+        drive_t = h.clock.now()
         h.send("FWD\n")
         expect("deadman_setup", "FWD", "cmd")
-        h.wait(499, keepalive="PING\nHOLD\n", every_ms=100)
-        results.append(Result("drive:deadman_not_early", not h.pending_drive))
-        expect("deadman_halts", "HALT", "deadman", 100)
-        for case in vectors["host_to_mega_invalid"] + vectors["drive_to_mega_invalid"]:
+        limit_ms = vectors["drive_limits"]["deadman_ms"]
+        allowance_ms = 25  # DESIGN each side: reply latency plus poll quantization
+        h.wait(max(0., limit_ms - allowance_ms - (h.clock.now() - drive_t) * 1000.),
+               keepalive="PING\nHOLD\n", every_ms=100)  # DESIGN keepalive interval
+        record("deadman_not_early", not h.pending_drive)
+        expect("deadman_halts", "HALT", "deadman",
+               max(0., limit_ms + allowance_ms - (h.clock.now() - drive_t) * 1000.))
+        for case in invalid:
             h.send("FWD\n")
             expect("setup_" + case["name"], "FWD", "cmd")
             h.send(case["line"])
@@ -250,7 +268,9 @@ def run_drive(h, vectors):
         expect("halt_wins_right", "RIGHT", "cmd")
         expect("halt_wins", "HALT", "cmd")
         h.wait(600)
-        results.append(Result("drive:halt_stays_halted", not h.pending_drive))
+        record("halt_stays_halted", not h.pending_drive)
+    except DriveFailed:
+        pass
     except Exception as e:
         results.append(Result("drive:error", False, repr(e)))
     finally:

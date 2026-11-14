@@ -46,11 +46,13 @@ def run_check(harness, label, group="all"):
         results += part
         for r in part:
             print("%s %s" % (label, r), flush=True)
-        print("%s %s group: %d checks, %d failed" % (
-            label, name, len(part), sum(not r.ok for r in part)), flush=True)
-    failed = [r for r in results if not r.ok]
-    print("%s summary: %d checks, %d passed, %d failed" % (
-        label, len(results), len(results) - len(failed), len(failed)), flush=True)
+        print("%s %s group: %d checks, %d failed, %d not run" % (
+            label, name, len(part), sum(r.ok is False for r in part),
+            sum(r.ok is None for r in part)), flush=True)
+    failed = [r for r in results if r.ok is False]
+    print("%s summary: %d checks, %d passed, %d failed, %d not run" % (
+        label, len(results), sum(r.ok is True for r in results), len(failed),
+        sum(r.ok is None for r in results)), flush=True)
     return 1 if failed else 0
 
 

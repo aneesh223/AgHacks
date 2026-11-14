@@ -22,7 +22,7 @@ import time
 from collections import deque
 
 from .paths import load_bridge
-from .protocol import MEGA_LINE_MAX, ProtocolError, encode_host, parse_mega_line
+from .protocol import MEGA_LINE_MAX, ProtocolError, encode_drive, encode_host, parse_mega_line
 from .state_machine import SonarReading, Stamped
 from .warn import RateLimitedWarn
 
@@ -157,6 +157,12 @@ class MegaLink:
     def send(self, token):
         data = encode_host(token)  # raises before anything is written
         self.transport.write(data)
+        self.last_sent = token
+        self.sent += 1
+
+    def send_drive(self, token):
+        """Only the explicit teleop path may write motor commands."""
+        self.transport.write(encode_drive(token))
         self.last_sent = token
         self.sent += 1
 

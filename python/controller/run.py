@@ -31,24 +31,24 @@ DRIVE_WARNING = ("WARNING: --enable-drive is on, but NO MOTOR BASE EXISTS. Drive
 
 
 def interrupt_handler(signum, frame):
-    """SIGTERM and SIGHUP become KeyboardInterrupt, so the live loop's
+    """Handled signals become KeyboardInterrupt, so the live loop's
     finally block sends HOLD (also HALT in teleop) before the port closes."""
     raise KeyboardInterrupt("signal %d" % signum)
 
 
-def install_signal_handlers():
+def install_signal_handlers(teleop=False):
     old = {}
-    for name in ("SIGTERM", "SIGHUP"):
+    for name in ("SIGTERM", "SIGHUP") + (("SIGTSTP", "SIGQUIT") if teleop else ()):
         sig = getattr(signal, name, None)
         if sig is not None:
             old[sig] = signal.signal(sig, interrupt_handler)
     return old
 
 
-def ignore_signals():
-    """SIG_IGN for SIGINT, SIGTERM, SIGHUP; returns the previous handlers."""
+def ignore_signals(teleop=False):
+    """Ignore shutdown signals until cleanup finishes; return old handlers."""
     old = {}
-    for name in ("SIGINT", "SIGTERM", "SIGHUP"):
+    for name in ("SIGINT", "SIGTERM", "SIGHUP") + (("SIGTSTP", "SIGQUIT") if teleop else ()):
         sig = getattr(signal, name, None)
         if sig is not None:
             old[sig] = signal.signal(sig, signal.SIG_IGN)
@@ -101,10 +101,12 @@ def simulate(args, keyboard=None):
         args.log_dir, "controller-SYNTHETIC-%s.jsonl" % time.strftime("%Y%m%dT%H%M%S"))
     if args.teleop:
         from controller.teleop import Teleop
+        # ponytail: a single rehearsal burst; the next repeat falls beyond this run.
+        world.audio.burst_on_s, world.audio.burst_off_s = 2.0, seconds  # SYNTHETIC seconds
         world.runner.teleop = Teleop(world.clock)
         world.runner.keyboard = keyboard
     last = None
-    old_handlers = install_signal_handlers() if args.teleop else {}
+    old_handlers = install_signal_handlers(teleop=True) if args.teleop else {}
     try:
         while world.clock.now() < seconds - 1e-9:
             out = world.step()
@@ -119,7 +121,7 @@ def simulate(args, keyboard=None):
         pass
     finally:
         if args.teleop:
-            ignored = ignore_signals()
+            ignored = ignore_signals(teleop=True)
             try:
                 world.runner.halt_drive()
             finally:
@@ -165,9 +167,10 @@ def live(args, keyboard=None):
         print("error: %s" % e, file=sys.stderr)
         return 2
     audio = link = None
+    mic_unavailable = False
     old_handlers = {}
     try:
-        old_handlers = install_signal_handlers()
+        old_handlers = install_signal_handlers(teleop=args.teleop)
         audio = MicAudioSource(clock)
         link = MegaLink(transport, clock, args.log_dir, source="USB", port=args.port)
         audio.start()
@@ -194,20 +197,22 @@ def live(args, keyboard=None):
             time.sleep(runner.teleop.wait_s(args.tick_ms / 1000.) if args.teleop
                        else args.tick_ms / 1000.)
     except MicUnavailable as e:
+        mic_unavailable = True
         print("error: %s" % e, file=sys.stderr)
         return 2
     except KeyboardInterrupt:
         pass
     finally:
         # Ignore repeated signals until HALT/HOLD and device closure finish.
-        ignored = ignore_signals()
-        from controller.protocol import encode_host
-        for token in (("HALT", "HOLD") if args.teleop else ("HOLD",)):
+        ignored = ignore_signals(teleop=args.teleop)
+        from controller.protocol import encode_drive, encode_host
+        tokens = ("HALT", "HOLD") if args.teleop else (() if mic_unavailable else ("HOLD",))
+        for token in tokens:
             try:
                 if link is not None:
-                    link.send(token)
+                    (link.send_drive if token == "HALT" else link.send)(token)
                 else:
-                    transport.write(encode_host(token))
+                    transport.write((encode_drive if token == "HALT" else encode_host)(token))
             except BaseException as e:
                 print("error: could not send the final %s: %r" % (token, e), file=sys.stderr)
         closes = ([audio.stop] if audio is not None else []) + [

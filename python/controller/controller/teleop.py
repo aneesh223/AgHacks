@@ -60,7 +60,7 @@ class Teleop:
         now = self.clock.now()
         key_rx = now if key_rx is None else key_rx
         if not 0 <= now - key_rx < .3 - 1e-9:
-            keys = ""  # an input poll must not make old keyboard events fresh
+            keys = " "  # stale batches halt and cannot carry a resume
         safe = out.state == "SEARCH" and not out.reasons and not failed
         if not safe:
             self.latched = True
@@ -68,13 +68,14 @@ class Teleop:
         else:
             # HALT wins a read batch, even if autorepeat queued motion after space.
             if " " in keys:
+                self.latched = True
+                self.action, self.key_t = "HALT", None
+            elif "r" in keys:
+                self.latched = False
                 self.action, self.key_t = "HALT", None
             else:
                 for key in keys:
-                    if key == "r":
-                        self.latched = False
-                        self.action, self.key_t = "HALT", None
-                    elif key in "wad" and not self.latched:
+                    if key in "wad" and not self.latched:
                         self.action = {"w": "FWD", "a": "LEFT", "d": "RIGHT"}[key]
                         self.key_t = key_rx
                     else:

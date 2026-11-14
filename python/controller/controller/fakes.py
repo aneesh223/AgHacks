@@ -19,6 +19,7 @@ import json
 from . import protocol
 from .audio import EnergyTrigger, SyntheticAudioSource
 from .feeds import ScriptedBearingFeed, ScriptedGateFeed, ScriptedPhoneFeed
+from .paths import REPO_ROOT
 from .runner import Runner
 from .serial_link import FakeTransport, MegaLink
 from .state_machine import Config, StateMachine
@@ -36,6 +37,8 @@ class FakeMega:
         self.sonar_period = 1.0 / sonar_hz
         self.hb_period = 1.0 / heartbeat_hz
         self.watchdog_s = watchdog_s
+        with open(REPO_ROOT + "/docs/interfaces/serial_vectors.json", encoding="utf-8") as f:
+            self.deadman_s = json.load(f)["drive_limits"]["deadman_ms"] / 1000.
         self.max_backlog = max_backlog
         self.boot_t = clock.now()
         self._out = bytearray()
@@ -137,7 +140,7 @@ class FakeMega:
     # Time -------------------------------------------------------------------
     def _drive_deadman(self, now):
         if (self.motor_state != "HALT" and self.last_drive is not None
-                and now - self.last_drive >= .5 - 1e-9):  # DESIGN deadman
+                and now - self.last_drive >= self.deadman_s - 1e-9):  # DESIGN, shared vectors
             self.motor_state = "HALT"
             self._drive_reply("deadman")
 
