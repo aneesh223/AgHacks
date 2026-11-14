@@ -70,8 +70,8 @@ decision on every change and repeated every 1000 ms.
 Every Mega line is one JSON object with a `"type"` field. Sonar,
 heartbeat, and command replies share the USB stream. Lines end with CR
 LF (`println`); the laptop also accepts a bare LF. Maximum line length is
-160 bytes (DESIGN, the ESP32 line cap), counting the terminator; the
-laptop drops a longer line as bad.
+160 bytes (DESIGN, the ESP32 line cap), counting the CR LF terminator,
+so at most 158 bytes of JSON; the laptop drops a longer line as bad.
 
 Existing lines (unchanged):
 
