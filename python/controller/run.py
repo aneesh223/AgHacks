@@ -12,6 +12,9 @@ The controller binds no socket. It owns the Mega serial port, tails the
 pose receiver's file for --run-id, and reads the microphone. Without
 --port it refuses to run live. --enable-drive prints drive commands unless --teleop explicitly enables
 the PROPOSED keyboard serial drive path (UNTESTED on hardware).
+--confirm-classifier (PROPOSED, opt in) confirms each audio trigger with the
+committed pest-sound-m3 model before the machine may approach (live
+UNTESTED; --simulate uses a SYNTHETIC fake classifier instead).
 """
 
 import argparse
@@ -77,6 +80,12 @@ def parse_args(argv):
                    help="print drive commands; serial drive requires --teleop")
     p.add_argument("--teleop", action="store_true",
                    help="PROPOSED keyboard drive; UNTESTED on hardware")
+    p.add_argument("--confirm-classifier", action="store_true",
+                   help="PROPOSED: confirm each audio trigger with pest-sound-m3 "
+                        "(needs coremltools; --simulate uses a SYNTHETIC fake)")
+    p.add_argument("--confirm-labels", default=None,
+                   help="comma separated target labels from PestSoundLabels.json "
+                        "(default: the insect classes; never deer or wild_boar)")
     p.add_argument("--log-dir", default=DEFAULT_LOG_DIR,
                    help="where mega-*.jsonl and controller-*.jsonl go")
     p.add_argument("--seconds", type=float, default=None,
@@ -89,6 +98,24 @@ def fmt(label, t, out):
     drive = out.drive["action"] if out.drive else None
     return "%s t=%.2f state=%s mega=%s drive=%s reasons=%s" % (
         label, t, out.state, out.mega_cmd, drive, "; ".join(out.reasons) or "-")
+
+
+def print_confirm(label, runner):
+    for line in runner.confirm_new:
+        print(line, flush=True)
+    runner.confirm_new.clear()
+
+
+def confirm_summary(label, confirm):
+    c = confirm.counts
+    return "%s confirmations: confirmed=%d not_confirmed=%d cancelled=%d ignored_triggers=%d" % (
+        label, c["CONFIRMED"], c["NOT_CONFIRMED"], c["CANCELLED"], c["ignored_triggers"])
+
+
+def synthetic_classifier(samples, sample_rate):
+    """SYNTHETIC stand in for --simulate: names every window Cricket at 0.99."""
+    from controller.confirm import Verdict
+    return Verdict("cricket", "Cricket", 0.99, None)
 
 
 def simulate(args, keyboard=None):
@@ -105,11 +132,20 @@ def simulate(args, keyboard=None):
         world.audio.burst_on_s, world.audio.burst_off_s = 2.0, seconds  # SYNTHETIC seconds
         world.runner.teleop = Teleop(world.clock)
         world.runner.keyboard = keyboard
+    if args.confirm_classifier:
+        from controller.confirm import Confirmer, inline_submit
+        world.runner.confirm = Confirmer(synthetic_classifier, world.trigger.sr,
+                                         submit=inline_submit,
+                                         model="SYNTHETIC fake classifier",
+                                         targets=args.confirm_targets)
+        print("SYNTHETIC classifier confirmation on: a fake that names every 5.0 s "
+              "window Cricket at 99 percent (SYNTHETIC, not the model)", flush=True)
     last = None
     old_handlers = install_signal_handlers(teleop=True) if args.teleop else {}
     try:
         while world.clock.now() < seconds - 1e-9:
             out = world.step()
+            print_confirm("SYNTHETIC", world.runner)
             key = (out.state, out.mega_cmd, out.drive)
             if key != last:
                 print(fmt("SYNTHETIC", world.clock.now(), out), flush=True)
@@ -132,6 +168,8 @@ def simulate(args, keyboard=None):
     print("SYNTHETIC done: mega lines ok=%d bad=%d, host lines sent=%d, fake Mega "
           "state=%s" % (world.link.lines_ok, world.link.lines_bad, world.link.sent,
                         world.mega.state), flush=True)
+    if world.runner.confirm is not None:
+        print(confirm_summary("SYNTHETIC", world.runner.confirm), flush=True)
     return 0
 
 
@@ -144,6 +182,17 @@ def live(args, keyboard=None):
     from controller.serial_link import MegaLink, SerialTransport, SerialUnavailable
     from controller.state_machine import Config, StateMachine
 
+    clf = None
+    if args.confirm_classifier:
+        # Before any feed, microphone or serial port is opened.
+        from controller import pest_classifier
+        try:
+            clf = pest_classifier.load()
+        except pest_classifier.ClassifierUnavailable as e:
+            print("error: --confirm-classifier: %s" % e, file=sys.stderr)
+            return 2
+        print("UNTESTED classifier %s loaded in %.2f s (COMPUTED, this machine)" % (
+            clf.model, clf.load_s), flush=True)
     clock = MonotonicClock()
     try:
         phone = PhoneFileFeed(clock, args.receiver_dir, args.run_id)
@@ -167,7 +216,7 @@ def live(args, keyboard=None):
         print("error: %s" % e, file=sys.stderr)
         return 2
     boot_deadline = clock.now() + 3.0  # DESIGN Mega reset wait, as in Runner
-    audio = link = None
+    audio = link = runner = None
     mic_unavailable = False
     old_handlers = {}
     try:
@@ -185,12 +234,18 @@ def live(args, keyboard=None):
             from controller.teleop import Teleop
             runner.teleop = Teleop(clock)
             runner.keyboard = keyboard
+        if clf is not None:
+            from controller.confirm import Confirmer, thread_submit
+            runner.confirm = Confirmer(clf, audio.sr, submit=thread_submit, model=clf.model,
+                                       targets=args.confirm_targets)
         print("UNTESTED live run: port %s, run id %s, logs in %s" % (
             args.port, args.run_id, args.log_dir), flush=True)
         t_end = None if args.seconds is None else clock.now() + args.seconds
         last = None
         while t_end is None or clock.now() < t_end:
             out = runner.tick()
+            if runner.confirm is not None:
+                print_confirm("UNTESTED", runner)
             key = (out.state, out.mega_cmd, out.drive)
             if key != last:
                 print(fmt("UNTESTED", clock.now(), out), flush=True)
@@ -227,11 +282,25 @@ def live(args, keyboard=None):
                 pass
         restore_signal_handlers(ignored)
         restore_signal_handlers(old_handlers)
+    if runner is not None and runner.confirm is not None:
+        print(confirm_summary("UNTESTED", runner.confirm), flush=True)
     return 0
 
 
 def main(argv=None):
     args = parse_args(sys.argv[1:] if argv is None else argv)
+    args.confirm_targets = None
+    if args.confirm_labels is not None and not args.confirm_classifier:
+        print("error: --confirm-labels needs --confirm-classifier", file=sys.stderr)
+        return 2
+    if args.confirm_classifier:
+        # Checked against the labels file before any port, feed or microphone.
+        from controller import pest_classifier
+        try:
+            args.confirm_targets = pest_classifier.resolve_targets(args.confirm_labels)
+        except pest_classifier.ClassifierUnavailable as e:
+            print("error: --confirm-classifier: %s" % e, file=sys.stderr)
+            return 2
     if args.teleop:
         if not args.enable_drive or not (args.port or args.simulate):
             print("error: --teleop requires --enable-drive and --port (or --simulate)",
