@@ -247,6 +247,7 @@ UNTESTED (G4). A good GPS fix also resets the drift; watch the GPS tile.
   Python reference of the app pipeline, not the phone): cricket 0.992 and
   cicada 0.980, 2 of 2 windows each; grasshopper, crow, starling No call.
   Model card precision when answering: 0.979 cricket on 377 answered windows, 0.976 cicada on 678 (COMPUTED, window level).
+- Stress suite (`python/pest_audio/multiclass/ROBUSTNESS.md`, pre-registered; COMPUTED on a SYNTHETIC small speaker channel with unseen noise, test split windows, app rule; not a phone or field result): cricket is named correctly on 0.889, 0.859 and 0.857 of windows at 20, 10 and 5 dB SNR (95 percent intervals about 0.82 to 0.92), cicada on only 0.565, 0.508 and 0.436; misses are mostly "No call". Use cricket. Play cicada only if cricket cannot be used, and expect "No call" on about half the windows. Nothing has been measured through a real speaker outdoors.
 - Both clips are staged on the speaker phone before travel, each with its own
   shot 5 caption and credit. Cricket: "Cricket recording: iNaturalist
   observation 310379520, CC0 1.0." Cicada (credit required, on the end card
