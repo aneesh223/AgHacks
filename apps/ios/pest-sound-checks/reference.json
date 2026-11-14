@@ -1,0 +1,3430 @@
+{
+ "model_version": "pest-sound-m3",
+ "label": "COMPUTED Python reference outputs",
+ "fixtures": [
+  {
+   "file": "fixture_00_48000.f32",
+   "sample_rate": 48000,
+   "samples": 576000,
+   "true_label": "blackbird",
+   "source_id": "inat:371297890",
+   "result": {
+    "ranked": [
+     {
+      "label": "blackbird",
+      "probability": 0.5528419543353157
+     },
+     {
+      "label": "other_bird",
+      "probability": 0.34559341482251726
+     },
+     {
+      "label": "starling",
+      "probability": 0.031324824722269204
+     },
+     {
+      "label": "crow",
+      "probability": 0.028003717802828287
+     },
+     {
+      "label": "frog",
+      "probability": 0.013596569323690745
+     },
+     {
+      "label": "coyote",
+      "probability": 0.009225222104016568
+     },
+     {
+      "label": "cricket",
+      "probability": 0.006184378862421602
+     },
+     {
+      "label": "raccoon",
+      "probability": 0.003759037223087908
+     },
+     {
+      "label": "katydid",
+      "probability": 0.0013464514271813045
+     },
+     {
+      "label": "cicada",
+      "probability": 0.0006081251256828166
+     },
+     {
+      "label": "flying_insect",
+      "probability": 0.00023809667189826945
+     },
+     {
+      "label": "grasshopper",
+      "probability": 0.00013776213407207624
+     },
+     {
+      "label": "livestock",
+      "probability": 0.0001019198604846594
+     },
+     {
+      "label": "other_background",
+      "probability": 4.302704195335281e-05
+     },
+     {
+      "label": "wind",
+      "probability": 2.2783596769554622e-05
+     },
+     {
+      "label": "dog",
+      "probability": 2.2171968274582884e-05
+     },
+     {
+      "label": "human",
+      "probability": 1.625138278365654e-05
+     },
+     {
+      "label": "machinery",
+      "probability": 1.3204369183944542e-05
+     },
+     {
+      "label": "rain",
+      "probability": 9.687150909159703e-06
+     }
+    ],
+    "abstained": true,
+    "reason": "below_threshold"
+   }
+  },
+  {
+   "file": "fixture_01_16000.f32",
+   "sample_rate": 16000,
+   "samples": 192000,
+   "true_label": "cicada",
+   "source_id": "inat:388025550",
+   "result": {
+    "ranked": [
+     {
+      "label": "cicada",
+      "probability": 0.6668722633177797
+     },
+     {
+      "label": "katydid",
+      "probability": 0.24922278523413055
+     },
+     {
+      "label": "cricket",
+      "probability": 0.02760797800080978
+     },
+     {
+      "label": "frog",
+      "probability": 0.010444288245383754
+     },
+     {
+      "label": "grasshopper",
+      "probability": 0.010361791101821935
+     },
+     {
+      "label": "other_bird",
+      "probability": 0.009723033486119487
+     },
+     {
+      "label": "starling",
+      "probability": 0.007357161772189335
+     },
+     {
+      "label": "raccoon",
+      "probability": 0.006060494447745886
+     },
+     {
+      "label": "crow",
+      "probability": 0.005195320315635875
+     },
+     {
+      "label": "blackbird",
+      "probability": 0.0038600124506114487
+     },
+     {
+      "label": "coyote",
+      "probability": 0.0014296850413924966
+     },
+     {
+      "label": "human",
+      "probability": 0.00013709074876061702
+     },
+     {
+      "label": "dog",
+      "probability": 0.00011060696531947133
+     },
+     {
+      "label": "livestock",
+      "probability": 2.177797162936244e-05
+     },
+     {
+      "label": "flying_insect",
+      "probability": 2.133213427074351e-05
+     },
+     {
+      "label": "other_background",
+      "probability": 7.161618071723489e-06
+     },
+     {
+      "label": "wind",
+      "probability": 2.499891913435568e-06
+     },
+     {
+      "label": "rain",
+      "probability": 1.201962538456493e-06
+     },
+     {
+      "label": "machinery",
+      "probability": 1.1233080779899497e-06
+     }
+    ],
+    "abstained": true,
+    "reason": "below_threshold"
+   }
+  },
+  {
+   "file": "fixture_02_48000.f32",
+   "sample_rate": 48000,
+   "samples": 576000,
+   "true_label": "coyote",
+   "source_id": "inat:369809083",
+   "result": {
+    "ranked": [
+     {
+      "label": "coyote",
+      "probability": 0.9077311980045164
+     },
+     {
+      "label": "blackbird",
+      "probability": 0.012946100511628825
+     },
+     {
+      "label": "raccoon",
+      "probability": 0.010594017720671312
+     },
+     {
+      "label": "other_bird",
+      "probability": 0.010187487755460647
+     },
+     {
+      "label": "crow",
+      "probability": 0.008781634441367914
+     },
+     {
+      "label": "katydid",
+      "probability": 0.0027889803548650297
+     },
+     {
+      "label": "grasshopper",
+      "probability": 0.0015496432838533055
+     },
+     {
+      "label": "cricket",
+      "probability": 0.0014406512761452727
+     },
+     {
+      "label": "starling",
+      "probability": 0.0013196478858797528
+     },
+     {
+      "label": "livestock",
+      "probability": 0.0009874211521452303
+     },
+     {
+      "label": "frog",
+      "probability": 0.0009389834512369588
+     },
+     {
+      "label": "other_background",
+      "probability": 0.0008187583672317391
+     },
+     {
+      "label": "cicada",
+      "probability": 0.0005723364147713156
+     },
+     {
+      "label": "dog",
+      "probability": 0.00047780240747741904
+     },
+     {
+      "label": "human",
+      "probability": 0.000243106216631896
+     },
+     {
+      "label": "flying_insect",
+      "probability": 0.00016757818220977335
+     },
+     {
+      "label": "machinery",
+      "probability": 6.172312352336904e-05
+     },
+     {
+      "label": "wind",
+      "probability": 3.176634494104009e-05
+     },
+     {
+      "label": "rain",
+      "probability": 5.2558201556537494e-06
+     }
+    ],
+    "abstained": false,
+    "reason": null
+   }
+  },
+  {
+   "file": "fixture_03_16000.f32",
+   "sample_rate": 16000,
+   "samples": 80000,
+   "true_label": "cricket",
+   "source_id": "esc50:204352",
+   "result": {
+    "ranked": [
+     {
+      "label": "cricket",
+      "probability": 0.9882290440395328
+     },
+     {
+      "label": "frog",
+      "probability": 0.009599135633213126
+     },
+     {
+      "label": "coyote",
+      "probability": 0.0014263949228204113
+     },
+     {
+      "label": "katydid",
+      "probability": 0.00039735154936421
+     },
+     {
+      "label": "raccoon",
+      "probability": 0.00016787096035506604
+     },
+     {
+      "label": "cicada",
+      "probability": 6.134362962588523e-05
+     },
+     {
+      "label": "other_bird",
+      "probability": 3.213357030359767e-05
+     },
+     {
+      "label": "livestock",
+      "probability": 2.6524349762068858e-05
+     },
+     {
+      "label": "other_background",
+      "probability": 1.9811766786342473e-05
+     },
+     {
+      "label": "blackbird",
+      "probability": 1.2718855745694064e-05
+     },
+     {
+      "label": "rain",
+      "probability": 1.040101905451503e-05
+     },
+     {
+      "label": "crow",
+      "probability": 3.875633770848555e-06
+     },
+     {
+      "label": "flying_insect",
+      "probability": 3.782296372090395e-06
+     },
+     {
+      "label": "wind",
+      "probability": 3.081833240395188e-06
+     },
+     {
+      "label": "dog",
+      "probability": 1.4905215203718677e-06
+     },
+     {
+      "label": "starling",
+      "probability": 5.646456658101919e-07
+     },
+     {
+      "label": "grasshopper",
+      "probability": 4.3332819578454965e-07
+     },
+     {
+      "label": "human",
+      "probability": 4.070776833829956e-07
+     },
+     {
+      "label": "machinery",
+      "probability": 2.7342957411074312e-08
+     }
+    ],
+    "abstained": false,
+    "reason": null
+   }
+  },
+  {
+   "file": "fixture_04_48000.f32",
+   "sample_rate": 48000,
+   "samples": 240000,
+   "true_label": "crow",
+   "source_id": "esc50:213836",
+   "result": {
+    "ranked": [
+     {
+      "label": "crow",
+      "probability": 0.9998446973946339
+     },
+     {
+      "label": "frog",
+      "probability": 8.441804345567457e-05
+     },
+     {
+      "label": "dog",
+      "probability": 1.719228904942401e-05
+     },
+     {
+      "label": "raccoon",
+      "probability": 1.0269625001121505e-05
+     },
+     {
+      "label": "coyote",
+      "probability": 9.706103790238807e-06
+     },
+     {
+      "label": "other_bird",
+      "probability": 6.7569031229305815e-06
+     },
+     {
+      "label": "cricket",
+      "probability": 6.039012792812702e-06
+     },
+     {
+      "label": "cicada",
+      "probability": 4.982004093932414e-06
+     },
+     {
+      "label": "starling",
+      "probability": 4.9082469269406615e-06
+     },
+     {
+      "label": "katydid",
+      "probability": 2.4621259584462945e-06
+     },
+     {
+      "label": "livestock",
+      "probability": 1.997786268614695e-06
+     },
+     {
+      "label": "blackbird",
+      "probability": 1.4853063390983645e-06
+     },
+     {
+      "label": "other_background",
+      "probability": 9.993024364507048e-07
+     },
+     {
+      "label": "grasshopper",
+      "probability": 8.016924565399551e-07
+     },
+     {
+      "label": "flying_insect",
+      "probability": 6.893563890222546e-07
+     },
+     {
+      "label": "human",
+      "probability": 6.836832897884251e-07
+     },
+     {
+      "label": "machinery",
+      "probability": 1.9992984136986487e-07
+     },
+     {
+      "label": "rain",
+      "probability": 7.875913340145276e-08
+     },
+     {
+      "label": "wind",
+      "probability": 5.4860950765846965e-09
+     }
+    ],
+    "abstained": false,
+    "reason": null
+   }
+  },
+  {
+   "file": "fixture_05_16000.f32",
+   "sample_rate": 16000,
+   "samples": 44211,
+   "true_label": "deer",
+   "source_id": "inat:114938246",
+   "result": {
+    "ranked": [
+     {
+      "label": "blackbird",
+      "probability": 0.380566544731485
+     },
+     {
+      "label": "katydid",
+      "probability": 0.1925997660740891
+     },
+     {
+      "label": "raccoon",
+      "probability": 0.06355438907288749
+     },
+     {
+      "label": "coyote",
+      "probability": 0.04745456018638508
+     },
+     {
+      "label": "frog",
+      "probability": 0.0436654460400708
+     },
+     {
+      "label": "crow",
+      "probability": 0.03856251598268318
+     },
+     {
+      "label": "grasshopper",
+      "probability": 0.02639496150218131
+     },
+     {
+      "label": "other_background",
+      "probability": 0.016446728884306913
+     },
+     {
+      "label": "cricket",
+      "probability": 0.015483877258817665
+     },
+     {
+      "label": "other_bird",
+      "probability": 0.012557251966050844
+     },
+     {
+      "label": "human",
+      "probability": 0.011976158541945111
+     },
+     {
+      "label": "cicada",
+      "probability": 0.011115507257841118
+     },
+     {
+      "label": "livestock",
+      "probability": 0.006701275691947617
+     },
+     {
+      "label": "starling",
+      "probability": 0.005853119090053737
+     },
+     {
+      "label": "dog",
+      "probability": 0.004647985569444607
+     },
+     {
+      "label": "flying_insect",
+      "probability": 0.0018485934540495388
+     },
+     {
+      "label": "machinery",
+      "probability": 0.00039821990726460123
+     },
+     {
+      "label": "rain",
+      "probability": 5.8818876763917244e-05
+     },
+     {
+      "label": "wind",
+      "probability": 4.08998761838189e-05
+     }
+    ],
+    "abstained": true,
+    "reason": "below_threshold"
+   }
+  },
+  {
+   "file": "fixture_06_48000.f32",
+   "sample_rate": 48000,
+   "samples": 240000,
+   "true_label": "dog",
+   "source_id": "esc50:203128",
+   "result": {
+    "ranked": [
+     {
+      "label": "dog",
+      "probability": 0.9997122611811237
+     },
+     {
+      "label": "livestock",
+      "probability": 0.0002306227657186351
+     },
+     {
+      "label": "other_background",
+      "probability": 2.1917325728573007e-05
+     },
+     {
+      "label": "human",
+      "probability": 8.608467050393296e-06
+     },
+     {
+      "label": "raccoon",
+      "probability": 6.581407320857899e-06
+     },
+     {
+      "label": "coyote",
+      "probability": 5.407426610254381e-06
+     },
+     {
+      "label": "machinery",
+      "probability": 3.1985876142637944e-06
+     },
+     {
+      "label": "frog",
+      "probability": 2.3598210278630215e-06
+     },
+     {
+      "label": "flying_insect",
+      "probability": 1.4276358146742458e-06
+     },
+     {
+      "label": "cricket",
+      "probability": 1.197454913915164e-06
+     },
+     {
+      "label": "crow",
+      "probability": 1.0097163053804518e-06
+     },
+     {
+      "label": "other_bird",
+      "probability": 3.151404262288188e-07
+     },
+     {
+      "label": "grasshopper",
+      "probability": 2.950567590404959e-07
+     },
+     {
+      "label": "starling",
+      "probability": 1.8847858604201176e-07
+     },
+     {
+      "label": "katydid",
+      "probability": 1.7562179990911005e-07
+     },
+     {
+      "label": "blackbird",
+      "probability": 1.3348102555615017e-07
+     },
+     {
+      "label": "rain",
+      "probability": 1.2159596238882674e-07
+     },
+     {
+      "label": "wind",
+      "probability": 8.045408186014695e-08
+     },
+     {
+      "label": "cicada",
+      "probability": 7.264129298545006e-08
+     }
+    ],
+    "abstained": false,
+    "reason": null
+   }
+  },
+  {
+   "file": "fixture_07_16000.f32",
+   "sample_rate": 16000,
+   "samples": 80000,
+   "true_label": "flying_insect",
+   "source_id": "esc50:194932",
+   "result": {
+    "ranked": [
+     {
+      "label": "flying_insect",
+      "probability": 0.9972989689488628
+     },
+     {
+      "label": "livestock",
+      "probability": 0.001002522230027941
+     },
+     {
+      "label": "other_background",
+      "probability": 0.0005998922616590788
+     },
+     {
+      "label": "grasshopper",
+      "probability": 0.00017490387693764513
+     },
+     {
+      "label": "other_bird",
+      "probability": 0.00013667658327451085
+     },
+     {
+      "label": "frog",
+      "probability": 0.00010388914210539622
+     },
+     {
+      "label": "machinery",
+      "probability": 9.611491612241423e-05
+     },
+     {
+      "label": "coyote",
+      "probability": 9.275212422748277e-05
+     },
+     {
+      "label": "raccoon",
+      "probability": 8.516589637553307e-05
+     },
+     {
+      "label": "wind",
+      "probability": 6.637836444673923e-05
+     },
+     {
+      "label": "katydid",
+      "probability": 6.0581538419246824e-05
+     },
+     {
+      "label": "cricket",
+      "probability": 5.617938318290497e-05
+     },
+     {
+      "label": "starling",
+      "probability": 5.087513657919135e-05
+     },
+     {
+      "label": "human",
+      "probability": 4.978811293280185e-05
+     },
+     {
+      "label": "dog",
+      "probability": 3.9226993884616846e-05
+     },
+     {
+      "label": "blackbird",
+      "probability": 2.4104177505347496e-05
+     },
+     {
+      "label": "crow",
+      "probability": 2.198971024628796e-05
+     },
+     {
+      "label": "rain",
+      "probability": 1.5804934289739358e-05
+     },
+     {
+      "label": "cicada",
+      "probability": 9.184620024955232e-06
+     }
+    ],
+    "abstained": false,
+    "reason": null
+   }
+  },
+  {
+   "file": "fixture_08_48000.f32",
+   "sample_rate": 48000,
+   "samples": 240000,
+   "true_label": "frog",
+   "source_id": "esc50:156026",
+   "result": {
+    "ranked": [
+     {
+      "label": "frog",
+      "probability": 0.5578209686011247
+     },
+     {
+      "label": "crow",
+      "probability": 0.3390345363291706
+     },
+     {
+      "label": "cricket",
+      "probability": 0.020676770241311704
+     },
+     {
+      "label": "human",
+      "probability": 0.015395852174441494
+     },
+     {
+      "label": "other_background",
+      "probability": 0.012690561692245389
+     },
+     {
+      "label": "dog",
+      "probability": 0.007918666262374861
+     },
+     {
+      "label": "raccoon",
+      "probability": 0.007466773631388283
+     },
+     {
+      "label": "coyote",
+      "probability": 0.006230088740984976
+     },
+     {
+      "label": "machinery",
+      "probability": 0.005641242754148018
+     },
+     {
+      "label": "other_bird",
+      "probability": 0.0035600304065806906
+     },
+     {
+      "label": "blackbird",
+      "probability": 0.00351051006141737
+     },
+     {
+      "label": "starling",
+      "probability": 0.003454563497171473
+     },
+     {
+      "label": "rain",
+      "probability": 0.003376469236302895
+     },
+     {
+      "label": "katydid",
+      "probability": 0.003008566283764112
+     },
+     {
+      "label": "cicada",
+      "probability": 0.00226755681218701
+     },
+     {
+      "label": "grasshopper",
+      "probability": 0.0019967920341366664
+     },
+     {
+      "label": "livestock",
+      "probability": 0.001981563426421591
+     },
+     {
+      "label": "flying_insect",
+      "probability": 0.000890944727151561
+     },
+     {
+      "label": "wind",
+      "probability": 0.0001267920114877315
+     }
+    ],
+    "abstained": true,
+    "reason": "below_threshold"
+   }
+  },
+  {
+   "file": "fixture_09_16000.f32",
+   "sample_rate": 16000,
+   "samples": 50155,
+   "true_label": "grasshopper",
+   "source_id": "inat:102333905",
+   "result": {
+    "ranked": [
+     {
+      "label": "cricket",
+      "probability": 0.7825015926545424
+     },
+     {
+      "label": "katydid",
+      "probability": 0.10044201076181761
+     },
+     {
+      "label": "wind",
+      "probability": 0.0345424300811538
+     },
+     {
+      "label": "other_bird",
+      "probability": 0.02925102243292137
+     },
+     {
+      "label": "coyote",
+      "probability": 0.015059846891786188
+     },
+     {
+      "label": "crow",
+      "probability": 0.014705778106583384
+     },
+     {
+      "label": "blackbird",
+      "probability": 0.004932541094605907
+     },
+     {
+      "label": "cicada",
+      "probability": 0.0037088845897365543
+     },
+     {
+      "label": "flying_insect",
+      "probability": 0.0036458999152732614
+     },
+     {
+      "label": "raccoon",
+      "probability": 0.0032818519766578307
+     },
+     {
+      "label": "starling",
+      "probability": 0.003013520064362874
+     },
+     {
+      "label": "grasshopper",
+      "probability": 0.0020400370446221707
+     },
+     {
+      "label": "frog",
+      "probability": 0.0011499986471209106
+     },
+     {
+      "label": "machinery",
+      "probability": 0.0008325219975539429
+     },
+     {
+      "label": "human",
+      "probability": 0.00024789406032354094
+     },
+     {
+      "label": "other_background",
+      "probability": 0.00020283674783552245
+     },
+     {
+      "label": "livestock",
+      "probability": 0.0001644236043955334
+     },
+     {
+      "label": "rain",
+      "probability": 0.00013709792860800218
+     },
+     {
+      "label": "dog",
+      "probability": 1.59810664111713e-05
+     }
+    ],
+    "abstained": false,
+    "reason": null
+   }
+  },
+  {
+   "file": "fixture_10_48000.f32",
+   "sample_rate": 48000,
+   "samples": 576000,
+   "true_label": "katydid",
+   "source_id": "inat:400557775",
+   "result": {
+    "ranked": [
+     {
+      "label": "cicada",
+      "probability": 0.6608721338604975
+     },
+     {
+      "label": "cricket",
+      "probability": 0.125709020895184
+     },
+     {
+      "label": "frog",
+      "probability": 0.07092343377793647
+     },
+     {
+      "label": "katydid",
+      "probability": 0.05652887721304744
+     },
+     {
+      "label": "coyote",
+      "probability": 0.030406648070191656
+     },
+     {
+      "label": "raccoon",
+      "probability": 0.01822505468621976
+     },
+     {
+      "label": "other_bird",
+      "probability": 0.016161062250044093
+     },
+     {
+      "label": "blackbird",
+      "probability": 0.003264833226306996
+     },
+     {
+      "label": "grasshopper",
+      "probability": 0.002407465151952846
+     },
+     {
+      "label": "crow",
+      "probability": 0.0022112087910874712
+     },
+     {
+      "label": "starling",
+      "probability": 0.00037265432252581024
+     },
+     {
+      "label": "flying_insect",
+      "probability": 0.00031219557278022703
+     },
+     {
+      "label": "other_background",
+      "probability": 6.657110902743696e-05
+     },
+     {
+      "label": "dog",
+      "probability": 6.201371658858371e-05
+     },
+     {
+      "label": "rain",
+      "probability": 5.317423595696607e-05
+     },
+     {
+      "label": "human",
+      "probability": 2.965652983497545e-05
+     },
+     {
+      "label": "wind",
+      "probability": 1.257195096256046e-05
+     },
+     {
+      "label": "machinery",
+      "probability": 1.1097712251023576e-05
+     },
+     {
+      "label": "livestock",
+      "probability": 9.124972333999253e-06
+     }
+    ],
+    "abstained": true,
+    "reason": "below_threshold"
+   }
+  },
+  {
+   "file": "fixture_11_16000.f32",
+   "sample_rate": 16000,
+   "samples": 80000,
+   "true_label": "livestock",
+   "source_id": "esc50:103415",
+   "result": {
+    "ranked": [
+     {
+      "label": "livestock",
+      "probability": 0.9999995419851331
+     },
+     {
+      "label": "other_background",
+      "probability": 4.624108129965288e-08
+     },
+     {
+      "label": "dog",
+      "probability": 3.5649109593576785e-09
+     },
+     {
+      "label": "frog",
+      "probability": 2.3648299597669748e-09
+     },
+     {
+      "label": "human",
+      "probability": 1.290198126413327e-09
+     },
+     {
+      "label": "coyote",
+      "probability": 3.942078351540316e-10
+     },
+     {
+      "label": "flying_insect",
+      "probability": 3.3951366084116066e-10
+     },
+     {
+      "label": "raccoon",
+      "probability": 3.253324306053121e-10
+     },
+     {
+      "label": "crow",
+      "probability": 2.206126526308853e-10
+     },
+     {
+      "label": "machinery",
+      "probability": 2.1612406669663867e-10
+     },
+     {
+      "label": "cricket",
+      "probability": 1.548689756525664e-10
+     },
+     {
+      "label": "blackbird",
+      "probability": 8.645271727405709e-11
+     },
+     {
+      "label": "wind",
+      "probability": 5.765840162875821e-11
+     },
+     {
+      "label": "other_bird",
+      "probability": 3.951607574436577e-11
+     },
+     {
+      "label": "starling",
+      "probability": 2.8336582001545497e-11
+     },
+     {
+      "label": "grasshopper",
+      "probability": 2.8134210756037297e-11
+     },
+     {
+      "label": "katydid",
+      "probability": 1.50044687492949e-11
+     },
+     {
+      "label": "cicada",
+      "probability": 1.0235243974548116e-11
+     },
+     {
+      "label": "rain",
+      "probability": 9.77815414768238e-13
+     }
+    ],
+    "abstained": false,
+    "reason": null
+   }
+  },
+  {
+   "file": "fixture_12_48000.f32",
+   "sample_rate": 48000,
+   "samples": 240000,
+   "true_label": "machinery",
+   "source_id": "esc50:170338",
+   "result": {
+    "ranked": [
+     {
+      "label": "machinery",
+      "probability": 0.961451532661733
+     },
+     {
+      "label": "raccoon",
+      "probability": 0.00663813950454896
+     },
+     {
+      "label": "frog",
+      "probability": 0.005744986460317457
+     },
+     {
+      "label": "livestock",
+      "probability": 0.004160093220186444
+     },
+     {
+      "label": "crow",
+      "probability": 0.0038616223011722173
+     },
+     {
+      "label": "other_background",
+      "probability": 0.002734065394588548
+     },
+     {
+      "label": "starling",
+      "probability": 0.002498014868081286
+     },
+     {
+      "label": "human",
+      "probability": 0.0019055690947463496
+     },
+     {
+      "label": "coyote",
+      "probability": 0.0017185896794184436
+     },
+     {
+      "label": "other_bird",
+      "probability": 0.0014295590846127792
+     },
+     {
+      "label": "flying_insect",
+      "probability": 0.0013549499439026835
+     },
+     {
+      "label": "cricket",
+      "probability": 0.0012991537322132108
+     },
+     {
+      "label": "blackbird",
+      "probability": 0.0011501279028513737
+     },
+     {
+      "label": "wind",
+      "probability": 0.0008025913054754415
+     },
+     {
+      "label": "katydid",
+      "probability": 0.0005684325848959039
+     },
+     {
+      "label": "dog",
+      "probability": 0.0005338122872007376
+     },
+     {
+      "label": "grasshopper",
+      "probability": 0.0004493895520573436
+     },
+     {
+      "label": "cicada",
+      "probability": 0.00029662851570276614
+     },
+     {
+      "label": "rain",
+      "probability": 0.00011127500420642398
+     }
+    ],
+    "abstained": false,
+    "reason": null
+   }
+  },
+  {
+   "file": "fixture_13_16000.f32",
+   "sample_rate": 16000,
+   "samples": 80000,
+   "true_label": "other_bird",
+   "source_id": "esc50:242490",
+   "result": {
+    "ranked": [
+     {
+      "label": "other_bird",
+      "probability": 0.9709359412988711
+     },
+     {
+      "label": "blackbird",
+      "probability": 0.014927538886338389
+     },
+     {
+      "label": "starling",
+      "probability": 0.003321008273747005
+     },
+     {
+      "label": "cicada",
+      "probability": 0.00041742744605594224
+     },
+     {
+      "label": "coyote",
+      "probability": 0.000372853664977425
+     },
+     {
+      "label": "grasshopper",
+      "probability": 0.00030773751032849933
+     },
+     {
+      "label": "crow",
+      "probability": 0.0003051502491904976
+     },
+     {
+      "label": "raccoon",
+      "probability": 0.00029843654668285384
+     },
+     {
+      "label": "other_background",
+      "probability": 8.884060116840038e-05
+     },
+     {
+      "label": "frog",
+      "probability": 7.460411648984573e-05
+     },
+     {
+      "label": "cricket",
+      "probability": 6.578471131830206e-05
+     },
+     {
+      "label": "katydid",
+      "probability": 5.030759144185119e-05
+     },
+     {
+      "label": "livestock",
+      "probability": 2.6712438606092473e-05
+     },
+     {
+      "label": "dog",
+      "probability": 2.0703372783137226e-05
+     },
+     {
+      "label": "flying_insect",
+      "probability": 2.0150558008912577e-05
+     },
+     {
+      "label": "machinery",
+      "probability": 1.416912125735445e-05
+     },
+     {
+      "label": "human",
+      "probability": 1.3972367156218175e-05
+     },
+     {
+      "label": "rain",
+      "probability": 4.35341262215411e-06
+     },
+     {
+      "label": "wind",
+      "probability": 6.890593448796069e-07
+     }
+    ],
+    "abstained": false,
+    "reason": null
+   }
+  },
+  {
+   "file": "fixture_14_48000.f32",
+   "sample_rate": 48000,
+   "samples": 576024,
+   "true_label": "raccoon",
+   "source_id": "inat:124349038",
+   "result": {
+    "ranked": [
+     {
+      "label": "raccoon",
+      "probability": 0.2689175972683321
+     },
+     {
+      "label": "coyote",
+      "probability": 0.25809672653843585
+     },
+     {
+      "label": "crow",
+      "probability": 0.1931751803397715
+     },
+     {
+      "label": "frog",
+      "probability": 0.08571378686601316
+     },
+     {
+      "label": "blackbird",
+      "probability": 0.025500213922295352
+     },
+     {
+      "label": "rain",
+      "probability": 0.018385945206023338
+     },
+     {
+      "label": "starling",
+      "probability": 0.016024431925072538
+     },
+     {
+      "label": "other_bird",
+      "probability": 0.008532178469703288
+     },
+     {
+      "label": "katydid",
+      "probability": 0.007813231098307918
+     },
+     {
+      "label": "cricket",
+      "probability": 0.006741526206195048
+     },
+     {
+      "label": "cicada",
+      "probability": 0.004369023616341561
+     },
+     {
+      "label": "other_background",
+      "probability": 0.0011002707453419745
+     },
+     {
+      "label": "grasshopper",
+      "probability": 0.0010979704459920408
+     },
+     {
+      "label": "flying_insect",
+      "probability": 0.0004635850166675393
+     },
+     {
+      "label": "dog",
+      "probability": 0.0004635260406655417
+     },
+     {
+      "label": "livestock",
+      "probability": 0.00025936437627894213
+     },
+     {
+      "label": "machinery",
+      "probability": 0.0001967471651745974
+     },
+     {
+      "label": "wind",
+      "probability": 5.424690905883161e-05
+     },
+     {
+      "label": "human",
+      "probability": 3.731407330517447e-05
+     }
+    ],
+    "abstained": true,
+    "reason": "below_threshold"
+   }
+  },
+  {
+   "file": "fixture_15_16000.f32",
+   "sample_rate": 16000,
+   "samples": 80000,
+   "true_label": "rain",
+   "source_id": "esc50:156999",
+   "result": {
+    "ranked": [
+     {
+      "label": "rain",
+      "probability": 0.9524783697497675
+     },
+     {
+      "label": "other_background",
+      "probability": 0.008197532365737926
+     },
+     {
+      "label": "starling",
+      "probability": 0.006311763741438609
+     },
+     {
+      "label": "other_bird",
+      "probability": 0.00419408284396843
+     },
+     {
+      "label": "cricket",
+      "probability": 0.0037249068935603638
+     },
+     {
+      "label": "machinery",
+      "probability": 0.0034784630650996143
+     },
+     {
+      "label": "raccoon",
+      "probability": 0.0026765018223818436
+     },
+     {
+      "label": "blackbird",
+      "probability": 0.002552263314850593
+     },
+     {
+      "label": "crow",
+      "probability": 0.002428767086170637
+     },
+     {
+      "label": "katydid",
+      "probability": 0.0016827582156859206
+     },
+     {
+      "label": "grasshopper",
+      "probability": 0.0015526186117468448
+     },
+     {
+      "label": "flying_insect",
+      "probability": 0.0014779834666292743
+     },
+     {
+      "label": "human",
+      "probability": 0.0014268360186637332
+     },
+     {
+      "label": "dog",
+      "probability": 0.0013877409127223165
+     },
+     {
+      "label": "cicada",
+      "probability": 0.0013708638151558625
+     },
+     {
+      "label": "coyote",
+      "probability": 0.0008275462229243483
+     },
+     {
+      "label": "livestock",
+      "probability": 0.000730770093188729
+     },
+     {
+      "label": "frog",
+      "probability": 0.0006891410627711758
+     },
+     {
+      "label": "wind",
+      "probability": 6.617880160849104e-05
+     }
+    ],
+    "abstained": false,
+    "reason": null
+   }
+  },
+  {
+   "file": "fixture_16_48000.f32",
+   "sample_rate": 48000,
+   "samples": 576000,
+   "true_label": "starling",
+   "source_id": "inat:383335114",
+   "result": {
+    "ranked": [
+     {
+      "label": "starling",
+      "probability": 0.7754327997179709
+     },
+     {
+      "label": "blackbird",
+      "probability": 0.09550581760197058
+     },
+     {
+      "label": "other_bird",
+      "probability": 0.01884438634393406
+     },
+     {
+      "label": "crow",
+      "probability": 0.0009569183907528808
+     },
+     {
+      "label": "coyote",
+      "probability": 0.000635521272149675
+     },
+     {
+      "label": "raccoon",
+      "probability": 0.00014979864592758643
+     },
+     {
+      "label": "frog",
+      "probability": 6.12711528355407e-05
+     },
+     {
+      "label": "katydid",
+      "probability": 3.443476418772337e-05
+     },
+     {
+      "label": "wind",
+      "probability": 3.353647040134273e-05
+     },
+     {
+      "label": "cicada",
+      "probability": 2.7444434722029283e-05
+     },
+     {
+      "label": "livestock",
+      "probability": 2.2015971826611133e-05
+     },
+     {
+      "label": "other_background",
+      "probability": 1.6976893751786363e-05
+     },
+     {
+      "label": "cricket",
+      "probability": 1.392471345184068e-05
+     },
+     {
+      "label": "human",
+      "probability": 3.327604928803898e-06
+     },
+     {
+      "label": "rain",
+      "probability": 2.7447228243666407e-06
+     },
+     {
+      "label": "machinery",
+      "probability": 1.9794107178594435e-06
+     },
+     {
+      "label": "dog",
+      "probability": 1.6790937217714705e-06
+     },
+     {
+      "label": "grasshopper",
+      "probability": 1.4438480423707828e-06
+     },
+     {
+      "label": "flying_insect",
+      "probability": 1.1581916225272334e-06
+     }
+    ],
+    "abstained": false,
+    "reason": null
+   }
+  },
+  {
+   "file": "fixture_17_16000.f32",
+   "sample_rate": 16000,
+   "samples": 97710,
+   "true_label": "wild_boar",
+   "source_id": "inat:103618006",
+   "result": {
+    "ranked": [
+     {
+      "label": "livestock",
+      "probability": 0.9990578103786522
+     },
+     {
+      "label": "raccoon",
+      "probability": 7.525973703439987e-05
+     },
+     {
+      "label": "other_background",
+      "probability": 7.395464506008213e-06
+     },
+     {
+      "label": "frog",
+      "probability": 2.769867219831661e-06
+     },
+     {
+      "label": "crow",
+      "probability": 1.623304499804934e-06
+     },
+     {
+      "label": "blackbird",
+      "probability": 1.28677207269044e-06
+     },
+     {
+      "label": "coyote",
+      "probability": 9.465826192934245e-07
+     },
+     {
+      "label": "katydid",
+      "probability": 6.719724735789399e-07
+     },
+     {
+      "label": "human",
+      "probability": 4.635345678570597e-07
+     },
+     {
+      "label": "flying_insect",
+      "probability": 4.457981511640893e-07
+     },
+     {
+      "label": "cricket",
+      "probability": 3.7294556390619975e-07
+     },
+     {
+      "label": "starling",
+      "probability": 2.920386326808836e-07
+     },
+     {
+      "label": "other_bird",
+      "probability": 2.6653105623062633e-07
+     },
+     {
+      "label": "cicada",
+      "probability": 2.1211870655096903e-07
+     },
+     {
+      "label": "dog",
+      "probability": 1.630713791137845e-07
+     },
+     {
+      "label": "machinery",
+      "probability": 6.865885372544059e-08
+     },
+     {
+      "label": "wind",
+      "probability": 5.736166864531703e-08
+     },
+     {
+      "label": "grasshopper",
+      "probability": 4.4799689178206416e-08
+     },
+     {
+      "label": "rain",
+      "probability": 5.537826430552072e-09
+     }
+    ],
+    "abstained": false,
+    "reason": null
+   }
+  },
+  {
+   "synthetic": "tone_chirp",
+   "sample_rate": 48000,
+   "samples": 336000,
+   "true_label": null,
+   "result": {
+    "ranked": [
+     {
+      "label": "other_background",
+      "probability": 0.9990199490022764
+     },
+     {
+      "label": "cicada",
+      "probability": 0.00033290039499210366
+     },
+     {
+      "label": "human",
+      "probability": 0.0002810056937511303
+     },
+     {
+      "label": "cricket",
+      "probability": 0.00014283353847405363
+     },
+     {
+      "label": "katydid",
+      "probability": 6.468166251493357e-05
+     },
+     {
+      "label": "grasshopper",
+      "probability": 6.22352922661375e-05
+     },
+     {
+      "label": "livestock",
+      "probability": 2.5557745011602956e-05
+     },
+     {
+      "label": "dog",
+      "probability": 2.228808768131964e-05
+     },
+     {
+      "label": "machinery",
+      "probability": 1.4775617721489215e-05
+     },
+     {
+      "label": "coyote",
+      "probability": 9.713588169366254e-06
+     },
+     {
+      "label": "other_bird",
+      "probability": 6.529288036206579e-06
+     },
+     {
+      "label": "blackbird",
+      "probability": 4.055643375148772e-06
+     },
+     {
+      "label": "frog",
+      "probability": 3.737079748729257e-06
+     },
+     {
+      "label": "raccoon",
+      "probability": 2.0638736660978546e-06
+     },
+     {
+      "label": "rain",
+      "probability": 1.3166483766714853e-06
+     },
+     {
+      "label": "starling",
+      "probability": 9.63571557112744e-07
+     },
+     {
+      "label": "flying_insect",
+      "probability": 7.133578959047913e-07
+     },
+     {
+      "label": "crow",
+      "probability": 5.537016194959153e-07
+     },
+     {
+      "label": "wind",
+      "probability": 3.000196175973394e-08
+     }
+    ],
+    "abstained": false,
+    "reason": null
+   },
+   "logmel_probe": {
+    "index": [
+     0,
+     1,
+     499,
+     500,
+     12345,
+     30000,
+     40000,
+     63999
+    ],
+    "value": [
+     -0.5094530582427979,
+     -1.2864030599594116,
+     -1.035078525543213,
+     -0.21939311921596527,
+     -1.402584433555603,
+     0.1659763902425766,
+     0.9526898264884949,
+     -0.9194555878639221
+    ],
+    "mean": -1.2986687632172427
+   }
+  },
+  {
+   "synthetic": "lcg_noise",
+   "sample_rate": 16000,
+   "samples": 48000,
+   "true_label": null,
+   "result": {
+    "ranked": [
+     {
+      "label": "other_background",
+      "probability": 0.8805332735574407
+     },
+     {
+      "label": "katydid",
+      "probability": 0.014939584454212106
+     },
+     {
+      "label": "frog",
+      "probability": 0.014783778148284259
+     },
+     {
+      "label": "human",
+      "probability": 0.014666803397152381
+     },
+     {
+      "label": "crow",
+      "probability": 0.013837928678648742
+     },
+     {
+      "label": "starling",
+      "probability": 0.012650154596217152
+     },
+     {
+      "label": "rain",
+      "probability": 0.010875441075497433
+     },
+     {
+      "label": "coyote",
+      "probability": 0.00530162045318323
+     },
+     {
+      "label": "machinery",
+      "probability": 0.0036088306542004316
+     },
+     {
+      "label": "grasshopper",
+      "probability": 0.003363490646160239
+     },
+     {
+      "label": "cricket",
+      "probability": 0.002874066889428284
+     },
+     {
+      "label": "blackbird",
+      "probability": 0.00275714081166074
+     },
+     {
+      "label": "dog",
+      "probability": 0.0026674450413006457
+     },
+     {
+      "label": "other_bird",
+      "probability": 0.0022628363115193826
+     },
+     {
+      "label": "cicada",
+      "probability": 0.0017944523666546116
+     },
+     {
+      "label": "raccoon",
+      "probability": 0.0007712125790819283
+     },
+     {
+      "label": "livestock",
+      "probability": 0.0006694202605473086
+     },
+     {
+      "label": "flying_insect",
+      "probability": 0.00022730366318039207
+     },
+     {
+      "label": "wind",
+      "probability": 8.195614601043913e-05
+     }
+    ],
+    "abstained": false,
+    "reason": null
+   },
+   "logmel_probe": {
+    "index": [
+     0,
+     1,
+     499,
+     500,
+     12345,
+     30000,
+     40000,
+     63999
+    ],
+    "value": [
+     -1.4025851488113403,
+     -1.4025851488113403,
+     -1.4025851488113403,
+     -1.4025851488113403,
+     0.10003285109996796,
+     -1.4025851488113403,
+     -1.4025851488113403,
+     -1.4025851488113403
+    ],
+    "mean": -0.3454265753829727
+   }
+  },
+  {
+   "synthetic": "too_short",
+   "sample_rate": 16000,
+   "samples": 8000,
+   "true_label": null,
+   "result": {
+    "ranked": [],
+    "abstained": true,
+    "reason": "too_short"
+   }
+  },
+  {
+   "synthetic": "silent",
+   "sample_rate": 48000,
+   "samples": 48000,
+   "true_label": null,
+   "result": {
+    "ranked": [],
+    "abstained": true,
+    "reason": "silent"
+   }
+  }
+ ],
+ "logmel_fixtures": [
+  {
+   "file": "cicada.f16",
+   "kind": "logmel",
+   "source_id": "inat:388337544",
+   "license": "cc-by",
+   "license_url": "https://creativecommons.org/licenses/by/4.0/",
+   "attribution": "(c) Mary, some rights reserved (CC BY)",
+   "source_url": "https://www.inaturalist.org/observations/388337544",
+   "changes": "excerpted and converted (log-mel or resampled PCM)",
+   "true_label": "cicada",
+   "window_start_sample_32k": 0,
+   "shape": [
+    128,
+    500
+   ],
+   "dtype": "float16 little endian, mel band major",
+   "result": {
+    "ranked": [
+     {
+      "label": "cicada",
+      "probability": 0.9597821481618057
+     },
+     {
+      "label": "frog",
+      "probability": 0.030202187066350684
+     },
+     {
+      "label": "coyote",
+      "probability": 0.004829738025001058
+     },
+     {
+      "label": "cricket",
+      "probability": 0.002421575065156069
+     },
+     {
+      "label": "katydid",
+      "probability": 0.0006650186815919033
+     },
+     {
+      "label": "other_bird",
+      "probability": 0.0003422441680978433
+     },
+     {
+      "label": "raccoon",
+      "probability": 0.00022946347706066024
+     },
+     {
+      "label": "blackbird",
+      "probability": 0.00019048502777984323
+     },
+     {
+      "label": "crow",
+      "probability": 0.00010334648058116827
+     },
+     {
+      "label": "dog",
+      "probability": 6.262770113144898e-06
+     },
+     {
+      "label": "grasshopper",
+      "probability": 4.303820523639022e-06
+     },
+     {
+      "label": "other_background",
+      "probability": 2.6343787189074732e-06
+     },
+     {
+      "label": "starling",
+      "probability": 2.5156825061007022e-06
+     },
+     {
+      "label": "livestock",
+      "probability": 8.590976098481407e-07
+     },
+     {
+      "label": "wind",
+      "probability": 2.637514118240339e-07
+     },
+     {
+      "label": "human",
+      "probability": 2.3743388866232092e-07
+     },
+     {
+      "label": "rain",
+      "probability": 2.3598265081161993e-07
+     },
+     {
+      "label": "flying_insect",
+      "probability": 2.2579754923179295e-07
+     },
+     {
+      "label": "machinery",
+      "probability": 4.154445972918594e-08
+     }
+    ],
+    "abstained": false,
+    "reason": null
+   }
+  },
+  {
+   "file": "cricket.f16",
+   "kind": "logmel",
+   "source_id": "inat:310379520",
+   "license": "cc0",
+   "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "attribution": "no rights reserved",
+   "source_url": "https://www.inaturalist.org/observations/310379520",
+   "changes": "excerpted and converted (log-mel or resampled PCM)",
+   "true_label": "cricket",
+   "window_start_sample_32k": 64000,
+   "shape": [
+    128,
+    500
+   ],
+   "dtype": "float16 little endian, mel band major",
+   "result": {
+    "ranked": [
+     {
+      "label": "cricket",
+      "probability": 0.9953899085415948
+     },
+     {
+      "label": "coyote",
+      "probability": 0.001539861229021896
+     },
+     {
+      "label": "frog",
+      "probability": 0.0010458356499900622
+     },
+     {
+      "label": "other_bird",
+      "probability": 0.0007334216467134525
+     },
+     {
+      "label": "raccoon",
+      "probability": 0.00040880737896805606
+     },
+     {
+      "label": "katydid",
+      "probability": 0.00034309185844447616
+     },
+     {
+      "label": "blackbird",
+      "probability": 0.0001863712994573662
+     },
+     {
+      "label": "flying_insect",
+      "probability": 0.00012915207984305616
+     },
+     {
+      "label": "cicada",
+      "probability": 0.00011907578986527791
+     },
+     {
+      "label": "crow",
+      "probability": 3.647078069183352e-05
+     },
+     {
+      "label": "livestock",
+      "probability": 2.3894758894433052e-05
+     },
+     {
+      "label": "other_background",
+      "probability": 8.97299777068174e-06
+     },
+     {
+      "label": "wind",
+      "probability": 7.167059683244361e-06
+     },
+     {
+      "label": "starling",
+      "probability": 2.5965196985173895e-06
+     },
+     {
+      "label": "rain",
+      "probability": 2.3079617358623324e-06
+     },
+     {
+      "label": "grasshopper",
+      "probability": 2.141842671686777e-06
+     },
+     {
+      "label": "machinery",
+      "probability": 1.161026368957802e-06
+     },
+     {
+      "label": "dog",
+      "probability": 1.0669892554903571e-06
+     },
+     {
+      "label": "human",
+      "probability": 6.444263452653578e-07
+     }
+    ],
+    "abstained": false,
+    "reason": null
+   }
+  },
+  {
+   "file": "katydid.f16",
+   "kind": "logmel",
+   "source_id": "inat:411077324",
+   "license": "cc0",
+   "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "attribution": "no rights reserved",
+   "source_url": "https://www.inaturalist.org/observations/411077324",
+   "changes": "excerpted and converted (log-mel or resampled PCM)",
+   "true_label": "katydid",
+   "window_start_sample_32k": 0,
+   "shape": [
+    128,
+    500
+   ],
+   "dtype": "float16 little endian, mel band major",
+   "result": {
+    "ranked": [
+     {
+      "label": "katydid",
+      "probability": 0.7256599897806406
+     },
+     {
+      "label": "raccoon",
+      "probability": 0.09558388646613501
+     },
+     {
+      "label": "cicada",
+      "probability": 0.08206423431625993
+     },
+     {
+      "label": "blackbird",
+      "probability": 0.028080823356559866
+     },
+     {
+      "label": "frog",
+      "probability": 0.010121419726688959
+     },
+     {
+      "label": "coyote",
+      "probability": 0.009236675092516305
+     },
+     {
+      "label": "starling",
+      "probability": 0.00614004483895692
+     },
+     {
+      "label": "cricket",
+      "probability": 0.005344984947788777
+     },
+     {
+      "label": "grasshopper",
+      "probability": 0.004694717042073823
+     },
+     {
+      "label": "other_bird",
+      "probability": 0.004034972740896083
+     },
+     {
+      "label": "human",
+      "probability": 0.002677378100691858
+     },
+     {
+      "label": "livestock",
+      "probability": 0.0006944336416322847
+     },
+     {
+      "label": "crow",
+      "probability": 0.000654611963586051
+     },
+     {
+      "label": "flying_insect",
+      "probability": 0.00037846579055128066
+     },
+     {
+      "label": "other_background",
+      "probability": 0.00035388965172874635
+     },
+     {
+      "label": "dog",
+      "probability": 0.00019693612081849224
+     },
+     {
+      "label": "machinery",
+      "probability": 2.9170028977102944e-05
+     },
+     {
+      "label": "rain",
+      "probability": 8.129710381047609e-06
+     },
+     {
+      "label": "wind",
+      "probability": 1.60831577154395e-06
+     }
+    ],
+    "abstained": false,
+    "reason": null
+   }
+  },
+  {
+   "file": "grasshopper.f16",
+   "kind": "logmel",
+   "source_id": "inat:175876712",
+   "license": "cc-by",
+   "license_url": "https://creativecommons.org/licenses/by/4.0/",
+   "attribution": "(c) Mathew Zappa, some rights reserved (CC BY)",
+   "source_url": "https://www.inaturalist.org/observations/175876712",
+   "changes": "excerpted and converted (log-mel or resampled PCM)",
+   "true_label": "grasshopper",
+   "window_start_sample_32k": 128000,
+   "shape": [
+    128,
+    500
+   ],
+   "dtype": "float16 little endian, mel band major",
+   "result": {
+    "ranked": [
+     {
+      "label": "grasshopper",
+      "probability": 0.8832215507322696
+     },
+     {
+      "label": "cicada",
+      "probability": 0.05014319134409437
+     },
+     {
+      "label": "katydid",
+      "probability": 0.02066321286923769
+     },
+     {
+      "label": "cricket",
+      "probability": 0.01955136440329518
+     },
+     {
+      "label": "other_bird",
+      "probability": 0.010554955610147744
+     },
+     {
+      "label": "blackbird",
+      "probability": 0.005306896947589221
+     },
+     {
+      "label": "crow",
+      "probability": 0.00419238010582013
+     },
+     {
+      "label": "coyote",
+      "probability": 0.0020503496118090296
+     },
+     {
+      "label": "starling",
+      "probability": 0.0012824304728071539
+     },
+     {
+      "label": "raccoon",
+      "probability": 0.0010263684543162005
+     },
+     {
+      "label": "frog",
+      "probability": 0.000994366703992306
+     },
+     {
+      "label": "other_background",
+      "probability": 0.00028561548791623635
+     },
+     {
+      "label": "machinery",
+      "probability": 6.131348991506162e-05
+     },
+     {
+      "label": "dog",
+      "probability": 5.864669584655991e-05
+     },
+     {
+      "label": "human",
+      "probability": 4.073625287014047e-05
+     },
+     {
+      "label": "livestock",
+      "probability": 3.276782697142273e-05
+     },
+     {
+      "label": "rain",
+      "probability": 2.3893593782218883e-05
+     },
+     {
+      "label": "flying_insect",
+      "probability": 1.690175105448072e-05
+     },
+     {
+      "label": "wind",
+      "probability": 7.635923604508253e-06
+     }
+    ],
+    "abstained": false,
+    "reason": null
+   }
+  },
+  {
+   "file": "coyote.f16",
+   "kind": "logmel",
+   "source_id": "inat:382918337",
+   "license": "cc0",
+   "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "attribution": "no rights reserved",
+   "source_url": "https://www.inaturalist.org/observations/382918337",
+   "changes": "excerpted and converted (log-mel or resampled PCM)",
+   "true_label": "coyote",
+   "window_start_sample_32k": 96000,
+   "shape": [
+    128,
+    500
+   ],
+   "dtype": "float16 little endian, mel band major",
+   "result": {
+    "ranked": [
+     {
+      "label": "coyote",
+      "probability": 0.832941984098115
+     },
+     {
+      "label": "dog",
+      "probability": 0.14944954168482816
+     },
+     {
+      "label": "raccoon",
+      "probability": 0.00924198194351785
+     },
+     {
+      "label": "livestock",
+      "probability": 0.006218165005358798
+     },
+     {
+      "label": "other_background",
+      "probability": 0.0006615423419996553
+     },
+     {
+      "label": "other_bird",
+      "probability": 0.00021287235454417217
+     },
+     {
+      "label": "cricket",
+      "probability": 0.00012080267550749212
+     },
+     {
+      "label": "flying_insect",
+      "probability": 0.0001018975740101695
+     },
+     {
+      "label": "human",
+      "probability": 7.303749342640137e-05
+     },
+     {
+      "label": "frog",
+      "probability": 5.3185962982131434e-05
+     },
+     {
+      "label": "wind",
+      "probability": 5.255301719951283e-05
+     },
+     {
+      "label": "crow",
+      "probability": 5.128266263814774e-05
+     },
+     {
+      "label": "blackbird",
+      "probability": 2.0419761710457972e-05
+     },
+     {
+      "label": "katydid",
+      "probability": 1.0680665200412508e-05
+     },
+     {
+      "label": "starling",
+      "probability": 7.11346262256236e-06
+     },
+     {
+      "label": "machinery",
+      "probability": 4.823602932070905e-06
+     },
+     {
+      "label": "grasshopper",
+      "probability": 1.816942021018933e-06
+     },
+     {
+      "label": "rain",
+      "probability": 1.7826940405029469e-06
+     },
+     {
+      "label": "cicada",
+      "probability": 8.179708607049559e-07
+     }
+    ],
+    "abstained": false,
+    "reason": null
+   }
+  },
+  {
+   "file": "raccoon.f16",
+   "kind": "logmel",
+   "source_id": "inat:230021848",
+   "license": "cc0",
+   "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "attribution": "no rights reserved",
+   "source_url": "https://www.inaturalist.org/observations/230021848",
+   "changes": "excerpted and converted (log-mel or resampled PCM)",
+   "true_label": "raccoon",
+   "window_start_sample_32k": 0,
+   "shape": [
+    128,
+    500
+   ],
+   "dtype": "float16 little endian, mel band major",
+   "result": {
+    "ranked": [
+     {
+      "label": "raccoon",
+      "probability": 0.9624872196560723
+     },
+     {
+      "label": "frog",
+      "probability": 0.034062473079822124
+     },
+     {
+      "label": "crow",
+      "probability": 0.0031207873972129807
+     },
+     {
+      "label": "other_background",
+      "probability": 9.095275961906801e-05
+     },
+     {
+      "label": "other_bird",
+      "probability": 5.821945375435317e-05
+     },
+     {
+      "label": "starling",
+      "probability": 3.688959901199978e-05
+     },
+     {
+      "label": "livestock",
+      "probability": 3.5433969845593874e-05
+     },
+     {
+      "label": "coyote",
+      "probability": 2.1933018569642733e-05
+     },
+     {
+      "label": "blackbird",
+      "probability": 2.066785743824358e-05
+     },
+     {
+      "label": "flying_insect",
+      "probability": 1.1599889361990928e-05
+     },
+     {
+      "label": "grasshopper",
+      "probability": 5.122525919867838e-06
+     },
+     {
+      "label": "katydid",
+      "probability": 5.046024784679533e-06
+     },
+     {
+      "label": "cicada",
+      "probability": 4.932718716658712e-06
+     },
+     {
+      "label": "cricket",
+      "probability": 4.506425564248355e-06
+     },
+     {
+      "label": "dog",
+      "probability": 2.8708964165995715e-06
+     },
+     {
+      "label": "human",
+      "probability": 2.4662591787436377e-06
+     },
+     {
+      "label": "machinery",
+      "probability": 1.6410432010106874e-06
+     },
+     {
+      "label": "rain",
+      "probability": 1.0125015763448034e-06
+     },
+     {
+      "label": "wind",
+      "probability": 1.2736326043233037e-07
+     }
+    ],
+    "abstained": false,
+    "reason": null
+   }
+  },
+  {
+   "file": "crow.f16",
+   "kind": "logmel",
+   "source_id": "inat:403546704",
+   "license": "cc-by",
+   "license_url": "https://creativecommons.org/licenses/by/4.0/",
+   "attribution": "(c) Elliot Greiner, some rights reserved (CC BY)",
+   "source_url": "https://www.inaturalist.org/observations/403546704",
+   "changes": "excerpted and converted (log-mel or resampled PCM)",
+   "true_label": "crow",
+   "window_start_sample_32k": 0,
+   "shape": [
+    128,
+    500
+   ],
+   "dtype": "float16 little endian, mel band major",
+   "result": {
+    "ranked": [
+     {
+      "label": "crow",
+      "probability": 0.9828381887648638
+     },
+     {
+      "label": "human",
+      "probability": 0.007373287166133445
+     },
+     {
+      "label": "other_bird",
+      "probability": 0.0017941460801514416
+     },
+     {
+      "label": "frog",
+      "probability": 0.0015314937945619471
+     },
+     {
+      "label": "cicada",
+      "probability": 0.0009487566886204337
+     },
+     {
+      "label": "dog",
+      "probability": 0.0008315910745070798
+     },
+     {
+      "label": "other_background",
+      "probability": 0.0008108441119784469
+     },
+     {
+      "label": "raccoon",
+      "probability": 0.0007001628996904009
+     },
+     {
+      "label": "machinery",
+      "probability": 0.0005915287143678082
+     },
+     {
+      "label": "livestock",
+      "probability": 0.0005533644626427386
+     },
+     {
+      "label": "blackbird",
+      "probability": 0.00041706586461756943
+     },
+     {
+      "label": "cricket",
+      "probability": 0.0004164142042603045
+     },
+     {
+      "label": "starling",
+      "probability": 0.000301759264292902
+     },
+     {
+      "label": "coyote",
+      "probability": 0.0002522979385104246
+     },
+     {
+      "label": "katydid",
+      "probability": 0.00013618500682302173
+     },
+     {
+      "label": "flying_insect",
+      "probability": 0.00010252816383541108
+     },
+     {
+      "label": "grasshopper",
+      "probability": 6.028238401651187e-05
+     },
+     {
+      "label": "rain",
+      "probability": 2.228414167590674e-05
+     },
+     {
+      "label": "wind",
+      "probability": 5.433204771715456e-06
+     }
+    ],
+    "abstained": false,
+    "reason": null
+   }
+  },
+  {
+   "file": "starling.f16",
+   "kind": "logmel",
+   "source_id": "inat:393775271",
+   "license": "cc-by",
+   "license_url": "https://creativecommons.org/licenses/by/4.0/",
+   "attribution": "(c) Carrie Seltzer, some rights reserved (CC BY)",
+   "source_url": "https://www.inaturalist.org/observations/393775271",
+   "changes": "excerpted and converted (log-mel or resampled PCM)",
+   "true_label": "starling",
+   "window_start_sample_32k": 64000,
+   "shape": [
+    128,
+    500
+   ],
+   "dtype": "float16 little endian, mel band major",
+   "result": {
+    "ranked": [
+     {
+      "label": "starling",
+      "probability": 0.998822436713939
+     },
+     {
+      "label": "blackbird",
+      "probability": 0.000717717108032081
+     },
+     {
+      "label": "other_bird",
+      "probability": 0.0002645747919481636
+     },
+     {
+      "label": "crow",
+      "probability": 0.00010790528695194992
+     },
+     {
+      "label": "wind",
+      "probability": 4.3097872850830334e-05
+     },
+     {
+      "label": "cricket",
+      "probability": 7.736317417300614e-06
+     },
+     {
+      "label": "coyote",
+      "probability": 4.945085929125837e-06
+     },
+     {
+      "label": "katydid",
+      "probability": 2.9271301769512062e-06
+     },
+     {
+      "label": "raccoon",
+      "probability": 1.7195981940065036e-06
+     },
+     {
+      "label": "cicada",
+      "probability": 1.344536852276898e-06
+     },
+     {
+      "label": "frog",
+      "probability": 9.87912101496292e-07
+     },
+     {
+      "label": "machinery",
+      "probability": 8.717451710116598e-07
+     },
+     {
+      "label": "livestock",
+      "probability": 6.004437251346342e-07
+     },
+     {
+      "label": "other_background",
+      "probability": 5.106703012805642e-07
+     },
+     {
+      "label": "human",
+      "probability": 3.36941481789875e-07
+     },
+     {
+      "label": "grasshopper",
+      "probability": 6.099479145798334e-08
+     },
+     {
+      "label": "flying_insect",
+      "probability": 3.346445767375397e-08
+     },
+     {
+      "label": "dog",
+      "probability": 2.5873673894397778e-08
+     },
+     {
+      "label": "rain",
+      "probability": 6.441339035445783e-09
+     }
+    ],
+    "abstained": false,
+    "reason": null
+   }
+  },
+  {
+   "file": "human.f16",
+   "kind": "logmel",
+   "source_id": "librispeech:1089-134691-0008",
+   "license": "CC BY 4.0",
+   "license_url": "https://creativecommons.org/licenses/by/4.0/",
+   "attribution": "LibriSpeech ASR corpus (Panayotov, Chen, Povey, Khudanpur 2015), www.openslr.org/12",
+   "source_url": "https://www.openslr.org/12",
+   "changes": "excerpted and converted (log-mel or resampled PCM)",
+   "true_label": "human",
+   "window_start_sample_32k": 96000,
+   "shape": [
+    128,
+    500
+   ],
+   "dtype": "float16 little endian, mel band major",
+   "result": {
+    "ranked": [
+     {
+      "label": "human",
+      "probability": 0.9907636025624152
+     },
+     {
+      "label": "dog",
+      "probability": 0.0016517514293025374
+     },
+     {
+      "label": "katydid",
+      "probability": 0.0006745607216001918
+     },
+     {
+      "label": "blackbird",
+      "probability": 0.0006532877780693528
+     },
+     {
+      "label": "livestock",
+      "probability": 0.0005525102941507438
+     },
+     {
+      "label": "cricket",
+      "probability": 0.0005212812241557698
+     },
+     {
+      "label": "other_bird",
+      "probability": 0.00034226281345369316
+     },
+     {
+      "label": "coyote",
+      "probability": 0.00030013056097583264
+     },
+     {
+      "label": "other_background",
+      "probability": 0.0002452876929845015
+     },
+     {
+      "label": "starling",
+      "probability": 0.00018088190991131546
+     },
+     {
+      "label": "cicada",
+      "probability": 0.00015870064203607145
+     },
+     {
+      "label": "frog",
+      "probability": 0.00014951748639781663
+     },
+     {
+      "label": "grasshopper",
+      "probability": 0.00013572027521490402
+     },
+     {
+      "label": "raccoon",
+      "probability": 9.476330221268793e-05
+     },
+     {
+      "label": "crow",
+      "probability": 8.90313461844444e-05
+     },
+     {
+      "label": "flying_insect",
+      "probability": 8.602021979624977e-05
+     },
+     {
+      "label": "machinery",
+      "probability": 9.056721096405682e-06
+     },
+     {
+      "label": "rain",
+      "probability": 2.4655871979287354e-06
+     },
+     {
+      "label": "wind",
+      "probability": 7.541361033097313e-07
+     }
+    ],
+    "abstained": false,
+    "reason": null
+   }
+  }
+ ],
+ "pcm_fixtures": [
+  {
+   "file": "cricket_16k.s16",
+   "kind": "pcm",
+   "source_id": "inat:310379520",
+   "license": "cc0",
+   "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "attribution": "no rights reserved",
+   "source_url": "https://www.inaturalist.org/observations/310379520",
+   "changes": "excerpted and converted (log-mel or resampled PCM)",
+   "true_label": "cricket",
+   "sample_rate": 16000,
+   "samples": 64000,
+   "start_seconds": 2.0,
+   "dtype": "int16 little endian mono, scale 1/32768",
+   "result": {
+    "ranked": [
+     {
+      "label": "cricket",
+      "probability": 0.9984650639873073
+     },
+     {
+      "label": "other_bird",
+      "probability": 0.000609012623955542
+     },
+     {
+      "label": "coyote",
+      "probability": 0.0002936299207343494
+     },
+     {
+      "label": "frog",
+      "probability": 0.00019193179241768616
+     },
+     {
+      "label": "katydid",
+      "probability": 0.00019022704839403756
+     },
+     {
+      "label": "raccoon",
+      "probability": 7.605015973398116e-05
+     },
+     {
+      "label": "blackbird",
+      "probability": 5.7295967776078e-05
+     },
+     {
+      "label": "flying_insect",
+      "probability": 4.530220905016117e-05
+     },
+     {
+      "label": "cicada",
+      "probability": 4.296524348757306e-05
+     },
+     {
+      "label": "livestock",
+      "probability": 1.1036394147973358e-05
+     },
+     {
+      "label": "crow",
+      "probability": 8.839546553649677e-06
+     },
+     {
+      "label": "starling",
+      "probability": 2.4475344347231574e-06
+     },
+     {
+      "label": "wind",
+      "probability": 2.127457557672796e-06
+     },
+     {
+      "label": "other_background",
+      "probability": 1.3187313613100654e-06
+     },
+     {
+      "label": "grasshopper",
+      "probability": 6.399364716115728e-07
+     },
+     {
+      "label": "machinery",
+      "probability": 2.584248966414687e-07
+     },
+     {
+      "label": "rain",
+      "probability": 2.2668979506748287e-07
+     },
+     {
+      "label": "dog",
+      "probability": 1.998641107786962e-07
+     },
+     {
+      "label": "human",
+      "probability": 1.7183698934644825e-07
+     }
+    ],
+    "abstained": false,
+    "reason": null
+   }
+  },
+  {
+   "file": "starling_48k.s16",
+   "kind": "pcm",
+   "source_id": "inat:393775271",
+   "license": "cc-by",
+   "license_url": "https://creativecommons.org/licenses/by/4.0/",
+   "attribution": "(c) Carrie Seltzer, some rights reserved (CC BY)",
+   "source_url": "https://www.inaturalist.org/observations/393775271",
+   "changes": "excerpted and converted (log-mel or resampled PCM)",
+   "true_label": "starling",
+   "sample_rate": 48000,
+   "samples": 192000,
+   "start_seconds": 2.0,
+   "dtype": "int16 little endian mono, scale 1/32768",
+   "result": {
+    "ranked": [
+     {
+      "label": "starling",
+      "probability": 0.9988370924977292
+     },
+     {
+      "label": "blackbird",
+      "probability": 0.000829930306960739
+     },
+     {
+      "label": "other_bird",
+      "probability": 0.0001599005368011092
+     },
+     {
+      "label": "crow",
+      "probability": 6.929871254027056e-05
+     },
+     {
+      "label": "cicada",
+      "probability": 2.7322425148763434e-05
+     },
+     {
+      "label": "katydid",
+      "probability": 1.9517194278589618e-05
+     },
+     {
+      "label": "cricket",
+      "probability": 1.4613115647085216e-05
+     },
+     {
+      "label": "machinery",
+      "probability": 5.121624147387487e-06
+     },
+     {
+      "label": "livestock",
+      "probability": 3.1474499097014308e-06
+     },
+     {
+      "label": "coyote",
+      "probability": 2.6836468576754614e-06
+     },
+     {
+      "label": "other_background",
+      "probability": 2.0935774181491216e-06
+     },
+     {
+      "label": "wind",
+      "probability": 1.5477973153241226e-06
+     },
+     {
+      "label": "frog",
+      "probability": 1.5129761565140138e-06
+     },
+     {
+      "label": "human",
+      "probability": 1.3087894402990305e-06
+     },
+     {
+      "label": "raccoon",
+      "probability": 2.76724112744533e-07
+     },
+     {
+      "label": "grasshopper",
+      "probability": 2.5392054337545217e-07
+     },
+     {
+      "label": "flying_insect",
+      "probability": 1.5158396965774484e-07
+     },
+     {
+      "label": "dog",
+      "probability": 8.816764493888916e-08
+     },
+     {
+      "label": "rain",
+      "probability": 2.3510663579406774e-09
+     }
+    ],
+    "abstained": false,
+    "reason": null
+   }
+  },
+  {
+   "file": "raccoon_48k.s16",
+   "kind": "pcm",
+   "source_id": "inat:230021848",
+   "license": "cc0",
+   "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "attribution": "no rights reserved",
+   "source_url": "https://www.inaturalist.org/observations/230021848",
+   "changes": "excerpted and converted (log-mel or resampled PCM)",
+   "true_label": "raccoon",
+   "sample_rate": 48000,
+   "samples": 192000,
+   "start_seconds": 0.0,
+   "dtype": "int16 little endian mono, scale 1/32768",
+   "result": {
+    "ranked": [
+     {
+      "label": "raccoon",
+      "probability": 0.9788927722172518
+     },
+     {
+      "label": "frog",
+      "probability": 0.019596023559045734
+     },
+     {
+      "label": "crow",
+      "probability": 0.001292136869882292
+     },
+     {
+      "label": "other_background",
+      "probability": 8.875077975437076e-05
+     },
+     {
+      "label": "livestock",
+      "probability": 4.368915100105233e-05
+     },
+     {
+      "label": "other_bird",
+      "probability": 2.9437535883861706e-05
+     },
+     {
+      "label": "starling",
+      "probability": 1.094744180672517e-05
+     },
+     {
+      "label": "flying_insect",
+      "probability": 7.491297420028416e-06
+     },
+     {
+      "label": "blackbird",
+      "probability": 6.155090913576816e-06
+     },
+     {
+      "label": "coyote",
+      "probability": 6.036344717312367e-06
+     },
+     {
+      "label": "human",
+      "probability": 4.045148523334409e-06
+     },
+     {
+      "label": "cricket",
+      "probability": 2.431119826060606e-06
+     },
+     {
+      "label": "grasshopper",
+      "probability": 2.153140513452252e-06
+     },
+     {
+      "label": "dog",
+      "probability": 2.058755932074977e-06
+     },
+     {
+      "label": "rain",
+      "probability": 1.7463874658653745e-06
+     },
+     {
+      "label": "cicada",
+      "probability": 1.5497239048915001e-06
+     },
+     {
+      "label": "katydid",
+      "probability": 1.5468240437759745e-06
+     },
+     {
+      "label": "machinery",
+      "probability": 1.482579292672176e-06
+     },
+     {
+      "label": "wind",
+      "probability": 2.731601213096583e-07
+     }
+    ],
+    "abstained": false,
+    "reason": null
+   }
+  },
+  {
+   "file": "coyote_16k.s16",
+   "kind": "pcm",
+   "source_id": "inat:382918337",
+   "license": "cc0",
+   "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "attribution": "no rights reserved",
+   "source_url": "https://www.inaturalist.org/observations/382918337",
+   "changes": "excerpted and converted (log-mel or resampled PCM)",
+   "true_label": "coyote",
+   "sample_rate": 16000,
+   "samples": 64000,
+   "start_seconds": 3.0,
+   "dtype": "int16 little endian mono, scale 1/32768",
+   "result": {
+    "ranked": [
+     {
+      "label": "coyote",
+      "probability": 0.9083394887380739
+     },
+     {
+      "label": "dog",
+      "probability": 0.04887753430169895
+     },
+     {
+      "label": "livestock",
+      "probability": 0.03317597459205694
+     },
+     {
+      "label": "raccoon",
+      "probability": 0.006838146882347
+     },
+     {
+      "label": "other_background",
+      "probability": 0.0007858924054214414
+     },
+     {
+      "label": "cricket",
+      "probability": 0.0003710025256919349
+     },
+     {
+      "label": "other_bird",
+      "probability": 0.00019630160775970247
+     },
+     {
+      "label": "human",
+      "probability": 0.00011099311747616267
+     },
+     {
+      "label": "katydid",
+      "probability": 7.25599852448519e-05
+     },
+     {
+      "label": "flying_insect",
+      "probability": 6.856235404650384e-05
+     },
+     {
+      "label": "frog",
+      "probability": 6.733376437749343e-05
+     },
+     {
+      "label": "crow",
+      "probability": 4.029499640283553e-05
+     },
+     {
+      "label": "blackbird",
+      "probability": 2.64524240381987e-05
+     },
+     {
+      "label": "wind",
+      "probability": 2.2089735317391565e-05
+     },
+     {
+      "label": "grasshopper",
+      "probability": 5.621481366249648e-06
+     },
+     {
+      "label": "starling",
+      "probability": 4.85857928884882e-06
+     },
+     {
+      "label": "cicada",
+      "probability": 3.8583520419365425e-06
+     },
+     {
+      "label": "machinery",
+      "probability": 3.0760677966228074e-06
+     },
+     {
+      "label": "rain",
+      "probability": 9.290050641393519e-07
+     }
+    ],
+    "abstained": false,
+    "reason": null
+   }
+  },
+  {
+   "file": "human_16k.s16",
+   "kind": "pcm",
+   "source_id": "librispeech:1089-134691-0008",
+   "license": "CC BY 4.0",
+   "license_url": "https://creativecommons.org/licenses/by/4.0/",
+   "attribution": "LibriSpeech ASR corpus (Panayotov, Chen, Povey, Khudanpur 2015), www.openslr.org/12",
+   "source_url": "https://www.openslr.org/12",
+   "changes": "excerpted and converted (log-mel or resampled PCM)",
+   "true_label": "human",
+   "sample_rate": 16000,
+   "samples": 64000,
+   "start_seconds": 3.0,
+   "dtype": "int16 little endian mono, scale 1/32768",
+   "result": {
+    "ranked": [
+     {
+      "label": "human",
+      "probability": 0.9900376083590099
+     },
+     {
+      "label": "katydid",
+      "probability": 0.0015886976499579532
+     },
+     {
+      "label": "dog",
+      "probability": 0.001516414174696371
+     },
+     {
+      "label": "other_background",
+      "probability": 0.0007056196751625457
+     },
+     {
+      "label": "cricket",
+      "probability": 0.0004894055514734223
+     },
+     {
+      "label": "livestock",
+      "probability": 0.0004302381228440342
+     },
+     {
+      "label": "blackbird",
+      "probability": 0.0004005549373683349
+     },
+     {
+      "label": "coyote",
+      "probability": 0.0003526669853885284
+     },
+     {
+      "label": "other_bird",
+      "probability": 0.0002940019676794143
+     },
+     {
+      "label": "grasshopper",
+      "probability": 0.00023505907516759237
+     },
+     {
+      "label": "frog",
+      "probability": 0.0001827040383198786
+     },
+     {
+      "label": "starling",
+      "probability": 0.00017333109766823907
+     },
+     {
+      "label": "cicada",
+      "probability": 0.0001660220010514272
+     },
+     {
+      "label": "raccoon",
+      "probability": 0.00016111495468717937
+     },
+     {
+      "label": "crow",
+      "probability": 0.0001219260183805734
+     },
+     {
+      "label": "flying_insect",
+      "probability": 7.557292849934633e-05
+     },
+     {
+      "label": "machinery",
+      "probability": 2.6195268748878226e-05
+     },
+     {
+      "label": "rain",
+      "probability": 2.496739742616482e-06
+     },
+     {
+      "label": "wind",
+      "probability": 2.914818539172801e-07
+     }
+    ],
+    "abstained": false,
+    "reason": null
+   }
+  }
+ ],
+ "pcm_abstain_fixtures": [
+  {
+   "file": "abstain_grasshopper_16k.s16",
+   "kind": "pcm",
+   "source_id": "inat:126884929",
+   "license": "cc-by",
+   "license_url": "https://creativecommons.org/licenses/by/4.0/",
+   "attribution": "(c) Lucas Schrader, some rights reserved (CC BY)",
+   "source_url": "https://www.inaturalist.org/observations/126884929",
+   "changes": "excerpted and converted (log-mel or resampled PCM)",
+   "true_label": "grasshopper",
+   "sample_rate": 16000,
+   "samples": 64000,
+   "start_seconds": 2.0,
+   "dtype": "int16 little endian mono, scale 1/32768",
+   "expect": "below_threshold",
+   "result": {
+    "ranked": [
+     {
+      "label": "grasshopper",
+      "probability": 0.5014382017399265
+     },
+     {
+      "label": "katydid",
+      "probability": 0.1447092670977257
+     },
+     {
+      "label": "cricket",
+      "probability": 0.07549404905654132
+     },
+     {
+      "label": "raccoon",
+      "probability": 0.05558319365809112
+     },
+     {
+      "label": "crow",
+      "probability": 0.05482836272381664
+     },
+     {
+      "label": "cicada",
+      "probability": 0.052134613374396184
+     },
+     {
+      "label": "other_bird",
+      "probability": 0.045932183250488326
+     },
+     {
+      "label": "starling",
+      "probability": 0.016088501500224995
+     },
+     {
+      "label": "frog",
+      "probability": 0.011101588460468123
+     },
+     {
+      "label": "blackbird",
+      "probability": 0.009111208761207275
+     },
+     {
+      "label": "coyote",
+      "probability": 0.00630888790051855
+     },
+     {
+      "label": "flying_insect",
+      "probability": 0.00505374141058335
+     },
+     {
+      "label": "other_background",
+      "probability": 0.002357155519240883
+     },
+     {
+      "label": "human",
+      "probability": 0.0012233258215333094
+     },
+     {
+      "label": "machinery",
+      "probability": 0.0011072774395162646
+     },
+     {
+      "label": "livestock",
+      "probability": 0.0005111350280681313
+     },
+     {
+      "label": "wind",
+      "probability": 0.0005105590627961152
+     },
+     {
+      "label": "dog",
+      "probability": 0.00040620509940128677
+     },
+     {
+      "label": "rain",
+      "probability": 0.00026052899097446134
+     }
+    ],
+    "abstained": true,
+    "reason": "below_threshold"
+   }
+  },
+  {
+   "file": "abstain_deer_48k.s16",
+   "kind": "pcm",
+   "source_id": "inat:132254783",
+   "license": "cc-by",
+   "license_url": "https://creativecommons.org/licenses/by/4.0/",
+   "attribution": "(c) Laura Mae, some rights reserved (CC BY)",
+   "source_url": "https://www.inaturalist.org/observations/132254783",
+   "changes": "excerpted and converted (log-mel or resampled PCM)",
+   "true_label": "deer",
+   "sample_rate": 48000,
+   "samples": 192000,
+   "start_seconds": 5.0,
+   "dtype": "int16 little endian mono, scale 1/32768",
+   "expect": "below_threshold",
+   "result": {
+    "ranked": [
+     {
+      "label": "cricket",
+      "probability": 0.38301341782313275
+     },
+     {
+      "label": "katydid",
+      "probability": 0.2080180348346125
+     },
+     {
+      "label": "other_bird",
+      "probability": 0.11633620945912343
+     },
+     {
+      "label": "cicada",
+      "probability": 0.07463790024265399
+     },
+     {
+      "label": "frog",
+      "probability": 0.041097631674809176
+     },
+     {
+      "label": "crow",
+      "probability": 0.02855697911215027
+     },
+     {
+      "label": "raccoon",
+      "probability": 0.021941577750827026
+     },
+     {
+      "label": "blackbird",
+      "probability": 0.02100957003997737
+     },
+     {
+      "label": "coyote",
+      "probability": 0.02066811245237856
+     },
+     {
+      "label": "grasshopper",
+      "probability": 0.006887749477326164
+     },
+     {
+      "label": "starling",
+      "probability": 0.00683476900947218
+     },
+     {
+      "label": "human",
+      "probability": 0.0027982591063890555
+     },
+     {
+      "label": "machinery",
+      "probability": 0.00245476720273095
+     },
+     {
+      "label": "flying_insect",
+      "probability": 0.0013060169789302289
+     },
+     {
+      "label": "rain",
+      "probability": 0.0011399982984614788
+     },
+     {
+      "label": "wind",
+      "probability": 0.0011271107347352145
+     },
+     {
+      "label": "other_background",
+      "probability": 0.0006366893940134297
+     },
+     {
+      "label": "livestock",
+      "probability": 0.00017652074117584417
+     },
+     {
+      "label": "dog",
+      "probability": 9.187715748525452e-05
+     }
+    ],
+    "abstained": true,
+    "reason": "below_threshold"
+   }
+  }
+ ]
+}

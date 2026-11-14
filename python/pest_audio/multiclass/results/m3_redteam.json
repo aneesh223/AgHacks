@@ -1,0 +1,234 @@
+{
+ "label": "SYNTHETIC probes, fresh seed 7199, scored with the frozen rule; COMPUTED rates",
+ "run": "m3",
+ "design": {
+  "levels_db": [
+   -40.0,
+   -20.0,
+   -6.0
+  ],
+  "per_cell": 40,
+  "kinds": [
+   "tone",
+   "sweep",
+   "click_train",
+   "gated_tone",
+   "am_tone",
+   "noise"
+  ]
+ },
+ "totals": {
+  "probes": 720,
+  "named": 691,
+  "named_animal": 1
+ },
+ "table": [
+  {
+   "kind": "tone",
+   "peak_dbfs": -40.0,
+   "n": 40,
+   "named": 40,
+   "named_animal": 0,
+   "max_named_probability": 1.0,
+   "named_as": {
+    "other_background": 40
+   }
+  },
+  {
+   "kind": "tone",
+   "peak_dbfs": -20.0,
+   "n": 40,
+   "named": 40,
+   "named_animal": 0,
+   "max_named_probability": 1.0,
+   "named_as": {
+    "other_background": 40
+   }
+  },
+  {
+   "kind": "tone",
+   "peak_dbfs": -6.0,
+   "n": 40,
+   "named": 40,
+   "named_animal": 0,
+   "max_named_probability": 1.0,
+   "named_as": {
+    "other_background": 40
+   }
+  },
+  {
+   "kind": "sweep",
+   "peak_dbfs": -40.0,
+   "n": 40,
+   "named": 40,
+   "named_animal": 0,
+   "max_named_probability": 1.0,
+   "named_as": {
+    "other_background": 40
+   }
+  },
+  {
+   "kind": "sweep",
+   "peak_dbfs": -20.0,
+   "n": 40,
+   "named": 40,
+   "named_animal": 0,
+   "max_named_probability": 1.0,
+   "named_as": {
+    "other_background": 40
+   }
+  },
+  {
+   "kind": "sweep",
+   "peak_dbfs": -6.0,
+   "n": 40,
+   "named": 40,
+   "named_animal": 0,
+   "max_named_probability": 1.0,
+   "named_as": {
+    "other_background": 40
+   }
+  },
+  {
+   "kind": "click_train",
+   "peak_dbfs": -40.0,
+   "n": 40,
+   "named": 35,
+   "named_animal": 0,
+   "max_named_probability": 0.999,
+   "named_as": {
+    "other_background": 35
+   }
+  },
+  {
+   "kind": "click_train",
+   "peak_dbfs": -20.0,
+   "n": 40,
+   "named": 39,
+   "named_animal": 0,
+   "max_named_probability": 1.0,
+   "named_as": {
+    "other_background": 39
+   }
+  },
+  {
+   "kind": "click_train",
+   "peak_dbfs": -6.0,
+   "n": 40,
+   "named": 39,
+   "named_animal": 0,
+   "max_named_probability": 1.0,
+   "named_as": {
+    "other_background": 39
+   }
+  },
+  {
+   "kind": "gated_tone",
+   "peak_dbfs": -40.0,
+   "n": 40,
+   "named": 40,
+   "named_animal": 0,
+   "max_named_probability": 1.0,
+   "named_as": {
+    "other_background": 40
+   }
+  },
+  {
+   "kind": "gated_tone",
+   "peak_dbfs": -20.0,
+   "n": 40,
+   "named": 40,
+   "named_animal": 0,
+   "max_named_probability": 1.0,
+   "named_as": {
+    "other_background": 40
+   }
+  },
+  {
+   "kind": "gated_tone",
+   "peak_dbfs": -6.0,
+   "n": 40,
+   "named": 40,
+   "named_animal": 0,
+   "max_named_probability": 1.0,
+   "named_as": {
+    "other_background": 40
+   }
+  },
+  {
+   "kind": "am_tone",
+   "peak_dbfs": -40.0,
+   "n": 40,
+   "named": 40,
+   "named_animal": 0,
+   "max_named_probability": 1.0,
+   "named_as": {
+    "other_background": 40
+   }
+  },
+  {
+   "kind": "am_tone",
+   "peak_dbfs": -20.0,
+   "n": 40,
+   "named": 40,
+   "named_animal": 0,
+   "max_named_probability": 1.0,
+   "named_as": {
+    "other_background": 40
+   }
+  },
+  {
+   "kind": "am_tone",
+   "peak_dbfs": -6.0,
+   "n": 40,
+   "named": 40,
+   "named_animal": 0,
+   "max_named_probability": 1.0,
+   "named_as": {
+    "other_background": 40
+   }
+  },
+  {
+   "kind": "noise",
+   "peak_dbfs": -40.0,
+   "n": 40,
+   "named": 30,
+   "named_animal": 0,
+   "max_named_probability": 0.996,
+   "named_as": {
+    "other_background": 30
+   }
+  },
+  {
+   "kind": "noise",
+   "peak_dbfs": -20.0,
+   "n": 40,
+   "named": 33,
+   "named_animal": 1,
+   "max_named_probability": 0.999,
+   "named_as": {
+    "other_background": 32,
+    "cicada": 1
+   }
+  },
+  {
+   "kind": "noise",
+   "peak_dbfs": -6.0,
+   "n": 40,
+   "named": 35,
+   "named_animal": 0,
+   "max_named_probability": 1.0,
+   "named_as": {
+    "other_background": 35
+   }
+  }
+ ],
+ "worst_animal_names": [
+  {
+   "kind": "noise",
+   "level_db": -20.0,
+   "label": "cicada",
+   "probability": 0.867
+  }
+ ]
+}

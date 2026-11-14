@@ -1,0 +1,24 @@
+{
+ "label": "COMPUTED on real held-out test clips (Mac); phone latency UNMEASURED",
+ "model_version": "pest-sound-m1",
+ "precision": "fp32",
+ "package_bytes": 16951045,
+ "labels_json_bytes": 36549,
+ "parity": {
+  "clips": 12,
+  "windows": 13,
+  "max_abs_logit_diff_coreml_vs_torch": 1.1920928955078125e-05,
+  "max_abs_calibrated_prob_diff": 2.8014183044433594e-06,
+  "top1_agreement": 1.0,
+  "reference": "torch fp32 CPU on the same float64 reference log-mel",
+  "coreml_compute_units": "ALL"
+ },
+ "mac_latency_ms_per_window": {
+  "compute_all_median": 3.2135005021700636,
+  "cpu_only_median": 3.5054374966421165,
+  "machine": "Apple M4 Pro, shared with other jobs"
+ },
+ "coremltools": "9.0",
+ "torch": "2.7.0",
+ "labels_sha256": "37fe7551e67d361a015901291d94309045691ecab2752b3a91ce047211d040e2"
+}

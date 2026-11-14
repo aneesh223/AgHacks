@@ -1,0 +1,376 @@
+{
+ "label": "SYNTHETIC probes, fresh seed 7199, scored with the frozen rule; COMPUTED rates",
+ "run": "m2",
+ "design": {
+  "levels_db": [
+   -40.0,
+   -20.0,
+   -6.0
+  ],
+  "per_cell": 40,
+  "kinds": [
+   "tone",
+   "sweep",
+   "click_train",
+   "gated_tone",
+   "am_tone",
+   "noise"
+  ]
+ },
+ "totals": {
+  "probes": 720,
+  "named": 230,
+  "named_animal": 63
+ },
+ "table": [
+  {
+   "kind": "tone",
+   "peak_dbfs": -40.0,
+   "n": 40,
+   "named": 0,
+   "named_animal": 0,
+   "max_named_probability": 0.0,
+   "named_as": {}
+  },
+  {
+   "kind": "tone",
+   "peak_dbfs": -20.0,
+   "n": 40,
+   "named": 3,
+   "named_animal": 1,
+   "max_named_probability": 0.789,
+   "named_as": {
+    "katydid": 1,
+    "other_background": 2
+   }
+  },
+  {
+   "kind": "tone",
+   "peak_dbfs": -6.0,
+   "n": 40,
+   "named": 16,
+   "named_animal": 1,
+   "max_named_probability": 0.945,
+   "named_as": {
+    "other_background": 15,
+    "cicada": 1
+   }
+  },
+  {
+   "kind": "sweep",
+   "peak_dbfs": -40.0,
+   "n": 40,
+   "named": 19,
+   "named_animal": 1,
+   "max_named_probability": 0.974,
+   "named_as": {
+    "other_background": 18,
+    "katydid": 1
+   }
+  },
+  {
+   "kind": "sweep",
+   "peak_dbfs": -20.0,
+   "n": 40,
+   "named": 24,
+   "named_animal": 2,
+   "max_named_probability": 0.968,
+   "named_as": {
+    "other_background": 22,
+    "katydid": 2
+   }
+  },
+  {
+   "kind": "sweep",
+   "peak_dbfs": -6.0,
+   "n": 40,
+   "named": 22,
+   "named_animal": 2,
+   "max_named_probability": 0.963,
+   "named_as": {
+    "katydid": 2,
+    "other_background": 20
+   }
+  },
+  {
+   "kind": "click_train",
+   "peak_dbfs": -40.0,
+   "n": 40,
+   "named": 9,
+   "named_animal": 7,
+   "max_named_probability": 0.923,
+   "named_as": {
+    "katydid": 7,
+    "other_background": 2
+   }
+  },
+  {
+   "kind": "click_train",
+   "peak_dbfs": -20.0,
+   "n": 40,
+   "named": 13,
+   "named_animal": 4,
+   "max_named_probability": 0.929,
+   "named_as": {
+    "other_background": 8,
+    "cricket": 2,
+    "katydid": 2,
+    "human": 1
+   }
+  },
+  {
+   "kind": "click_train",
+   "peak_dbfs": -6.0,
+   "n": 40,
+   "named": 15,
+   "named_animal": 7,
+   "max_named_probability": 0.978,
+   "named_as": {
+    "other_background": 7,
+    "human": 1,
+    "cricket": 3,
+    "katydid": 4
+   }
+  },
+  {
+   "kind": "gated_tone",
+   "peak_dbfs": -40.0,
+   "n": 40,
+   "named": 19,
+   "named_animal": 5,
+   "max_named_probability": 0.983,
+   "named_as": {
+    "katydid": 3,
+    "other_background": 14,
+    "cricket": 2
+   }
+  },
+  {
+   "kind": "gated_tone",
+   "peak_dbfs": -20.0,
+   "n": 40,
+   "named": 22,
+   "named_animal": 6,
+   "max_named_probability": 0.986,
+   "named_as": {
+    "cricket": 3,
+    "other_background": 16,
+    "katydid": 3
+   }
+  },
+  {
+   "kind": "gated_tone",
+   "peak_dbfs": -6.0,
+   "n": 40,
+   "named": 24,
+   "named_animal": 7,
+   "max_named_probability": 0.985,
+   "named_as": {
+    "other_background": 15,
+    "katydid": 7,
+    "human": 2
+   }
+  },
+  {
+   "kind": "am_tone",
+   "peak_dbfs": -40.0,
+   "n": 40,
+   "named": 2,
+   "named_animal": 2,
+   "max_named_probability": 0.774,
+   "named_as": {
+    "katydid": 2
+   }
+  },
+  {
+   "kind": "am_tone",
+   "peak_dbfs": -20.0,
+   "n": 40,
+   "named": 8,
+   "named_animal": 5,
+   "max_named_probability": 0.964,
+   "named_as": {
+    "other_background": 3,
+    "katydid": 4,
+    "cricket": 1
+   }
+  },
+  {
+   "kind": "am_tone",
+   "peak_dbfs": -6.0,
+   "n": 40,
+   "named": 8,
+   "named_animal": 5,
+   "max_named_probability": 0.904,
+   "named_as": {
+    "cricket": 2,
+    "katydid": 2,
+    "other_background": 3,
+    "cicada": 1
+   }
+  },
+  {
+   "kind": "noise",
+   "peak_dbfs": -40.0,
+   "n": 40,
+   "named": 2,
+   "named_animal": 2,
+   "max_named_probability": 0.897,
+   "named_as": {
+    "katydid": 1,
+    "cicada": 1
+   }
+  },
+  {
+   "kind": "noise",
+   "peak_dbfs": -20.0,
+   "n": 40,
+   "named": 7,
+   "named_animal": 4,
+   "max_named_probability": 0.938,
+   "named_as": {
+    "rain": 1,
+    "cricket": 2,
+    "cicada": 2,
+    "other_background": 1,
+    "wind": 1
+   }
+  },
+  {
+   "kind": "noise",
+   "peak_dbfs": -6.0,
+   "n": 40,
+   "named": 17,
+   "named_animal": 2,
+   "max_named_probability": 0.908,
+   "named_as": {
+    "rain": 7,
+    "wind": 8,
+    "katydid": 1,
+    "cricket": 1
+   }
+  }
+ ],
+ "worst_animal_names": [
+  {
+   "kind": "gated_tone",
+   "level_db": -20.0,
+   "label": "katydid",
+   "probability": 0.986
+  },
+  {
+   "kind": "gated_tone",
+   "level_db": -6.0,
+   "label": "katydid",
+   "probability": 0.985
+  },
+  {
+   "kind": "gated_tone",
+   "level_db": -40.0,
+   "label": "katydid",
+   "probability": 0.983
+  },
+  {
+   "kind": "click_train",
+   "level_db": -6.0,
+   "label": "katydid",
+   "probability": 0.978
+  },
+  {
+   "kind": "sweep",
+   "level_db": -20.0,
+   "label": "katydid",
+   "probability": 0.966
+  },
+  {
+   "kind": "click_train",
+   "level_db": -6.0,
+   "label": "cricket",
+   "probability": 0.966
+  },
+  {
+   "kind": "am_tone",
+   "level_db": -20.0,
+   "label": "katydid",
+   "probability": 0.964
+  },
+  {
+   "kind": "am_tone",
+   "level_db": -20.0,
+   "label": "katydid",
+   "probability": 0.938
+  },
+  {
+   "kind": "noise",
+   "level_db": -20.0,
+   "label": "cicada",
+   "probability": 0.938
+  },
+  {
+   "kind": "click_train",
+   "level_db": -6.0,
+   "label": "cricket",
+   "probability": 0.931
+  },
+  {
+   "kind": "click_train",
+   "level_db": -20.0,
+   "label": "katydid",
+   "probability": 0.929
+  },
+  {
+   "kind": "gated_tone",
+   "level_db": -6.0,
+   "label": "katydid",
+   "probability": 0.928
+  },
+  {
+   "kind": "gated_tone",
+   "level_db": -40.0,
+   "label": "katydid",
+   "probability": 0.926
+  },
+  {
+   "kind": "click_train",
+   "level_db": -40.0,
+   "label": "katydid",
+   "probability": 0.923
+  },
+  {
+   "kind": "click_train",
+   "level_db": -40.0,
+   "label": "katydid",
+   "probability": 0.917
+  },
+  {
+   "kind": "gated_tone",
+   "level_db": -20.0,
+   "label": "katydid",
+   "probability": 0.913
+  },
+  {
+   "kind": "am_tone",
+   "level_db": -6.0,
+   "label": "cricket",
+   "probability": 0.904
+  },
+  {
+   "kind": "sweep",
+   "level_db": -6.0,
+   "label": "katydid",
+   "probability": 0.902
+  },
+  {
+   "kind": "noise",
+   "level_db": -40.0,
+   "label": "katydid",
+   "probability": 0.897
+  },
+  {
+   "kind": "click_train",
+   "level_db": -6.0,
+   "label": "katydid",
+   "probability": 0.892
+  }
+ ]
+}

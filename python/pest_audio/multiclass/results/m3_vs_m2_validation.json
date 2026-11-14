@@ -1,0 +1,26 @@
+{
+ "label": "COMPUTED on M3 validation app windows, real sources not in M2 training; validation only",
+ "n_sources": 1565,
+ "margin": 0.02,
+ "m2": {
+  "macro_f1": 0.7723,
+  "accuracy": 0.8306,
+  "balanced_accuracy": 0.801,
+  "macro_f1_95": [
+   0.7371,
+   0.7967
+  ],
+  "n_windows": 3777
+ },
+ "m3": {
+  "macro_f1": 0.7597,
+  "accuracy": 0.8168,
+  "balanced_accuracy": 0.801,
+  "macro_f1_95": [
+   0.7217,
+   0.7858
+  ],
+  "n_windows": 3777
+ },
+ "decision": "ship M3"
+}
