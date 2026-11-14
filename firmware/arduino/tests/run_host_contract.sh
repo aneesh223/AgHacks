@@ -84,8 +84,10 @@ echo "host contract: the sketch logic only; the board stays UNTESTED on hardware
   --group "${GROUP:-all}" 2>&1 | tee "$tmp/contract.log"
 status=${PIPESTATUS[0]}
 
-echo "host contract: bridge saw $(grep -c 'reset: port opened' "$tmp/bridge.log") port opens," \
-  "started the device $(grep -c 'started pid' "$tmp/bridge.log") times"
+# Two opens inside one bridge poll count as one reset.
+echo "host contract: bridge reset the device for a port open" \
+  "$(grep -c 'reset: port opened' "$tmp/bridge.log") times," \
+  "started it $(grep -c 'started pid' "$tmp/bridge.log") times"
 grep -q 'exited by itself' "$tmp/bridge.log" && grep 'exited by itself' "$tmp/bridge.log"
 summary=$(grep ' summary: ' "$tmp/contract.log" | tail -n 1)
 if [ "$status" -eq 0 ]; then verdict=GREEN; else verdict=RED; fi
