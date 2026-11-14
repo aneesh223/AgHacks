@@ -333,6 +333,25 @@ test('treeRowPoints spaces trees along a mapped tree row', () => {
   assert.deepEqual(core.treeRowPoints([[0, 0], [1, 0]], 0), []);
 });
 
+test('placeLabel moves a label off the panels, never under one', () => {
+  const view = { left: 0, top: 0, right: 1440, bottom: 1000 };
+  const panel = { left: 16, top: 84, right: 344, bottom: 730 }; // left mission panel
+  const legend = { left: 1156, top: 84, right: 1424, bottom: 280 };
+  const free = core.placeLabel({ x: 700, y: 400, w: 200, h: 40 }, [panel, legend], view);
+  assert.deepEqual(free, { x: 700, y: 400 }, 'a clear label stays put');
+  // centred on the panel's right edge: it must end up entirely right of it
+  const hit = core.placeLabel({ x: 340, y: 500, w: 300, h: 60 }, [panel, legend], view);
+  assert.ok(hit && hit.x - 150 >= panel.right, JSON.stringify(hit));
+  assert.equal(hit.y, 500, 'smallest move wins: sideways here');
+  // off the left screen edge and under the panel
+  const edge = core.placeLabel({ x: 20, y: 300, w: 300, h: 60 }, [panel], view);
+  const clear = edge.x - 150 >= panel.right || edge.x + 150 <= panel.left || edge.y <= panel.top || edge.y - 60 >= panel.bottom;
+  assert.ok(clear && edge.x - 150 >= view.left && edge.x + 150 <= view.right && edge.y - 60 >= view.top, JSON.stringify(edge));
+  // nowhere to go: null, so the caller hides it rather than draw it covered
+  const full = { left: 0, top: 0, right: 1440, bottom: 1000 };
+  assert.equal(core.placeLabel({ x: 700, y: 400, w: 200, h: 40 }, [full], view), null);
+});
+
 test('barrelRoof vaults the main hall between its eaves', () => {
   // Hall 100 m east/west by 40 m north/south with notched corners.
   const hall = [[-50, -18], [-46, -18], [-46, -20], [46, -20], [46, -18], [50, -18], [50, 18], [46, 18], [46, 20], [-46, 20], [-46, 18], [-50, 18]];

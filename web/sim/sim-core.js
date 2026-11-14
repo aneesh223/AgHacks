@@ -408,6 +408,33 @@ export function treeRowPoints(pts, spacing) {
   return out;
 }
 
+// Screen placement for a scene label so no panel covers it. box: anchor
+// x (centre) and y (bottom edge) with size w, h in pixels; obstacles and
+// view are {left, top, right, bottom}. Returns the nearest anchor whose
+// label lies inside view and clear of every obstacle (the anchor itself
+// when already clear), or null when there is none.
+export function placeLabel(box, obstacles, view, margin = 6) {
+  const { w, h } = box;
+  const clampX = (x) => Math.min(Math.max(x, view.left + w / 2 + margin), view.right - w / 2 - margin);
+  const clampY = (y) => Math.min(Math.max(y, view.top + h + margin), view.bottom - margin);
+  const hits = (x, y) => obstacles.filter((o) => x + w / 2 > o.left && x - w / 2 < o.right && y > o.top && y - h < o.bottom);
+  const fits = (x, y) => w + 2 * margin <= view.right - view.left && h + 2 * margin <= view.bottom - view.top && hits(x, y).length === 0;
+  const x0 = clampX(box.x); const y0 = clampY(box.y);
+  if (fits(x0, y0)) return { x: x0, y: y0 };
+  const cands = [];
+  for (const o of obstacles) {
+    cands.push([o.right + w / 2 + margin, y0], [o.left - w / 2 - margin, y0], [x0, o.bottom + h + margin], [x0, o.top - margin]);
+  }
+  let best = null; let bestD = Infinity;
+  for (const [cx, cy] of cands) {
+    const x = clampX(cx); const y = clampY(cy);
+    if (!fits(x, y)) continue;
+    const d = Math.hypot(x - box.x, y - box.y);
+    if (d < bestD) { bestD = d; best = { x, y }; }
+  }
+  return best;
+}
+
 // Extent of a polygon along one axis, measured through its centre on
 // the other axis (so corner towers do not widen a vault).
 function crossSection(poly, alongEast, at) {
