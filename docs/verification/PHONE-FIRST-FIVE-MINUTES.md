@@ -29,15 +29,18 @@ it to `TRUTH.md` afterwards (what passed is PROVED once for this build).
 1. Sense. Obstacle haptics on. Tap Near. You should feel a buzz. No buzz:
    haptics do not work even before any audio; note it and switch the toggle off.
 2. Run. Start capture. Accept camera, location and local network (and Nearby
-   Interaction if the second phone is up). Look for "Laptop connected" and pose
-   lines on the laptop. No lines: a pairing problem, not audio.
+   Interaction if the second phone is up). Look for "Laptop connected" on the
+   phone and, on the laptop, the receiver's record counts rising every 5 s
+   (DESIGN). No counts: a pairing problem, not audio.
 3. Sense. The lanes move; with the speaker in the center lane you feel the cue.
    Leave it there.
 4. Listen. Record ambient. Allow the microphone. Hands off until the counter
-   reaches 10 (DESIGN, seconds). Watch the laptop: a HOLD of about 2 s (DESIGN)
-   right after the tap means the recording start stalled the pose stream (R3).
-   You should feel no vibration during the recording; if you do, switch
-   Obstacle haptics off for the shoot.
+   reaches 10 (DESIGN, seconds). Note the clock time of the tap: starting the
+   recording can stall the pose stream (R3), and the check for that is the
+   pose gap command below, run after the test. If the laptop controller is
+   also running, the same stall shows as a HOLD of about 2 s (DESIGN) right
+   after the tap. You should feel no vibration during the recording; if you
+   do, switch Obstacle haptics off for the shoot.
 5. Read the result. Pass: a class, or "No call. Not confident enough.", then
    "Sent to laptop", and the receiver prints a `LISTEN RESULT` line. Note how
    long "Analyzing" took. If you see something else, see the table below.
@@ -50,8 +53,23 @@ it to `TRUTH.md` afterwards (what passed is PROVED once for this build).
    assistant, Load model. Pass: "Loaded locally."
 9. Explain. Pass: a response card with the result, the "not field validated"
    caveat and a next check. Back.
-10. Run. Start capture again, wait for pose lines, Stop capture. A failure here
-    means ARKit did not come back after the assistant: relaunch between takes.
+10. Run. Start capture again, wait for the record counts to rise, Stop capture.
+    A failure here means ARKit did not come back after the assistant: relaunch
+    between takes.
+
+Pose gap check, on the laptop after the test (the receiver alone never prints
+HOLD). It prints the largest gap between pose records in the run file; a gap
+over 0.5 s (DESIGN, the controller's pose staleness limit) would make the
+controller HOLD:
+
+```bash
+python3 -c "
+import json,sys
+t=[r['t_mono'] for r in map(json.loads,open(sys.argv[1])) if r.get('type')=='pose']
+print('pose records: %d' % len(t))
+print('largest gap between pose records: %.2f s' % max(b-a for a,b in zip(t,t[1:])) if len(t)>1 else 'not enough pose records')
+" apps/ios/pocketnav-runs/<run_id>.jsonl
+```
 
 Feel the back of the phone at the end. The app has no thermal handling, so heat
 shows up only as ARKit interruptions or slow generation.
