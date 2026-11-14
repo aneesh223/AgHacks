@@ -12,7 +12,8 @@
   "decision_repeat_period_ms": 1000,
   "mega_watchdog_ms": 1000,
   "boot_reply_wait_ms": 3000,
-  "reply_disagree_max_ms": 500
+  "reply_disagree_max_ms": 500,
+  "reply_fresh_max_ms": 1500
  },
  "staleness_s": {
   "pose": 0.5,
@@ -22,7 +23,8 @@
   "bearing": 1.0,
   "audio": 1.0,
   "sonar": 0.5,
-  "hold_exit_all_fresh": 2.0
+  "hold_exit_all_fresh": 2.0,
+  "decision_reply_while_treat": 1.5
  },
  "host_tokens": [
   "TREAT",

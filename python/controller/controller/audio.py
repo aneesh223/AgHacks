@@ -27,6 +27,8 @@ from dataclasses import dataclass
 
 import numpy as np
 
+from .protocol import is_num
+
 SOUNDDEVICE_HINT = ("sounddevice is not installed. Install it into the repo "
                     "venv: .venv/bin/python -m pip install sounddevice")
 
@@ -78,7 +80,7 @@ class EnergyTrigger:
         """Feed one frame received at rx. Returns TriggerEvent or None."""
         x = np.asarray(frame, dtype=np.float64).reshape(-1)
         if (x.size != self.frame or not np.all(np.isfinite(x))
-                or not (isinstance(rx, (int, float)) and math.isfinite(rx))):
+                or not is_num(rx)):
             self.bad_frames += 1
             return None
         if self.last_rx is not None and rx - self.last_rx > self.stale_s:

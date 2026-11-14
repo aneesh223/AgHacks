@@ -89,20 +89,41 @@ def _no_dupes(pairs):
     return out
 
 
+MAX_INT_DIGITS = 20      # DESIGN: longer JSON integers are rejected
+MAX_SAFE_INT = 2 ** 53   # DESIGN: larger ints are not treated as numbers
+
+
+def _bounded_int(text):
+    digits = text[1:] if text[:1] in "+-" else text
+    if len(digits) > MAX_INT_DIGITS:
+        raise ValueError("integer over %d digits" % MAX_INT_DIGITS)
+    return int(text)
+
+
 def strict_loads(text):
-    """json.loads without NaN, Infinity, overflowed floats, or duplicate
-    keys. Raises ValueError."""
-    return json.loads(text, parse_constant=_no_constant,
+    """json.loads without NaN, Infinity, overflowed floats, integers over
+    20 digits, or duplicate keys. Raises ValueError."""
+    return json.loads(text, parse_constant=_no_constant, parse_int=_bounded_int,
                       parse_float=_finite_float, object_pairs_hook=_no_dupes)
 
 
 def is_int(v):
-    return isinstance(v, int) and not isinstance(v, bool)
+    """An int (not bool) within +-2**53. Never raises."""
+    return isinstance(v, int) and not isinstance(v, bool) and -MAX_SAFE_INT <= v <= MAX_SAFE_INT
 
 
 def is_num(v):
-    return (isinstance(v, (int, float)) and not isinstance(v, bool)
-            and math.isfinite(v))
+    """A finite float, or an int within +-2**53. Never raises."""
+    if isinstance(v, bool):
+        return False
+    if isinstance(v, int):
+        return -MAX_SAFE_INT <= v <= MAX_SAFE_INT
+    if isinstance(v, float):
+        try:
+            return math.isfinite(v)
+        except (OverflowError, ValueError):
+            return False
+    return False
 
 
 # Mega side ------------------------------------------------------------------

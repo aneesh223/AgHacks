@@ -11,7 +11,8 @@ Rules, in order:
 1. Any required input stale, missing, malformed, or non-finite, phone
    tracking_state not normal, health recommendation stop, the clock going
    backwards, or the Mega's decision reply disagreeing with the last
-   command for more than reply_disagree_s: HOLD. Core inputs (pose,
+   command for more than reply_disagree_s, or no decision reply for
+   reply_fresh_s while the command is TREAT: HOLD. Core inputs (pose,
    health, Mega link, audio source) are always required; APPROACH also
    requires bearing and sonar; ARRIVED requires bearing, sonar, and the
    gate message.
@@ -61,6 +62,7 @@ class Config:
     gate_stale_s: float = 1.0
     hold_exit_s: float = 2.0          # DESIGN, all fresh before leaving HOLD
     reply_disagree_s: float = 0.5     # DESIGN
+    reply_fresh_s: float = 1.5        # DESIGN, repeat period 1.0 s + 0.5 s margin
     arrive_cm: float = 50.0           # DESIGN
     bearing_min_conf: float = 0.6     # DESIGN
     turn_deadband_deg: float = 10.0   # DESIGN, within it drive forward
@@ -211,6 +213,13 @@ class StateMachine:
                 self.disagree_since = now
             if now - self.disagree_since > c.reply_disagree_s:
                 out.append("mega reply %r disagrees with %s" % (reply, self.last_cmd))
+        if self.last_cmd == "TREAT":
+            # While commanding TREAT the Mega must keep confirming it: each
+            # 1.0 s repeat gets a reply, so none for reply_fresh_s is a fault.
+            rx = inp.mega_reply.rx if isinstance(inp.mega_reply, Stamped) else None
+            why = _fresh_time(rx, now, c.reply_fresh_s)
+            if why:
+                out.append("mega decision reply " + why + " while commanding TREAT")
         if "bearing" in need:
             f = self._stamped_fault("bearing", inp.bearing, now, c.bearing_stale_s,
                                     _check_bearing)
@@ -247,6 +256,14 @@ class StateMachine:
             self.last_now = now
         return Output(state, cmd, drive, tuple(reasons))
 
+    def force_hold(self, now, reasons):
+        """HOLD now, from outside the step rules (a component failed). The
+        2.0 s all-fresh exit timer restarts."""
+        self.hold_clear_since = None
+        if not is_num(now):
+            now = self.last_now or 0.0
+        return self._emit(HOLD, "HOLD", self._drive("stop"), list(reasons), now)
+
     # -- step --------------------------------------------------------------
     def step(self, inp, now):
         c = self.cfg
@@ -277,11 +294,15 @@ class StateMachine:
             return self._emit(SEARCH, "HOLD", self._drive("stop"), [], now)
 
         if self.state == TRIGGERED:
-            if self._bearing_ok(inp, now) and not self._stamped_fault(
-                    "sonar", inp.sonar, now, c.sonar_stale_s, _check_sonar):
-                return self._approach(inp, now)
-            return self._emit(TRIGGERED, "HOLD", self._drive("stop"),
-                              ["no fresh confident bearing"], now)
+            if not self._bearing_ok(inp, now):
+                return self._emit(TRIGGERED, "HOLD", self._drive("stop"),
+                                  ["no fresh confident bearing"], now)
+            f = self._stamped_fault("sonar", inp.sonar, now, c.sonar_stale_s,
+                                    _check_sonar)
+            if f:
+                return self._emit(TRIGGERED, "HOLD", self._drive("stop"),
+                                  ["confident bearing but " + f], now)
+            return self._approach(inp, now)
 
         if self.state == APPROACH:
             return self._approach(inp, now)

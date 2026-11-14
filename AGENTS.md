@@ -72,6 +72,7 @@ supersede older schedule and done-at-noon wording.
 | `firmware/arduino/mega_sonar/mega_sonar.ino` | Canonical Mega sonar sketch. `firmware/arduino/bridge.py` is the Mac USB bridge. |
 | `firmware/esp32cam/esp32cam/esp32cam.ino` | ESP32-CAM sketch: Wi-Fi AP, MJPEG, sonar API. |
 | `python/pocketnav/` | Package `pocketnav/`: `fusion` (filter), `health` (quarantine), `gate` (TREAT/HOLD/STOP), `faults`, `challenge1` (scored eval), `organizer` (CSV loader), `navigation`. Drivers: `run_challenge1.py`, `run.py`, `run_nav.py`. |
+| `python/controller/` | Laptop controller (PROPOSED contract in `docs/INTERFACES.md`): Mega serial link, phone file tail, bearing and audio trigger inputs, state machine, SYNTHETIC FakeMega, `contract_check.py`. UNTESTED on hardware. |
 | `python/jar/` | Jar impulse counter. Feeding activity only, never species. |
 | `python/wingbeat/` | Wingbeat classifier, `sidecar.py`, 3-seed ensemble in `out/`. |
 | `python/push/` | `fusion/` range fusion, `acoustic/`, `vlm/` (stretch), `uwb/token_relay.py`. |

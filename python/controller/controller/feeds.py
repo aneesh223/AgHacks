@@ -5,10 +5,18 @@ on the injected clock. Phone times (t, t_mono) are never compared with
 laptop time; within a run a non-increasing seq or t_mono for a record
 type invalidates that type until a strictly newer record arrives.
 
-File reads are bounded: at most max_read_bytes per poll, and a record
-over MAX_RECORD_BYTES (DESIGN, 64 KiB) is discarded through its newline.
-A parse error, a wrong run_id, or a failed field check counts as bad and
-leaves the latest value unchanged (so it ages into staleness).
+File reads are bounded: at most 256 KiB and 1000 lines per poll
+(DESIGN), and a record over MAX_RECORD_BYTES (DESIGN, 64 KiB) is
+discarded through its newline. A rejected record counts as missing at
+once: a failed field check clears that record type's latest value, and
+a parse error, oversize record, non-object, or wrong run_id clears both
+pose and health, so the state machine HOLDs on that tick. Other phone
+record types (imu, gps, event, ...) are ignored.
+
+Bearing and gate files are unauthenticated: anyone who can write them
+steers the controller. They must be owned by the user running the
+controller and not writable by group or others; JsonlFileFeed refuses
+them otherwise. target_id in gate messages is not checked (DEMO).
 
 The phone file path is confined to the receiver dir: the run_id must
 match the receiver's own run id pattern, the dir is resolved once, and
@@ -24,7 +32,9 @@ from .protocol import is_int, is_num, strict_loads
 from .state_machine import TRACKING_STATES, Stamped
 
 MAX_RECORD_BYTES = 64 * 1024        # DESIGN
-MAX_READ_BYTES = 1024 * 1024        # DESIGN, per poll
+MAX_POLL_BYTES = 256 * 1024         # DESIGN, read per poll
+MAX_POLL_LINES = 1000               # DESIGN, lines per poll
+MAX_READ_BYTES = MAX_POLL_BYTES     # kept as an alias for callers
 # Same pattern as apps/ios/receiver.py RUN_ID_RE (copied, not imported).
 RUN_ID_RE = re.compile(r"[A-Za-z0-9][A-Za-z0-9_.-]{0,127}")
 
@@ -96,29 +106,76 @@ def validate_gate(obj):
 class JsonlTail:
     """Bounded, symlink-refusing tail of one JSONL file.
 
-    poll() returns (lines, n_bad). If the file exists when the tail is
-    created, reading starts at its end so old history is never stamped
-    as fresh; a file created later is read from the start. A file that
-    shrinks or is replaced (new inode) is read again from the start.
+    poll() returns (lines, n_bad). Each poll reads at most
+    MAX_POLL_BYTES (DESIGN, 256 KiB) and returns at most MAX_POLL_LINES
+    (DESIGN, 1000) lines; unread data waits for the next poll. Empty
+    lines are skipped without parsing but count toward the line cap, so
+    one poll does a bounded amount of work.
+
+    If the file exists when the tail is created, reading starts at its
+    end so old history is never stamped as fresh; a file created later is
+    read from the start. The tail restarts from the start, dropping any
+    buffered partial line, when the inode or device changes, the size
+    falls below the read offset, the mtime moves backwards, or the bytes
+    just before the offset no longer match what was read there (a
+    truncate and regrow on the same inode).
+
+    owner_only=True also refuses a file not owned by this user or
+    writable by group or others (used for bearing and gate files).
     """
 
+    FINGERPRINT = 64
+
     def __init__(self, path, max_record_bytes=MAX_RECORD_BYTES,
-                 max_read_bytes=MAX_READ_BYTES):
+                 max_read_bytes=MAX_POLL_BYTES, max_lines=MAX_POLL_LINES,
+                 owner_only=False):
         self.path = path
         self.max_record = int(max_record_bytes)
-        self.max_read = int(max_read_bytes)
+        self.max_read = min(int(max_read_bytes), MAX_POLL_BYTES)
+        self.max_lines = int(max_lines)
+        self.owner_only = owner_only
         self.offset = 0
         self.inode = None
+        self.mtime_ns = None
+        self.fingerprint = b""
         self.buf = b""
         self.discarding = False
         self.refused = 0
+        self.resets = 0
+        self.last_lines = 0
         try:
             st = os.lstat(path)
             if stat.S_ISREG(st.st_mode):
                 self.inode = (st.st_dev, st.st_ino)
+                self.mtime_ns = st.st_mtime_ns
                 self.offset = st.st_size
+                self.fingerprint = self._pread_path(st.st_size)
         except OSError:
             pass
+
+    def _pread_path(self, end):
+        try:
+            fd = os.open(self.path, os.O_RDONLY | getattr(os, "O_NOFOLLOW", 0)
+                         | getattr(os, "O_NONBLOCK", 0))
+        except OSError:
+            return b""
+        try:
+            return self._pread(fd, end)
+        finally:
+            os.close(fd)
+
+    def _pread(self, fd, end):
+        start = max(0, end - self.FINGERPRINT)
+        return os.pread(fd, end - start, start) if end > start else b""
+
+    def _reset(self, ident, st):
+        if self.inode is not None:
+            self.resets += 1
+        self.inode = ident
+        self.offset = 0
+        self.fingerprint = b""
+        self.buf = b""
+        self.discarding = False
 
     def _read(self):
         flags = os.O_RDONLY | getattr(os, "O_NOFOLLOW", 0) | getattr(os, "O_NONBLOCK", 0)
@@ -133,18 +190,32 @@ class JsonlTail:
             if not stat.S_ISREG(st.st_mode):
                 self.refused += 1
                 return b""
+            if self.owner_only and (st.st_uid != os.getuid()
+                                    or st.st_mode & (stat.S_IWGRP | stat.S_IWOTH)):
+                self.refused += 1
+                return b""
             ident = (st.st_dev, st.st_ino)
-            if ident != self.inode or st.st_size < self.offset:
-                self.inode = ident
-                self.offset = 0
-                self.buf = b""
-                self.discarding = False
+            if (ident != self.inode or st.st_size < self.offset
+                    or (self.mtime_ns is not None and st.st_mtime_ns < self.mtime_ns)
+                    or self._pread(fd, self.offset) != self.fingerprint):
+                self._reset(ident, st)
+            self.mtime_ns = st.st_mtime_ns
             n = min(st.st_size - self.offset, self.max_read)
             if n <= 0:
                 return b""
-            os.lseek(fd, self.offset, os.SEEK_SET)
-            data = os.read(fd, n)
+            data = os.pread(fd, n, self.offset)
+            # Line cap: consume only through the max_lines-th newline.
+            count, pos = 0, -1
+            while True:
+                pos = data.find(b"\n", pos + 1)
+                if pos < 0:
+                    break
+                count += 1
+                if count >= self.max_lines:
+                    data = data[:pos + 1]
+                    break
             self.offset += len(data)
+            self.fingerprint = self._pread(fd, self.offset)
             return data
         finally:
             os.close(fd)
@@ -152,9 +223,11 @@ class JsonlTail:
     def poll(self):
         data = self._read()
         lines, bad = [], 0
+        self.last_lines = 0
         if not data:
             return lines, bad
         parts = data.split(b"\n")
+        self.last_lines = len(parts) - 1
         for part in parts[:-1]:
             full = self.buf + part
             self.buf = b""
@@ -162,6 +235,8 @@ class JsonlTail:
                 bad += 1
                 self.discarding = False
                 continue
+            if not full.strip():
+                continue  # empty line: skipped, never parsed
             lines.append(full)
         tail = parts[-1]
         if not self.discarding:
@@ -203,18 +278,25 @@ class PhoneFeedBase:
     def health(self):
         return self.latest["health"]
 
+    def reject_all(self):
+        """An unreadable record of unknown type: both inputs are missing."""
+        self.bad += 1
+        self.latest["pose"] = None
+        self.latest["health"] = None
+
     def ingest(self, obj):
         """Validate one record and stamp it. Returns True if accepted."""
         if not isinstance(obj, dict) or obj.get("run_id") != self.run_id:
-            self.bad += 1
+            self.reject_all()
             return False
         rtype = obj.get("type")
-        check = self.TYPES.get(rtype)
+        check = self.TYPES.get(rtype) if isinstance(rtype, str) else None
         if check is None:
             # Other record types (imu, gps, event, ...) are not read here.
             return False
         if not check(obj):
             self.bad += 1
+            self.latest[rtype] = None
             return False
         key = (obj["seq"], obj["t_mono"])
         prev = self.high.get(rtype)
@@ -244,12 +326,13 @@ class PhoneFileFeed(PhoneFeedBase):
 
     def poll(self):
         lines, bad = self.tail.poll()
-        self.bad += bad
+        for _ in range(bad):
+            self.reject_all()
         self.refused = self.tail.refused
         for raw in lines:
             obj = _parse(raw)
             if obj is None:
-                self.bad += 1
+                self.reject_all()
                 continue
             self.ingest(obj)
 
@@ -283,6 +366,7 @@ class RecordFeed:
     def push(self, obj):
         if not self.validator(obj):
             self.bad += 1
+            self.latest = None  # a rejected record counts as missing
             return False
         if self.last_t is not None and obj["t"] <= self.last_t:
             self.bad += 1
@@ -319,20 +403,25 @@ class ScriptedGateFeed(ScriptedFeed):
 
 
 class JsonlFileFeed(RecordFeed):
-    """Tails a JSONL file of bearing or gate records (symlinks refused)."""
+    """Tails a JSONL file of bearing or gate records. Symlinks, files owned
+    by another user, and group or world writable files are refused."""
 
     def __init__(self, clock, path, validator, max_record_bytes=MAX_RECORD_BYTES,
                  max_read_bytes=MAX_READ_BYTES):
         super().__init__(clock, validator)
-        self.tail = JsonlTail(path, max_record_bytes, max_read_bytes)
+        self.tail = JsonlTail(path, max_record_bytes, max_read_bytes,
+                              owner_only=True)
 
     def poll(self):
         lines, bad = self.tail.poll()
-        self.bad += bad
+        if bad:
+            self.bad += bad
+            self.latest = None
         for raw in lines:
             obj = _parse(raw)
             if obj is None:
                 self.bad += 1
+                self.latest = None
                 continue
             self.push(obj)
 

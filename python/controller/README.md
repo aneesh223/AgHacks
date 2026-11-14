@@ -24,6 +24,16 @@ What it does:
 - Drive commands only with `--enable-drive`, and then only printed:
   no motor base exists.
 
+Faults: a rejected record clears that input at once (HOLD that tick).
+Any component error in a tick (feed, audio, trigger, serial read or
+write) is counted, printed once per 5 s (DESIGN), and forces HOLD; the
+loop keeps running and a failed serial port is reopened at most once per
+1.0 s (DESIGN). SIGTERM and SIGHUP send HOLD before exit.
+
+Security: the bearing and gate files are unauthenticated input. They
+must be owned by you and not writable by group or others (the
+controller refuses them otherwise); `target_id` is not checked (DEMO).
+
 Nothing here has run against the real Mega, phone, or microphone; those
 results are UNTESTED. Every simulated run is SYNTHETIC. A gate decision
 from `--demo-gate` (phone heuristic `sigma_m`) is DEMO, never an eval
@@ -93,7 +103,10 @@ requirements.txt):
 | Arrival | sonar valid and at most 50 cm |
 | Staleness | pose 0.5 s, health 2.0 s, Mega 2.0 s, audio 1.0 s, bearing 1.0 s, sonar 0.5 s, gate 1.0 s; leave HOLD after 2.0 s all fresh |
 | Reply disagreement | 0.5 s |
-| Phone record cap | 64 KiB; 1 MiB read per poll |
+| Reply freshness while commanding TREAT | 1.5 s |
+| Phone and file feed poll bound | 256 KiB and 1000 lines per poll |
+| Warning rate limit | one stderr line per fault kind per 5.0 s |
+| Phone record cap | 64 KiB |
 
 ## Layout
 

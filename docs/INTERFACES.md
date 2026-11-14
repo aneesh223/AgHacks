@@ -114,11 +114,20 @@ bytes. See `mega_to_host_invalid` in the vectors.
 - `pulseIn` can block for up to 30 ms (the DESIGN 30000 us timeout), so
   commands must be read non-blocking every `loop()`: drain
   `Serial.available()` into a 16 byte buffer, act on LF, and check the
-  watchdog against `millis()` every loop, not only between pings. At
-  115200 baud a 30 ms block buffers about 345 bytes (COMPUTED, 11520
-  bytes per s times 0.03 s); the AVR receive buffer is 64 bytes
-  (ASSUMED, Arduino core default), so a slow loop can drop input. The
-  laptop's repeats every 1000 ms and the watchdog cover a lost line.
+  watchdog against `millis()` every loop, not only between pings.
+  Buffer sizing: the link could carry up to 345.6 bytes in 30 ms
+  (COMPUTED, 11520 bytes per s at 115200 8N1 times 0.03 s), but that is
+  capacity, not load. The DESIGN laptop schedule sends `PING\n` (5 bytes)
+  4 times per s plus one decision line (at most 6 bytes) per s: 26 bytes
+  per s steady (COMPUTED), so a 30 ms block sees about 0.8 bytes
+  (COMPUTED). Even a decision change on every 50 ms controller tick
+  (DESIGN tick, not expected in practice) adds 120 bytes per s, about
+  4.4 bytes per 30 ms block in total (COMPUTED). The AVR receive buffer
+  is 64 bytes (ASSUMED, Arduino core default), which holds about 2.5 s
+  of steady laptop traffic (COMPUTED, 64 / 26). So the 30 ms `pulseIn`
+  block cannot overflow the buffer under this schedule; input is lost
+  only if the loop stalls for seconds or something else floods the port,
+  and then the 1000 ms repeats and the watchdog cover a lost line.
 - The ESP32 matches `"type":"sonar"` and `"type":"heartbeat"`
   substrings, so decision replies mirrored to Serial1 are ignored there.
   Keep every line under the 160 byte cap either way.
@@ -162,8 +171,18 @@ Live gate message the controller consumes (one JSON object per line):
   non-increasing `t` is rejected. Freshness uses the laptop receive time.
 - `decision` in TREAT, HOLD, STOP; `err95_m` finite and non-negative;
   `target_id` and `reason` strings.
-- The Mega only ever shows TREAT when the controller is ARRIVED, every
-  input is fresh, and the latest gate message says TREAT.
+- The controller commands TREAT only in ARRIVED with every input fresh
+  and the latest gate message saying TREAT. The Mega follows within one
+  repeat period (1000 ms, DESIGN) of the command, or its watchdog takes
+  it to HOLD; while commanding TREAT the controller also requires a
+  decision reply at least every 1.5 s (DESIGN), else HOLD.
+- `target_id` is not checked against any target list (DEMO).
+
+Security: gate and bearing files are unauthenticated. Anyone who can
+write them steers the controller, so they must be owned by the user
+running the controller and not writable by group or others; the
+controller refuses a file that is (and any symlink). The phone receiver
+file is trusted only as far as `apps/ios/receiver.py` validates it.
 
 A gate decision computed live from the phone's heuristic `sigma_m`
 (`python/controller/controller/gate_adapter.py`) is DEMO, never an
@@ -203,8 +222,12 @@ a microphone pair, or a test script) supplies one JSON object per line:
 
 - `bearing_deg` finite, in [-90, 90]; negative is left, positive is
   right of the cart's forward axis.
-- `confidence` finite, in [0, 1]. The controller moves toward a sound
-  only at confidence 0.6 or more (DESIGN).
+- `confidence` finite, in [0, 1]. The controller moves toward a sound,
+  and stays ARRIVED, only at confidence 0.6 or more (DESIGN).
+- Within 10 degrees of zero (DESIGN deadband) the drive command is
+  forward; otherwise it turns toward the bearing sign. Drive commands
+  exist only with `--enable-drive` and are only printed.
+- ARRIVED means a valid sonar reading at or under 50 cm (DESIGN).
 - `t` source timestamp, strictly increasing.
 - A two-microphone source covers -90 to +90 degrees and cannot tell
   front from back; a bearing of +30 may be a source behind the cart at
@@ -221,8 +244,9 @@ values DESIGN: 16 kHz mono, 512 sample frames (32 ms); energy in the
 rolling median background of the last 32 quiet frames; fires when the
 band energy is at least 4.0 times the background for 3 consecutive
 frames, after 8 background frames. A frame with RMS below 1e-4 is
-silent and never triggers; a source with no frame for 1.0 s is stale
-and never triggers. Sources: a SYNTHETIC generator for tests and the
+silent and never triggers, and for the state machine silent frames do
+not count as audio input, so a source that delivers only silence goes
+stale; a source with no frame for 1.0 s is stale and never triggers. Sources: a SYNTHETIC generator for tests and the
 laptop microphone (`try_mic.py`, UNTESTED).
 
 ## 4. Staleness
@@ -234,15 +258,20 @@ Receive age on the laptop's own monotonic clock (DESIGN):
 | Phone pose | 0.5 s | always |
 | Phone health | 2.0 s | always |
 | Mega, any valid line | 2.0 s | always |
-| Audio source, any frame | 1.0 s | always |
+| Audio source, any non-silent frame | 1.0 s | always |
 | Bearing | 1.0 s | APPROACH, ARRIVED |
 | Sonar reading | 0.5 s | APPROACH, ARRIVED |
 | Gate message | 1.0 s | ARRIVED |
+| Mega decision reply | 1.5 s | while commanding TREAT |
 
 Also HOLD (DESIGN): a Mega decision reply that disagrees with the last
 command for more than 0.5 s, phone `tracking_state` not `normal`, health
 `recommendation` `stop`, or any missing, malformed, or non-finite input.
+A rejected record counts as missing at once: it clears that input, so
+the controller HOLDs on that tick rather than when the last good record
+ages out. A component error on the laptop (feed, audio, serial, trigger)
+also forces HOLD for that tick.
 Leaving HOLD needs every required input fresh for 2.0 s, then SEARCH.
 
-The sonar row is an addition by the controller draft (5 missed readings
-at 10 Hz); the other rows are the agreed proposal.
+The sonar row (5 missed readings at 10 Hz) and the decision reply row
+are additions by the controller draft; the other rows are as proposed.

@@ -16,6 +16,7 @@ no motor base exists.
 
 import argparse
 import os
+import signal
 import sys
 import time
 
@@ -27,6 +28,26 @@ from controller.paths import DEFAULT_LOG_DIR, DEFAULT_RECEIVER_DIR  # noqa: E402
 
 DRIVE_WARNING = ("WARNING: --enable-drive is on, but NO MOTOR BASE EXISTS. Drive "
                  "commands are only printed and logged (UNTESTED).")
+
+
+def interrupt_handler(signum, frame):
+    """SIGTERM and SIGHUP become KeyboardInterrupt, so the live loop's
+    finally block sends HOLD before the port closes."""
+    raise KeyboardInterrupt("signal %d" % signum)
+
+
+def install_signal_handlers():
+    old = {}
+    for name in ("SIGTERM", "SIGHUP"):
+        sig = getattr(signal, name, None)
+        if sig is not None:
+            old[sig] = signal.signal(sig, interrupt_handler)
+    return old
+
+
+def restore_signal_handlers(old):
+    for sig, handler in old.items():
+        signal.signal(sig, handler)
 
 
 def parse_args(argv):
@@ -123,11 +144,13 @@ def live(args):
                     StateMachine(Config(enable_drive=args.enable_drive)),
                     event_log_path=os.path.join(
                         args.log_dir, "controller-%s.jsonl" % time.strftime("%Y%m%dT%H%M%S")),
-                    label="UNTESTED")
+                    label="UNTESTED",
+                    reopen=lambda: SerialTransport(args.port))
     print("UNTESTED live run: port %s, run id %s, logs in %s" % (
         args.port, args.run_id, args.log_dir), flush=True)
     t_end = None if args.seconds is None else clock.now() + args.seconds
     last = None
+    old_handlers = install_signal_handlers()
     try:
         while t_end is None or clock.now() < t_end:
             out = runner.tick()
@@ -141,10 +164,14 @@ def live(args):
     finally:
         try:
             link.send("HOLD")
-        except Exception:
-            pass
-        audio.stop()
-        link.close()
+        except Exception as e:
+            print("error: could not send the final HOLD: %r" % (e,), file=sys.stderr)
+        restore_signal_handlers(old_handlers)
+        for close in (audio.stop, link.close):
+            try:
+                close()
+            except Exception:
+                pass
     return 0
 
 

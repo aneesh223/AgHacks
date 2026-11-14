@@ -338,6 +338,9 @@ class TestConfigDefaults(unittest.TestCase):
         self.assertEqual(c.hold_exit_s, st["hold_exit_all_fresh"])
         self.assertEqual(c.reply_disagree_s,
                          v["limits"]["reply_disagree_max_ms"] / 1000.0)
+        self.assertEqual(c.reply_fresh_s,
+                         v["limits"]["reply_fresh_max_ms"] / 1000.0)
+        self.assertEqual(c.reply_fresh_s, st["decision_reply_while_treat"])
         self.assertEqual(c.arrive_cm, 50.0)
         self.assertFalse(c.enable_drive)
 

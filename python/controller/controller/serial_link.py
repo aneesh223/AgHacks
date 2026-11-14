@@ -24,6 +24,7 @@ from collections import deque
 from .paths import load_bridge
 from .protocol import MEGA_LINE_MAX, ProtocolError, encode_host, parse_mega_line
 from .state_machine import SonarReading, Stamped
+from .warn import RateLimitedWarn
 
 BAUD = 115200  # DESIGN, matches mega_sonar.ino and bridge.DEFAULT_BAUD
 PYSERIAL_HINT = ("pyserial is not installed. Install it into the repo venv: "
@@ -147,6 +148,7 @@ class MegaLink:
         self.replies = deque(maxlen=max_replies)  # MegaMessage, with .rx
         self.last_sent = None
         self.sent = 0
+        self.warner = RateLimitedWarn(clock)
 
     def send(self, token):
         data = encode_host(token)  # raises before anything is written
@@ -159,17 +161,22 @@ class MegaLink:
             ok = self.bridge.handle_line(msg.line, self.sonar_state,
                                          self.log_path, self.log_lock,
                                          self.verbose)
-        except Exception:  # guarded: the bridge must never crash the loop
+        except Exception as e:  # guarded: the bridge must never crash the loop
             self.bridge_errors += 1
+            self.warner.warn("bridge", "bridge.handle_line or its log write failed "
+                             "(%d so far): %r" % (self.bridge_errors, e))
             return False
-        return ok is True
+        if ok is not True:
+            self.bridge_errors += 1
+            self.warner.warn("bridge", "bridge.handle_line rejected a checked line "
+                             "(%d so far)" % self.bridge_errors)
+            return False
+        return True
 
     def poll(self):
-        """Read what is available and process complete lines."""
-        try:
-            data = self.transport.read()
-        except Exception:
-            data = b""
+        """Read what is available and process complete lines. A transport
+        error propagates to the caller (Runner.tick guards it)."""
+        data = self.transport.read()
         msgs = []
         for line, ok in self.reader.feed(data):
             now = self.clock.now()
