@@ -28,7 +28,7 @@ _Last updated: Fri Nov 13, 2026, 11:50 PM CT_
 - **Faults injected:** GPS out for 10, 30, and 60 seconds; wheel slip; IMU drift.
 - **Baselines:** wheel odometry alone, and naive fusion that trusts every sensor.
 - **Tolerance τ:** fixed from real citrus tree spacing, with a cited source, before any run. Never adjusted afterwards.
-- Datasets live in `data/`, which is gitignored. Never commit data.
+- Datasets live in `data/`, which is gitignored. Never commit data. Get them with `scripts/download_citrusfarm_nav.sh` (see README).
 
 ## Hardware (live proof, supplementary and not scored)
 1. Decision lights on the Mega: the laptop sends TREAT, HOLD, or STOP over USB serial.
@@ -76,6 +76,7 @@ Ag Impact 25 · Technical Implementation 25 · Innovation 20 · Feasibility 15 �
 | _empty until the eval runs_ | | | | |
 
 ## Decisions log (newest first)
+- 2026-11-13: Cleared the pre-challenge scaffolding (directions A–E stubs, `check_stack.py`, `PLAN.md`) because it was written before Fri 9 PM and is not needed for Challenge 1. CitrusFarm download script added at `scripts/download_citrusfarm_nav.sh`.
 - 2026-11-13: TRUTH.md is the team's shared memory.
 - 2026-11-13: Picked Track 3, Challenge 1, with CitrusFarm as the primary data.
 
