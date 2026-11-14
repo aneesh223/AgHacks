@@ -45,10 +45,10 @@ so every time it was not sure."
   an open hardware question, Q2). The ESP32-CAM is out of the demo (owner
   decision, Sat evening); nothing talks to it.
 - No software steers to a sound. Nothing produces a bearing
-  (`python/controller/README.md` line 108); the automatic path drives only in
+  (`python/controller/README.md`: "Nothing in the repository produces a bearing feed"); the automatic path drives only in
   APPROACH, which needs one. Driving is a person at the keyboard.
 - Without a Mega decision reply the live controller never leaves HOLD
-  (`state_machine.py` lines 207 to 215; 600 of 600 ticks on a fake of today's
+  (`state_machine.py`, the "mega reply ... disagrees" check; 600 of 600 ticks on a fake of today's
   sketch, SYNTHETIC). So every live controller line, mode (a) driving and the
   driven sound stop need the new firmware on the board. Until then the laptop
   line comes from `try_mic.py` (Plan B).
@@ -115,8 +115,8 @@ Two ways to drive, both PROPOSED, UNTESTED on hardware:
 
 | Mode | Command | What it does | Use it for |
 |---|---|---|---|
-| (a) teleop | `.venv/bin/python python/controller/run.py --teleop --enable-drive --port DEVICE --run-id BRAIN_RUN_ID` | Keys `w` forward, `a` left, `d` right, `s` back (PROPOSED), space halt, `r` resume. Drives only in a healthy SEARCH after `r`: phone pose and health fresh, the phone's word not stop, laptop microphone alive, Mega replying. Halts and latches on every sound trigger | The hero shot: drives, hears the recorded cricket, stops |
-| (b) bench | `.venv/bin/python python/controller/drive_bench.py --port DEVICE` (pull request 32, open) | Keys to drive tokens and nothing else, pyserial only; no sound stop, no phone check. Stops on space, key release (0.3 s), loop stall, keyboard or serial fault, `q`, Ctrl-C, and the Mega deadman | First power on, wiring and direction checks, positioning between takes, fallback when (a) will not arm. Footage captioned "Driven by keyboard", never shown as the sound stop |
+| (a) teleop | `.venv/bin/python python/controller/run.py --teleop --enable-drive --port <port from board list> --run-id BRAIN_RUN_ID` | Keys `w` forward, `a` left, `d` right, `s` back (PROPOSED), space halt, `r` resume. Drives only in a healthy SEARCH after `r`: phone pose and health fresh, the phone's word not stop, laptop microphone alive, Mega replying. Halts and latches on every sound trigger | The hero shot: drives, hears the recorded cricket, stops |
+| (b) bench | `.venv/bin/python python/controller/drive_bench.py --port <port from board list>` (pull request 32, open) | Keys to drive tokens and nothing else, pyserial only; no sound stop, no phone check. Stops on space, key release (0.3 s), loop stall, keyboard or serial fault, `q`, Ctrl-C, and the Mega deadman | First power on, wiring and direction checks, positioning between takes, fallback when (a) will not arm. Footage captioned "Driven by keyboard", never shown as the sound stop |
 
 Both own the Mega port: quit one before starting the other. Mode (a) needs
 macOS Key Repeat fastest and Delay Until Repeat shortest (README).
@@ -138,7 +138,7 @@ rover CUT and the cart is pushed and captioned as pushed.
 
 Then the team records the decision in TRUTH.md. The drive-group contract check
 also commands motion and runs only on blocks:
-`.venv/bin/python python/controller/contract_check.py --group drive --port DEVICE`.
+`.venv/bin/python python/controller/contract_check.py --group drive --port <port from board list>`.
 
 ## 5. Shot list: 2:30 cut, trims to 2:00
 
@@ -149,9 +149,9 @@ leaves the foreground (PROVED once). Voiceover after the shoot; nobody talks
 on set, because speech can fire the trigger.
 
 Before every take: fresh Run capture, wait for "Laptop connected" and the first
-records (about 7 s, PROVED once), restart the controller with the new run id;
-mode (a) shows SEARCH and arms with `r`; Plan B shows 20 s of `try_mic.py`
-warmed up with no trigger. Then roll. Keep each driven take under the drift
+records (about 7 s, PROVED once), restart the controller with the new run id
+(mode (a) shows SEARCH and arms with `r`); in Plan B `try_mic.py` takes no run
+id and only needs a restart, then 20 s warmed up with no trigger. Then roll. Keep each driven take under the drift
 limit (section 6).
 
 | # | Time | On screen | Caption | Voiceover | Source | Drive mode and label | Trim |
@@ -164,7 +164,7 @@ limit (section 6).
 | 6 | 1:04 to 1:16 | Laptop trigger and HALT lines; the base stops | Driven: "The laptop hears energy in the insect band and halts the base." Pushed: "The laptop's bench tool hears energy in the insect band. A person stops the cart." | "It hears something in the insect band and stops." | LP, A | Hero shot, mode (a) only, after G7 step 9. "Energy in the band, not a species call. It also fired in 3 of 3 quiet indoor runs (COMPUTED). UNTESTED prototype." | keep |
 | 7 | 1:16 to 1:30 | Rover goes to the speaker | "No direction finding yet. A teammate drives it to the sound by keyboard." | "It cannot find the direction yet, so we bring it there." | A | (b) (mode (a) cannot resume while the clip plays): "Driven by keyboard, no sound check." Or "Pushed by hand." | T3: 10 s (minus 4 s) |
 | 8 | 1:30 to 1:50 | Listen, Record ambient next to the speaker, result card | "The phone records 10 s and classifies it on the device." | Read the card. A class: "The phone says [class], and how sure it is." "No call, Not confident enough.": "It is not sure, so it names nothing. That is the designed answer." Any other reason: log it and retake | BR | Parked. "Edited: 10 s capture shortened." "Tested on public recordings only. Field performance UNMEASURED. The clip is in the model's held-out test set: a demo, not a measurement." | T4: 16 s (minus 4 s) |
-| 9 | 1:50 to 2:10 | Stop capture (laptop holds); Load model; Explain; card | "We stop the capture to open the assistant, so the laptop holds. The card: what it heard, how sure, what to check next." | "The card says what it heard, that the model is not field validated, and what to check next. It gives no treatment advice." | BR, LP | Parked. "Not a pest diagnosis. Not a treatment decision." | T5: 16 s (minus 4 s) |
+| 9 | 1:50 to 2:10 | Stop capture; Load model; Explain; card. Mode (a): the laptop line turns HOLD (stale pose) | Mode (a): "We stop the capture to open the assistant, so the laptop holds. The card: what it heard, how sure, what to check next." Plan B: "We stop the capture to open the assistant. The card: what it heard, how sure, what to check next." | "The card says what it heard, that the model is not field validated, and what to check next. It gives no treatment advice." | BR, LP | Parked. "Not a pest diagnosis. Not a treatment decision." | T5: 16 s (minus 4 s) |
 | 10 | 2:10 to 2:22 | Receiver prints `LISTEN RESULT`; the run file holds it. Fallback: AirDrop of the recording | B1: "The phone's result is stored on the laptop, in the run log." Fallback: "The recording is stored on the laptop. The result itself stays on the phone." | "The result is stored on the laptop with the log of the whole run." | LP, BR | none | keep |
 | 11 | 2:22 to 2:30 | End card, team, repo link, clip credit, reuse note | "Prototype. Public-data classifier. Not a pest diagnosis or a treatment decision. Reuses our pre-event OpenCane code (see description)." | "Hear it, stop, check it, log it. Thank you." | edit | the caption is the label | keep |
 
@@ -200,7 +200,7 @@ per `apps/ios/MARKERS.md`, M1 at the north turn and M2 at S facing the
 camera's path; detection on this build is UNTESTED (G4).
 
 - Row markers 50 cm or taller: lane samples under 25 cm are dropped as ground
-  (DESIGN, `LaneMath.swift` line 159). Enter the measured camera height on
+  (DESIGN, `floorMaxHeightCm` in `LaneMath.swift`). Enter the measured camera height on
   Sense (the app starts at an ASSUMED 95 cm).
 - Cones or flags on grass. At least 5 m from paths and roads; avoid canopy.
 - Speaker at S about 0.5 m up; the second phone on a tripod at S.
@@ -213,7 +213,10 @@ camera's path; detection on this build is UNTESTED (G4).
   `docs/demo/clips/cicada.wav` (backup), licences and credits in
   `docs/demo/clips/NOTICE.md`. They are short (cricket about 7.3 s, cicada
   9.0 s, COMPUTED), so loop playback continuously from shot 5 through the 10 s
-  recording: `python3 tools/demo/loop_clip.py docs/demo/clips/cricket.wav 60 /private/tmp/cricket_60s.wav`.
+  recording: `python3 tools/demo/loop_clip.py docs/demo/clips/cricket.wav 60 /private/tmp/cricket_60s.wav`
+  (a 60 s request gives 65.5 s, whole repeats, COMPUTED). AirDrop the looped
+  file to the speaker phone and keep a copy outside `/private/tmp`, which a
+  reboot empties.
 - Bench (COMPUTED, one indoor take each, Python reference of the app pipeline,
   not the phone): cricket 0.992 and cicada 0.980, 2 of 2 windows each. Model
   card precision when answering: 0.979 cricket on 377 answered windows, 0.976
@@ -229,7 +232,7 @@ camera's path; detection on this build is UNTESTED (G4).
   measurement. Always "a recorded clip played from a speaker".
 - Speaker close to the phone for Listen (well under 1 m, ASSUMED from the
   bench); a Bluetooth speaker driven by a teammate's own phone, never paired
-  to the Brain (`AudioBench.swift` line 93).
+  to the Brain (`AudioBench.swift`: "Built-in microphone and speaker required").
 - The trigger fired in 3 of 3 quiet indoor runs (COMPUTED). Start the clip only
   after 20 s of quiet with no event, and use a take only if its first event is
   at the clip start. In mode (a) a spurious trigger halts the base: resume and
@@ -239,7 +242,7 @@ camera's path; detection on this build is UNTESTED (G4).
 answers on 0.766 of clean public windows (both COMPUTED); refusing to guess is
 the designed answer, so that take is kept and captioned. "No call" also covers
 a missing model, a load failure, an unclean capture and an inference failure
-(`ListenModel.swift` lines 32 to 46): narrate the reason shown. Then move the
+(`reasonWords` in `ListenModel.swift`): narrate the reason shown. Then move the
 speaker closer and record again.
 
 Take log (Ansh): per take, time, drive mode, phone to speaker distance,
@@ -260,11 +263,16 @@ Listen said. The description states "Listen named cricket in N of M takes".
 | Hotspot phone (a teammate's own) | Network for both iPhones and the laptop | power bank |
 | Two filming phones, two tripods, 15 cones, 2 printed markers, tape measure | Cameras and course | free storage |
 
-Laptop, from the repo root (AGENTS.md "Setup" first on a fresh checkout):
+Laptop, from the repo root. A fresh checkout has no `.venv`: run AGENTS.md
+"Setup" first, on a network, before travel (it pulls torch and more; the shoot
+tools themselves need numpy, pyserial and sounddevice, plus scipy and
+coremltools 9.0 for the unit suite and `--confirm-classifier`):
 
 ```bash
 .venv/bin/python -m pip install sounddevice        # pyserial is in requirements.txt
+.venv/bin/python -m pip install coremltools==9.0   # only for --confirm-classifier; prints two version warnings
 .venv/bin/python -c "import serial, sounddevice"
+.venv/bin/python -m sounddevice                    # list inputs; pass --device <part of the USB mic name> to try_mic.py
 ipconfig getifaddr en0                              # laptop address on the hotspot
 (cd apps/ios && ../../.venv/bin/python receiver.py --port 8765 --advertise-host <laptop address>)
 ```
@@ -279,7 +287,7 @@ Mega upload (Aarush), from the `hardware/rover-drive` checkout:
 ```bash
 arduino-cli board list
 arduino-cli compile --fqbn arduino:avr:mega firmware/arduino/mega_sonar
-arduino-cli upload -p /dev/cu.usbserial-XXXX --fqbn arduino:avr:mega firmware/arduino/mega_sonar
+arduino-cli upload -p <port from board list> --fqbn arduino:avr:mega firmware/arduino/mega_sonar
 ```
 
 Use the port `board list` shows, close the Arduino Serial Monitor, then run
@@ -308,7 +316,7 @@ about 06:50 (ASSUMED).
 |---|---|---|---|
 | Sat now to 20:00 | H2: driver board, supply and photo into TRUTH.md; unplug the ESP32-CAM (H8) | Aarush, Ansh | |
 | Sat now to 21:00 | Firmware branch and harness evidence; independent review | coordinator, Aarush | EVIDENCE PENDING (coordinator fills Sat night) |
-| Sat now to 21:00 | Phone taps indoors: G2, G3 and G4; indoor shots 2, 8, 9, 10 labelled "Indoor take" | Aritro | |
+| Sat now to 21:00 | Phone taps indoors: G2 and G3 (`docs/verification/PHONE-FIRST-FIVE-MINUTES.md`); G4 runs on the lawn at 08:15; indoor shots 2, 8, 9, 10 labelled "Indoor take" | Aritro | |
 | Sat 21:00 to 21:45 | If the sketch is reviewed: upload, G7 steps 1 to 6 on blocks | Aarush, Ansh, Aneesh | |
 | Sat 22:00 | Feature freeze: no firmware, app or controller changes after this | all | |
 | Sat 22:00 to 23:00 | 2:00 rough cut with placeholders for the lawn shots; Plan D footage saved | Aritro, Aneesh | |
@@ -356,7 +364,13 @@ Gates, each with its fallback:
 | C | Indoor footage from tonight | "Indoor take, not the lawn." |
 | D | Simulator: `xcrun simctl launch <simulator udid> com.pocketnav.demo --initial-tab listen --classify-file /private/tmp/or-audio/cricket_16k.wav` (shows FILE, EXPERIMENTAL and Cricket, COMPUTED once), `run.py --simulate --seconds 20`, the `web/sim` page | "FILE input in the simulator, not a microphone." "SYNTHETIC run on fake devices." "SYNTHETIC replay." |
 
-Plan D setup steps are in `apps/ios/ui-checks/README.md`. A replay is a
+Plan D setup steps are in `apps/ios/ui-checks/README.md`. Build it tonight on
+a network: the first `xcodebuild` on a new derived data path fetches two GitHub
+packages, and `tools/ios/sync_sources.sh` needs the Ruby `xcodeproj` gem. Use
+one dedicated simulator (its UDID is in Xcode, Window, Devices and Simulators)
+and record it with macOS screen recording. In the
+`run.py --simulate` clip, stop the recording before the `state=ARRIVED
+mega=TREAT` line at t=7.50 (SYNTHETIC): "TREAT" stays off the video. A replay is a
 replay; a clip is introduced as recorded.
 
 ## 12. What we say and what we never say
@@ -415,6 +429,9 @@ clip credit and "classifier for non-commercial demo use only".
 6. Keep the camera-cover shot? [Yes, if G4 passes, with the base parked.]
 7. Voiceover, and who narrates? [Voiceover; Aritro.]
 8. YouTube or MediaSpace? [YouTube unlisted.]
+9. Sunday start: the schedule in section 10 (bench 07:00, lawn 08:15) is PROPOSED; record the accepted time in TRUTH.md. [As in section 10.]
+10. The planned stop distance from the speaker is not measured: indoors the trigger fired up to 2.9 m and 4 m is UNMEASURED (COMPUTED). Measure it in the lawn G5 repeat and write it into section 6 and the G5 row. [Stop within 2.9 m.]
+11. Pre-event code: TRUTH.md's rules say older code is rewritten, dropped or cleared with an organizer; the plan discloses the OpenCane reuse instead. Record the organizer's answer, or that none was sought. [Disclose in the description; ask an organizer before Sun 11:00.]
 
 ## 15. Pre-flight checklist
 
@@ -425,12 +442,12 @@ clip credit and "classifier for non-commercial demo use only".
 - [ ] ESP32-CAM unplugged; Serial1 unconnected
 - [ ] Sketch from `hardware/rover-drive` uploaded (`arduino-cli board list`, `compile`, `upload` in section 8); Serial Monitor closed
 - [ ] Blocks: G7 steps 1 to 6 passed today, with a hand on the battery switch
-- [ ] Ground: step 7 in mode (b): `.venv/bin/python python/controller/drive_bench.py --port DEVICE`; quit it
+- [ ] Ground: step 7 in mode (b): `.venv/bin/python python/controller/drive_bench.py --port <port from board list>`; quit it
 - [ ] Course measured; markers 50 cm or taller; M1 and M2 taped; camera height entered on Sense
 - [ ] Speaker at S; looped clip staged with its credit; 20 s on-site silence check passed
 - [ ] Brain screen recording on (microphone off), then Start capture, wait for records
-- [ ] Mode (a): `.venv/bin/python python/controller/run.py --teleop --enable-drive --port DEVICE --run-id BRAIN_RUN_ID`, SEARCH shown, `r` arms; step 9 passed 5 of 5 before the hero take
-- [ ] Plan B: `.venv/bin/python python/controller/try_mic.py --seconds 900`, warmed up, no trigger for 20 s
+- [ ] Mode (a): `.venv/bin/python python/controller/run.py --teleop --enable-drive --port <port from board list> --run-id BRAIN_RUN_ID`, SEARCH shown, `r` arms; step 9 passed 5 of 5 before the hero take
+- [ ] Plan B: `.venv/bin/python python/controller/try_mic.py --seconds 900 --device <USB mic name>`, warmed up, no trigger for 20 s
 - [ ] Laptop screen recording on; cameras rolling; slate card; take log ready; silent set
 - [ ] Plan D footage saved on the laptop disk
 
