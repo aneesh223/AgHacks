@@ -228,7 +228,9 @@ class SimWorld:
     sound_at: audio onset (s) or None. bearing_at: bearing stream start
     or None (no bearing ever). The sonar distance is 300 cm until the
     controller first reaches APPROACH, then closes at approach_cm_s down
-    to 30 cm. cut_mega_at pulls the cable; pose_die_at kills the phone.
+    to 30 cm. cut_mega_at pulls the cable; pose_die_at kills the phone;
+    audio_stop_at stops the audio source; mega_cls swaps in a FakeMega
+    subclass (for deliberately broken boards).
     """
 
     label = "SYNTHETIC"
@@ -237,13 +239,13 @@ class SimWorld:
                  bearing_at=None, bearing_deg=25.0, bearing_conf=0.9,
                  gate_decision="TREAT", pose_die_at=None, cut_mega_at=None,
                  audio_stop_at=None, approach_cm_s=100.0, tick_s=0.05,
-                 cfg=None):
+                 cfg=None, mega_cls=None):
         from .clock import FakeClock
         self.clock = clock = FakeClock(0.0)
         self.tick_s = tick_s
         self.approach_t = None
         self.approach_cm_s = approach_cm_s
-        self.mega = FakeMega(clock, distance_cm=self._distance)
+        self.mega = (mega_cls or FakeMega)(clock, distance_cm=self._distance)
         self.transport = FakeTransport(self.mega)
         self.link = MegaLink(self.transport, clock, log_dir, source="SYNTHETIC")
         self.phone_feed = ScriptedPhoneFeed(clock, SIM_RUN_ID)

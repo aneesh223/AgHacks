@@ -342,5 +342,15 @@ class TestConfigDefaults(unittest.TestCase):
         self.assertFalse(c.enable_drive)
 
 
+class TestArrivedConfidence(unittest.TestCase):
+    def test_low_confidence_in_arrived_drops_to_triggered(self):
+        # Found by test_properties seed 251: TREAT with confidence 0.3.
+        sm = StateMachine()
+        t, _ = to_arrived(sm)
+        out = sm.step(fresh_inputs(t, bearing_rec=bearing(5.0, 0.3, t),
+                                   sonar_cm=40.0, gate_rec=gate("TREAT", t)), t)
+        self.assertEqual((out.state, out.mega_cmd), (TRIGGERED, "HOLD"))
+
+
 if __name__ == "__main__":
     unittest.main()

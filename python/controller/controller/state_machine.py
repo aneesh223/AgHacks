@@ -25,7 +25,8 @@ Rules, in order:
    or under arrive_cm means ARRIVED.
 6. ARRIVED: the Mega command is the gate decision. TREAT therefore only
    leaves the controller in ARRIVED with every input fresh. Sonar beyond
-   arrive_cm or no echo goes back to APPROACH.
+   arrive_cm or no echo goes back to APPROACH; a bearing below the
+   confidence threshold goes back to TRIGGERED.
 
 The Mega command is HOLD in every state but ARRIVED. Drive commands are
 produced only when enable_drive is True (default False; no motor base
@@ -285,9 +286,10 @@ class StateMachine:
         if self.state == APPROACH:
             return self._approach(inp, now)
 
-        # ARRIVED
+        # ARRIVED (_approach drops to TRIGGERED on a low-confidence bearing)
         s = inp.sonar.value
-        if not s.valid or s.distance_cm > c.arrive_cm:
+        if (not s.valid or s.distance_cm > c.arrive_cm
+                or not self._bearing_ok(inp, now)):
             return self._approach(inp, now)
         return self._emit(ARRIVED, inp.gate.value["decision"], self._drive("stop"),
                           ["gate " + inp.gate.value["decision"]], now)
