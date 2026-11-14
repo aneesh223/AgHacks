@@ -45,6 +45,7 @@ class Bench:
         self.poll_t = clock.now()
         self.mega_state = None
         self.mega_cause = None
+        self.mega_rx = None        # when the last drive reply arrived
         self.sonar_cm = None
         self._want = None
         self._want_since = None
@@ -67,18 +68,16 @@ class Bench:
 
     def tick(self):
         """False when the run must end (quit key or a fault)."""
-        now = self.clock.now()
         try:
             keys = self.keyboard.poll()
         except Exception as e:
             self._stop("keyboard", e)
             return False
         key_rx = self.clock.now()
+        quit_now = "q" in keys   # read before any discard: a stall must not swallow a quit
         if key_rx - self.poll_t > POLL_GAP_S + 1e-9:
             if keys:
-                print("%s warning: keys discarded, the loop stalled over 150 ms (DESIGN); "
-                      "arm again with r" % LABEL, file=sys.stderr, flush=True)
-                keys = " "   # the whole batch, including an arm key
+                keys = self._discard(keys)
             else:
                 self.teleop.key_t = None   # expire motion without latching an empty read
         self.poll_t = key_rx
@@ -87,9 +86,12 @@ class Bench:
         except Exception as e:
             self._stop("serial", e)
             return False
+        if keys and self.clock.now() - key_rx > POLL_GAP_S + 1e-9:
+            keys = self._discard(keys)   # the serial read itself stalled after the key read
+        now = self.clock.now()
         for m in msgs:
             if m.type == "drive":
-                self.mega_state, self.mega_cause = m.state, m.cause
+                self.mega_state, self.mega_cause, self.mega_rx = m.state, m.cause, now
             elif m.type == "sonar":
                 self.sonar_cm = m.distance_cm if m.valid else None
         if self.boot_deadline is not None and (
@@ -97,7 +99,6 @@ class Bench:
                 or now >= self.boot_deadline - 1e-9):
             self.boot_deadline = None
         booting = self.boot_deadline is not None
-        quit_now = "q" in keys
         if quit_now:
             keys = " "
         token = self.teleop.update(_CLEAR, keys, failed=booting, key_rx=key_rx)
@@ -108,29 +109,44 @@ class Bench:
                 self.teleop.retry = True
                 self._stop("serial", e)
                 return False
-        self._check_confirmation(now)
-        self._report(now, booting)
+        silent = self._check_confirmation(now, booting)
+        self._report(now, booting, silent)
         return not quit_now
 
-    def _check_confirmation(self, now):
+    def _discard(self, keys):
+        print("%s warning: keys discarded, the loop stalled over 150 ms (DESIGN); "
+              "arm again with r" % LABEL, file=sys.stderr, flush=True)
+        return " "   # the whole batch, including an arm key
+
+    def _check_confirmation(self, now, booting):
+        """Every token, HALT included, is answered by a drive reply, and the tokens repeat every
+        0.1 s. So the Mega confirms what is asked only while a matching reply is fresh; a reply
+        cached from before a pulled cable does not count. Returns True while replies are stale."""
         want = self.teleop.action
-        if want != self._want:
+        if booting or want != self._want:
             self._want, self._want_since, self._unconfirmed_reported = want, now, False
-        if want == "HALT" or self.mega_state == want:
-            self._want_since, self._unconfirmed_reported = now, False
+        fresh = self.mega_rx is not None and now - self.mega_rx < CONFIRM_S - 1e-9
+        if fresh and self.mega_state == want:
+            self._unconfirmed_reported = False
         elif now - self._want_since >= CONFIRM_S - 1e-9 and not self._unconfirmed_reported:
             self._unconfirmed_reported = True
-            self.out("%s bench warning: the Mega has not confirmed %s for %.1f s (no drive "
-                     "reply). Is the drive sketch uploaded, and is this the right port?" % (
-                         LABEL, want, CONFIRM_S))
+            self.out("%s bench warning: the Mega has not confirmed %s for %.1f s (no matching "
+                     "drive reply). Is the drive sketch uploaded, is this the right port, is "
+                     "the cable in?" % (LABEL, want, CONFIRM_S))
+        return not booting and not fresh
 
-    def _report(self, now, booting):
-        key = (self.teleop.action, self.teleop.latched, self.mega_state, self.mega_cause, booting)
+    def _report(self, now, booting, silent):
+        key = (self.teleop.action, self.teleop.latched, self.mega_state, self.mega_cause, booting,
+               silent)
         if key == self._printed:
             return
         self._printed = key
-        mega = "none yet" if self.mega_state is None else "%s(%s)" % (
-            self.mega_state, self.mega_cause)
+        if self.mega_state is None:
+            mega = "none yet"
+        elif silent:
+            mega = "no reply for %.1f s (last %s)" % (CONFIRM_S, self.mega_state)
+        else:
+            mega = "%s(%s)" % (self.mega_state, self.mega_cause)
         sonar = "no echo" if self.sonar_cm is None else "%.0f cm" % self.sonar_cm
         self.out("%s bench t=%.2f keys=%s armed=%s mega=%s sonar=%s%s" % (
             LABEL, now, self.teleop.action, "no" if self.teleop.latched else "yes", mega, sonar,

@@ -197,6 +197,50 @@ class TestBenchFaults(BenchCase):
         self.assertTrue(self.written().endswith(b"HALT\n"))
 
 
+class TestBenchReviewFindings(BenchCase):
+    """Codex CLI review of the first version (Sat Nov 14)."""
+
+    def test_a_slow_serial_poll_discards_the_keys_read_before_it(self):
+        self.arm()
+        real = self.link.poll
+
+        def slow():
+            self.clock.advance(.2)   # SYNTHETIC: the sonar log write blocks on a slow disk
+            return real()
+        self.link.poll = slow
+        start = len(self.transport.written)
+        self.keys.text = "w"
+        self.clock.advance(.02)
+        with redirect_stderr(io.StringIO()):
+            self.bench.tick()
+        self.assertNotIn(b"FWD\n", b"".join(self.transport.written[start:]))
+        self.link.poll = real
+        self.step("w")
+        self.assertNotEqual(self.mega.motor_state, "FWD")   # latched: needs r again
+
+    def test_a_cut_cable_is_reported_even_after_an_earlier_confirmation(self):
+        self.arm()
+        self.hold("w", .3)
+        self.assertNotIn("has not confirmed", "\n".join(self.lines))
+        self.transport.cut = True   # SYNTHETIC pulled cable: no reply can arrive
+        self.hold("w", .8)
+        text = "\n".join(self.lines)
+        self.assertIn("has not confirmed", text)
+        self.assertIn("no reply", self.lines[-1])
+
+    def test_an_old_sketch_is_called_out_before_any_motion(self):
+        mega = OldSketch(self.clock)
+        self.transport.peer = mega
+        self.hold("", 3.8)   # boot wait, then HALT repeats that nothing confirms
+        self.assertIn("has not confirmed HALT", "\n".join(self.lines))
+
+    def test_quit_survives_a_stalled_batch(self):
+        self.arm()
+        self.step("w")
+        self.assertFalse(self.step("q", dt=2.0))
+        self.assertEqual(self.mega.motor_state, "HALT")
+
+
 class TestBenchBootAndOldFirmware(BenchCase):
     mega_cls = OldSketch
 

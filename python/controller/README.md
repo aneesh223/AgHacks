@@ -227,10 +227,11 @@ machine.
   Mega's own 500 ms deadman. A sound, a stale phone feed or a controller HOLD
   do NOT stop it in this tool. Keep a hand on the battery switch.
 - Each status line shows what the keys ask for and what the Mega last
-  confirmed (`keys=FWD ... mega=FWD(cmd)`). If the Mega does not confirm a
-  motion within 0.5 s (DESIGN) it says so: that is the sign of an old sketch
-  or the wrong port.
-- Evidence: 19 SYNTHETIC tests on a fake clock and FakeMega (11 of 11
+  confirmed (`keys=FWD ... mega=FWD(cmd)`). Every token, `HALT` included, is
+  answered by the Mega, so when no matching reply is fresh within 0.5 s
+  (DESIGN) it says so and the line reads `mega=no reply`: that is the sign of
+  an old sketch, the wrong port or a pulled cable.
+- Evidence: 23 SYNTHETIC tests on a fake clock and FakeMega (17 of 17
   deliberately broken versions fail them, COMPUTED), and one run through a
   real serial device on one Mac against the Python FakeMega behind a pseudo
   terminal: arm, forward, left, right, release halts after 0.3 s, space
