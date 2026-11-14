@@ -216,12 +216,18 @@ def run_drive(h, vectors):
 
     A separate drive reply makes a drive-only sketch checkable without LEDs,
     sonar, or decision replies. Serial status never proves physical motion.
+    BACK gets the FWD checks (reply, deadman, bad line, HALT wins) plus a
+    reversal in both directions with no HALT in between.
     """
     invalid = vectors["host_to_mega_invalid"] + vectors["drive_to_mega_invalid"]
     names = (["boot_halted"] + [c["name"] for c in vectors["drive_to_mega_valid"]]
-             + ["deadman_setup", "deadman_not_early", "deadman_halts"]
+             + ["reverse_setup", "back_to_fwd", "fwd_to_back",
+                "back_deadman_setup", "back_deadman_not_early", "back_deadman_halts",
+                "deadman_setup", "deadman_not_early", "deadman_halts"]
              + [prefix + c["name"] for c in invalid for prefix in ("setup_", "malformed_")]
-             + ["halt_wins_left", "halt_wins_right", "halt_wins", "halt_stays_halted"])
+             + ["back_bad_line_setup", "back_bad_line_halts",
+                "halt_wins_left", "halt_wins_right", "halt_wins", "halt_stays_halted",
+                "halt_wins_back", "halt_wins_after_back", "halt_stays_halted_after_back"])
     results = [Result("drive:" + name, None, "not run after drive group stopped") for name in names]
 
     class DriveFailed(Exception):
@@ -242,33 +248,52 @@ def run_drive(h, vectors):
         ok = msg is not None and (msg.state, msg.cause) == (state, cause)
         record(name, ok, "" if ok else "expected %s/%s, got %s" % (state, cause, msg))
 
+    def deadman(token, prefix):
+        drive_t = h.clock.now()  # the window is timed from the motion send
+        h.send(token + "\n")
+        expect(prefix + "deadman_setup", token, "cmd")
+        limit_ms = vectors["drive_limits"]["deadman_ms"]
+        allowance_ms = 25  # DESIGN each side: reply latency plus poll quantization
+        h.wait(max(0., limit_ms - allowance_ms - (h.clock.now() - drive_t) * 1000.),
+               keepalive="PING\nHOLD\n", every_ms=100)  # DESIGN keepalive interval
+        record(prefix + "deadman_not_early", not h.pending_drive)
+        expect(prefix + "deadman_halts", "HALT", "deadman",
+               max(0., limit_ms + allowance_ms - (h.clock.now() - drive_t) * 1000.))
+
     try:
         h.reset()
         expect("boot_halted", "HALT", "boot", 3000)
         for case in vectors["drive_to_mega_valid"]:
             h.send(case["line"])
             expect(case["name"], case["token"], "cmd")
-        drive_t = h.clock.now()
-        h.send("FWD\n")
-        expect("deadman_setup", "FWD", "cmd")
-        limit_ms = vectors["drive_limits"]["deadman_ms"]
-        allowance_ms = 25  # DESIGN each side: reply latency plus poll quantization
-        h.wait(max(0., limit_ms - allowance_ms - (h.clock.now() - drive_t) * 1000.),
-               keepalive="PING\nHOLD\n", every_ms=100)  # DESIGN keepalive interval
-        record("deadman_not_early", not h.pending_drive)
-        expect("deadman_halts", "HALT", "deadman",
-               max(0., limit_ms + allowance_ms - (h.clock.now() - drive_t) * 1000.))
+        h.send("BACK\n")
+        expect("reverse_setup", "BACK", "cmd")
+        h.send("FWD\n")  # a reversal needs no HALT in between, either way
+        expect("back_to_fwd", "FWD", "cmd")
+        h.send("BACK\n")
+        expect("fwd_to_back", "BACK", "cmd")
+        deadman("BACK", "back_")
+        deadman("FWD", "")
         for case in invalid:
             h.send("FWD\n")
             expect("setup_" + case["name"], "FWD", "cmd")
             h.send(case["line"])
             expect("malformed_" + case["name"], "HALT", "bad_line")
+        h.send("BACK\n")
+        expect("back_bad_line_setup", "BACK", "cmd")
+        h.send(PROBE)
+        expect("back_bad_line_halts", "HALT", "bad_line")
         h.send("LEFT\nRIGHT\nHALT\nPING\nTREAT\n")
         expect("halt_wins_left", "LEFT", "cmd")
         expect("halt_wins_right", "RIGHT", "cmd")
         expect("halt_wins", "HALT", "cmd")
         h.wait(600)
         record("halt_stays_halted", not h.pending_drive)
+        h.send("BACK\nHALT\nPING\nTREAT\n")
+        expect("halt_wins_back", "BACK", "cmd")
+        expect("halt_wins_after_back", "HALT", "cmd")
+        h.wait(600)
+        record("halt_stays_halted_after_back", not h.pending_drive)
     except DriveFailed:
         pass
     except Exception as e:

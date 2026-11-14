@@ -27,7 +27,7 @@ class TestDriveDevice(unittest.TestCase):
 
     def test_boot_tokens_and_gate_independence(self):
         self.assertEqual(getattr(self.mega, "motor_state", None), "HALT")
-        for token in ("FWD", "LEFT", "RIGHT", "HALT"):
+        for token in ("FWD", "BACK", "LEFT", "RIGHT", "HALT"):
             self.assertEqual(protocol.parse_host_line((token + "\r\n").encode()), token)
             self.mega.receive((token + "\n").encode("ascii"))
             self.assertEqual(self.mega.motor_state, token)
@@ -577,7 +577,7 @@ class TestTeleopRunner(unittest.TestCase):
         for enabled in (False, True):
             w = SimWorld(self.tmp.name, enable_drive=enabled, sound_at=4., bearing_at=5.)
             w.run_until(10.)
-            self.assertTrue(all(x not in (b"FWD\n", b"LEFT\n", b"RIGHT\n", b"HALT\n")
+            self.assertTrue(all(x not in (b"FWD\n", b"BACK\n", b"LEFT\n", b"RIGHT\n", b"HALT\n")
                                 for x in w.transport.written))
 
     def test_drive_write_failure_attempts_halt_and_latches(self):
@@ -865,7 +865,7 @@ class TestDriveContract(unittest.TestCase):
 
     def test_drive_vectors_and_status_validation(self):
         vectors = contract_check.load_vectors()
-        self.assertEqual(vectors.get("drive_tokens"), ["FWD", "LEFT", "RIGHT", "HALT"])
+        self.assertEqual(vectors.get("drive_tokens"), ["FWD", "BACK", "LEFT", "RIGHT", "HALT"])
         for case in vectors["drive_to_mega_valid"]:
             self.assertEqual(protocol.parse_host_line(case["line"].encode()), case["token"])
         for state, cause in (("HALT", "boot"), ("LEFT", "cmd"), ("HALT", "deadman")):

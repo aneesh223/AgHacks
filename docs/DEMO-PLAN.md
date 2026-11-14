@@ -139,12 +139,12 @@ not yet agreed with the hardware owners.
 
 | Item | Rule |
 |---|---|
-| New host tokens | `FWD`, `LEFT`, `RIGHT`, `HALT`, one per line, 16 byte cap; `STOP` keeps its gate meaning |
+| New host tokens | `FWD`, `BACK`, `LEFT`, `RIGHT`, `HALT`, one per line, 16 byte cap; `STOP` keeps its gate meaning. `BACK` (both sides reverse) was added Sat Nov 14 with the same deadman and reply format; `FWD` to `BACK` and back needs no `HALT` in between |
 | Boot | Motors off before the first token; boot decision reply as in F1 |
 | Deadman | No valid drive token for 500 ms means HALT; the laptop repeats a held key every 100 ms |
 | Bad line | HALT at once |
 | Speed | One fixed low speed set in the sketch (walking pace or less, ASSUMED) |
-| Laptop side | Keys send FWD, LEFT, RIGHT only while SEARCH holds (needs F1). TRIGGERED or any HOLD reason, including the phone's drift STOP, sends HALT and ignores keys until a resume key |
+| Laptop side | Keys `w`, `s`, `a`, `d` send FWD, BACK, LEFT, RIGHT only while SEARCH holds (needs F1); space sends HALT. TRIGGERED or any HOLD reason, including the phone's drift STOP, sends HALT and ignores keys until the resume key `r` |
 | Physical stop | A power switch on the base within reach of a walker, every run |
 
 Owners: Aarush (sketch, motor driver wiring), Ansh (base power, kill switch,

@@ -60,11 +60,18 @@ A motor base is reported in hand; nothing here has run on it. All values
 in this subsection are DESIGN. Firmware implementation remains with its
 owner. The laptop path and FakeMega checks are SYNTHETIC evidence only.
 
-`FWD`, `LEFT`, `RIGHT`, `HALT` are additional host tokens with the same
+`FWD`, `BACK`, `LEFT`, `RIGHT`, `HALT` are additional host tokens with the same
 ASCII grammar and length cap above. They operate only the motors. Gate
 tokens retain their meanings: `STOP` is a gate decision, not motor HALT.
 Gate tokens and `PING` neither change motors nor refresh the drive deadman;
 drive tokens do not refresh the decision watchdog.
+
+Meaning (DESIGN, UNTESTED on a base): `FWD` both sides forward, `BACK` both
+sides reverse, `LEFT` spins in place (left side reverse, right side forward),
+`RIGHT` is the mirror, `HALT` stops both sides. `BACK` was added Sat Nov 14
+with the same deadman and reply format as the other drive tokens. A motion
+token replaces the one before it: `FWD` to `BACK` and `BACK` to `FWD` need no
+`HALT` in between, and each accepted token restarts the deadman.
 
 Motors boot off (`HALT`). No valid drive token for 500 ms halts them.
 Any malformed line halts motors while preserving the existing decision
@@ -79,7 +86,7 @@ The laptop repeats its current drive token every 100 ms, sends changes
 immediately on the control tick, and treats a motion key as released after
 300 ms without another motion-key event. It sends motion only with
 `--teleop --enable-drive`, healthy SEARCH (no HOLD reason), and a fresh
-operator key. `w` forward, `a` left, `d` right, space halt, `r` resume.
+operator key. `w` forward, `s` back, `a` left, `d` right, space halt, `r` resume.
 Startup and every trigger, non-SEARCH state or component fault latch drive
 off. Resume requires 1.0 s (DESIGN) without above-ratio frames meeting the
 trigger's configured persistence, fresh inputs,
@@ -103,6 +110,7 @@ To make the drive contract independently observable, the PROPOSED reply is:
 
 ```json
 {"type":"drive","t_ms":0,"state":"HALT","cause":"boot"}
+{"type":"drive","t_ms":1250,"state":"BACK","cause":"cmd"}
 ```
 
 Reply at boot, each accepted drive token, a deadman halt, and each malformed
@@ -125,10 +133,17 @@ The real-port checker defaults to the decision group; motion requires an
 explicit drive or all group. On the first failed drive expectation it attempts
 HALT, stops, and reports remaining checks NOT RUN. Both FakeMega and the
 checker read `drive_limits.deadman_ms` from the shared vectors. The timed
-window starts when FWD is sent: no deadman reply before the limit minus 25 ms,
+window starts when the motion token is sent (BACK first, then FWD): no deadman
+reply before the limit minus 25 ms,
 HALT/deadman by the limit plus 25 ms (DESIGN latency/poll allowance each side).
 At the current limit this is 475 to 525 ms (DESIGN); a 600 ms device fails
 (SYNTHETIC, 20 percent late). Serial timing remains UNTESTED on hardware.
+
+The drive group checks `BACK` like `FWD`: its reply from HALT (the valid
+vectors are sent in file order and `BACK` follows `HALT`), `BACK` to `FWD` and
+`FWD` to `BACK` with no `HALT` in between, the deadman timed from a `BACK`
+send, `back` and `BACKX` as bad lines, a bad line while reversing, and `HALT`
+straight after `BACK` followed by 600 ms (DESIGN) with no further drive reply.
 
 ### Mega state and watchdog (DESIGN)
 
