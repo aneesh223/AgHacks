@@ -91,6 +91,25 @@ Without `--port` it refuses to run live. Without a bearing feed it can
 reach TRIGGERED but never APPROACH. Without a gate feed (`--gate-file` or
 `--demo-gate`) it never reaches ARRIVED, so it never sends TREAT.
 
+Before a live run (UNTESTED operator notes):
+
+- A live `run.py` always opens the laptop microphone, so it needs
+  `.venv/bin/python -m pip install sounddevice`, which is not in
+  `requirements.txt`; without it the live run exits with that hint.
+- If macOS denies the terminal microphone permission the input is
+  silence, which counts as stale audio: the controller HOLDs forever.
+  Grant it in System Settings, Privacy and Security, Microphone.
+- Every Start tap on the phone creates a new run id and a new
+  `<run_id>.jsonl`; restart the controller with the new `--run-id`.
+- `apps/ios/receiver.py` writes to `./pocketnav-runs` relative to where
+  it was started. The controller's default `--receiver-dir` is
+  `apps/ios/pocketnav-runs`, so start the receiver from `apps/ios` or
+  pass `--receiver-dir`.
+- Nothing in the repository produces a bearing feed or a `--gate-file`
+  yet. A live run reaches ARRIVED only with a hand-written bearing file
+  (`--bearing-file`, owned by you and not group or world writable) plus
+  `--demo-gate`.
+
 Microphone trigger bench check (UNTESTED; needs
 `.venv/bin/python -m pip install sounddevice`, deliberately not in
 requirements.txt):
