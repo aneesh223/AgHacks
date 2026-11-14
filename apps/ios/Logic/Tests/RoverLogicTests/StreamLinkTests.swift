@@ -15,7 +15,37 @@ struct StreamLinkTests {
         #expect(!link.acceptsSends)
         do { let r = link.opened(task: t); #expect(r) }
         #expect(link.phase == .connected)
+        // Ordinary records wait until the session bootstrap has gone to the transport.
+        #expect(!link.acceptsSends)
+        #expect(link.acceptsBootstrap)
+        link.bootstrapHandedOff(task: t)
         #expect(link.acceptsSends)
+        #expect(!link.acceptsBootstrap)
+    }
+
+    @Test func bootstrapFromAnOldSocketChangesNothing() {
+        var link = StreamLink()
+        guard case .open(let first) = link.start() else { return }
+        do { let r = link.failed(task: first); #expect(r == .retry(after: 1)) }
+        guard case .open(let second) = link.retryFired() else { return }
+        do { let r = link.opened(task: second); #expect(r) }
+        link.bootstrapHandedOff(task: first)
+        #expect(!link.acceptsSends)
+        link.bootstrapHandedOff(task: second)
+        #expect(link.acceptsSends)
+    }
+
+    @Test func pongFromAnOldSocketSchedulesNothing() {
+        var link = StreamLink()
+        guard case .open(let first) = link.start() else { return }
+        do { let r = link.opened(task: first); #expect(r) }
+        do { let r = link.failed(task: first); #expect(r == .retry(after: 1)) }
+        guard case .open(let second) = link.retryFired() else { return }
+        do { let r = link.opened(task: second); #expect(r) }
+        do { let r = link.pongArrived(task: first); #expect(!r) }
+        do { let r = link.pongArrived(task: second); #expect(r) }
+        link.stop()
+        do { let r = link.pongArrived(task: second); #expect(!r) }
     }
 
     @Test func staleCallbacksAreIgnored() {

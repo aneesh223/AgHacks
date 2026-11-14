@@ -10,6 +10,9 @@
 // - One reconnect is pending at a time; the backoff is 1 s, then 2 s (DESIGN), and resets on
 //   a completed handshake.
 // - Becoming active while a retry waits reconnects at once; while connected it checks liveness.
+// - After the handshake the session bootstrap (session_start) goes to the transport first; only
+//   then are ordinary records accepted, so the laptop's file always opens with it.
+// - A pong from a socket that is no longer current schedules nothing.
 
 public struct StreamLink: Sendable, Equatable {
     public enum Phase: Sendable, Equatable { case idle, connecting, connected, retryPending }
@@ -37,11 +40,27 @@ public struct StreamLink: Sendable, Equatable {
     public private(set) var task = 0
     /// Failed attempts since the last completed handshake.
     public private(set) var failures = 0
+    /// The current socket has been handed the session bootstrap record.
+    public private(set) var bootstrapped = false
 
     public init() {}
 
-    /// Sends may go on the wire only on a connected link.
-    public var acceptsSends: Bool { phase == .connected }
+    /// Ordinary records may go on the wire only on a connected link that has sent its bootstrap.
+    public var acceptsSends: Bool { phase == .connected && bootstrapped }
+
+    /// The connected link still owes its bootstrap record.
+    public var acceptsBootstrap: Bool { phase == .connected && !bootstrapped }
+
+    /// The bootstrap record for `task` was handed to the transport (or there was none to send).
+    public mutating func bootstrapHandedOff(task: Int) {
+        guard phase == .connected, task == self.task else { return }
+        bootstrapped = true
+    }
+
+    /// A pong for `task` arrived. True when another ping should be scheduled for it.
+    public mutating func pongArrived(task: Int) -> Bool {
+        phase == .connected && task == self.task
+    }
 
     public func isCurrent(_ task: Int) -> Bool { phase != .idle && task == self.task }
 
@@ -54,6 +73,7 @@ public struct StreamLink: Sendable, Equatable {
     /// The capture stopped: nothing from any earlier socket or timer counts any more.
     public mutating func stop() {
         phase = .idle
+        bootstrapped = false
         task += 1
         failures = 0
     }
@@ -92,6 +112,7 @@ public struct StreamLink: Sendable, Equatable {
 
     private mutating func openNew() -> Action {
         task += 1
+        bootstrapped = false
         phase = .connecting
         return .open(task: task)
     }
