@@ -39,8 +39,8 @@
  *   Serial 115200 baud: DESIGN.
  */
 
-const int TRIG_PIN = 9;
-const int ECHO_PIN = 10;
+const int TRIG_PIN = 16;
+const int ECHO_PIN = 0;
 
 const unsigned long MEASURE_INTERVAL_MS = 100;   // 10 Hz, DESIGN
 const unsigned long HEARTBEAT_INTERVAL_MS = 1000; // 1 Hz, DESIGN
