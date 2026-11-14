@@ -1,22 +1,22 @@
 # Graph Report - Agriculture hackathon  (2026-11-14)
 
 ## Corpus Check
-- 215 files · ~341,714 words
+- 216 files · ~342,146 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 25 file(s) not represented in the graph (top: .scad 6, .csv 5, .css 4)
 
 ## Summary
-- 3471 nodes · 6970 edges · 189 communities (170 shown, 19 thin omitted)
+- 3474 nodes · 6971 edges · 199 communities (175 shown, 24 thin omitted)
 - Extraction: 96% EXTRACTED · 4% INFERRED · 0% AMBIGUOUS · INFERRED: 308 edges (avg confidence: 0.89)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `56de4968`
+- Built from commit: `00244797`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
 ## Community Hubs (Navigation)
-- numpy
+- ConsistencyConfig
 - test_dispatch.py
 - Web App API Client
 - UWBMeasurement
@@ -30,9 +30,9 @@
 - challenge1.py
 - ComplementaryFilter
 - Launcher Process Tests
-- numpy
+- pathlib
 - VLM Place Recognition Tests
-- json
+- hashlib
 - AR Session Management
 - Acoustic Ranging Homing
 - Wingbeat Model Training
@@ -52,17 +52,17 @@
 - audio_screen.py
 - Chirp Acoustic Homing
 - simulate_echo_recording
-- sidecar.py
+- measure_echo_delay
 - 3D Map Visualization
 - BiteCount Auto: the final idea
 - Integration Bridge E2E
-- os
-- AGHRI Dataset Conversion
+- CodeIndexTest
+- pocketnav/__init__.py
 - Hotspot Navigation Core
 - test_replays.py
 - generate_replays.py
 - receiver.py
-- main
+- run_nav.py
 - Hotspot List Validation
 - token_relay.py
 - BiteCount judge attack list: every hard question, with the pre-written honest answer
@@ -71,15 +71,15 @@
 - Dispatch Dashboard UI
 - BiteCount Auto: full implementation plan
 - createScene
-- Gate Decision Scoring
-- os
+- test_challenge1.py
+- numpy
 - HealthMonitor
 - ate_metrics
 - Map3D Hotspot Adapter Tests
 - BiteCount Auto: three-phone distributed architecture
 - test_session.mjs
 - index.py
-- test_audio_screen.py
+- test_sidecar_cleanup.py
 - dispatch_server.py
 - SIMD Transform Helpers
 - Environment Setup Script
@@ -116,7 +116,7 @@
 - The script
 - BiteCount research report: the science of listening to pests
 - TRUTH.md: the verified-facts ledger
-- String
+- test_consistency.py
 - Challenge 1 push: decisions and verdicts
 - The shopping run, in order (Friday night, after hacking starts at 9pm)
 - UI wireframes: BiteCount Auto
@@ -156,7 +156,7 @@
 - Mega sonar test protocol, Saturday
 - PocketNav: BiteCount Auto DISPATCH module (Automation Challenge 1)
 - input_check
-- test_train_selection.py
+- test_echo.py
 - Handler
 - BiteCount Auto 3D pest map (LOCATE module)
 - Acoustic ranging on-device test
@@ -179,29 +179,37 @@
 - BiteCount honesty slide: exact text for the deck
 - Piezo contact mic module: BiteCount stem clip
 - PORT-MANIFEST.md
-- latlon_to_enu
+- test_audio_screen.py
 - Model integration checklist
 - clampTime
 - Challenge 1 push
 - Local setup and verification status
 - Hardware and phone handoff
-- generate_demo.py
+- sys
 - server/
-- .buildCourse
-- eval_aghri.py
+- apply_gate
+- QualityGuardChecks
 - pull_request_template.md
 - Review checklist
 - Software handoff
 - .simulatedBinding
 - AgHacks
 - check_arrival_bound
-- TestSplits
+- query.py
 - Current team checkpoint and organizer clarification
 - download_citrusfarm_nav.sh
 - BEST-PROMPT.md
 - renderSiteLabel
 - buildRoads
 - activity_fraction
+- echo_ranging.py
+- evaluate.py
+- WaveformAndFeatureChecks
+- PortDefaultTests
+- ModelAndPolicyChecks
+- PortDefaultTests
+- .makeRunID
+- simd_quatf
 
 ## God Nodes (most connected - your core abstractions)
 1. `CodingKeys` - 64 edges
@@ -230,11 +238,11 @@
 ## Import Cycles
 - None detected.
 
-## Communities (189 total, 19 thin omitted)
+## Communities (199 total, 24 thin omitted)
 
-### Community 0 - "numpy"
-Cohesion: 0.08
-Nodes (21): calibrate_consistency(), ConsistencyConfig, ConsistencyMonitor, odometry_healthy(), replay_consistency(), run_filter(), FilterConfig, _clamp() (+13 more)
+### Community 0 - "ConsistencyConfig"
+Cohesion: 0.18
+Nodes (6): calibrate_consistency(), ConsistencyConfig, ConsistencyMonitor, odometry_healthy(), replay_consistency(), TestCalibration
 
 ### Community 1 - "test_dispatch.py"
 Cohesion: 0.13
@@ -245,8 +253,8 @@ Cohesion: 0.06
 Nodes (77): analyzeJar(), classifyWingbeat(), getForecast(), postAudio(), postJson(), analyzeClip(), clearMap(), connectSource() (+69 more)
 
 ### Community 3 - "UWBMeasurement"
-Cohesion: 0.17
-Nodes (9): uwbDirectionToWorld(), UWBEDMStatus, UWBMeasurement, UWBQuality, degraded, high, unavailable, UWBQualityEstimator (+1 more)
+Cohesion: 0.12
+Nodes (11): uwbDirectionToWorld(), UWBEDMStatus, UWBMeasurement, UWBQuality, degraded, high, unavailable, UWBQualityEstimator (+3 more)
 
 ### Community 4 - "src/train.py"
 Cohesion: 0.15
@@ -261,44 +269,44 @@ Cohesion: 0.15
 Nodes (13): HealthMonitor, .quarantined, .simulatedDead, HealthState, degraded, ok, quarantined, SourceKind (+5 more)
 
 ### Community 7 - "Demo Dataset Generation"
-Cohesion: 0.10
-Nodes (17): _dms_to_deg(), ingest(), iso(), load_sidecar(), log(), main(), make_video_poster(), make_web_photo() (+9 more)
+Cohesion: 0.07
+Nodes (28): count_audio(), _dms_to_deg(), ffprobe_json(), ingest(), iso(), level_for_rate(), load_sidecar(), log() (+20 more)
 
 ### Community 8 - "CitrusFarm Odometry Conversion"
-Cohesion: 0.10
-Nodes (15): check_series(), estimate_yaw_offset(), load_gt(), load_odom_bag(), main(), odom_on_gt_grid(), parse_args(), rot2() (+7 more)
+Cohesion: 0.16
+Nodes (7): CliEndToEnd, EpochAlignment, make_gt(), make_odom(), path_xy(), SpanValidation, write_gt_csv()
 
 ### Community 9 - "ContentView"
 Cohesion: 0.22
 Nodes (9): ContentView, .body, .gpsSummary, .header, .honestyFooter, .logSection, .roleControls, .runStats (+1 more)
 
 ### Community 10 - "jar_counter.py"
-Cohesion: 0.16
+Cohesion: 0.17
 Nodes (7): count_file(), count_impulses(), evaluate(), load_wav(), main(), run_validation(), spectrogram_png()
 
 ### Community 11 - "challenge1.py"
-Cohesion: 0.06
-Nodes (23): calibration_coverage(), detection_latency(), drop_loop_closures(), false_quarantines(), _first_onset(), horizontal_error(), onset_cause(), quarantine_onsets() (+15 more)
+Cohesion: 0.08
+Nodes (19): calibration_coverage(), detection_latency(), drop_loop_closures(), false_quarantines(), _first_onset(), onset_cause(), quarantine_onsets(), run_scenario() (+11 more)
 
 ### Community 12 - "ComplementaryFilter"
 Cohesion: 0.06
-Nodes (15): ComplementaryFilter, TestFilterCovarianceIsotropic, TestFusion, CVFilter, main(), simulate_cv(), apply_direction_fix(), apply_range_update() (+7 more)
+Nodes (18): _run_odometry_trace(), run_filter(), ComplementaryFilter, FilterConfig, TestFilterCovarianceIsotropic, TestFusion, CVFilter, main() (+10 more)
 
 ### Community 13 - "Launcher Process Tests"
-Cohesion: 0.10
-Nodes (8): alive(), free_port(), LauncherTests, Map3dServedTests, PortDefaultTests, _up(), wait_for(), WingbeatE2EBlockedTests
+Cohesion: 0.13
+Nodes (7): alive(), free_port(), LauncherTests, Map3dServedTests, _up(), wait_for(), WingbeatE2EBlockedTests
 
-### Community 14 - "numpy"
-Cohesion: 0.08
-Nodes (23): main(), find_kitti_poses(), load_kitti_poses(), SensorStreams, SynthesisConfig, synthesize_sensors(), synthetic_trajectory(), export_example() (+15 more)
+### Community 14 - "pathlib"
+Cohesion: 0.12
+Nodes (13): main(), find_kitti_poses(), load_kitti_poses(), SensorStreams, export_example(), _interp_to_grid(), load_organizer_csv(), _read_csv() (+5 more)
 
 ### Community 15 - "VLM Place Recognition Tests"
 Cohesion: 0.11
 Nodes (12): TestCost, TestGate, TestMockPath, TestParseFix, build_prompt(), call_vlm(), cost_usd(), encode_image_b64() (+4 more)
 
-### Community 16 - "json"
-Cohesion: 0.11
-Nodes (17): main(), post_clip(), truth_from_name(), load_products(), emitted_goals(), fingerprint(), RunE2ETests, count_audio() (+9 more)
+### Community 16 - "hashlib"
+Cohesion: 0.36
+Nodes (3): emitted_goals(), fingerprint(), RunE2ETests
 
 ### Community 17 - "AR Session Management"
 Cohesion: 0.12
@@ -309,39 +317,39 @@ Cohesion: 0.09
 Nodes (11): detect_beeps(), homing_trial(), main(), make_chirp(), simulate_two_way_ranging(), interval(), TestChirp, TestDetection (+3 more)
 
 ### Community 19 - "Wingbeat Model Training"
-Cohesion: 0.12
-Nodes (9): Models (DESIGN), main(), fake_train(), evaluate(), load_manifest(), main(), MelDataset, train_one_seed() (+1 more)
+Cohesion: 0.07
+Nodes (17): convert_sequence(), load_occlusions(), main(), occlusion_at(), Models (DESIGN), train(), main(), ExportSelection (+9 more)
 
 ### Community 20 - "Arduino Serial Bridge"
-Cohesion: 0.10
-Nodes (15): status_loop(), append_log(), find_serial_port(), handle_line(), main(), make_handler(), do_GET(), _send_json() (+7 more)
+Cohesion: 0.11
+Nodes (13): append_log(), find_serial_port(), handle_line(), main(), make_handler(), do_GET(), _send_json(), _send_status_page() (+5 more)
 
 ### Community 21 - "sys"
-Cohesion: 0.17
-Nodes (9): load_wav_mono(), logmel_window(), mel_batch(), windows_from_audio(), load_ensemble(), load_model(), main(), predict_wav() (+1 more)
+Cohesion: 0.11
+Nodes (16): load_wav_mono(), logmel_window(), mel_batch(), windows_from_audio(), load_ensemble(), load_model(), main(), predict_wav() (+8 more)
 
 ### Community 22 - "test_challenge1.py"
-Cohesion: 0.11
-Nodes (11): main(), DegradationWindow, inject_degradation(), Scenario, run_all(), run_experiment(), RunResult, summarize() (+3 more)
+Cohesion: 0.12
+Nodes (14): SynthesisConfig, synthesize_sensors(), synthetic_trajectory(), DegradationWindow, inject_degradation(), Scenario, run_experiment(), TestCalibrationAndTargets (+6 more)
 
 ### Community 23 - "iOS Demo Controller"
-Cohesion: 0.13
+Cohesion: 0.11
 Nodes (4): DemoController, .logFileURL, .role, LocalLogger
 
 ### Community 24 - "run_challenge1.py"
-Cohesion: 0.10
+Cohesion: 0.12
 Nodes (13): calibrate_sigma(), scenario_seed(), segment_sort_key(), _canonical(), existing_outputs(), fmt_rate(), input_lineage(), main() (+5 more)
 
 ### Community 25 - "Dataset Fetching Utilities"
-Cohesion: 0.15
-Nodes (10): _png_chunk(), write_png_gray(), fetch_entry(), fetch_range(), fetch_range_fresh(), get_central_directory(), main(), NoRedirect (+2 more)
+Cohesion: 0.10
+Nodes (19): generate_aruco(), generate_stdlib(), _is_asymmetric(), main(), make_pattern(), _png_chunk(), render_png(), _rotated() (+11 more)
 
 ### Community 26 - "Route Navigator"
-Cohesion: 0.23
-Nodes (4): Data flow, with file paths and endpoints, Navigator, _hotspot(), TestNavigator
+Cohesion: 0.19
+Nodes (5): Data flow, with file paths and endpoints, Navigator, _hotspot(), TestNavigator, replay_drive()
 
 ### Community 27 - "Location and Motion Managers"
-Cohesion: 0.09
+Cohesion: 0.10
 Nodes (3): .runControls, LocationManager, MotionManager
 
 ### Community 28 - "server.py"
@@ -353,16 +361,16 @@ Cohesion: 0.16
 Nodes (3): decide_gate(), TestDecideGate, TestGpsQuarantineRule
 
 ### Community 30 - "iOS Swift Sources"
-Cohesion: 0.31
-Nodes (4): CoreLocation, CoreMotion, Foundation, UIKit
+Cohesion: 0.20
+Nodes (7): ARKit, CoreLocation, CoreMotion, Foundation, NearbyInteraction, simd, UIKit
 
 ### Community 31 - "iOS Data Models"
-Cohesion: 0.23
-Nodes (14): CheckpointRecord, DepthHealth, Envelope, EventRecord, GPSRecord, HealthRecord, IMURecord, MessageType (+6 more)
+Cohesion: 0.36
+Nodes (11): CheckpointRecord, DepthHealth, Envelope, EventRecord, GPSRecord, HealthRecord, IMURecord, MessageType (+3 more)
 
 ### Community 32 - "GateConfig"
-Cohesion: 0.10
-Nodes (12): sample_targets(), validate_schedule(), apply_gate(), GateConfig, TestApplyGate, synth(), TestDriverArtifacts, TestScheduleValidation (+4 more)
+Cohesion: 0.16
+Nodes (8): sample_targets(), validate_schedule(), GateConfig, synth(), TestDriverArtifacts, TestScheduleValidation, TestSeedsAndInjection, tree_digest()
 
 ### Community 33 - "audio_screen.py"
 Cohesion: 0.05
@@ -373,12 +381,12 @@ Cohesion: 0.17
 Nodes (5): Chirp, ChirpRanging, detectBeeps(), rangeFromIntervals(), AVFoundation
 
 ### Community 35 - "simulate_echo_recording"
-Cohesion: 0.06
-Nodes (26): calibrate(), _calibration_problem(), _count(), EchoConfig, _envelope(), estimate_range(), _event_delay(), _fit() (+18 more)
+Cohesion: 0.15
+Nodes (8): calibrate(), estimate_range(), _event_delay(), simulate_echo_recording(), _cal(), _synth_refs(), TestCalibrationAndRange, TestCalibrationTrust
 
-### Community 36 - "sidecar.py"
-Cohesion: 0.20
-Nodes (7): build_parser(), _classify_in(), decode_to_wav(), dominant_frequency(), Handler, log(), main()
+### Community 36 - "measure_echo_delay"
+Cohesion: 0.15
+Nodes (7): EchoConfig, _envelope(), make_echo_chirp(), measure_echo_delay(), measure_events(), _sidelobe_level(), TestMeasure
 
 ### Community 37 - "3D Map Visualization"
 Cohesion: 0.18
@@ -389,32 +397,32 @@ Cohesion: 0.05
 Nodes (42): 0:00 to 0:20, ASK, Aritro, 0:20 to 0:50, DATA, the jars live, Phone 1 (16 Pro), 0:50 to 1:10, MODEL, the 3D map, laptop, 1:10 to 2:05, THE SCORED CORE, the gate and the eval, laptop, 1. The localization core: the integrity layer (the hero), 2:05 to 3:55, INSIGHT and DECISION, the queue, the drive, and judge picks the kill, 2. The decision gate: TREAT / HOLD / STOP (the scored core), 3:55 to 4:20, THE RECEIPT, the treatment ledger, teammate on the laptop (+34 more)
 
 ### Community 39 - "Integration Bridge E2E"
-Cohesion: 0.13
-Nodes (12): adapt_file(), adapt_hotspot(), arrival_within_tolerance(), Check, e2e_run(), consume_outbox(), http_json(), level_tier_consistent() (+4 more)
+Cohesion: 0.12
+Nodes (15): main(), post_clip(), truth_from_name(), load_products(), adapt_file(), adapt_hotspot(), arrival_within_tolerance(), Check (+7 more)
 
-### Community 40 - "os"
-Cohesion: 0.13
-Nodes (12): cmd_callees(), cmd_callers(), cmd_def(), cmd_docs(), cmd_file(), cmd_search(), cmd_stats(), fmt_loc() (+4 more)
-
-### Community 41 - "AGHRI Dataset Conversion"
-Cohesion: 0.36
-Nodes (4): convert_sequence(), load_occlusions(), main(), occlusion_at()
+### Community 41 - "pocketnav/__init__.py"
+Cohesion: 0.15
+Nodes (7): _clamp(), gps_score(), HealthConfig, HealthState, lidar_score(), vio_score(), TestHealthScores
 
 ### Community 42 - "Hotspot Navigation Core"
-Cohesion: 0.21
-Nodes (8): Hotspot, HotspotError, HotspotList, HotspotStatus, load_hotspots_with_fallback(), load_map3d_hotspots(), _parse_time(), write_spray_events()
+Cohesion: 0.17
+Nodes (9): enu_to_latlon(), Hotspot, HotspotError, HotspotList, HotspotStatus, latlon_to_enu(), load_hotspots_with_fallback(), load_map3d_hotspots() (+1 more)
 
 ### Community 43 - "test_replays.py"
 Cohesion: 0.12
 Nodes (6): finite_numbers(), GroundTruthIsolationTests, load(), point_in_polygon(), ReplayTests, SiteTests
 
 ### Community 44 - "generate_replays.py"
-Cohesion: 0.13
+Cohesion: 0.14
 Nodes (19): build_replays(), build_site(), building_height(), course_positions(), dumps(), engine_run(), engine_setup(), engine_trace() (+11 more)
 
 ### Community 45 - "receiver.py"
-Cohesion: 0.12
-Nodes (11): _client_frame(), _is_num(), _is_opt_bool(), lan_ip(), main(), PocketNavServer, run_server(), RunWriter (+3 more)
+Cohesion: 0.11
+Nodes (12): _client_frame(), _is_num(), _is_opt_bool(), lan_ip(), main(), PocketNavServer, run_server(), RunWriter (+4 more)
+
+### Community 46 - "run_nav.py"
+Cohesion: 0.18
+Nodes (7): order_route(), write_spray_events(), main(), print_report(), run_nav_once(), write_nav_outputs(), TestRouteOrdering
 
 ### Community 47 - "Hotspot List Validation"
 Cohesion: 0.36
@@ -433,7 +441,7 @@ Cohesion: 0.12
 Nodes (34): announce(), applyScenario(), buildTimeline(), currentSample(), FAULT_WORDS, faultLabel(), fetchJson(), fmtM() (+26 more)
 
 ### Community 51 - "ReceiverTrustTest"
-Cohesion: 0.18
+Cohesion: 0.17
 Nodes (6): closed_by_server(), connect(), envelope(), frame(), frame_header(), ReceiverTrustTest
 
 ### Community 52 - "Dispatch Dashboard UI"
@@ -448,21 +456,21 @@ Nodes (32): 0:00 to 0:25, ASK, Aritro, 0:25 to 1:00, DATA, the jars live, 16 Pro
 Cohesion: 0.12
 Nodes (22): Stream schema, canvasTex(), createScene(), addLabel(), applyPose(), awayTheta(), buildBuildings(), buildCourse() (+14 more)
 
-### Community 55 - "Gate Decision Scoring"
-Cohesion: 0.31
-Nodes (3): score_decisions(), GateDecision, TestScoreDecisions
+### Community 55 - "test_challenge1.py"
+Cohesion: 0.13
+Nodes (6): horizontal_error(), score_decisions(), err95_m(), GateDecision, TestErr95, TestScoreDecisions
 
-### Community 56 - "os"
+### Community 56 - "numpy"
 Cohesion: 0.23
-Nodes (9): generate_aruco(), generate_stdlib(), _is_asymmetric(), main(), make_pattern(), render_png(), _rotated(), write_html() (+1 more)
+Nodes (8): check_series(), estimate_yaw_offset(), load_gt(), load_odom_bag(), main(), odom_on_gt_grid(), parse_args(), rot2()
 
 ### Community 57 - "HealthMonitor"
 Cohesion: 0.14
 Nodes (4): HealthMonitor, SourceHealth, TestHealthHold, TestHealthMonitor
 
 ### Community 58 - "ate_metrics"
-Cohesion: 0.17
-Nodes (4): ate_metrics(), rpe_metrics(), run_nav_once(), TestMetrics
+Cohesion: 0.23
+Nodes (3): ate_metrics(), rpe_metrics(), TestMetrics
 
 ### Community 59 - "Map3D Hotspot Adapter Tests"
 Cohesion: 0.42
@@ -477,12 +485,12 @@ Cohesion: 0.09
 Nodes (9): cases, els, FakeAudioContext, getElementById(), identify(), makeEl(), node(), settle() (+1 more)
 
 ### Community 62 - "index.py"
-Cohesion: 0.23
-Nodes (7): build_index(), collect_files(), is_skipped_dir(), main(), python_symbols_and_calls(), visit(), regex_symbols()
+Cohesion: 0.21
+Nodes (8): read_stty_fallback(), build_index(), collect_files(), is_skipped_dir(), main(), python_symbols_and_calls(), visit(), regex_symbols()
 
-### Community 63 - "test_audio_screen.py"
-Cohesion: 0.05
-Nodes (13): fixture_rows(), make_row(), ManifestChecks, ModelAndPolicyChecks, QualityGuardChecks, SyntheticTrainSmoke, tone(), WaveformAndFeatureChecks (+5 more)
+### Community 63 - "test_sidecar_cleanup.py"
+Cohesion: 0.22
+Nodes (3): classify(), CleanupTests, tone_wav()
 
 ### Community 64 - "dispatch_server.py"
 Cohesion: 0.15
@@ -525,7 +533,7 @@ Cohesion: 0.10
 Nodes (20): 0:00 to 0:25, ASK, Aritro, 0:25 to 1:05, DATA, the jars live, Phone 1, 1:05 to 1:40, MODEL, the 3D map, laptop, 1:40 to 2:20, MODEL at scale, the South Farms sim, laptop, 2:20 to 3:20, INSIGHT and DECISION, the queue and the drive, 3:20 to 4:00, DECISION, the spray inhibit moment, the showstopper, 4:00 to 4:25, ORDER and the receipt, teammate on the laptop, 4:25 to 4:55, DEPLOYMENT and the honesty slide (+12 more)
 
 ### Community 77 - "_run"
-Cohesion: 0.17
+Cohesion: 0.16
 Nodes (6): _Base, _export(), _run(), TestMalformedMetadata, TestSequence01Caveat, TestUnknownInputLabels
 
 ### Community 78 - "sim-core.js"
@@ -533,8 +541,8 @@ Cohesion: 0.11
 Nodes (10): auditTrace(), calibration(), count(), GEOMETRY_BUDGET, gpsOut(), HEAD_INDEX, MAX_LOCAL_M, MIN_ROW_SPACING_M (+2 more)
 
 ### Community 79 - "main.swift"
-Cohesion: 0.12
-Nodes (9): body(), check(), HangingProtocol, hangingSession(), json(), next(), resp(), NearbyInteraction (+1 more)
+Cohesion: 0.14
+Nodes (7): body(), check(), HangingProtocol, hangingSession(), json(), next(), resp()
 
 ### Community 81 - "BiteCount claim check: every claim in the teammate explainer, verified or corrected"
 Cohesion: 0.10
@@ -549,8 +557,8 @@ Cohesion: 0.16
 Nodes (7): build_decision_card(), recommend_action(), render_card_text(), tomato_price_eur_kg(), treatment_cost_eur(), run_pest_scenario(), load_resid_std()
 
 ### Community 84 - "sim/test.mjs"
-Cohesion: 0.12
-Nodes (8): { chromium }, fixture, map3d, require, here, irregular, ORIGIN, replayPath
+Cohesion: 0.10
+Nodes (11): { chromium }, fixture, map3d, require, Commands (repo root), here, irregular, replays() (+3 more)
 
 ### Community 85 - "StreamClient"
 Cohesion: 0.16
@@ -561,8 +569,8 @@ Cohesion: 0.11
 Nodes (17): BiteCount Auto integration, Contract decisions, D1. The map3d hotspot contract is the single source of truth, D2. The caution ring is S_p at the operating speed, 1.70 m, D3. Dispatch is the task authority on the live path, D4. One frame origin for the whole system, D5. Treatment area is the pin uncertainty circle, D6. Inhibit transport for the weekend is HTTP POST (+9 more)
 
 ### Community 87 - "noise_check.py"
-Cohesion: 0.11
-Nodes (17): bandpass(), check_splits(), input_check(), load_models(), main(), make_control(), names_species(), _norm() (+9 more)
+Cohesion: 0.10
+Nodes (18): bandpass(), check_splits(), input_check(), load_models(), main(), make_control(), names_species(), _norm() (+10 more)
 
 ### Community 88 - "self"
 Cohesion: 0.18
@@ -609,8 +617,12 @@ Cohesion: 0.13
 Nodes (14): 10. The Plant 2 fit: honest assessment, 11. What the team actually adds (the honest novelty statement), 12. Full source list, 1. Mankin 2000: the founding paper, and the limit it set, 2. Soil attenuation: why the phone cannot hear underground, 3. Bick and the Insect Eavesdropper: the real version, and what it does and does not prove, 4. A-SPIDS and ASPID: the jar mode already exists, with a 37-hour dataset, 5. BugByte: the only public stored-product pest sound library, and it is tiny (+6 more)
 
 ### Community 100 - "TRUTH.md: the verified-facts ledger"
-Cohesion: 0.18
-Nodes (11): Citrus greening economics (the story, citrus only), CitrusFarm eval (s15, noise model tuned to measured odometry error), Final local role and context followup, Forecaster (greenhouse yield, research context, cut from the demo build-out), Hardware and design numbers, Integration and test suites, Jar impulse counter, Scored core: TREAT / HOLD / STOP gate eval (CitrusFarm stand-in) (+3 more)
+Cohesion: 0.17
+Nodes (12): Citrus greening economics (the story, citrus only), CitrusFarm eval (s15, noise model tuned to measured odometry error), Final local role and context followup, Forecaster (greenhouse yield, research context, cut from the demo build-out), Hardware and design numbers, Integration and test suites, Jar impulse counter, Observed main consolidation (+4 more)
+
+### Community 101 - "test_consistency.py"
+Cohesion: 0.32
+Nodes (6): calibrated_cfg(), flag_events(), line_streams(), mask(), TestConsistencyBehavior, TestRunFilterIntegration
 
 ### Community 102 - "Challenge 1 push: decisions and verdicts"
 Cohesion: 0.14
@@ -764,9 +776,9 @@ Nodes (9): Contract reconciliation (read this before integrating), Directory map
 Cohesion: 0.33
 Nodes (5): BLOCKED in this checkout, Mac local training and evaluation (when inputs exist), Non-biological control probe (SYNTHETIC, Nov 13), What would fix this (needs data and a re-evaluation), Wingbeat noise robustness and retraining plan
 
-### Community 142 - "test_train_selection.py"
-Cohesion: 0.28
-Nodes (4): train(), ExportSelection, make_data_dir(), run_main()
+### Community 142 - "test_echo.py"
+Cohesion: 0.18
+Nodes (5): main(), TestCli, TestCliTrust, TestConfig, TestDocs
 
 ### Community 143 - "Handler"
 Cohesion: 0.27
@@ -797,8 +809,8 @@ Cohesion: 0.25
 Nodes (9): faultPhase(), isNum(), niceScale(), recoveryInfo(), rowCenters(), stepClock(), steps(), targetStateAt() (+1 more)
 
 ### Community 150 - "ContentView.swift"
-Cohesion: 0.25
-Nodes (4): PocketNavApp, .body, ARKit, SwiftUI
+Cohesion: 0.29
+Nodes (3): PocketNavApp, .body, SwiftUI
 
 ### Community 152 - "HealthBarRow"
 Cohesion: 0.29
@@ -852,6 +864,10 @@ Nodes (6): Labels used in these files, Piezo contact mic module: BiteCount stem 
 Cohesion: 0.29
 Nodes (5): Created in the repo (not ported), Left out, Notes, Ported files, Unresolved doc path references
 
+### Community 165 - "test_audio_screen.py"
+Cohesion: 0.21
+Nodes (5): fixture_rows(), make_row(), ManifestChecks, SyntheticTrainSmoke, write_synthetic_dataset()
+
 ### Community 166 - "Model integration checklist"
 Cohesion: 0.29
 Nodes (6): 1. Wingbeat model (wingbeat agent) - LIVE, 2. Jar model (jar agent), 3. Forecaster (forecaster agent, optional), How the app calls the models, Model integration checklist, Shared notes
@@ -872,17 +888,17 @@ Nodes (6): Active additions and missing inputs, Critical performance limits, Cur
 Cohesion: 0.33
 Nodes (5): Arduino and ESP32-CAM, Hardware and phone handoff, Phones, Report back, Start here
 
-### Community 171 - "generate_demo.py"
-Cohesion: 0.33
-Nodes (4): main(), make_placeholder(), latlon_to_enu(), level_for_rate()
+### Community 171 - "sys"
+Cohesion: 0.13
+Nodes (4): main(), main(), make_placeholder(), latlon_to_enu()
 
 ### Community 172 - "server/"
 Cohesion: 0.33
 Nodes (5): CUT from the entry: dispatch Orders and Savings UI, Integration bridge: rewired to this repo, Layout, Ports, server/
 
-### Community 173 - ".buildCourse"
-Cohesion: 0.33
-Nodes (4): Commands (repo root), web/sim data: UIUC site and SYNTHETIC replays, replays(), sample()
+### Community 173 - "apply_gate"
+Cohesion: 0.18
+Nodes (5): apply_gate(), TestApplyGate, TestApplyGateGpsIdentity, web/sim data: UIUC site and SYNTHETIC replays, What each piece is
 
 ### Community 175 - "pull_request_template.md"
 Cohesion: 0.40
@@ -900,6 +916,10 @@ Nodes (4): Current reality, Immediate division of work, Run and query, Software 
 Cohesion: 0.40
 Nodes (5): AgHacks, Current modules, Data (in `data/`, gitignored, never committed), Mobile and hardware quickstart, Setup
 
+### Community 181 - "query.py"
+Cohesion: 0.31
+Nodes (11): cmd_callees(), cmd_callers(), cmd_def(), cmd_docs(), cmd_file(), cmd_search(), cmd_stats(), fmt_loc() (+3 more)
+
 ### Community 182 - "Current team checkpoint and organizer clarification"
 Cohesion: 0.40
 Nodes (5): Acoustic, noise, and simulation boundaries, Current localization evidence, Current team checkpoint and organizer clarification, Local software, mobile, and hardware evidence, New local insect-activity training
@@ -912,25 +932,33 @@ Nodes (5): buildImagery(), updateInstruments(), originOf(), renderAttribution(),
 Cohesion: 0.40
 Nodes (5): buildLanduse(), buildPath(), buildRoads(), mergeColored(), ribbonGeometry()
 
+### Community 189 - "echo_ranging.py"
+Cohesion: 0.19
+Nodes (6): _calibration_problem(), _count(), _fit(), _read_wav(), _real(), _result()
+
+### Community 190 - "evaluate.py"
+Cohesion: 0.23
+Nodes (4): main(), run_all(), RunResult, summarize()
+
 ## Knowledge Gaps
 - **101 isolated node(s):** `.body`, `.header`, `.gpsSummary`, `.streamControls`, `.roleControls` (+96 more)
-  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 1626 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
-- **19 thin communities (<3 nodes) omitted from report** - run `graphify query` to explore isolated nodes.
+  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 1629 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
+- **24 thin communities (<3 nodes) omitted from report** - run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
-- **Why does `web/sim data: UIUC site and SYNTHETIC replays` connect `.buildCourse` to `challenge1.py`?**
-  _High betweenness centrality (0.193) - this node is a cross-community bridge._
+- **Why does `web/sim data: UIUC site and SYNTHETIC replays` connect `apply_gate` to `sim/test.mjs`?**
+  _High betweenness centrality (0.196) - this node is a cross-community bridge._
 - **What connects `.body`, `.header`, `.gpsSummary` to the rest of the system?**
   _101 weakly-connected nodes found - possible documentation gaps or missing edges._
-- **Should `numpy` be split into smaller, more focused modules?**
-  _Cohesion score 0.08196721311475409 - nodes in this community are weakly interconnected._
-- **Why does `What each piece is` connect `challenge1.py` to `GateConfig`, `.buildCourse`, `numpy`, `test_challenge1.py`, `Decision Gate Tests`?**
-  _High betweenness centrality (0.178) - this node is a cross-community bridge._
 - **Should `test_dispatch.py` be split into smaller, more focused modules?**
   _Cohesion score 0.12873563218390804 - nodes in this community are weakly interconnected._
-- **Why does `BUILD.md: PocketNav iOS demo app` connect `BUILD.md: PocketNav iOS demo app` to `SIMD Transform Helpers`?**
-  _High betweenness centrality (0.150) - this node is a cross-community bridge._
+- **Why does `What each piece is` connect `apply_gate` to `challenge1.py`, `Decision Gate Tests`, `test_challenge1.py`?**
+  _High betweenness centrality (0.179) - this node is a cross-community bridge._
 - **Should `Web App API Client` be split into smaller, more focused modules?**
   _Cohesion score 0.06128702757916241 - nodes in this community are weakly interconnected._
+- **Why does `BUILD.md: PocketNav iOS demo app` connect `BUILD.md: PocketNav iOS demo app` to `SIMD Transform Helpers`?**
+  _High betweenness centrality (0.144) - this node is a cross-community bridge._
+- **Should `UWBMeasurement` be split into smaller, more focused modules?**
+  _Cohesion score 0.12299465240641712 - nodes in this community are weakly interconnected._

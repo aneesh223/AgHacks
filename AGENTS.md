@@ -16,9 +16,8 @@ only point here. TRUTH.md is the only place numbers live.
 
 ## Current scope and exit check
 
-Current owner: root coordinates the reviewed consolidation into `main`.
-Next action: settle existing fixes, rerun affected checks, review the PR,
-and verify the remote main commit and actual CI outcome. Preserve teammate
+Current handoff: the reviewed consolidation is merged into `main`, and the temporary branches are retired. Hardware and software owners now coordinate through this sole central branch and the checklist.
+Next action: verify the actual remote CI outcome, then run the listed phone and Arduino bench checks. Record a task owner and exit check before editing. Preserve teammate
 changes and the intentional pre-event scaffold deletion. No new features
 until this consolidation is complete. Work only on the current checklist
 item and owned module; record its runnable exit check before editing.

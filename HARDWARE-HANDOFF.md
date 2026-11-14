@@ -23,7 +23,7 @@ git switch main
 git pull --ff-only
 ```
 
-Fetch the reviewed consolidation after its PR lands; check TRUTH.md for
+The reviewed consolidation has landed. Check TRUTH.md for
 the observed remote main and CI status. Preserve your own uncommitted work. Do not reset or
 force-push. Keep module ownership: own phone, firmware, wiring, and
 print changes on hardware; coordinate shared protocol changes with the

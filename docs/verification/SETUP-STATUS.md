@@ -104,3 +104,11 @@ availability remain UNTESTED until physically observed.
   added commands passed locally. CPU ML includes tiny SYNTHETIC training
   smoke in temporary directories, with no real-data fitting/evaluation.
   Final remote CI proof is root-owned after the consolidation push.
+
+## Observed remote handoff
+
+PR #1 is merged. Main is the sole remote branch after verified retirement
+of the temporary handoffs. GitHub Actions run 43567024304 completed SUCCESS
+on code merge 002447973cd22637da069ae0b580845d090404b9; repo, suites and
+cpu-ml jobs passed. Physical-device evidence remains separate. The exact
+run link and limitations are in TRUTH.md.

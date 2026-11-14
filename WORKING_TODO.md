@@ -22,11 +22,11 @@ has passed. Unchecked work remains active or explicitly blocked.
 - [x] Route implementation through local Claude Code with disjoint file ownership.
 - [x] Initialize agent onboarding and thin tool-specific instructions.
 - [x] Build an initial actual Graphify structural graph and run queries/diagnostics.
-- [ ] Refresh codeindex and final Graphify after settled source changes; document parser and parallel-edge limits.
+- [x] Refresh codeindex and Graphify after source changes; verify role and audio inference queries. Parser/parallel-edge limits remain documented.
 - [x] Finalize reproducible CI checks and verify added commands, YAML, shell syntax, and repository checks locally.
 - [ ] Observe the actual remote CI outcome after consolidation; local green is not remote proof.
 - [ ] Consolidate through a reviewed PR into main, preserve teammate commits, and verify branch retirement.
-- [ ] Complete independent whole-change review and publish the reviewed feature branch.
+- [x] Complete independent whole-change review, merge the reviewed PR into main, and retire the temporary branches.
 
 ## Localization core
 
@@ -93,6 +93,8 @@ has passed. Unchecked work remains active or explicitly blocked.
 
 ## Final evidence
 
-- [ ] Consolidate TRUTH.md, stale-claim reasons, source links, and current limitations.
+- [x] Consolidate TRUTH.md, stale-claim reasons, source links, and current limitations.
 - [ ] Report local checks, replay metrics, unsigned builds, device proof, and remote CI separately.
-- [ ] Preserve unrelated work, inspect the staged diff, and leave no raw datasets, secrets, or scratch files tracked.
+- [x] Preserve teammate work, inspect the merged diff, and keep raw datasets, secrets, and scratch files untracked.
+
+Current handoff: main is merged and is the sole remote branch. The hardware owner can start the bench now. The automatic merged-code CI run completed successfully; physical checks remain open.
