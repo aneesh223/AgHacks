@@ -85,6 +85,26 @@ class TestPhoneFileFeed(TempDir):
         self.assertEqual(feed.pose.value["seq"], 1)
         self.assertEqual(feed.health.value["seq"], 2)
 
+    def test_listen_result_event_is_ignored(self):
+        # The phone streams Listen results as event records into the same file. The tail must
+        # skip them: inputs stay valid and nothing counts as bad, so they cannot force HOLD.
+        feed = PhoneFileFeed(self.clock, self.dir, RUN)
+        feed.poll()
+        self.write(helpers.pose(1, 5.0), helpers.health(2, 5.0))
+        feed.poll()
+        event = {"t": 1700000005.0, "t_mono": 5.1, "seq": 3, "type": "event", "run_id": RUN,
+                 "name": "listen_result",
+                 "message": "class=Cricket; percent=99; reason=none; model=pest-sound-m3; "
+                            "source=file; not field validated"}
+        self.write(event)
+        self.clock.advance(0.1)
+        feed.poll()
+        self.assertIsNotNone(feed.pose)
+        self.assertIsNotNone(feed.health)
+        self.assertEqual(feed.pose.value["seq"], 1)
+        self.assertEqual(feed.health.value["seq"], 2)
+        self.assertEqual((feed.bad, feed.order_violations, feed.refused), (0, 0, 0))
+
     def test_existing_history_skipped(self):
         self.write(helpers.pose(1, 5.0))
         feed = PhoneFileFeed(self.clock, self.dir, RUN)

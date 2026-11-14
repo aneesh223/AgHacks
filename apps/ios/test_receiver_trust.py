@@ -169,6 +169,16 @@ class ReceiverTrustTest(unittest.TestCase):
         self.assertEqual([r["seq"] for r in self.read_run(PHONE_RUN_ID, 3)], [0, 1, 2])
         self.assert_contained()
 
+    def test_listen_result_event_written_and_summarized(self):
+        msg = ("class=Cricket; percent=99; reason=none; model=pest-sound-m3; "
+               "source=file; not field validated")
+        rec = envelope(PHONE_RUN_ID, seq=5, name="listen_result", message=msg)
+        self.send_records([rec])
+        lines = self.read_run(PHONE_RUN_ID, 1)
+        self.assertEqual([(r["name"], r["message"]) for r in lines], [("listen_result", msg)])
+        self.assertEqual(receiver.summarize(rec), "LISTEN RESULT " + msg)
+        self.assert_contained()
+
     def test_absolute_run_id_rejected(self):
         self.assert_dropped([envelope(os.path.join(self.tmp, "abs-escape"))])
 
