@@ -36,10 +36,18 @@ def load_vectors():
         return json.load(f)
 
 
-def run_check(harness, label):
-    results = contract.run_all(harness, load_vectors())
-    for r in results:
-        print("%s %s" % (label, r), flush=True)
+def run_check(harness, label, group="all"):
+    vectors = load_vectors()
+    results = []
+    for name, check in (("decision", contract.run_all), ("drive", contract.run_drive)):
+        if group not in ("all", name):
+            continue
+        part = check(harness, vectors)
+        results += part
+        for r in part:
+            print("%s %s" % (label, r), flush=True)
+        print("%s %s group: %d checks, %d failed" % (
+            label, name, len(part), sum(not r.ok for r in part)), flush=True)
     failed = [r for r in results if not r.ok]
     print("%s summary: %d checks, %d passed, %d failed" % (
         label, len(results), len(results) - len(failed), len(failed)), flush=True)
@@ -67,9 +75,11 @@ def main(argv=None):
     p = argparse.ArgumentParser(description=__doc__,
                                 formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument("--port", help="real Mega serial device; omit for FakeMega")
+    p.add_argument("--group", choices=("all", "decision", "drive"), default="all",
+                   help="independent PROPOSED contract group")
     args = p.parse_args(sys.argv[1:] if argv is None else argv)
     if not args.port:
-        return run_check(fake_harness(), "SYNTHETIC")
+        return run_check(fake_harness(), "SYNTHETIC", args.group)
     from controller.serial_link import SerialUnavailable
     try:
         harness = serial_harness(args.port)
@@ -81,7 +91,10 @@ def main(argv=None):
         return 2
     print("UNTESTED hardware run on %s: a PASS here is not a hardware result until "
           "a person observes the LEDs follow TREAT, HOLD, STOP." % args.port, flush=True)
-    return run_check(harness, "UNTESTED")
+    if args.group != "decision":
+        print("UNTESTED drive check can move the base; a person must stay within "
+              "reach of the base power switch.", flush=True)
+    return run_check(harness, "UNTESTED", args.group)
 
 
 if __name__ == "__main__":

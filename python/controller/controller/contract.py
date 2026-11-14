@@ -36,6 +36,7 @@ class Harness:
         self.transport = None
         self.reader = LineReader(MEGA_LINE_MAX)
         self.pending = deque()
+        self.pending_drive = deque()
         self.lines_seen = 0
         self.bad_lines = []
 
@@ -45,6 +46,7 @@ class Harness:
         self.transport = self.open_transport()
         self.reader = LineReader(MEGA_LINE_MAX)
         self.pending.clear()
+        self.pending_drive.clear()
 
     def close(self):
         if self.transport is not None:
@@ -64,6 +66,8 @@ class Harness:
                 continue
             if msg.type == "decision":
                 self.pending.append(msg)
+            elif msg.type == "drive":
+                self.pending_drive.append(msg)
 
     def send(self, text):
         self.transport.write(text.encode("utf-8"))
@@ -203,4 +207,59 @@ def run_all(h, vectors):
                           "%d of %d device lines bad, first: %s" % (
                               len(bad), h.lines_seen, bad[0]) if bad else
                           "%d device lines" % h.lines_seen))
+    return results
+
+
+def run_drive(h, vectors):
+    """PROPOSED independent motor checks. All timings DESIGN; fake results SYNTHETIC.
+
+    A separate drive reply makes a drive-only sketch checkable without LEDs,
+    sonar, or decision replies. Serial status never proves physical motion.
+    """
+    results = []
+
+    def expect(name, state, cause, within_ms=300):
+        end = h.clock.now() + within_ms / 1000.
+        h.pump()
+        while not h.pending_drive and h.clock.now() < end - 1e-9:
+            h.advance(min(h.poll_dt, end - h.clock.now()))
+            h.pump()
+        msg = h.pending_drive.popleft() if h.pending_drive else None
+        ok = msg is not None and (msg.state, msg.cause) == (state, cause)
+        results.append(Result("drive:" + name, ok, "" if ok else
+                              "expected %s/%s, got %s" % (state, cause, msg)))
+
+    try:
+        h.reset()
+        expect("boot_halted", "HALT", "boot", 3000)
+        for case in vectors["drive_to_mega_valid"]:
+            h.send(case["line"])
+            expect(case["name"], case["token"], "cmd")
+        h.send("FWD\n")
+        expect("deadman_setup", "FWD", "cmd")
+        h.wait(499, keepalive="PING\nHOLD\n", every_ms=100)
+        results.append(Result("drive:deadman_not_early", not h.pending_drive))
+        expect("deadman_halts", "HALT", "deadman", 100)
+        for case in vectors["host_to_mega_invalid"] + vectors["drive_to_mega_invalid"]:
+            h.send("FWD\n")
+            expect("setup_" + case["name"], "FWD", "cmd")
+            h.send(case["line"])
+            expect("malformed_" + case["name"], "HALT", "bad_line")
+        h.send("LEFT\nRIGHT\nHALT\nPING\nTREAT\n")
+        expect("halt_wins_left", "LEFT", "cmd")
+        expect("halt_wins_right", "RIGHT", "cmd")
+        expect("halt_wins", "HALT", "cmd")
+        h.wait(600)
+        results.append(Result("drive:halt_stays_halted", not h.pending_drive))
+    except Exception as e:
+        results.append(Result("drive:error", False, repr(e)))
+    finally:
+        # A real check can move motors. Always attempt HALT before closing.
+        if h.transport is not None:
+            try:
+                h.send("HALT\n")
+            except Exception as e:
+                results.append(Result("drive:cleanup_halt", False, repr(e)))
+            finally:
+                h.close()
     return results
