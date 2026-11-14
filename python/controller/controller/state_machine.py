@@ -106,7 +106,7 @@ def _fresh_time(rx, now, limit):
     if not is_num(rx):
         return "non-finite receive time"
     age = now - rx
-    if age < 0:
+    if age < -1e-9:  # tolerance for float noise only
         return "received in the future"
     if age > limit + 1e-9:  # tolerance for float noise only
         return "stale"

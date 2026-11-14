@@ -1,0 +1,170 @@
+#!/usr/bin/env python3
+"""Laptop controller CLI.
+
+Live (UNTESTED on hardware):
+    .venv/bin/python python/controller/run.py --port /dev/cu.usbmodem1101 \\
+        --run-id <brain run id> [--bearing-file F] [--gate-file F | --demo-gate]
+
+SYNTHETIC (no hardware, FakeClock, finishes immediately):
+    .venv/bin/python python/controller/run.py --simulate --seconds 20
+
+The controller binds no socket. It owns the Mega serial port, tails the
+pose receiver's file for --run-id, and reads the microphone. Without
+--port it refuses to run live. --enable-drive only prints drive commands:
+no motor base exists.
+"""
+
+import argparse
+import os
+import sys
+import time
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+if HERE not in sys.path:
+    sys.path.insert(0, HERE)
+
+from controller.paths import DEFAULT_LOG_DIR, DEFAULT_RECEIVER_DIR  # noqa: E402
+
+DRIVE_WARNING = ("WARNING: --enable-drive is on, but NO MOTOR BASE EXISTS. Drive "
+                 "commands are only printed and logged (UNTESTED).")
+
+
+def parse_args(argv):
+    p = argparse.ArgumentParser(description=__doc__,
+                                formatter_class=argparse.RawDescriptionHelpFormatter)
+    p.add_argument("--port", help="Mega serial device (required for a live run)")
+    p.add_argument("--simulate", action="store_true",
+                   help="run a SYNTHETIC scenario on fakes and a FakeClock")
+    p.add_argument("--run-id", help="the Brain phone's run id (live)")
+    p.add_argument("--receiver-dir", default=DEFAULT_RECEIVER_DIR,
+                   help="pose receiver output dir (default %(default)s)")
+    p.add_argument("--bearing-file", help="JSONL bearing feed to tail (live)")
+    p.add_argument("--gate-file", help="JSONL gate messages to tail (live)")
+    p.add_argument("--demo-gate", action="store_true",
+                   help="DEMO gate from the phone's heuristic sigma (never eval)")
+    p.add_argument("--enable-drive", action="store_true",
+                   help="emit drive commands (printed only; default off)")
+    p.add_argument("--log-dir", default=DEFAULT_LOG_DIR,
+                   help="where mega-*.jsonl and controller-*.jsonl go")
+    p.add_argument("--seconds", type=float, default=None,
+                   help="stop after this long (simulate default 20)")
+    p.add_argument("--tick-ms", type=float, default=50.0, help="loop period")
+    return p.parse_args(argv)
+
+
+def fmt(label, t, out):
+    drive = out.drive["action"] if out.drive else None
+    return "%s t=%.2f state=%s mega=%s drive=%s reasons=%s" % (
+        label, t, out.state, out.mega_cmd, drive, "; ".join(out.reasons) or "-")
+
+
+def simulate(args):
+    from controller.fakes import SimWorld
+    seconds = 20.0 if args.seconds is None else args.seconds
+    world = SimWorld(args.log_dir, seed=1, enable_drive=args.enable_drive,
+                     sound_at=4.0, bearing_at=5.0, bearing_deg=25.0,
+                     gate_decision="TREAT", tick_s=args.tick_ms / 1000.0)
+    world.runner.event_log_path = os.path.join(
+        args.log_dir, "controller-SYNTHETIC-%s.jsonl" % time.strftime("%Y%m%dT%H%M%S"))
+    last = None
+    while world.clock.now() < seconds - 1e-9:
+        out = world.step()
+        key = (out.state, out.mega_cmd, out.drive)
+        if key != last:
+            print(fmt("SYNTHETIC", world.clock.now(), out), flush=True)
+            last = key
+    print("SYNTHETIC done: mega lines ok=%d bad=%d, host lines sent=%d, fake Mega "
+          "state=%s" % (world.link.lines_ok, world.link.lines_bad, world.link.sent,
+                        world.mega.state), flush=True)
+    return 0
+
+
+def live(args):
+    from controller.audio import EnergyTrigger, MicAudioSource, MicUnavailable
+    from controller.clock import MonotonicClock
+    from controller.feeds import (JsonlFileFeed, NullFeed, PhoneFileFeed,
+                                  validate_bearing, validate_gate)
+    from controller.runner import Runner
+    from controller.serial_link import MegaLink, SerialTransport, SerialUnavailable
+    from controller.state_machine import Config, StateMachine
+
+    clock = MonotonicClock()
+    try:
+        phone = PhoneFileFeed(clock, args.receiver_dir, args.run_id)
+    except ValueError as e:
+        print("error: %s" % e, file=sys.stderr)
+        return 2
+    bearing = (JsonlFileFeed(clock, args.bearing_file, validate_bearing)
+               if args.bearing_file else NullFeed())
+    if args.demo_gate:
+        from controller.gate_adapter import DemoGateFeed
+        gate = DemoGateFeed(clock, phone)
+        print("DEMO: gate decisions come from the phone's heuristic sigma_m; "
+              "never an eval number.", file=sys.stderr)
+    elif args.gate_file:
+        gate = JsonlFileFeed(clock, args.gate_file, validate_gate)
+    else:
+        gate = NullFeed()
+    try:
+        transport = SerialTransport(args.port)
+    except SerialUnavailable as e:
+        print("error: %s" % e, file=sys.stderr)
+        return 2
+    audio = MicAudioSource(clock)
+    try:
+        audio.start()
+    except MicUnavailable as e:
+        print("error: %s" % e, file=sys.stderr)
+        transport.close()
+        return 2
+    link = MegaLink(transport, clock, args.log_dir, source="USB", port=args.port)
+    runner = Runner(clock, phone, bearing, gate, audio,
+                    EnergyTrigger(audio.sr, audio.frame), link,
+                    StateMachine(Config(enable_drive=args.enable_drive)),
+                    event_log_path=os.path.join(
+                        args.log_dir, "controller-%s.jsonl" % time.strftime("%Y%m%dT%H%M%S")),
+                    label="UNTESTED")
+    print("UNTESTED live run: port %s, run id %s, logs in %s" % (
+        args.port, args.run_id, args.log_dir), flush=True)
+    t_end = None if args.seconds is None else clock.now() + args.seconds
+    last = None
+    try:
+        while t_end is None or clock.now() < t_end:
+            out = runner.tick()
+            key = (out.state, out.mega_cmd, out.drive)
+            if key != last:
+                print(fmt("UNTESTED", clock.now(), out), flush=True)
+                last = key
+            time.sleep(args.tick_ms / 1000.0)
+    except KeyboardInterrupt:
+        pass
+    finally:
+        try:
+            link.send("HOLD")
+        except Exception:
+            pass
+        audio.stop()
+        link.close()
+    return 0
+
+
+def main(argv=None):
+    args = parse_args(sys.argv[1:] if argv is None else argv)
+    if args.enable_drive:
+        print(DRIVE_WARNING, file=sys.stderr, flush=True)
+    os.makedirs(args.log_dir, exist_ok=True)
+    if args.simulate:
+        return simulate(args)
+    if not args.port:
+        print("error: refusing to run live without --port DEVICE. Use --simulate "
+              "for a SYNTHETIC run on fakes.", file=sys.stderr)
+        return 2
+    if not args.run_id:
+        print("error: a live run needs --run-id (the Brain phone's run id).",
+              file=sys.stderr)
+        return 2
+    return live(args)
+
+
+if __name__ == "__main__":
+    sys.exit(main())
