@@ -70,7 +70,7 @@ so every time it was not sure."
 - UWB ranges phone to phone, never to a sound, and on LiDAR phones the metres
   are not on screen, only a "UWB ranging" pill (`SensePage.swift` lines 38 to
   39 and 374 to 378). It stays out of the main cut.
-- The assembled build has not been installed on any phone (TRUTH.md, "OpenRover port assembled on main").
+- A signed build of `main` at `258f9f0` is installed on the iPhone 17 Pro Max (PROVED once, Sat 11:44) and has never been launched; no `apps/ios` commit has landed since (COMPUTED), so the gates need no cable unless a reinstall is needed.
   Microphone capture, a real classifier result, the assistant on the phone,
   camera scan of the laptop code and LiDAR lanes are UNTESTED (TRUTH.md, same section).
 - No pesticide advice. The assistant was red-teamed so it never confirms an
@@ -85,7 +85,7 @@ so every time it was not sure."
 | Beat | What exists today | How to trigger | Evidence | Gap | Honest way to film it now |
 |---|---|---|---|---|---|
 | Move up and down rows | Run tab (uncertainty, go/slow/stop), Sense tab (LiDAR lanes), pose and health to `apps/ios/receiver.py` | Pair, choose Brain, Start capture; push or drive | COMPUTED in simulator; one older-build capture PROVED (TRUTH.md, "OpenRover port assembled on main") | No automatic motor code (teleop is PROPOSED, UNTESTED on a base); drift STOP after 20 m (COMPUTED) | Pushed: "Pushed by hand." Driven only after G7: "Driven by a teammate from the laptop." |
-| Hear a noise | (a) Laptop mic energy trigger, 1.5 to 6 kHz, in `try_mic.py` and `run.py`. (b) Listen "Record ambient", `pest-sound-m3` | (a) A printed trigger line. (b) Tap Record ambient (10 s) | (a) Indoor bench, USB microphone: fired on 3 kHz tones and on the cricket clip, and also 2 times on the room with nothing played (COMPUTED, one take each). Outdoors UNTESTED. (b) Over-the-air bench on a Mac, Python reference of the app pipeline: cricket 0.992, 2 of 2 windows (COMPUTED); phone mic UNTESTED | Trigger is energy only and fires on room sound. Listen is a manual tap | Quiet set. Caption the trigger "energy in the insect band". Shorten the 10 s capture and say so |
+| Hear a noise | (a) Laptop mic energy trigger, 1.5 to 6 kHz, in `try_mic.py` and `run.py`. (b) Listen "Record ambient", `pest-sound-m3` | (a) A printed trigger line. (b) Tap Record ambient (10 s) | (a) Indoor bench, USB microphone: fired on 3 kHz tones and on the cricket clip, and also 2 times on the room with nothing played (COMPUTED, one take each). Indoor G5 on a MacBook Air microphone: the clip fired at 1, 2 and 2.9 m and silence fired in 3 of 3 runs (COMPUTED). Outdoors UNTESTED. (b) Over-the-air bench on a Mac, Python reference of the app pipeline: cricket 0.992, 2 of 2 windows (COMPUTED); phone mic UNTESTED | Trigger is energy only and fires on room sound. Listen is a manual tap | Quiet set. Caption the trigger "energy in the insect band". Shorten the 10 s capture and say so |
 | Stop | State machine SEARCH to TRIGGERED, drive word stop, Mega token HOLD | Automatic on trigger | `run.py --simulate --seconds 20`: HOLD, SEARCH, TRIGGERED, APPROACH, ARRIVED (SYNTHETIC); `contract_check.py` 65 of 65 on FakeMega (COMPUTED). Live UNTESTED | Live controller stuck in HOLD until F1; nothing physical obeys it until G7 | Plan B: `try_mic.py` line, a person stops the cart. Plan A (after F1): `state=TRIGGERED` line. Driven: the base stops on HALT, only after G7 |
 | Go to the noise | Nothing | None | Not implemented | No bearing, no steering | A person pushes or teleoperates to the speaker: "No direction finding yet." |
 | Identify the culprit | Listen card: up to 3 classes with calibrated probability and an "Experimental" pill, or "No call". Assistant card: app-written result, the caveat "Sound classifier trained on public recordings, not field validated.", guidance, one reviewed next check | Record ambient at the speaker; Stop capture (assistant is blocked while recording, `ListenResultBody.swift` line 19); Explain with assistant | Classifier COMPUTED on public recordings; assistant COMPUTED on a Mac over SYNTHETIC inputs; phone UNMEASURED (TRUTH.md, "OpenRover port assembled on main") | No "how to get rid of it" by rule (Q4) | Film the cards as they are: "Not a pest diagnosis." |
@@ -181,15 +181,15 @@ with the new run id; Plan A: see SEARCH; Plan B: `try_mic.py` warmed up and sile
 
 | # | Time | On screen | Caption | Voiceover | Source | Label | Trim |
 |---|---|---|---|---|---|---|---|
-| 1 | 0:00 to 0:08 | Wide of lawn, cones, cart | "BiteCount Auto: OpenRover. UIUC campus lawn. Filmed Sat Nov 14, 2026." | "This is OpenRover: an iPhone on a cart, listening between rows." | A | "Prototype." Pushed: "Cart pushed by hand." | keep |
+| 1 | 0:00 to 0:08 | Wide of lawn, cones, cart | "BiteCount Auto: OpenRover. UIUC campus lawn. Filmed <the date of the take>." | "This is OpenRover: an iPhone on a cart, listening between rows." | A | "Prototype." Pushed: "Cart pushed by hand." | keep |
 | 2 | 0:08 to 0:16 | Laptop QR, phone scans, "Laptop connected" | "The phone pairs with the laptop by scanning a code." | "It pairs with the laptop, which keeps the record of every run." | BR, LP | "Set up before the run" | T1: cut (minus 8 s) |
-| 3 | 0:16 to 0:46 | Aisle 1, turn past a marker, aisle 2; Sense lanes on cones; Run uncertainty | "Apple ARKit and GPS track the phone. LiDAR sees the cones." | "It moves up and down the rows, tracks where it is, says how unsure it is, and sees the row markers." | A, BR | Pushed or driven label. "Uncertainty is the phone's estimate, not a measured error." If SLOW shows: "SLOW: its position estimate is growing." The LiDAR caption only if G4 saw the real cones | T2: 20 s (minus 10 s) |
+| 3 | 0:16 to 0:46 | Aisle 1, turn past a marker, aisle 2; Sense lanes on cones; Run uncertainty | "Apple ARKit and GPS track the phone. LiDAR sees the cones." | "It moves up and down the rows, tracks where it is, says how unsure it is, and sees the row markers." | A, BR | "Pushed by hand." (the driven label only if G7 passed). Drop "and GPS" from the caption unless the GPS tile shows a fix in the take. "Uncertainty is the phone's estimate, not a measured error." If SLOW shows: "SLOW: its position estimate is growing." The LiDAR caption only if G4 saw the real cones | T2: 20 s (minus 10 s) |
 | 4 | 0:46 to 0:56 | Hand covers the camera; Run guidance changes | "We cover the camera on purpose." | "When we blind a sensor, the phone stops trusting it." | B, BR | "Deliberate fault." Gated by G4; else its time goes to shot 3 | keep |
 | 5 | 0:56 to 1:04 | Teammate presses play at the speaker | Cricket: "A recorded cricket call, public CC0 recording, from a speaker." Cicada: "A recorded cicada call, public CC BY recording (credit at the end), from a speaker." | "A teammate plays a recorded [cricket or cicada] call at the end of the row." | B | "RECORDED CLIP" | keep |
-| 6 | 1:04 to 1:16 | Laptop trigger line; the cart stops | Pushed: "The laptop hears energy in the insect band. A person stops the cart." Driven: "The laptop hears energy in the insect band and sends HALT. The base stops." | "It hears something in the insect band and stops." | LP, A | "Energy in the band, not a species call. UNTESTED prototype." | keep |
+| 6 | 1:04 to 1:16 | Laptop trigger line; the cart stops | Pushed: "The laptop's bench tool hears energy in the insect band. A person stops the cart." Driven, only if G7 passed: "The laptop hears energy in the insect band and sends HALT. The base stops." | Pushed: "The laptop hears energy in the insect band, and we stop the cart." Driven, only if G7 passed: "It hears something in the insect band and stops." | LP, A | "Energy in the band, not a species call. It also fired in 3 of 3 quiet indoor runs (COMPUTED). UNTESTED prototype." | keep |
 | 7 | 1:16 to 1:30 | Cart goes to the speaker | "No direction finding yet. A person brings the cart to the sound." | "It cannot find the direction yet, so we bring it there." | A | "Pushed by hand" or "Teleoperated by a teammate" | T3: 10 s (minus 4 s) |
-| 8 | 1:30 to 1:50 | Listen, Record ambient next to the speaker, result card | "The phone records 10 s and classifies it on the device." | Read what the card shows. A class: "The phone says [class], and how sure it is." "No call, Not confident enough.": "It is not sure, so it names nothing. That is the designed answer." Any other reason ("Too quiet", "Capture not clean", "Model did not load", "Classifier could not run"): not a confidence answer; log it and retake | BR | "Edited: 10 s capture shortened." "Tested on public recordings only. Field performance UNMEASURED." | T4: 16 s (minus 4 s) |
-| 9 | 1:50 to 2:10 | Stop capture (laptop line turns HOLD, stale pose); Explain with assistant; card | "We stop the capture to open the assistant, so the laptop holds. The card: what it heard, how sure, what to check next." | "We stop the capture, so the laptop holds. The card says what it heard, that the model is not field validated, and what to check next. It never decides a treatment." | BR, LP | "Not a pest diagnosis. Not a treatment decision." | T5: 16 s (minus 4 s) |
+| 8 | 1:30 to 1:50 | Listen, Record ambient next to the speaker, result card | "The phone records 10 s and classifies it on the device." | Read what the card shows. A class: "The phone says [class], and how sure it is." "No call, Not confident enough.": "It is not sure, so it names nothing. That is the designed answer." Any other reason ("Too quiet", "Capture not clean", "Model did not load", "Classifier could not run"): not a confidence answer; log it and retake | BR | "Edited: 10 s capture shortened." "Tested on public recordings only. Field performance UNMEASURED. The clip is in the model's held-out test set: a demo, not a measurement." Indoor take: add "Indoor take." | T4: 16 s (minus 4 s) |
+| 9 | 1:50 to 2:10 | Stop capture (laptop line turns HOLD, stale pose); Explain with assistant; card | "We stop the capture to open the assistant, so the laptop holds. The card: what it heard, how sure, what to check next." | "We stop the capture, so the laptop holds. The card says what it heard, that the model is not field validated, and what to check next. It gives no treatment advice." | BR, LP | "Not a pest diagnosis. Not a treatment decision." | T5: 16 s (minus 4 s) |
 | 10 | 2:10 to 2:22 | With B1: receiver console prints the `listen_result` event; the run file holds it. Fallback: Share audio, AirDrop to the laptop, Finder shows the files beside the run folder | B1: "The phone's result is stored on the laptop, in the run log." Fallback: "The recording and its metadata are stored on the laptop, beside the run log." | B1: "The result is stored on the laptop with the log of the whole run." Fallback: "The recording is stored on the laptop beside the log. The result itself stays on the phone." | LP, BR | none beyond the caption | keep |
 | 11 | 2:22 to 2:30 | End card, team, repo link, clip credit, reuse note | "Prototype. Public-data classifier. Not a pest diagnosis or a treatment decision. Reuses our pre-event OpenCane code (see description)." | "Hear it, stop, check it, log it. Thank you." | edit | the caption is the label | keep |
 
@@ -260,7 +260,7 @@ UNTESTED (G4). A good GPS fix also resets the drift; watch the GPS tile.
   speaker close to the phone for Listen (well under 1 m, ASSUMED from the bench).
 - Bluetooth speaker driven by a teammate's own phone, never paired to the
   Brain: Listen refuses external audio (`AudioBench.swift` line 93).
-- The trigger fired 2 times on the bench room with nothing played (COMPUTED).
+- The trigger fired 2 times on the bench room with nothing played, and in 3 of 3 quiet indoor G5 runs (COMPUTED). Start the clip only after 20 s of quiet with no event, and use a take only if its first event is at the clip start.
   A trigger alone does not prove the clip was heard: keep the set quiet, and
   the laptop line is only "energy in the band".
 
@@ -346,6 +346,28 @@ via macOS screen recording with a large terminal font.
 
 ## 10. Schedule, Sat 10:00 to Sun 13:00
 
+Update Sat Nov 14, 15:30 Central (PROPOSED by an independent review of this
+plan; each line needs the owner's or the team's yes before it is a decision).
+The Saturday lawn shoot did not happen, so the table below is history. All
+times DESIGN, Central.
+
+| Decide tonight | Recommended |
+|---|---|
+| D1. Length | Cut straight to 2:00; the 2:30 version only if time is left |
+| D2. Rover | Stays CUT for this video unless H2 (what the base is) is recorded by Sat 18:00; the cart is pushed, captioned as pushed |
+| D3. Laptop line | Plan B (`try_mic.py`) unless F1 is flashed and G6 passes before the freeze |
+| D4. Phone | Aritro launches the app tonight and runs G1 to G3: no cable needed, the build is already installed. A failed launch can only be fixed before the 22:00 freeze |
+| D5. Edit | Name who edits and on which machine tonight; a 2:00 rough cut with placeholders for the lawn shots by Sat 22:00 |
+| D6. Sunday | Lawn at 07:00, re-pair and G5 on site at 07:15, takes 07:30 to 09:00 (hard stop), drop the takes into the rough cut 09:00 to 10:00, caption check 10:00 to 10:30, upload by 11:00 |
+
+Tonight, indoors, labelled "Indoor take": pairing by QR (shot 2), Listen beside
+the speaker (shot 8), the assistant card (shot 9) and the `LISTEN RESULT` line
+with the run file (shot 10), if G1 to G3 pass. Simulator fallback footage (Plan
+D) is being saved on Aritro's Mac. Do not film the laptop trigger line indoors
+for shot 6; record it on the lawn. Sunday then needs only shots 1, 3, 5, 6, 7
+and, ideally, an outdoor shot 8. If there is no usable lawn take by 09:00, the
+night cut ships with its labels.
+
 Clock times DESIGN. Sunset about 16:40 (ASSUMED); light ends near 16:15. The
 owner has the Brain phone this morning, so G1 to G4 start when it is back
 (target 11:00). Latest return that still fits: gates 2 h, dry run 45 min,
@@ -382,11 +404,11 @@ Gates, all UNTESTED today, each with its fallback:
 | Gate | Check | If it fails |
 |---|---|---|
 | G0 | Second handset model read on the device and recorded | Captions and kit name only "second phone" |
-| G1 | The assembled build from main installs and launches on the Brain | The older installed build predates the classifier: no Listen, assistant or B1 shots from a phone. Shots 8 to 10 come from Plan D ("FILE input in the simulator"); shots 3 and 4 may use the older build, captioned "earlier app build" |
+| G1 | The assembled build from main installs and launches on the Brain | The older build was overwritten at 11:44 and the freeze bars a reinstall after Sat 22:00, so G1 runs tonight. If it fails: no Listen, assistant or B1 shots from a phone. Shots 8 to 10 come from Plan D ("FILE input in the simulator"); shots 3 and 4 may use the older build, captioned "earlier app build" |
 | G2 | Camera scan pairs on the shoot network; "Laptop connected"; a run file appears | Type the address in Tools. Still failing: the controller gets no phone input and shows no states, so the laptop line is `try_mic.py` only (Plan B); cut shot 2; shot 10 by AirDrop; narrate "the phone works alone; the laptop only listens" |
 | G3 | Capture on, Record ambient beside the speaker gives a clean card (a class or "Not confident enough."); with B1 the receiver prints `listen_result`; after Stop capture, Load model, then Explain, shows a visible response; Share audio reaches the laptop; looped playback stays continuous through the 10 s recording | Listen after Stop capture (B1 cannot log, AirDrop instead); assistant fails: shot 9 is the Listen card, narrated "the assistant is not shown; this is the phone's own result card"; Listen fails: Plan D for shots 8 to 10 |
 | G4 | Camera height entered; lanes show the real markers at a taped 1 m and 2 m; covering the camera changes the Run word; passing M1 resets the drift (the Run word drops back from SLOW) | No LiDAR caption; drop shot 4; shorten the course to stay under 20 m (COMPUTED limit) between resets |
-| G5 | `try_mic.py` fires on the looped clip at the planned stop distance and not in 20 s of on-site silence | Move S closer; still false-firing: drop the laptop line, the stop is captioned as a person's |
+| G5 | `try_mic.py` fires on the looped clip at the planned stop distance and not in 20 s of on-site silence | Indoor silence already failed 3 of 3 (COMPUTED). Keep the laptop line only in takes whose first event is at the clip start (take log), captioned "also fires on other sounds"; otherwise drop it; on the pushed track the stop is always captioned as a person's |
 | G6 | After F1: live controller prints SEARCH, then TRIGGERED on the clip | Plan B |
 | G7 | Section 4 exit check | Pushed track |
 
@@ -442,7 +464,7 @@ use only".
 | Risk | Mitigation |
 |---|---|
 | Any gate fails | The fallback in its row of the section 10 gate table |
-| Phone back late | Schedule slips as in section 10; Plan C plus Sunday shoot if not back by 13:00 |
+| Phone gates still open Sat night | G1 to G3 indoors by 21:00 without a cable; otherwise Plan D footage carries shots 8 to 10 |
 | Drift STOP mid-course (after 20 m, COMPUTED) holds the controller and halts a driven base | Markers M1 and M2, watch the GPS tile, G4 check; never caption it as the sound stop |
 | Trigger fires on room sound, talk, traffic or wind (outdoors UNTESTED) | Silent set, voiceover later, wind cover, G5 silence check, take log notes early fires |
 | No call or a wrong class | Keep, caption, log; state the take count |
