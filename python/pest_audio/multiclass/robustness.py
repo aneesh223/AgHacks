@@ -35,6 +35,13 @@ NOISE_TYPES = {
 }
 
 
+def named_mask(p, thr, never):
+    """Windows the app rule answers: top probability at or over the threshold and not a
+    never-name class. A threshold of None (calibration could not reach the precision target)
+    means always abstain, so nothing is named."""
+    return ea.answered_mask(p, thr, sorted(never))
+
+
 def conditions():
     out = [('clean', {}), ('B', {'band': True}), ('L', {'level': LEVEL_DB}), ('R', {'reverb': True})]
     out += [(f'N{s}', {'snr': s}) for s in SNRS]
@@ -156,7 +163,7 @@ def main():
         lg, ws, y, _ = ea.app_logits(net, front, device, test, classes, mix=mix)
         p = ev.softmax(lg / T)
         yw, pred = y[ws], p.argmax(1)
-        named = (p.max(1) >= thr) & ~np.isin(pred, list(never))
+        named = named_mask(p, thr, never)
         out = {}
         for c in ('cricket', 'cicada'):
             out[c] = shares(yw, named, pred, yw == classes.index(c))

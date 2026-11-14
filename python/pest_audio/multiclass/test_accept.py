@@ -33,6 +33,15 @@ class AcceptTest(unittest.TestCase):
         self.assertEqual(b5_drop['decision'], 'reject')
 
 
+class AllAbstainTest(unittest.TestCase):
+    def test_always_abstaining_candidate_is_rejected_not_a_crash(self):
+        # A calibration that cannot reach the precision target gives threshold None: the
+        # candidate answers nothing, so selective accuracy is undefined (null) and coverage 0.
+        d = accept.decide(ev(None, 0.0), rob(0.0, 0.0, 0, (0.0, 0.0)), rob(0.8, 0.5, 2, (0.85, 0.4)))
+        self.assertEqual(d['decision'], 'reject')
+        self.assertFalse(d['rules']['1_clean_selective_accuracy']['pass'])
+
+
 def bench(cricket=('cricket', False), cicada=('cicada', False)):
     clips = {}
     for k, (top, abst) in (('cricket', cricket), ('cicada', cicada)):

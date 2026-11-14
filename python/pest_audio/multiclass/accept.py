@@ -61,7 +61,9 @@ def decide(cand_eval, cand_rob, m3_rob, bench=None, bench_reason=None):
         '1_clean_coverage': {'candidate': h['coverage'], 'needs_at_least': round(M3_COVERAGE - 0.03, 4)},
         '2_non_animal_animal_names': {'candidate': animal_names(cand_rob), 'm3': animal_names(m3_rob)},
     }
-    rules['1_clean_selective_accuracy']['pass'] = h['selective_accuracy'] >= M3_SELECTIVE - 0.01
+    # Undefined selective accuracy (an always abstaining candidate) fails the rule.
+    rules['1_clean_selective_accuracy']['pass'] = (h['selective_accuracy'] is not None
+                                                   and h['selective_accuracy'] >= M3_SELECTIVE - 0.01)
     rules['1_clean_coverage']['pass'] = h['coverage'] >= M3_COVERAGE - 0.03
     rules['2_non_animal_animal_names']['pass'] = animal_names(cand_rob) < animal_names(m3_rob)
     for cls in ('cricket', 'cicada'):

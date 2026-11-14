@@ -26,5 +26,17 @@ class ChannelTest(unittest.TestCase):
         self.assertIn('B+N5', names)
 
 
+
+class NamedMaskTest(unittest.TestCase):
+    def test_threshold_none_means_nothing_is_named(self):
+        p = np.array([[0.9, 0.1], [0.2, 0.8]])
+        self.assertEqual(rb.named_mask(p, None, {1}).tolist(), [False, False])
+
+    def test_threshold_and_never_name_rule(self):
+        p = np.array([[0.9, 0.1], [0.2, 0.8], [0.6, 0.4]])
+        self.assertEqual(rb.named_mask(p, 0.69, {1}).tolist(), [True, False, False])
+        self.assertEqual(rb.named_mask(p, 0.69, set()).tolist(), [True, True, False])
+
+
 if __name__ == '__main__':
     unittest.main()
