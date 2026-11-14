@@ -418,6 +418,7 @@ Gates, all UNTESTED today, each with its fallback:
 |---|---|---|
 | A | Outdoors: Brain, receiver, live controller with the Mega after F1, Listen, assistant, B1 or AirDrop; base driven only if G7 passed | "UNTESTED prototype." "Recorded clip." Driven: "Driven by a teammate from the laptop." |
 | B | Outdoors: cart pushed; Brain and receiver live; `try_mic.py` lines instead of the controller | "Pushed by hand." "Laptop trigger shown with the bench tool." |
+| B with confirmation | As B, with `try_mic.py --confirm-classifier` (PROPOSED, UNTESTED on a live microphone): the laptop's own copy of the sound model checks each trigger. Use it only if the lawn G5 repeat confirms the looped clip at the stop distance and stays unconfirmed through 20 s of quiet | As B, and shot 6 may then read "The laptop's copy of the classifier named Cricket (the percent on screen). Recorded clip from a speaker. Tested on public recordings only." Never "detected a pest" |
 | C | Indoors (the dry run footage), same pieces as A or B | "Indoor rehearsal, not the lawn." |
 | D | `web/sim` replay, `run.py --simulate`, Listen in the iOS simulator on a file (`--classify-file`) | "SYNTHETIC replay." "SYNTHETIC run on fake devices." "FILE input in the simulator, not a microphone." |
 
