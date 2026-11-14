@@ -1,5 +1,18 @@
 # TRUTH.md: the verified-facts ledger
 
+## Demo video plan and owner statements (Sat Nov 14, 2026)
+
+Plan: `docs/DEMO-PLAN.md`, PROPOSED until the team accepts it. Nothing in this section is a hardware result on the phone, a field result, a treatment authorization or a validated accuracy claim.
+
+- Owner statements (Aritro, Sat Nov 14 about 10:00; ASSUMED until a second person records the evidence): a motor base is in hand (make, driver and control method not recorded yet); the second phone for the shoot is an iPhone 16 Pro; the video is planned at about 2:30 with marked trims to the required 2:00; the filming site is a large lawn between ISR and the Armory, which may not be the Armory west lawn the simulation uses; the "ping" in the demo means the phone's identification is shown and stored on the laptop.
+- The rover stays CUT until its written way back passes (`docs/THREE-PHONE-ARCHITECTURE.md`, cut rule): a stop command from our software that works 5 times in a row. No code drives motors today. Reinstating it, and the proposed USB serial wording of that rule, are team decisions not yet taken.
+- No treatment advice in the demo: the assistant states the result, the "not field validated" caveat and a next check. A "what to do about it" line is an open owner question in the plan.
+- COMPUTED, one indoor bench run on one Mac (Sat Nov 14): `python/controller/try_mic.py --seconds 14` on a USB microphone fired on both 3 kHz test tones played from a speaker (5 trigger events, ratios 4.5 to 90.2, 0 silent frames). Outdoors, with wind, and inside the live controller it is UNTESTED.
+- COMPUTED, one indoor take per clip on one Mac, speaker to air to a USB microphone, scored with the Python reference of the app pipeline, not the phone: cricket named at 0.992 and cicada at 0.980 (2 of 2 windows each); grasshopper, crow and starling gave No call; the laptop energy trigger fired on every clip and also 2 times on the room control with nothing played, so a trigger alone does not show the clip was heard. Phone microphone and outdoor results are UNTESTED.
+- COMPUTED on SYNTHETIC inputs by an independent auditor and separately by the Codex CLI: against a fake Mega that behaves like today's sketch (sonar and heartbeat only, no decision reply) the live controller stays in HOLD (600 of 600 ticks over 30 s); with a boot decision reply it reaches SEARCH and TRIGGERED. A real board is UNTESTED.
+- COMPUTED from DESIGN constants in `apps/ios/PocketNav/HealthMonitor.swift`: with healthy VIO (base sigma 0.10 m) the Run word reads SLOW after 2.5 m and STOP after 20 m of travel since the last good GPS fix or checkpoint; with degraded VIO (base 0.30 m) STOP after 10 m; with VIO quarantined it reads STOP even after a reset. That STOP is about position trust, not sound.
+- Graphify structural graph rebuilt on merged main: 6609 nodes, 14762 edges, 309 communities (COMPUTED; code only).
+
 ## OpenRover port assembled on main (Sat Nov 14, 2026)
 
 Branch `software/openrover-port`. Guide for teammates: `docs/verification/OPENROVER-PORT.md`. Evidence only; nothing here is a hardware result, a treatment authorization or a validated accuracy claim.
