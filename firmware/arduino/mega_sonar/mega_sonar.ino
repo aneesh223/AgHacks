@@ -1,17 +1,51 @@
 /*
  * mega_sonar.ino
- * BiteCount Auto: HC-SR04 ultrasonic ranging node on an Elegoo Mega 2560 R3.
+ * BiteCount Auto: rover base and HC-SR04 ranging node on an Elegoo Mega 2560 R3.
  *
- * The Mega is a sensor hub, not a rover brain. It pings the HC-SR04 ten
- * times a second and prints one JSON line per reading over USB Serial.
- * The MacBook bridge (bridge.py) reads those lines and serves them to the
- * phones over Wi-Fi. The phones are the brains; the cart is pushed by hand.
+ * The laptop is the brain. It sends one fixed token per line over USB Serial.
+ * This sketch keeps the gate decision (TREAT, HOLD, STOP) and reports it back,
+ * drives the two motor sides (FWD, BACK, LEFT, RIGHT, HALT), and pings the
+ * HC-SR04 ten times a second, one JSON line per reading. No LED is driven
+ * yet: the decision is a reported state only. The contract is
+ * docs/INTERFACES.md section 1 and the executable specification is FakeMega
+ * in python/controller/controller/fakes.py.
  *
- * UNTESTED ON HARDWARE: this sketch has not yet run on the real Mega.
- * Upload it, open the Serial Monitor at 115200 baud, and confirm JSON
- * lines appear before trusting anything downstream.
+ * UNTESTED ON HARDWARE: this sketch has never run on a real Mega, a real
+ * motor driver, or a real motor. It compiles and passes the native checks in
+ * ../tests. First power on: wheels off the ground, a person at the battery
+ * switch. See ../README.md.
  *
- * Wiring (see README.md for the ASCII diagram):
+ * Host protocol (all DESIGN):
+ *   Line: uppercase ASCII token, LF terminated, at most 16 bytes with the LF,
+ *   one trailing CR tolerated. A longer line is discarded through its LF.
+ *   Decision tokens TREAT, HOLD, STOP set the state and get
+ *     {"type":"decision","t_ms":N,"state":"TREAT","cause":"cmd"}
+ *   PING gets no reply. TREAT, HOLD, STOP and PING arm and feed a 1000 ms
+ *   watchdog; when it runs out the state falls to HOLD, cause watchdog.
+ *   Drive tokens FWD, BACK, LEFT, RIGHT, HALT set the motors and get
+ *     {"type":"drive","t_ms":N,"state":"FWD","cause":"cmd"}
+ *   A moving base with no drive token for 500 ms is halted, cause deadman.
+ *   Decision tokens do not feed the deadman; drive tokens do not feed the
+ *   watchdog. Any other line halts the motors and gets a drive reply and a
+ *   decision reply, both cause bad_line; the decision state does not change.
+ *   Boot: motors off, state HOLD, one decision reply and one drive reply,
+ *   cause boot. Replies go to USB Serial only.
+ *
+ * Timing (COMPUTED from this code and the AVR core, UNTESTED on hardware):
+ *   pulseIn blocks the loop for up to 30 ms when no echo returns (open
+ *   space, or no sensor wired), so the loop reads the host at the top of
+ *   every pass and again right after each ping, and checks the watchdog and
+ *   the deadman at both points and before every line. Worst case from the
+ *   LF of a token reaching the Mega to the motor pins changing is about
+ *   31 ms (one timed out ping plus the sonar print), plus about 6 ms for
+ *   each reply that has to print ahead of it in the same read. With no ping
+ *   in progress it is one loop pass, under 1 ms. The watchdog and the
+ *   deadman act at most about 45 ms after their limits (one ping, one sonar
+ *   print, up to two reply prints). The deadman counts from when a drive
+ *   token is read, so the motors stop at most about 0.58 s after the last
+ *   drive token arrives.
+ *
+ * Sonar wiring (see README.md for the ASCII diagram):
  *   HC-SR04 VCC  -> Mega 5V
  *   HC-SR04 GND  -> Mega GND
  *   HC-SR04 TRIG -> Mega digital pin 9
@@ -20,11 +54,11 @@
  * HC-SR04 datasheet operating voltage 5V DC, Mega 2560 logic level 5V).
  * Do not power the HC-SR04 from 3.3V; it needs 5V to ping.
  *
- * ESP32-CAM link: every JSON line is also mirrored to Serial1 (TX1 pin 18)
- * at 115200 baud. USB Serial stays the Mac bridge fallback. Mega TX1 is 5V
- * and the ESP32-CAM RX (GPIO13) is 3.3V: a level shift on that line, the
- * 1.8k/3.3k divider in ../../esp32cam/README.md, is REQUIRED. Never wire
- * Mega TX1 straight into the ESP32-CAM.
+ * Serial1 mirror: every sonar and heartbeat line is also mirrored to Serial1
+ * (TX1 pin 18) at 115200 baud, for an ESP32-CAM. Mega TX1 is 5V and the
+ * ESP32-CAM RX (GPIO13) is 3.3V: a level shift on that line, the 1.8k/3.3k
+ * divider in ../../esp32cam/README.md, is REQUIRED. Never wire Mega TX1
+ * straight into the ESP32-CAM.
  *
  * Numbers and labels:
  *   Range 2 cm to 400 cm: PROVED, HC-SR04 datasheet.
@@ -37,7 +71,30 @@
  *   pulseIn timeout 30000 us: DESIGN. It covers 5.17 m, beyond the
  *   4 m valid range, so a timeout means no echo, not a far wall.
  *   Serial 115200 baud: DESIGN.
+ *   Watchdog 1000 ms, deadman 500 ms, host line cap 16 bytes: DESIGN,
+ *   docs/interfaces/serial_vectors.json.
  */
+
+// ===================== MOTOR DRIVER CONFIG: EDIT HERE ONLY =====================
+// ASSUMED driver: an L298N style dual H bridge, ENA and ENB jumpers removed.
+// A TB6612 takes the same six signals but also needs its STBY pin held high
+// and its own logic supply. An L293D shield is different and needs a code
+// change. Every value in this block is DESIGN and UNTESTED on hardware. If
+// you change a pin or a duty, change the wiring table in ../README.md and the
+// expected map at the top of ../tests/drive_contract_check.cpp too.
+const int LEFT_PWM_PIN = 5;    // ENA, left side speed
+const int LEFT_IN1_PIN = 22;   // IN1 high and IN2 low runs the left side forward
+const int LEFT_IN2_PIN = 23;   // IN2
+const int RIGHT_PWM_PIN = 6;   // ENB, right side speed
+const int RIGHT_IN3_PIN = 24;  // IN3 high and IN4 low runs the right side forward
+const int RIGHT_IN4_PIN = 25;  // IN4
+#ifndef MOTOR_INVERT_OVERRIDE  // set only by ../tests/drive_contract_check.cpp
+const bool LEFT_INVERT = false;   // true if the left side runs backward on FWD
+const bool RIGHT_INVERT = false;  // true if the right side runs backward on FWD
+#endif
+const int DRIVE_PWM = 150;     // FWD and BACK duty, out of 255
+const int TURN_PWM = 140;      // LEFT and RIGHT duty, out of 255 (spin in place)
+// ================================================================================
 
 const int TRIG_PIN = 9;
 const int ECHO_PIN = 10;
@@ -53,7 +110,185 @@ unsigned long lastHeartbeatMs = 0;
 unsigned long readingCount = 0;
 unsigned long validCount = 0;
 
+// Host protocol, docs/INTERFACES.md section 1 (PROPOSED). All DESIGN.
+const unsigned long WATCHDOG_MS = 1000;  // no decision token or PING: fall to HOLD
+const unsigned long DEADMAN_MS = 500;    // no drive token while moving: HALT
+const uint8_t HOST_LINE_MAX = 16;        // bytes in one host line, LF included
+const uint8_t HOST_READ_MAX = 64;        // bytes read per call, one full AVR receive buffer
+
+const char *const DECISION_NAMES[] = {"TREAT", "HOLD", "STOP"};
+const uint8_t DECISION_COUNT = 3;
+const uint8_t DECISION_HOLD = 1;
+
+// Drive states and what each one does to a side: 1 forward, -1 reverse, 0 off.
+// LEFT and RIGHT spin in place.
+const char *const DRIVE_NAMES[] = {"FWD", "BACK", "LEFT", "RIGHT", "HALT"};
+const int8_t DRIVE_LEFT_SIDE[] = {1, -1, -1, 1, 0};
+const int8_t DRIVE_RIGHT_SIDE[] = {1, -1, 1, -1, 0};
+const uint8_t DRIVE_COUNT = 5;
+const uint8_t DRIVE_LEFT = 2;
+const uint8_t DRIVE_RIGHT = 3;
+const uint8_t DRIVE_HALT = 4;
+
+uint8_t decisionState = DECISION_HOLD;
+bool watchdogArmed = false;        // armed by the first decision token or PING
+unsigned long lastValidMs = 0;     // last decision token or PING
+uint8_t driveState = DRIVE_HALT;
+unsigned long lastDriveMs = 0;     // last drive token
+char hostLine[HOST_LINE_MAX - 1];  // one line without its LF
+uint8_t hostLen = 0;
+bool hostDiscarding = false;       // inside an oversize line, until its LF
+
+// The only function that writes the motor pins. Every change runs the same
+// steps in the same order, so a stop is never half applied: both enables to
+// zero, then the four direction pins, then (moving states only) both enables
+// up. A repeat of the moving state the pins already hold writes nothing.
+void setDrive(uint8_t state) {
+  if (state == driveState && state != DRIVE_HALT) {
+    return;
+  }
+  analogWrite(LEFT_PWM_PIN, 0);
+  analogWrite(RIGHT_PWM_PIN, 0);
+  int8_t left = LEFT_INVERT ? -DRIVE_LEFT_SIDE[state] : DRIVE_LEFT_SIDE[state];
+  int8_t right = RIGHT_INVERT ? -DRIVE_RIGHT_SIDE[state] : DRIVE_RIGHT_SIDE[state];
+  digitalWrite(LEFT_IN1_PIN, left > 0 ? HIGH : LOW);
+  digitalWrite(LEFT_IN2_PIN, left < 0 ? HIGH : LOW);
+  digitalWrite(RIGHT_IN3_PIN, right > 0 ? HIGH : LOW);
+  digitalWrite(RIGHT_IN4_PIN, right < 0 ? HIGH : LOW);
+  driveState = state;
+  if (state != DRIVE_HALT) {
+    int pwm = (state == DRIVE_LEFT || state == DRIVE_RIGHT) ? TURN_PWM : DRIVE_PWM;
+    analogWrite(LEFT_PWM_PIN, pwm);
+    analogWrite(RIGHT_PWM_PIN, pwm);
+  }
+}
+
+// One reply line, USB Serial only. Serial1 carries sonar and heartbeat lines.
+void printReply(const char *type, unsigned long nowMs, const char *state, const char *cause) {
+  Serial.print("{\"type\":\"");
+  Serial.print(type);
+  Serial.print("\",\"t_ms\":");
+  Serial.print(nowMs);
+  Serial.print(",\"state\":\"");
+  Serial.print(state);
+  Serial.print("\",\"cause\":\"");
+  Serial.print(cause);
+  Serial.println("\"}");
+}
+
+void printDecision(unsigned long nowMs, const char *cause) {
+  printReply("decision", nowMs, DECISION_NAMES[decisionState], cause);
+}
+
+void printDrive(unsigned long nowMs, const char *cause) {
+  printReply("drive", nowMs, DRIVE_NAMES[driveState], cause);
+}
+
+// Index of the name that equals the first len bytes of hostLine, or count.
+uint8_t matchHostLine(const char *const names[], uint8_t count, uint8_t len) {
+  for (uint8_t i = 0; i < count; i++) {
+    if (strlen(names[i]) == len && memcmp(hostLine, names[i], len) == 0) {
+      return i;
+    }
+  }
+  return count;
+}
+
+// A line outside the grammar: motors off, both replies, decision state kept.
+// It does not feed the watchdog or the deadman.
+void hostBadLine(unsigned long nowMs) {
+  setDrive(DRIVE_HALT);
+  printDrive(nowMs, "bad_line");
+  printDecision(nowMs, "bad_line");
+}
+
+// One complete line, hostLen bytes in hostLine. Exact whole token match after
+// one optional trailing CR; nothing is trimmed.
+void hostLineDone(unsigned long nowMs) {
+  uint8_t len = hostLen;
+  if (len > 0 && hostLine[len - 1] == '\r') {
+    len--;
+  }
+  uint8_t i = matchHostLine(DRIVE_NAMES, DRIVE_COUNT, len);
+  if (i < DRIVE_COUNT) {
+    setDrive(i);
+    lastDriveMs = nowMs;
+    printDrive(nowMs, "cmd");
+    return;
+  }
+  i = matchHostLine(DECISION_NAMES, DECISION_COUNT, len);
+  bool ping = (len == 4 && memcmp(hostLine, "PING", 4) == 0);
+  if (i == DECISION_COUNT && !ping) {
+    hostBadLine(nowMs);
+    return;
+  }
+  watchdogArmed = true;
+  lastValidMs = nowMs;
+  if (!ping) {
+    decisionState = i;
+    printDecision(nowMs, "cmd");
+  }
+}
+
+// Watchdog, then deadman, as FakeMega orders them. millis() differences are
+// unsigned, so rollover is safe.
+void hostTimers() {
+  unsigned long now = millis();
+  if (watchdogArmed && now - lastValidMs >= WATCHDOG_MS) {
+    watchdogArmed = false;
+    decisionState = DECISION_HOLD;
+    printDecision(now, "watchdog");
+  }
+  if (driveState != DRIVE_HALT && now - lastDriveMs >= DEADMAN_MS) {
+    setDrive(DRIVE_HALT);
+    printDrive(now, "deadman");
+  }
+}
+
+void hostByte(uint8_t c) {
+  if (c == '\n') {
+    hostTimers();  // replies to earlier lines in this read took time to print
+    unsigned long now = millis();
+    if (hostDiscarding) {
+      hostDiscarding = false;
+      hostBadLine(now);
+    } else {
+      hostLineDone(now);
+    }
+    hostLen = 0;
+  } else if (hostDiscarding) {
+    // Still inside the oversize line.
+  } else if (hostLen + 1 >= HOST_LINE_MAX) {
+    // This byte plus the LF would pass 16 bytes: halt now, reply at the LF.
+    hostLen = 0;
+    hostDiscarding = true;
+    setDrive(DRIVE_HALT);
+  } else {
+    hostLine[hostLen++] = (char)c;
+  }
+}
+
+// Timers first, then whatever the host sent, as FakeMega does. Never waits
+// for input and reads a bounded number of bytes, so the timers run on every
+// call, and again before every line.
+void serviceHost() {
+  hostTimers();
+  for (uint8_t n = 0; n < HOST_READ_MAX && Serial.available() > 0; n++) {
+    hostByte((uint8_t)Serial.read());
+  }
+}
+
 void setup() {
+  // Motors off before anything else and before any delay: latch every motor
+  // pin low, then make it an output, so no motor pin is ever driven high here.
+  setDrive(DRIVE_HALT);
+  pinMode(LEFT_PWM_PIN, OUTPUT);
+  pinMode(LEFT_IN1_PIN, OUTPUT);
+  pinMode(LEFT_IN2_PIN, OUTPUT);
+  pinMode(RIGHT_PWM_PIN, OUTPUT);
+  pinMode(RIGHT_IN3_PIN, OUTPUT);
+  pinMode(RIGHT_IN4_PIN, OUTPUT);
+
   pinMode(TRIG_PIN, OUTPUT);
   pinMode(ECHO_PIN, INPUT);
   digitalWrite(TRIG_PIN, LOW);
@@ -61,14 +296,21 @@ void setup() {
   Serial1.begin(115200);  // TX1 pin 18 to ESP32-CAM, through the divider
   // Give the serial link a moment to settle before the first line.
   delay(500);
+  // Contract boot replies: decision HOLD, then drive HALT, both cause boot.
+  // The laptop controller stays in HOLD until it sees the decision reply.
+  unsigned long now = millis();
+  printDecision(now, "boot");
+  printDrive(now, "boot");
 }
 
 void loop() {
+  serviceHost();
   unsigned long now = millis();
 
   if (now - lastMeasureMs >= MEASURE_INTERVAL_MS) {
     lastMeasureMs = now;
     measureOnce(now);
+    serviceHost();  // the ping can block for 30 ms: read the host again now
   }
 
   if (now - lastHeartbeatMs >= HEARTBEAT_INTERVAL_MS) {

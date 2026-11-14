@@ -2,8 +2,10 @@
 // Minimal Arduino stubs, then the real sketch is included unchanged.
 // Run from the repo root:
 //   c++ -std=c++11 -o /private/tmp/serial1_mirror_check firmware/arduino/tests/serial1_mirror_check.cpp && /private/tmp/serial1_mirror_check
-// Exit 0 means USB and Serial1 carried identical lines for a valid
-// reading, a timeout (null) reading, and a heartbeat. No hardware.
+// Exit 0 means the boot replies went to USB only, and USB and Serial1
+// carried identical lines for a valid reading, a timeout (null) reading,
+// and a heartbeat. No hardware. The host protocol and the motor pins are
+// checked in drive_contract_check.cpp.
 
 #include <cstdio>
 #include <cstring>
@@ -18,6 +20,7 @@
 static unsigned long fakePulseUs = 0;
 void pinMode(int, int) {}
 void digitalWrite(int, int) {}
+void analogWrite(int, int) {}
 void delay(unsigned long) {}
 void delayMicroseconds(unsigned int) {}
 unsigned long millis() { return 0; }
@@ -38,6 +41,8 @@ class HardwareSerial : public Print {
   long baud = 0;
   std::string out;
   void begin(long b) { baud = b; }
+  int available() { return 0; }  // the host sends nothing in this check
+  int read() { return -1; }
   size_t write(uint8_t c) override { out.push_back((char)c); return 1; }
 };
 
@@ -69,6 +74,19 @@ int main() {
   printf("%s begin: Serial %ld baud, Serial1 %ld baud\n", beginOk ? "PASS" : "FAIL", Serial.baud,
          Serial1.baud);
   if (!beginOk) failures++;
+
+  // Contract boot replies (docs/INTERFACES.md section 1, PROPOSED): one
+  // decision line (HOLD) then one drive line (HALT), both cause boot, on USB
+  // only. Serial1 carries sonar and heartbeat lines and nothing else.
+  const std::string bootLines = "{\"type\":\"decision\",\"t_ms\":0,\"state\":\"HOLD\",\"cause\":\"boot\"}\r\n"
+                                "{\"type\":\"drive\",\"t_ms\":0,\"state\":\"HALT\",\"cause\":\"boot\"}\r\n";
+  bool bootOk = Serial.out == bootLines && Serial1.out.empty();
+  printf("%s boot replies, USB only\n  USB:     %s  Serial1: %s", bootOk ? "PASS" : "FAIL",
+         Serial.out.empty() ? "(nothing)\n" : Serial.out.c_str(),
+         Serial1.out.empty() ? "(nothing)\n" : Serial1.out.c_str());
+  if (!bootOk) failures++;
+  Serial.out.clear();
+  Serial1.out.clear();
 
   fakePulseUs = 7685;  // 7685 / 58.0 = 132.5 cm, inside 2 to 400 cm
   measureOnce(123450);
