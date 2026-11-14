@@ -138,6 +138,12 @@ class Runner:
             if ev is not None:
                 fired = True
                 self.trigger_events.append(ev)
+        if not failed & {"audio", "trigger"}:
+            # A sound that is still on counts too, so SEARCH recovers after a
+            # fault without waiting for the trigger to re-arm.
+            active, ok = self._guard("trigger", failed, self.trigger.active,
+                                     self.clock.now())
+            fired = fired or (ok and active is True)
         msgs, _ = self._guard("link_read", failed, self.link.poll)
         now = self.clock.now()
         if self.boot_deadline is not None and (

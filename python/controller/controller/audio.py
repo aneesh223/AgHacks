@@ -18,6 +18,8 @@ least 8 background frames, and re-arms after 3 quiet frames. A frame
 with RMS under 1e-4 is silent: it never counts and never updates the
 background. A gap of more than 1.0 s between frames (stale source)
 restarts the persistence count, and with no frames nothing can fire.
+active(now) is True while the sound is still on (persistence met on the
+latest fresh frames), whether or not the one-shot event has re-armed.
 """
 
 import math
@@ -71,6 +73,13 @@ class EnergyTrigger:
 
     def fresh(self, now):
         return self.last_rx is not None and 0 <= now - self.last_rx <= self.stale_s
+
+    def active(self, now):
+        """True while the sound is on: the last persist or more frames were
+        all above the ratio and the last of them is fresh. Lets SEARCH pick
+        up a sound that is still on after a fault, with no new edge."""
+        return (self.count >= self.persist and self.last_live_rx is not None
+                and 0 <= now - self.last_live_rx <= self.stale_s)
 
     def band_energy(self, x):
         spec = np.fft.rfft(x * self._win)

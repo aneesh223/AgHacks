@@ -259,7 +259,12 @@ not count as audio input, so a source that delivers only silence goes
 stale; a source with no frame for 1.0 s is stale and never triggers. A
 microphone frame's receive time is taken in the capture callback, not
 when the controller polls it, so frames queued during a loop stall keep
-their age. Sources: a SYNTHETIC generator for tests and the
+their age. SEARCH moves to TRIGGERED on a trigger event or while the
+sound is still on (the latest 3 or more fresh frames all above the
+ratio), so after a fault and the 2.0 s HOLD exit a continuous sound is
+picked up again without waiting for the event to re-arm after 3 quiet
+frames. This changes only how SEARCH is left: TREAT is still commanded
+only in ARRIVED with every input fresh. Sources: a SYNTHETIC generator for tests and the
 laptop microphone (`try_mic.py`, UNTESTED).
 
 ## 4. Staleness

@@ -84,7 +84,7 @@ def raiser(*a, **k):
 
 
 class TestPollErrorRestartsHoldTimer(TempDir):
-    def check(self, state, attr, **kw):
+    def check(self, state, attr, after=SEARCH, **kw):
         w = SimWorld(self.dir, **kw)
         w.run_until(5.0)
         self.assertEqual(w.history[-1][1].state, state)
@@ -98,7 +98,7 @@ class TestPollErrorRestartsHoldTimer(TempDir):
         w.run_until(t_fault + 1.9)
         self.assertEqual(w.history[-1][1].state, HOLD, (state, attr))
         w.run_until(t_fault + 2.2)
-        self.assertEqual(w.history[-1][1].state, SEARCH, (state, attr))
+        self.assertEqual(w.history[-1][1].state, after, (state, attr))
 
     def test_search(self):
         for attr in ("bearing_feed", "gate_feed"):
@@ -106,7 +106,8 @@ class TestPollErrorRestartsHoldTimer(TempDir):
 
     def test_triggered(self):
         for attr in ("bearing_feed", "gate_feed"):
-            self.check(TRIGGERED, attr, sound_at=3.0)
+            # The burst is still on, so SEARCH picks it up again at once.
+            self.check(TRIGGERED, attr, after=TRIGGERED, sound_at=3.0)
 
 
 class LiveHarness(TempDir):

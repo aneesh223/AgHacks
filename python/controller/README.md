@@ -101,7 +101,7 @@ requirements.txt):
 | Audio | 16 kHz mono, 512 sample frames (32 ms) |
 | Trigger band | 1.5 to 6 kHz |
 | Trigger ratio | band energy at least 4.0 times the rolling median background (last 32 quiet frames) |
-| Persistence | 3 consecutive frames (96 ms); 8 background frames before arming; re-arm after 3 quiet frames |
+| Persistence | 3 consecutive frames (96 ms); 8 background frames before arming; re-arm after 3 quiet frames; SEARCH also accepts a sound that is still on, so it recovers after a fault |
 | Silence floor | frame RMS 1e-4 (float scale); silent frames never trigger and count as stale audio for HOLD |
 | Bearing confidence | 0.6 minimum to approach or stay arrived |
 | Turn deadband | 10 degrees: inside it, drive forward |

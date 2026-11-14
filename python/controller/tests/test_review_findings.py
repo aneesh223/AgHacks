@@ -15,12 +15,13 @@ from unittest import mock
 
 import numpy as np
 
-from controller.audio import MicAudioSource
+from controller.audio import MicAudioSource, SyntheticAudioSource
 from controller.fakes import SIM_RUN_ID, FakeMega, SimWorld, SyntheticPhone
 from controller.feeds import (MAX_RECORD_BYTES, JsonlFileFeed, PhoneFileFeed,
                               ScriptedPhoneFeed, validate_gate)
 from controller.serial_link import FakeTransport
-from controller.state_machine import ARRIVED, HOLD
+from controller.state_machine import (APPROACH, ARRIVED, HOLD, SEARCH,
+                                      TRIGGERED)
 
 TICK = 0.05
 
@@ -363,6 +364,52 @@ class TestNestingDepth(unittest.TestCase):
             gfeed.poll()
             self.assertIsNone(feed.pose, depth)
             self.assertIsNone(gfeed.latest, depth)
+
+
+class TestRecoverWithContinuousSound(unittest.TestCase):
+    """Review item D: after a fault in APPROACH, HOLD and then SEARCH must
+    pick up a sound that is still on, not wait for a new trigger edge."""
+
+    def setUp(self):
+        self.dir = tempfile.mkdtemp(prefix="controller-review-test-")
+        self.addCleanup(shutil.rmtree, self.dir, True)
+
+    def world(self):
+        w = SimWorld(self.dir, tick_s=TICK, sound_at=4.0, bearing_at=5.0,
+                     bearing_deg=5.0, approach_cm_s=20.0)
+        # Continuous SYNTHETIC tone from 4.0 s: never quiet, so never re-arms.
+        w.audio = SyntheticAudioSource(w.clock, onset_s=4.0, burst_on_s=1000.0,
+                                       burst_off_s=0.0)
+        w.audio.start()
+        w.runner.audio = w.audio
+        return w
+
+    def test_recovers_after_fault_in_approach(self):
+        w = self.world()
+        w.run_until(5.5)
+        self.assertEqual(w.history[-1][1].state, APPROACH)
+        def boom():
+            raise RuntimeError("injected")
+        w.bearing_feed.poll = boom
+        with mock.patch("sys.stderr"):
+            self.assertEqual(w.step().state, HOLD)
+        del w.bearing_feed.poll
+        t_fault = w.clock.now()
+        w.run_until(t_fault + 2.2)
+        self.assertIn(w.history[-1][1].state, (SEARCH, TRIGGERED, APPROACH))
+        w.run_until(t_fault + 3.0)
+        states = [out.state for t, out in w.history if t > t_fault]
+        self.assertIn(TRIGGERED, states)
+        self.assertIn(APPROACH, states)
+        # TREAT only ever in ARRIVED.
+        for _, out in w.history:
+            if out.mega_cmd == "TREAT":
+                self.assertEqual(out.state, ARRIVED)
+
+    def test_quiet_search_still_needs_sound(self):
+        w = SimWorld(self.dir, tick_s=TICK, bearing_at=1.0)
+        w.run_until(8.0)
+        self.assertTrue(all(out.state in (HOLD, SEARCH) for _, out in w.history))
 
 
 if __name__ == "__main__":
