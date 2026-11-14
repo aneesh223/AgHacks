@@ -14,6 +14,7 @@ sounddevice (not in requirements.txt):
 """
 
 import argparse
+import math
 import os
 import sys
 import time
@@ -28,7 +29,8 @@ from controller.clock import FakeClock, MonotonicClock  # noqa: E402
 
 # DESIGN: frames captured in the first WARMUP_S after the stream opens are
 # dropped before the trigger sees them. On Sat Nov 14 the MacBook Air built-in
-# microphone gave 4 digital zero frames about 0.03 to 0.16 s after opening.
+# microphone gave 4 digital zero frames about 0.03 to 0.16 s after opening
+# (COMPUTED, one 3 s diagnostic, not saved).
 WARMUP_S = 0.25
 
 
@@ -36,13 +38,15 @@ def _device(arg):
     """A number selects a sounddevice index; other text is a name match."""
     if arg is None:
         return None
-    return int(arg) if arg.strip().isdigit() else arg
+    return int(arg) if arg.strip().isdecimal() else arg
 
 
 def _warmup(arg):
     v = float(arg)
     if not v >= 0.0:
         raise argparse.ArgumentTypeError("warm-up must be 0 or more seconds")
+    if not math.isfinite(v):
+        raise argparse.ArgumentTypeError("warm-up must be finite")
     return v
 
 
@@ -58,6 +62,9 @@ def main(argv=None):
     p.add_argument("--synthetic", action="store_true",
                    help="SYNTHETIC audio on a FakeClock, no microphone")
     args = p.parse_args(sys.argv[1:] if argv is None else argv)
+    if args.warmup >= args.seconds:
+        # Dropping every frame would print "0 silent frames" for a dead mic.
+        p.error("--warmup must be shorter than --seconds")
 
     if args.synthetic:
         label, clock = "SYNTHETIC", FakeClock(0.0)
@@ -72,11 +79,13 @@ def main(argv=None):
         return 2
     trig = EnergyTrigger(src.sr, src.frame)
     print("%s listening %.1f s: band %.0f to %.0f Hz, ratio %.1f, %d frames, "
-          "floor RMS %.0e, warm-up %.2f s (DESIGN values)" % (
+          "floor RMS %.0e (DESIGN values), warm-up %.2f s (%s)" % (
               label, args.seconds, trig.band_lo, trig.band_hi, trig.ratio,
-              trig.persist, trig.rms_floor, args.warmup), flush=True)
+              trig.persist, trig.rms_floor, args.warmup,
+              "DESIGN" if args.warmup == WARMUP_S else "set by --warmup"),
+          flush=True)
     t0 = clock.now()
-    discarded = 0
+    discarded = processed = 0
     try:
         while clock.now() - t0 < args.seconds:
             if args.synthetic:
@@ -87,6 +96,7 @@ def main(argv=None):
                 if rx - t0 < args.warmup:
                     discarded += 1
                     continue
+                processed += 1
                 ev = trig.process(frame, rx)
                 if ev:
                     print("%s trigger t=%.2f s ratio=%.1f" % (label, ev.t - t0, ev.ratio),
@@ -99,8 +109,9 @@ def main(argv=None):
     finally:
         src.stop()
     print("%s done: %d events, %d silent frames, %d bad frames, "
-          "%d warm-up frames discarded" % (label, trig.events, trig.silent_frames,
-                                           trig.bad_frames, discarded), flush=True)
+          "%d warm-up frames discarded, %d frames processed" % (
+              label, trig.events, trig.silent_frames, trig.bad_frames,
+              discarded, processed), flush=True)
     return 0
 
 

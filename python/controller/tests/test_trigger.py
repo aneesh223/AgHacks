@@ -172,7 +172,8 @@ class _ZeroStartMic:
             else:
                 x = (1e-3 * self.rng.standard_normal(self.frame)).astype(np.float32)
             self.k += 1
-            out.append((self.t0 + self.k * FD, x))
+            # Never stamped after the clock, as the real callback is.
+            out.append((min(self.t0 + self.k * FD, self.clock.now()), x))
         return out
 
 
@@ -210,10 +211,38 @@ class TryMicWarmupTest(unittest.TestCase):
         self._run_mic(["--seconds", "1"])
         self.assertIsNone(_ZeroStartMic.instances[-1].device)
 
-    def test_negative_warmup_is_rejected(self):
+    def _rejects(self, argv, needle):
         import try_mic
-        with redirect_stderr(io.StringIO()), self.assertRaises(SystemExit):
-            try_mic.main(["--synthetic", "--warmup", "-1"])
+        err = io.StringIO()
+        with redirect_stderr(err), self.assertRaises(SystemExit):
+            try_mic.main(argv)
+        self.assertIn(needle, err.getvalue())
+
+    def test_negative_warmup_is_rejected(self):
+        self._rejects(["--synthetic", "--warmup", "-1"],
+                      "warm-up must be 0 or more seconds")
+
+    def test_warmup_that_drops_every_frame_is_rejected(self):
+        self._rejects(["--synthetic", "--warmup", "inf"], "finite")
+        self._rejects(["--synthetic", "--seconds", "2", "--warmup", "2"],
+                      "shorter than --seconds")
+
+    def test_non_ascii_digit_device_is_a_name_not_a_crash(self):
+        import try_mic
+        self.assertEqual(try_mic._device("²"), "²")
+        self.assertEqual(try_mic._device(" 3 "), 3)
+
+    def test_summary_counts_processed_frames(self):
+        text = self._run_mic(["--seconds", "3"])
+        made = _ZeroStartMic.instances[-1].k
+        self.assertGreater(made, 90)
+        self.assertIn("7 warm-up frames discarded, %d frames processed" % (made - 7), text)
+        self.assertNotIn("stale", text)
+
+    def test_overridden_warmup_is_not_labelled_design(self):
+        self.assertIn("warm-up 0.25 s (DESIGN)", self._run_mic(["--seconds", "1"]))
+        text = self._run_mic(["--seconds", "1", "--warmup", "0"])
+        self.assertIn("warm-up 0.00 s (set by --warmup)", text)
 
 
 if __name__ == "__main__":

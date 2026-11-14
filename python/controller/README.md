@@ -124,8 +124,9 @@ requirements.txt):
 name; list them with `.venv/bin/python -m sounddevice`. Frames captured in
 the first 0.25 s after the stream opens are dropped before the trigger sees
 them (`--warmup`, DESIGN), because the MacBook Air built-in microphone gave 4
-digital zero frames there (COMPUTED, Sat Nov 14). The summary line reports
-how many were dropped. If every frame is silent, macOS is blocking the
+digital zero frames there (COMPUTED, one diagnostic, Sat Nov 14). The summary line reports
+how many were dropped and how many reached the trigger. If silent frames
+equal frames processed (about 618 in 20 s), macOS is blocking the
 microphone: allow the terminal app in System Settings, Privacy and Security,
 Microphone, then quit and reopen it.
 
