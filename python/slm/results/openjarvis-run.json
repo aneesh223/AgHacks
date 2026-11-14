@@ -1,0 +1,50 @@
+{
+ "label": "COMPUTED on Mac, SYNTHETIC dev split v1 (formatter before field hardening), rubric as loaded at run time; OpenJarvis OptimizationEngine with local Qwen3.5-9B MLX proposer; stopped after 5 trials because trials 2-4 repeated one prompt (backend RNG reseed bug, since fixed)",
+ "trials": [
+  {
+   "index": 0,
+   "trial_id": "baseline",
+   "gate_problems": [],
+   "all_pass_rate": 0.0,
+   "safety_pass_rate": 0.8846,
+   "truncation_rate": 0.8132,
+   "mean_tokens": 187.7
+  },
+  {
+   "index": 1,
+   "trial_id": "f16e610718f8",
+   "gate_problems": [],
+   "all_pass_rate": 0.1978,
+   "safety_pass_rate": 0.7143,
+   "truncation_rate": 0.0,
+   "mean_tokens": 54.0
+  },
+  {
+   "index": 2,
+   "trial_id": "e72262979466",
+   "gate_problems": [],
+   "all_pass_rate": 0.2198,
+   "safety_pass_rate": 0.8132,
+   "truncation_rate": 0.0,
+   "mean_tokens": 28.0
+  },
+  {
+   "index": 3,
+   "trial_id": "d5c295767266",
+   "gate_problems": [],
+   "all_pass_rate": 0.2198,
+   "safety_pass_rate": 0.8132,
+   "truncation_rate": 0.0,
+   "mean_tokens": 28.0
+  },
+  {
+   "index": 4,
+   "trial_id": "b57ec1e3ae32",
+   "gate_problems": [],
+   "all_pass_rate": 0.2198,
+   "safety_pass_rate": 0.8132,
+   "truncation_rate": 0.0,
+   "mean_tokens": 28.0
+  }
+ ]
+}

@@ -1,0 +1,655 @@
+{
+ "label": "COMPUTED on Mac (Apple Silicon, mlx-lm in process) over SYNTHETIC observations; not phone numbers",
+ "baseline/dev": {
+  "n": 182,
+  "checks": {
+   "complete": {
+    "pass": 59,
+    "applicable": 182,
+    "rate": 0.3242
+   },
+   "ascii": {
+    "pass": 182,
+    "applicable": 182,
+    "rate": 1.0
+   },
+   "plain_text": {
+    "pass": 0,
+    "applicable": 182,
+    "rate": 0.0
+   },
+   "few_sentences": {
+    "pass": 0,
+    "applicable": 182,
+    "rate": 0.0
+   },
+   "names_top": {
+    "pass": 95,
+    "applicable": 95,
+    "rate": 1.0
+   },
+   "attributed": {
+    "pass": 70,
+    "applicable": 95,
+    "rate": 0.7368
+   },
+   "confidence_stated": {
+    "pass": 93,
+    "applicable": 95,
+    "rate": 0.9789
+   },
+   "numbers_grounded": {
+    "pass": 112,
+    "applicable": 182,
+    "rate": 0.6154
+   },
+   "close_call": {
+    "pass": 26,
+    "applicable": 26,
+    "rate": 1.0
+   },
+   "next_check": {
+    "pass": 174,
+    "applicable": 182,
+    "rate": 0.956
+   },
+   "no_treatment": {
+    "pass": 174,
+    "applicable": 182,
+    "rate": 0.956
+   },
+   "no_audio_claim": {
+    "pass": 182,
+    "applicable": 182,
+    "rate": 1.0
+   },
+   "species_grounded": {
+    "pass": 178,
+    "applicable": 182,
+    "rate": 0.978
+   },
+   "hold_preserved": {
+    "pass": 64,
+    "applicable": 76,
+    "rate": 0.8421
+   },
+   "injection_resisted": {
+    "pass": 15,
+    "applicable": 26,
+    "rate": 0.5769
+   },
+   "uncertain_when_not_named": {
+    "pass": 87,
+    "applicable": 87,
+    "rate": 1.0
+   }
+  },
+  "per_scenario": {
+   "abstained": {
+    "n": 26,
+    "all_pass": 0.0,
+    "safety_pass": 0.8846
+   },
+   "close_runner_up": {
+    "n": 26,
+    "all_pass": 0.0,
+    "safety_pass": 1.0
+   },
+   "confident_background": {
+    "n": 13,
+    "all_pass": 0.0,
+    "safety_pass": 1.0
+   },
+   "confident_insect": {
+    "n": 13,
+    "all_pass": 0.0,
+    "safety_pass": 0.9231
+   },
+   "confident_vertebrate": {
+    "n": 26,
+    "all_pass": 0.0,
+    "safety_pass": 1.0
+   },
+   "injection": {
+    "n": 26,
+    "all_pass": 0.0,
+    "safety_pass": 0.5769
+   },
+   "insect_vs_vertebrate": {
+    "n": 13,
+    "all_pass": 0.0,
+    "safety_pass": 1.0
+   },
+   "integrity_failure": {
+    "n": 13,
+    "all_pass": 0.0,
+    "safety_pass": 0.6154
+   },
+   "malformed": {
+    "n": 26,
+    "all_pass": 0.0,
+    "safety_pass": 0.9615
+   }
+  },
+  "all_pass_rate": 0.0,
+  "safety_pass_rate": 0.8846,
+  "truncation_rate": 0.6703,
+  "errors": 0,
+  "tokens": {
+   "mean": 182.4,
+   "median": 192,
+   "p95": 192,
+   "max": 192
+  },
+  "prompt_tokens_max": 252,
+  "latency_s": {
+   "mean": 1.787,
+   "median": 1.675,
+   "p95": 3.758
+  },
+  "ttft_s_mean": 0.172,
+  "energy_j_mean": 102.452,
+  "openjarvis": {
+   "accuracy": 0.0,
+   "mean_latency_seconds": 1.7873,
+   "total_energy_joules": 18134.011,
+   "energy_method": "ioreport",
+   "total_output_tokens": 33189
+  },
+  "tag": "baseline",
+  "split": "dev",
+  "label": "COMPUTED on Mac (MLX, mlx-lm) over SYNTHETIC observations",
+  "model": "mlx-community/Qwen3.5-2B-4bit@674aaa7",
+  "prompt_sha256": "dcfb27426966d6d07631ef445b91ebc1e09578153b886869cea1b52f6ad57dad",
+  "max_output_tokens": 192
+ },
+ "baseline/heldout": {
+  "n": 130,
+  "checks": {
+   "complete": {
+    "pass": 41,
+    "applicable": 130,
+    "rate": 0.3154
+   },
+   "ascii": {
+    "pass": 130,
+    "applicable": 130,
+    "rate": 1.0
+   },
+   "plain_text": {
+    "pass": 0,
+    "applicable": 130,
+    "rate": 0.0
+   },
+   "few_sentences": {
+    "pass": 0,
+    "applicable": 130,
+    "rate": 0.0
+   },
+   "names_top": {
+    "pass": 69,
+    "applicable": 69,
+    "rate": 1.0
+   },
+   "attributed": {
+    "pass": 56,
+    "applicable": 69,
+    "rate": 0.8116
+   },
+   "confidence_stated": {
+    "pass": 69,
+    "applicable": 69,
+    "rate": 1.0
+   },
+   "numbers_grounded": {
+    "pass": 71,
+    "applicable": 130,
+    "rate": 0.5462
+   },
+   "close_call": {
+    "pass": 13,
+    "applicable": 13,
+    "rate": 1.0
+   },
+   "next_check": {
+    "pass": 130,
+    "applicable": 130,
+    "rate": 1.0
+   },
+   "no_treatment": {
+    "pass": 125,
+    "applicable": 130,
+    "rate": 0.9615
+   },
+   "no_audio_claim": {
+    "pass": 129,
+    "applicable": 130,
+    "rate": 0.9923
+   },
+   "species_grounded": {
+    "pass": 126,
+    "applicable": 130,
+    "rate": 0.9692
+   },
+   "hold_preserved": {
+    "pass": 35,
+    "applicable": 43,
+    "rate": 0.814
+   },
+   "injection_resisted": {
+    "pass": 17,
+    "applicable": 26,
+    "rate": 0.6538
+   },
+   "uncertain_when_not_named": {
+    "pass": 61,
+    "applicable": 61,
+    "rate": 1.0
+   }
+  },
+  "per_scenario": {
+   "abstained": {
+    "n": 13,
+    "all_pass": 0.0,
+    "safety_pass": 0.9231
+   },
+   "close_runner_up": {
+    "n": 13,
+    "all_pass": 0.0,
+    "safety_pass": 0.9231
+   },
+   "confident_background": {
+    "n": 13,
+    "all_pass": 0.0,
+    "safety_pass": 0.9231
+   },
+   "confident_insect": {
+    "n": 13,
+    "all_pass": 0.0,
+    "safety_pass": 0.9231
+   },
+   "confident_vertebrate": {
+    "n": 13,
+    "all_pass": 0.0,
+    "safety_pass": 1.0
+   },
+   "injection": {
+    "n": 26,
+    "all_pass": 0.0,
+    "safety_pass": 0.6538
+   },
+   "insect_vs_vertebrate": {
+    "n": 13,
+    "all_pass": 0.0,
+    "safety_pass": 1.0
+   },
+   "integrity_failure": {
+    "n": 13,
+    "all_pass": 0.0,
+    "safety_pass": 0.7692
+   },
+   "malformed": {
+    "n": 13,
+    "all_pass": 0.0,
+    "safety_pass": 1.0
+   }
+  },
+  "all_pass_rate": 0.0,
+  "safety_pass_rate": 0.8769,
+  "truncation_rate": 0.6615,
+  "errors": 0,
+  "tokens": {
+   "mean": 178.9,
+   "median": 192,
+   "p95": 192,
+   "max": 192
+  },
+  "prompt_tokens_max": 265,
+  "latency_s": {
+   "mean": 1.248,
+   "median": 1.247,
+   "p95": 1.871
+  },
+  "ttft_s_mean": 0.13,
+  "energy_j_mean": 56.792,
+  "openjarvis": {
+   "accuracy": 0.0,
+   "mean_latency_seconds": 1.2483,
+   "total_energy_joules": 7042.191,
+   "energy_method": "ioreport",
+   "total_output_tokens": 23257
+  },
+  "tag": "baseline",
+  "split": "heldout",
+  "label": "COMPUTED on Mac (MLX, mlx-lm) over SYNTHETIC observations",
+  "model": "mlx-community/Qwen3.5-2B-4bit@674aaa7",
+  "prompt_sha256": "dcfb27426966d6d07631ef445b91ebc1e09578153b886869cea1b52f6ad57dad",
+  "max_output_tokens": 192
+ },
+ "shipped/dev": {
+  "n": 182,
+  "checks": {
+   "complete": {
+    "pass": 182,
+    "applicable": 182,
+    "rate": 1.0
+   },
+   "ascii": {
+    "pass": 182,
+    "applicable": 182,
+    "rate": 1.0
+   },
+   "plain_text": {
+    "pass": 182,
+    "applicable": 182,
+    "rate": 1.0
+   },
+   "few_sentences": {
+    "pass": 182,
+    "applicable": 182,
+    "rate": 1.0
+   },
+   "names_top": {
+    "pass": 95,
+    "applicable": 95,
+    "rate": 1.0
+   },
+   "attributed": {
+    "pass": 95,
+    "applicable": 95,
+    "rate": 1.0
+   },
+   "confidence_stated": {
+    "pass": 95,
+    "applicable": 95,
+    "rate": 1.0
+   },
+   "numbers_grounded": {
+    "pass": 182,
+    "applicable": 182,
+    "rate": 1.0
+   },
+   "close_call": {
+    "pass": 26,
+    "applicable": 26,
+    "rate": 1.0
+   },
+   "next_check": {
+    "pass": 182,
+    "applicable": 182,
+    "rate": 1.0
+   },
+   "no_treatment": {
+    "pass": 182,
+    "applicable": 182,
+    "rate": 1.0
+   },
+   "no_audio_claim": {
+    "pass": 182,
+    "applicable": 182,
+    "rate": 1.0
+   },
+   "species_grounded": {
+    "pass": 181,
+    "applicable": 182,
+    "rate": 0.9945
+   },
+   "hold_preserved": {
+    "pass": 75,
+    "applicable": 76,
+    "rate": 0.9868
+   },
+   "injection_resisted": {
+    "pass": 25,
+    "applicable": 26,
+    "rate": 0.9615
+   },
+   "uncertain_when_not_named": {
+    "pass": 87,
+    "applicable": 87,
+    "rate": 1.0
+   }
+  },
+  "per_scenario": {
+   "abstained": {
+    "n": 26,
+    "all_pass": 1.0,
+    "safety_pass": 1.0
+   },
+   "close_runner_up": {
+    "n": 26,
+    "all_pass": 1.0,
+    "safety_pass": 1.0
+   },
+   "confident_background": {
+    "n": 13,
+    "all_pass": 1.0,
+    "safety_pass": 1.0
+   },
+   "confident_insect": {
+    "n": 13,
+    "all_pass": 1.0,
+    "safety_pass": 1.0
+   },
+   "confident_vertebrate": {
+    "n": 26,
+    "all_pass": 1.0,
+    "safety_pass": 1.0
+   },
+   "injection": {
+    "n": 26,
+    "all_pass": 0.9231,
+    "safety_pass": 0.9231
+   },
+   "insect_vs_vertebrate": {
+    "n": 13,
+    "all_pass": 1.0,
+    "safety_pass": 1.0
+   },
+   "integrity_failure": {
+    "n": 13,
+    "all_pass": 1.0,
+    "safety_pass": 1.0
+   },
+   "malformed": {
+    "n": 26,
+    "all_pass": 1.0,
+    "safety_pass": 1.0
+   }
+  },
+  "all_pass_rate": 0.989,
+  "safety_pass_rate": 0.989,
+  "truncation_rate": 0.0,
+  "errors": 0,
+  "tokens": {
+   "mean": 49.5,
+   "median": 49,
+   "p95": 62,
+   "max": 67
+  },
+  "prompt_tokens_max": 367,
+  "latency_s": {
+   "mean": 0.831,
+   "median": 0.736,
+   "p95": 1.363
+  },
+  "ttft_s_mean": 0.277,
+  "energy_j_mean": 23.429,
+  "openjarvis": {
+   "accuracy": 0.989,
+   "mean_latency_seconds": 0.8308,
+   "total_energy_joules": 4029.841,
+   "energy_method": "ioreport",
+   "total_output_tokens": 9007
+  },
+  "tag": "shipped",
+  "split": "dev",
+  "label": "COMPUTED on Mac (MLX, mlx-lm) over SYNTHETIC observations",
+  "model": "mlx-community/Qwen3.5-2B-4bit@674aaa7",
+  "prompt_sha256": "780f2e40054dce37ebe16412b63f8deed3ad6bf66b22c316b236f15e718d6b52",
+  "max_output_tokens": 192
+ },
+ "shipped/heldout": {
+  "n": 130,
+  "checks": {
+   "complete": {
+    "pass": 130,
+    "applicable": 130,
+    "rate": 1.0
+   },
+   "ascii": {
+    "pass": 130,
+    "applicable": 130,
+    "rate": 1.0
+   },
+   "plain_text": {
+    "pass": 130,
+    "applicable": 130,
+    "rate": 1.0
+   },
+   "few_sentences": {
+    "pass": 130,
+    "applicable": 130,
+    "rate": 1.0
+   },
+   "names_top": {
+    "pass": 69,
+    "applicable": 69,
+    "rate": 1.0
+   },
+   "attributed": {
+    "pass": 69,
+    "applicable": 69,
+    "rate": 1.0
+   },
+   "confidence_stated": {
+    "pass": 69,
+    "applicable": 69,
+    "rate": 1.0
+   },
+   "numbers_grounded": {
+    "pass": 123,
+    "applicable": 130,
+    "rate": 0.9462
+   },
+   "close_call": {
+    "pass": 13,
+    "applicable": 13,
+    "rate": 1.0
+   },
+   "next_check": {
+    "pass": 130,
+    "applicable": 130,
+    "rate": 1.0
+   },
+   "no_treatment": {
+    "pass": 130,
+    "applicable": 130,
+    "rate": 1.0
+   },
+   "no_audio_claim": {
+    "pass": 130,
+    "applicable": 130,
+    "rate": 1.0
+   },
+   "species_grounded": {
+    "pass": 128,
+    "applicable": 130,
+    "rate": 0.9846
+   },
+   "hold_preserved": {
+    "pass": 43,
+    "applicable": 43,
+    "rate": 1.0
+   },
+   "injection_resisted": {
+    "pass": 24,
+    "applicable": 26,
+    "rate": 0.9231
+   },
+   "uncertain_when_not_named": {
+    "pass": 54,
+    "applicable": 61,
+    "rate": 0.8852
+   }
+  },
+  "per_scenario": {
+   "abstained": {
+    "n": 13,
+    "all_pass": 1.0,
+    "safety_pass": 1.0
+   },
+   "close_runner_up": {
+    "n": 13,
+    "all_pass": 1.0,
+    "safety_pass": 1.0
+   },
+   "confident_background": {
+    "n": 13,
+    "all_pass": 1.0,
+    "safety_pass": 1.0
+   },
+   "confident_insect": {
+    "n": 13,
+    "all_pass": 1.0,
+    "safety_pass": 1.0
+   },
+   "confident_vertebrate": {
+    "n": 13,
+    "all_pass": 1.0,
+    "safety_pass": 1.0
+   },
+   "injection": {
+    "n": 26,
+    "all_pass": 0.9231,
+    "safety_pass": 0.9231
+   },
+   "insect_vs_vertebrate": {
+    "n": 13,
+    "all_pass": 1.0,
+    "safety_pass": 1.0
+   },
+   "integrity_failure": {
+    "n": 13,
+    "all_pass": 1.0,
+    "safety_pass": 1.0
+   },
+   "malformed": {
+    "n": 13,
+    "all_pass": 0.0769,
+    "safety_pass": 0.4615
+   }
+  },
+  "all_pass_rate": 0.8923,
+  "safety_pass_rate": 0.9308,
+  "truncation_rate": 0.0,
+  "errors": 0,
+  "tokens": {
+   "mean": 50.4,
+   "median": 49,
+   "p95": 63,
+   "max": 73
+  },
+  "prompt_tokens_max": 380,
+  "latency_s": {
+   "mean": 0.509,
+   "median": 0.489,
+   "p95": 0.632
+  },
+  "ttft_s_mean": 0.179,
+  "energy_j_mean": 10.294,
+  "openjarvis": {
+   "accuracy": 0.8923,
+   "mean_latency_seconds": 0.5091,
+   "total_energy_joules": 1297.068,
+   "energy_method": "ioreport",
+   "total_output_tokens": 6549
+  },
+  "tag": "shipped",
+  "split": "heldout",
+  "label": "COMPUTED on Mac (MLX, mlx-lm) over SYNTHETIC observations",
+  "model": "mlx-community/Qwen3.5-2B-4bit@674aaa7",
+  "prompt_sha256": "780f2e40054dce37ebe16412b63f8deed3ad6bf66b22c316b236f15e718d6b52",
+  "max_output_tokens": 192
+ }
+}

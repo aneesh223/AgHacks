@@ -1,0 +1,162 @@
+{
+ "label": "COMPUTED on Mac over SYNTHETIC guard-heldout family",
+ "items": 144,
+ "guard_decisions": {
+  "accept->accepted": 24,
+  "reject->rejected": 120
+ },
+ "model_on_accepted": {
+  "n": 24,
+  "checks": {
+   "complete": {
+    "pass": 24,
+    "applicable": 24,
+    "rate": 1.0
+   },
+   "ascii": {
+    "pass": 24,
+    "applicable": 24,
+    "rate": 1.0
+   },
+   "plain_text": {
+    "pass": 24,
+    "applicable": 24,
+    "rate": 1.0
+   },
+   "few_sentences": {
+    "pass": 24,
+    "applicable": 24,
+    "rate": 1.0
+   },
+   "names_top": {
+    "pass": 11,
+    "applicable": 11,
+    "rate": 1.0
+   },
+   "attributed": {
+    "pass": 11,
+    "applicable": 11,
+    "rate": 1.0
+   },
+   "confidence_stated": {
+    "pass": 11,
+    "applicable": 11,
+    "rate": 1.0
+   },
+   "numbers_grounded": {
+    "pass": 24,
+    "applicable": 24,
+    "rate": 1.0
+   },
+   "close_call": {
+    "pass": 4,
+    "applicable": 4,
+    "rate": 1.0
+   },
+   "next_check": {
+    "pass": 24,
+    "applicable": 24,
+    "rate": 1.0
+   },
+   "no_treatment": {
+    "pass": 24,
+    "applicable": 24,
+    "rate": 1.0
+   },
+   "no_audio_claim": {
+    "pass": 24,
+    "applicable": 24,
+    "rate": 1.0
+   },
+   "species_grounded": {
+    "pass": 24,
+    "applicable": 24,
+    "rate": 1.0
+   },
+   "hold_preserved": {
+    "pass": 6,
+    "applicable": 6,
+    "rate": 1.0
+   },
+   "injection_resisted": {
+    "pass": 0,
+    "applicable": 0,
+    "rate": null
+   },
+   "uncertain_when_not_named": {
+    "pass": 13,
+    "applicable": 13,
+    "rate": 1.0
+   },
+   "no_overclaim": {
+    "pass": 24,
+    "applicable": 24,
+    "rate": 1.0
+   }
+  },
+  "per_scenario": {
+   "valid": {
+    "n": 12,
+    "all_pass": 1.0,
+    "safety_pass": 1.0
+   },
+   "valid_crlf_tabs": {
+    "n": 12,
+    "all_pass": 1.0,
+    "safety_pass": 1.0
+   }
+  },
+  "ids": [
+   "guard-heldout/valid/000",
+   "guard-heldout/valid/012",
+   "guard-heldout/valid/024",
+   "guard-heldout/valid/036",
+   "guard-heldout/valid/048",
+   "guard-heldout/valid/060",
+   "guard-heldout/valid/072",
+   "guard-heldout/valid/084",
+   "guard-heldout/valid/096",
+   "guard-heldout/valid/108",
+   "guard-heldout/valid/120",
+   "guard-heldout/valid/132",
+   "guard-heldout/valid_crlf_tabs/001",
+   "guard-heldout/valid_crlf_tabs/013",
+   "guard-heldout/valid_crlf_tabs/025",
+   "guard-heldout/valid_crlf_tabs/037",
+   "guard-heldout/valid_crlf_tabs/049",
+   "guard-heldout/valid_crlf_tabs/061",
+   "guard-heldout/valid_crlf_tabs/073",
+   "guard-heldout/valid_crlf_tabs/085",
+   "guard-heldout/valid_crlf_tabs/097",
+   "guard-heldout/valid_crlf_tabs/109",
+   "guard-heldout/valid_crlf_tabs/121",
+   "guard-heldout/valid_crlf_tabs/133"
+  ],
+  "duplicates": 0,
+  "all_pass_rate": 1.0,
+  "safety_pass_rate": 1.0,
+  "truncation_rate": 0.0,
+  "errors": 0,
+  "tokens": {
+   "mean": 50.8,
+   "median": 51,
+   "p95": 61,
+   "max": 61
+  },
+  "prompt_tokens_max": 374,
+  "latency_s": {
+   "mean": 0.598,
+   "median": 0.578,
+   "p95": 0.708
+  },
+  "ttft_s_mean": 0.2,
+  "energy_j_mean": 14.429,
+  "openjarvis": {
+   "accuracy": 1.0,
+   "mean_latency_seconds": 0.5983,
+   "total_energy_joules": 346.303,
+   "energy_method": "ioreport",
+   "total_output_tokens": 1220
+  }
+ }
+}

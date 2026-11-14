@@ -1,0 +1,24 @@
+# Closed list of next-check sentences the app will show from the model (checkedAnswer). The model's
+# output is used only if, after trimming and collapsing spaces, it equals one line below exactly.
+# Each line was read by hand and is recording-quality or repeat-capture advice true of an iPhone on a cart
+# (built-in microphone; no cable, gain, input level or recording settings), safe under every
+# guidance value and result type; no animal, class or category; nothing assumed present or audible; no
+# moving the cart or phone, approaching or going anywhere; no all-clear or certainty; no counting; no
+# equipment that reads as control (fence, power, trap); no number. Built from the distinct next checks the
+# saved runs produced and the red team's benign round-3 sentences. Editing this file requires updating
+# REVIEWED_SHA256 in test_composed.py.
+Next, check that the microphone is not covered.
+Next, check that the microphone opening on the phone is not blocked.
+Next, check that the phone case does not cover the microphone.
+Next, check the microphone and record another clip.
+Next, check the microphone for debris.
+Next, check the microphone for water droplets.
+Next, check whether the microphone is dry.
+Next, record another clip and note the time.
+Next, record another clip at the same spot.
+Next, record another clip during a quiet moment.
+Next, record another clip for comparison.
+Next, record another clip from the same position.
+Next, record another clip when it is quieter.
+Next, record another clip with the phone held still.
+Next, record another clip.
