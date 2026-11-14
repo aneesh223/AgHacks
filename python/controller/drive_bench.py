@@ -120,8 +120,9 @@ class Bench:
         except Exception as e:
             self._stop("serial", e)
             return False
-        if self.clock.now() - key_rx > POLL_GAP_S + 1e-9:
-            # The serial read itself stalled after the key read: same rule as a stalled loop.
+        if (self.clock.now() - key_rx > POLL_GAP_S + 1e-9
+                or self.wall() - wall_now > POLL_GAP_S + 1e-9):
+            # The serial read itself stalled (or the laptop slept in it): same rule as a stall.
             if keys:
                 keys = self._discard("the serial read stalled over 150 ms (DESIGN)")
             else:
@@ -130,7 +131,8 @@ class Bench:
         was_booting = self.boot_deadline is not None
         if was_booting:
             keys = " "   # nothing typed before the boot wait ends may arm, on its last tick too
-        boot_reply = False
+        boot_reply = False     # the decision boot reply: the first line a full sketch prints
+        any_boot = False       # either boot reply; a drive only sketch prints just the drive one
         for m in msgs:
             self._quiet_since, self._quiet_reported = now, False
             if m.type == "drive":
@@ -139,14 +141,19 @@ class Bench:
                 self.sonar_cm = m.distance_cm if m.valid else None
             elif m.type == "decision" and m.cause == "boot":
                 boot_reply = True
+            if m.cause == "boot":
+                any_boot = True
         if was_booting and (boot_reply or now >= self.boot_deadline - 1e-9):
             self.boot_deadline = None
             self._quiet_since = max(self._quiet_since, now)
-        elif boot_reply:
+        elif any_boot and not was_booting:
             # A reset mid run (a brownout when the motors start, a pulled and replaced cable).
+            # Disarm on either boot reply. Say so only if that changes anything: the drive boot
+            # reply of the first boot can arrive one read after the decision one.
+            if not self.teleop.latched:
+                self.out("%s bench: the Mega restarted (boot reply): its motors are off; arm "
+                         "again with r" % LABEL)
             keys = " "
-            self.out("%s bench: the Mega restarted (boot reply): its motors are off; arm again "
-                     "with r" % LABEL)
         booting = self.boot_deadline is not None
         if not booting and now - self._quiet_since >= SILENT_S - 1e-9:
             keys = " "

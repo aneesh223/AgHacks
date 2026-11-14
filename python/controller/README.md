@@ -267,9 +267,9 @@ switch (all UNTESTED on hardware until someone does it and records it):
 5. Hold `w` and, from a second terminal, `kill -9` the bench: the wheels stop
    within about 0.5 s. Only then put the base on the ground.
 
-Evidence: 42 SYNTHETIC tests on a fake clock and FakeMega (21 of 21
+Evidence: 45 SYNTHETIC tests on a fake clock and FakeMega (21 of 21
 deliberately broken versions of the tool fail them, COMPUTED), a Codex CLI
-review in three passes (one P1 and five P2, fixed) and an independent adversarial review (no
+review in four passes (two P1 and six P2, fixed) and an independent adversarial review (no
 way found to get a motion token sent wrongly; four P2 fixed), and runs through
 a real serial device on one Mac against the Python FakeMega behind a pseudo
 terminal: arm, forward, left, right, release halts after 0.3 s, space disarms,

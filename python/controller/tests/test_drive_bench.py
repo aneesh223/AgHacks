@@ -377,6 +377,51 @@ class TestBenchThirdReview(BenchCase):
         self.assertIn("WITHOUT", self.lines[-1])
 
 
+class TestBenchFourthReview(BenchCase):
+    """Codex CLI, fourth pass (Sat Nov 14). All SYNTHETIC."""
+
+    def test_a_restart_of_a_drive_only_sketch_disarms_too(self):
+        self.arm()
+        self.hold("w", .3)
+        # A sketch with the drive half only: a reset prints the drive boot reply, no decision.
+        self.mega.motor_state, self.mega.last_drive = "HALT", None
+        self.mega._drive_reply("boot")
+        self.hold("w", .3)
+        self.assertEqual(self.mega.motor_state, "HALT")
+        self.assertTrue(self.bench.teleop.latched)
+        self.assertIn("restarted", "\n".join(self.lines))
+
+    def test_the_two_boot_replies_arriving_in_separate_reads_print_no_restart(self):
+        mega = self.mega
+        mega.drain()                       # hold the boot lines back
+        self.transport.peer = mega
+        mega._reply("boot")
+        self.step()                        # read 1: the decision boot reply ends the wait
+        mega._drive_reply("boot")
+        self.step()                        # read 2: the drive boot reply of the same boot
+        self.assertNotIn("restarted", "\n".join(self.lines))
+        self.step("r")
+        self.step("w")
+        self.assertEqual(self.mega.motor_state, "FWD")
+
+    def test_a_wall_clock_jump_during_the_serial_read_discards_the_keys(self):
+        # The laptop slept inside the read: the monotonic clock stood still, the wall clock did not.
+        self.arm()
+        real = self.link.poll
+
+        def slept():
+            self.wall_offset += 30.0
+            return real()
+        self.link.poll = slept
+        start = len(self.transport.written)
+        self.keys.text = "w"
+        self.clock.advance(.02)
+        with redirect_stderr(io.StringIO()):
+            self.bench.tick()
+        self.assertNotIn(b"FWD\n", b"".join(self.transport.written[start:]))
+        self.assertTrue(self.bench.teleop.latched)
+
+
 class ScriptedKeys:
     """Keys by clock time; an entry may be an exception class to raise."""
 
