@@ -18,6 +18,9 @@
 // single good frame does not reintegrate one.
 // - Quarantine: score in the bad band continuously for 1.0 s.
 // - Reintegrate: score in the good band continuously for 2.0 s.
+// - No frames: VIO and LiDAR score zero once no ARKit frame sample arrived for 1.0 s (DESIGN),
+//   with the bad time counted from the last frame; an interrupted or failed AR session
+//   quarantines both at once.
 // Degraded sources get inflated covariance in the fusion layer;
 // quarantined sources are excluded entirely until reintegrated.
 
@@ -75,6 +78,16 @@ final class HealthMonitor: ObservableObject {
     static let gpsBadAccM: Double = 10.0
     /// Seconds without a GPS fix before GPS scores zero (stale fix).
     static let gpsStaleSeconds: Double = 5.0
+    /// Seconds without an ARKit frame sample before VIO scores zero (DESIGN). The app feeds VIO
+    /// and LiDAR once per emitted frame sample, every 0.1 s (DESIGN, ARSessionManager.samplePeriodS),
+    /// so 1.0 s is ten missed samples in a row. A longer limit only keeps a stopped camera
+    /// reading healthy for longer; a much shorter one could trip on a single late frame.
+    static let vioStaleSeconds: Double = 1.0
+    /// Seconds without an ARKit frame sample before LiDAR scores zero (DESIGN). Depth arrives on
+    /// the same frame samples as VIO, so the limit and its reasoning are the same.
+    static let lidarStaleSeconds: Double = 1.0
+    /// Detail of a VIO or LiDAR source after the AR session was interrupted or failed.
+    static let arInterruptedDetail = "AR session interrupted"
 
     /// Drift model for the uncertainty readout: meters of added 1-sigma
     /// uncertainty per meter traveled since the last anchor (a good GPS
@@ -111,6 +124,10 @@ final class HealthMonitor: ObservableObject {
     @Published private(set) var lidar = SourceStatus()
     @Published private(set) var sigmaM: Double = HealthMonitor.noEvidenceSigmaM
     @Published private(set) var recommendation: String = "stop"
+    /// Why VIO and LiDAR have no fresh frame, for the Run page. Nil while frames arrive, and nil
+    /// before the first frame of a run (those sources read NO DATA instead).
+    enum ARFeedProblem { case interrupted, stalled }
+    @Published private(set) var arFeedProblem: ARFeedProblem?
     /// Sources forced dead by the rehearsal toggles. The UI always
     /// labels these SIMULATED. Physical kills need no toggle: they show
     /// up as real degradation in the scores above. Changing the set
@@ -139,6 +156,10 @@ final class HealthMonitor: ObservableObject {
     /// Last GPS fix time (t_mono) and accuracy, for staleness scoring.
     private var lastGPSMono: Double?
     private var lastGPSAccM: Double?
+    /// Time (t_mono) of the last frame sample that fed VIO and LiDAR, for staleness scoring. This
+    /// is the last frame, not the last change: both are fed on every emitted sample.
+    private var lastVIOMono: Double?
+    private var lastLiDARMono: Double?
 
     /// Sources that have delivered at least one real measurement this
     /// run. A source that never reported is not evidence, so it cannot
@@ -191,6 +212,8 @@ final class HealthMonitor: ObservableObject {
     /// - reason: the ARKit limited reason string, or nil.
     func updateVIO(trackingState: String, reason: String?, tMono: Double) {
         reported.insert(.vio)
+        lastVIOMono = tMono
+        if arFeedProblem != nil { arFeedProblem = nil }
         let score: Double
         let detail: String
         switch trackingState {
@@ -221,6 +244,8 @@ final class HealthMonitor: ObservableObject {
     /// collapses it, and the collapse is the signal.
     func updateLiDAR(fractionMedHigh: Double, valid: Bool, tMono: Double) {
         reported.insert(.lidar)
+        lastLiDARMono = tMono
+        if arFeedProblem != nil { arFeedProblem = nil }
         let score = valid ? fractionMedHigh : 0
         let detail = valid
             ? String(format: "depth conf %.0f%% med/high", fractionMedHigh * 100)
@@ -232,10 +257,32 @@ final class HealthMonitor: ObservableObject {
     /// Called on a timer (1 Hz) so GPS staleness is scored even when no
     /// new fix arrives. A GPS that goes silent under the cloth canopy
     /// must degrade without waiting for a bad fix to arrive.
+    /// VIO and LiDAR expire the same way when ARKit stops delivering frames: a stalled capture
+    /// sends no bad frame, so nothing else would ever lower their score.
     func tick(tMono: Double) {
         if let last = lastGPSMono, tMono - last > Self.gpsStaleSeconds {
             applyScore(.gps, score: 0, detail: "no fix for \(Int(tMono - last)) s", tMono: tMono)
         }
+        expireIfStale(.vio, last: lastVIOMono, limit: Self.vioStaleSeconds, tMono: tMono)
+        expireIfStale(.lidar, last: lastLiDARMono, limit: Self.lidarStaleSeconds, tMono: tMono)
+        refreshUncertainty(tMono: tMono)
+    }
+
+    /// The AR session was interrupted or failed, so ARKit delivers no frames: VIO and LiDAR are
+    /// quarantined at once, without the 1.0 s bad wait, and come back only through the normal
+    /// 2.0 s of good evidence once frames resume. A source that has not reported this run keeps
+    /// "no data yet". GPS is not touched.
+    func arSessionInterrupted(tMono: Double) {
+        for kind in [SourceKind.vio, .lidar] where reported.contains(kind) {
+            var s = status(for: kind)
+            s.state = .quarantined
+            setStatus(kind, s)
+            invalidate(kind, detail: Self.arInterruptedDetail, tMono: tMono)
+            arFeedProblem = .interrupted
+        }
+        // No frame time is left to go stale, so the tick does not relabel the interruption.
+        lastVIOMono = nil
+        lastLiDARMono = nil
         refreshUncertainty(tMono: tMono)
     }
 
@@ -250,6 +297,9 @@ final class HealthMonitor: ObservableObject {
         distanceSinceAnchorM = 0
         lastGPSMono = nil
         lastGPSAccM = nil
+        lastVIOMono = nil
+        lastLiDARMono = nil
+        arFeedProblem = nil
         reported = []
         let now = ProcessInfo.processInfo.systemUptime
         for kind in SourceKind.allCases where simulatedDead.contains(kind) {
@@ -287,6 +337,29 @@ final class HealthMonitor: ObservableObject {
             applyScore(kind, score: s.lastRealScore, detail: s.lastRealDetail, tMono: now)
         }
         refreshUncertainty(tMono: now)
+    }
+
+    /// No frame sample for longer than `limit`: the source scores zero. Its bad time counts from
+    /// the last frame, where the evidence stopped, not from the tick that noticed. With the 1.0 s
+    /// limits the first stale tick therefore quarantines; counting from the tick would stream one
+    /// record with VIO only degraded and a sigma the laptop gate could still pass.
+    private func expireIfStale(_ kind: SourceKind, last: Double?, limit: Double, tMono: Double) {
+        guard let last, tMono - last > limit else { return }
+        var s = status(for: kind)
+        s.badSince = min(s.badSince ?? last, last)
+        setStatus(kind, s)
+        invalidate(kind, detail: "no frame for \(Int(tMono - last)) s", tMono: tMono)
+        arFeedProblem = .stalled
+    }
+
+    /// Score zero for a source whose feed stopped. The stored real score is zeroed too, so lifting
+    /// a rehearsal fault cannot bring back the score from before the feed stopped.
+    private func invalidate(_ kind: SourceKind, detail: String, tMono: Double) {
+        var s = status(for: kind)
+        s.lastRealScore = 0
+        s.lastRealDetail = detail
+        setStatus(kind, s)
+        applyScore(kind, score: 0, detail: detail, tMono: tMono)
     }
 
     private func setStatus(_ kind: SourceKind, _ status: SourceStatus) {

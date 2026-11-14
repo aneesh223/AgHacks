@@ -126,6 +126,14 @@ Verified in the simulator or on the Mac (COMPUTED, not hardware):
 - The health stream: before any source reports, GPS, VIO and LiDAR are streamed
   as quarantined with an uncertainty of 10 m (DESIGN placeholder), and the
   controller's DEMO gate answers STOP or HOLD on every such record.
+- The health stream when the camera feed stops (SYNTHETIC inputs in
+  `apps/ios/health-checks/main.swift`): VIO and LiDAR are quarantined once no
+  ARKit frame sample arrived for more than 1.0 s (DESIGN; samples normally
+  arrive every 0.1 s, DESIGN) and at once when the AR session is interrupted or
+  fails. Guidance is then STOP, the gate answers STOP, and both come back only
+  after 2.0 s (DESIGN) of good frames. The health tick runs at 1 Hz (DESIGN),
+  so GO can outlast the last frame by up to 2.0 s (COMPUTED from the two
+  constants). Run shows "Capture interrupted" or "Camera frames stopped".
 
 Observed once on the phone, on a build from before the minimal pass and the
 later fixes (PROVED for that build only): a 21.7 s capture with scene depth on,
@@ -136,6 +144,8 @@ ground rejection at the real mount height, haptic feel, the microphone path,
 the sound classifier on a real capture, the assistant model on the phone,
 camera scanning of the laptop code, UWB ranging, two phones together, battery
 and heat, and the `listen_result` event reaching the laptop from the phone.
+UNTESTED on the phone: VIO and LiDAR expiry on a real stalled, interrupted or failed AR session,
+and the Run status line for it (`HealthMonitor.tick`, `arSessionInterrupted`).
 UNTESTED on the phone: the screen stays awake (Auto-Lock off) while a Run capture records and the
 earlier setting returns when it stops (`ScreenAwake` in RoverLogic, applied in `DemoController`).
 UNTESTED on the phone: the audio bench keeps recording through a route notification whose route is

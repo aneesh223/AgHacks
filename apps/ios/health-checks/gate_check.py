@@ -21,4 +21,4 @@ for line in open(path):
         bad.append(rec["run_id"])
 if "--expect-no-treat" in sys.argv:
     assert not bad, "TREAT on a record without full evidence: %s" % bad
-    print("COMPUTED: no TREAT on any pre-data, partial or forced-fault record (DEMO gate)")
+    print("COMPUTED: no TREAT on any pre-data, partial, forced-fault, stalled or interrupted record (DEMO gate)")

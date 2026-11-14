@@ -121,6 +121,11 @@ final class DemoController: ObservableObject {
         arManager.onEvent = { [weak self] name, message in
             self?.handleEvent(name: name, message: message)
         }
+        // Session interrupted or failed: no frames follow, so VIO and LiDAR are invalid at once.
+        arManager.onSessionInterrupted = { [weak self] in
+            guard let self, self.isRecording else { return }
+            self.health.arSessionInterrupted(tMono: LocalLogger.nowMono())
+        }
         // GPS fixes (about 1 Hz).
         locationManager.onFix = { [weak self] fix in
             self?.handleGPSFix(fix)
@@ -211,8 +216,8 @@ final class DemoController: ObservableObject {
             uwb.start(relayHost: serverHost, arSession: arManager.session)
         }
 
-        // 1 Hz health tick: GPS staleness scoring plus a health
-        // snapshot on the stream and in the log.
+        // 1 Hz health tick: GPS, VIO and LiDAR staleness scoring plus a
+        // health snapshot on the stream and in the log.
         healthTimer?.invalidate()
         healthTimer = Timer.scheduledTimer(withTimeInterval: 1.0, repeats: true) { [weak self] _ in
             self?.healthTick()
