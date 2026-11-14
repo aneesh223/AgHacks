@@ -611,5 +611,92 @@
     }
    ]
   }
- ]
+ ],
+ "drive_tokens": [
+  "FWD",
+  "LEFT",
+  "RIGHT",
+  "HALT"
+ ],
+ "drive_limits": {
+  "label": "DESIGN",
+  "deadman_ms": 500,
+  "repeat_ms": 100,
+  "key_fresh_ms": 300
+ },
+ "drive_to_mega_valid": [
+  {
+   "name": "fwd",
+   "line": "FWD\n",
+   "token": "FWD"
+  },
+  {
+   "name": "fwd_crlf",
+   "line": "FWD\r\n",
+   "token": "FWD"
+  },
+  {
+   "name": "left",
+   "line": "LEFT\n",
+   "token": "LEFT"
+  },
+  {
+   "name": "left_crlf",
+   "line": "LEFT\r\n",
+   "token": "LEFT"
+  },
+  {
+   "name": "right",
+   "line": "RIGHT\n",
+   "token": "RIGHT"
+  },
+  {
+   "name": "right_crlf",
+   "line": "RIGHT\r\n",
+   "token": "RIGHT"
+  },
+  {
+   "name": "halt",
+   "line": "HALT\n",
+   "token": "HALT"
+  },
+  {
+   "name": "halt_crlf",
+   "line": "HALT\r\n",
+   "token": "HALT"
+  }
+ ],
+ "drive_to_mega_invalid": [
+  {
+   "name": "drive_lowercase",
+   "line": "fwd\n",
+   "why": "uppercase only"
+  },
+  {
+   "name": "drive_spaces",
+   "line": "HALT \n",
+   "why": "whole-token match"
+  },
+  {
+   "name": "drive_two_tokens",
+   "line": "LEFT RIGHT\n",
+   "why": "one token per line"
+  }
+ ],
+ "drive_reply": {
+  "type": "drive",
+  "states": [
+   "FWD",
+   "LEFT",
+   "RIGHT",
+   "HALT"
+  ],
+  "causes": [
+   "boot",
+   "cmd",
+   "deadman",
+   "bad_line"
+  ],
+  "label": "DESIGN"
+ }
 }

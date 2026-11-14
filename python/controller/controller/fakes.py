@@ -14,6 +14,7 @@ injected clock, every line under the 160 byte cap, CR LF terminated.
 """
 
 import math
+import json
 
 from . import protocol
 from .audio import EnergyTrigger, SyntheticAudioSource
@@ -51,6 +52,8 @@ class FakeMega:
         self.replies = []           # (t, state, cause)
         self.bad_lines = 0
         self.sent_lines = []
+        self.motor_state = "HALT"
+        self.last_drive = None
         self._boot()
 
     # Mega side output -------------------------------------------------------
@@ -69,13 +72,30 @@ class FakeMega:
 
     def _boot(self):
         self.state = "HOLD"
+        self.motor_state = "HALT"
+        self.last_drive = None
         self._reply("boot")
+        self._drive_reply("boot")
+
+    def _drive_reply(self, cause):
+        self._emit((json.dumps(dict(type="drive", t_ms=self._t_ms(),
+                                   state=self.motor_state, cause=cause),
+                               separators=(",", ":")) + "\r\n").encode("ascii"))
+
+    def _halt_bad_line(self):
+        self.motor_state = "HALT"
+        self._drive_reply("bad_line")
 
     # Mega side input --------------------------------------------------------
     def _match(self, content):
         return protocol.match_host_content(bytes(content))
 
     def _accept(self, token):
+        if token in protocol.DRIVE_TOKENS:
+            self.motor_state = token
+            self.last_drive = self.clock.now()
+            self._drive_reply("cmd")
+            return
         self.alive = True
         self.last_valid = self.clock.now()
         if token == "PING":
@@ -87,6 +107,7 @@ class FakeMega:
         token = self._match(content)
         if token is None:
             self.bad_lines += 1
+            self._halt_bad_line()
             self._reply("bad_line")
             return
         self._accept(token)
@@ -98,6 +119,7 @@ class FakeMega:
                 if self._discarding:
                     self._discarding = False
                     self.bad_lines += 1
+                    self._halt_bad_line()
                     self._reply("bad_line")
                 else:
                     self._line(self._buf)
@@ -108,10 +130,17 @@ class FakeMega:
                 # This byte plus the LF would exceed 16 bytes.
                 self._buf = bytearray()
                 self._discarding = True
+                self.motor_state = "HALT"  # halt as soon as overflow is known
             else:
                 self._buf.append(byte)
 
     # Time -------------------------------------------------------------------
+    def _drive_deadman(self, now):
+        if (self.motor_state != "HALT" and self.last_drive is not None
+                and now - self.last_drive >= .5 - 1e-9):  # DESIGN deadman
+            self.motor_state = "HALT"
+            self._drive_reply("deadman")
+
     def _watchdog(self, now):
         if self.alive and now - self.last_valid >= self.watchdog_s - 1e-9:
             self.alive = False
@@ -122,6 +151,7 @@ class FakeMega:
     def tick(self):
         now = self.clock.now()
         self._watchdog(now)
+        self._drive_deadman(now)
         events = []
         while self.boot_t + self.sonar_k * self.sonar_period <= now + 1e-9:
             events.append((self.boot_t + self.sonar_k * self.sonar_period, "s"))

@@ -17,15 +17,17 @@ import re
 from dataclasses import dataclass, field
 
 HOST_TOKENS = ("TREAT", "HOLD", "STOP", "PING")
+DRIVE_TOKENS = ("FWD", "LEFT", "RIGHT", "HALT")
+DRIVE_CAUSES = ("boot", "cmd", "deadman", "bad_line")
 DECISIONS = ("TREAT", "HOLD", "STOP")
 CAUSES = ("boot", "cmd", "watchdog", "bad_line")
-MEGA_TYPES = ("sonar", "heartbeat", "decision")
+MEGA_TYPES = ("sonar", "heartbeat", "decision", "drive")
 
 HOST_LINE_MAX = 16    # DESIGN, bytes including the terminator
 MEGA_LINE_MAX = 160   # DESIGN, bytes including CR LF (ESP32 line cap)
 MEGA_CONTENT_MAX = MEGA_LINE_MAX - 2
 
-_HOST_BYTES = {t.encode("ascii"): t for t in HOST_TOKENS}
+_HOST_BYTES = {t.encode("ascii"): t for t in HOST_TOKENS + DRIVE_TOKENS}
 
 
 class ProtocolError(ValueError):
@@ -36,7 +38,7 @@ class ProtocolError(ValueError):
 
 def encode_host(token):
     """Return the exact bytes for one host token, or raise."""
-    if not isinstance(token, str) or token not in HOST_TOKENS:
+    if not isinstance(token, str) or token not in HOST_TOKENS + DRIVE_TOKENS:
         raise ProtocolError("not a host token: %r" % (token,))
     line = token.encode("ascii") + b"\n"
     assert len(line) <= HOST_LINE_MAX
@@ -200,7 +202,13 @@ def parse_mega_line(line):
     if not is_int(t_ms) or t_ms < 0:
         raise ProtocolError("t_ms must be a non-negative integer")
     msg = MegaMessage(type=mtype, t_ms=t_ms, obj=obj, line=text)
-    if mtype == "decision":
+    if mtype == "drive":
+        if not isinstance(obj.get("state"), str) or obj["state"] not in DRIVE_TOKENS:
+            raise ProtocolError("bad drive state")
+        if not isinstance(obj.get("cause"), str) or obj["cause"] not in DRIVE_CAUSES:
+            raise ProtocolError("bad drive cause")
+        msg.state, msg.cause = obj["state"], obj["cause"]
+    elif mtype == "decision":
         if obj.get("state") not in DECISIONS or not isinstance(obj.get("state"), str):
             raise ProtocolError("bad decision state")
         if obj.get("cause") not in CAUSES or not isinstance(obj.get("cause"), str):
