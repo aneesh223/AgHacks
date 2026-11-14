@@ -12,7 +12,7 @@ What it does:
   `PING` every 250 ms; the decision on change and every 1000 ms (DESIGN).
   After opening or reopening the port it sends nothing until the Mega's
   boot reply or 3 s (DESIGN), and holds the machine in HOLD meanwhile.
-  Teleop can send HALT during this wait, never a motion token.
+  Teleop also sends nothing during this wait; motors must boot halted.
 - Reads every Mega line. Decision replies use this package's parser;
   sonar and heartbeat go through `firmware/arduino/bridge.py`
   `handle_line` (imported read-only, guarded) and are logged to
@@ -131,29 +131,41 @@ Tests and fake motor states are SYNTHETIC, never physical validation.
 From a terminal, with the phone receiver already running (UNTESTED):
 
 ```bash
-python3 python/controller/run.py --teleop --enable-drive --port DEVICE --run-id BRAIN_RUN_ID
+.venv/bin/python python/controller/run.py --teleop --enable-drive --port DEVICE --run-id BRAIN_RUN_ID
 ```
 
 Keyboard rehearsal on SYNTHETIC devices (paced for human input):
 
 ```bash
-python3 python/controller/run.py --simulate --teleop --enable-drive
+.venv/bin/python python/controller/run.py --simulate --teleop --enable-drive
 ```
+
+The teleop rehearsal has a SYNTHETIC sound from 4 s through 6 s, then quiet
+background audio. Resume after 7.1 s (DESIGN rehearsal cue): press `r`,
+then press a motion key separately. The decision-only simulation is unchanged.
 
 Keys: `w` forward, `a` left, `d` right, space halt, `r` resume. Press `r`
 once SEARCH is healthy before driving. Motion needs terminal repeat events;
-release is inferred after 300 ms without a motion key event. The initial
-terminal repeat delay may cause a halt. Tokens repeat every 100 ms; firmware
+release is inferred after 300 ms without a motion key event. Before the demo,
+set macOS System Settings, Keyboard: Key Repeat fastest and Delay Until Repeat
+shortest. The initial repeat delay can still exceed the freshness window and
+cause residual start stutter (ASSUMED macOS delay 0.375 to 0.45 s); test on the
+demo laptop. The freshness window stays 300 ms. A keyboard poll gap over
+150 ms discards the whole batch, halts and latches, including any queued `r`.
+Tokens repeat every 100 ms; firmware
 must halt after 500 ms without a valid drive token, boot halted, and halt
 on malformed lines. `STOP` retains its gate meaning. Space wins over motion
-queued in the same keyboard read. No drive token is sent without `--teleop`.
+queued in the same keyboard read and latches until resume.
+No drive token is sent without `--teleop`.
 The original NO MOTOR BASE warning is retained for legacy `--enable-drive`.
 
 Sound triggers and all non-SEARCH states or component errors halt and latch
-out motion. After the sound clears and inputs recover, `r` abandons the
-sound target and requests SEARCH, then a motion key can drive. Resume cannot
-bypass freshness checks or a sound still active. Keyboard loss requires a
-restart. Exit, SIGTERM, SIGHUP, interrupts and errors attempt HALT before
+out motion. Resume needs 1.0 s with no frame over the trigger ratio and fresh
+inputs, after leaving HOLD. Then `r` abandons the sound target and requests
+SEARCH; a motion key in a later keyboard batch can drive. `rw` only resumes
+and halts. Refused resumes print a reason at most once per 5.0 s.
+Keyboard loss requires a restart. Exit, SIGTERM, SIGHUP, SIGTSTP (Ctrl-Z),
+SIGQUIT (Ctrl-backslash), interrupts and errors attempt HALT before
 closing serial. Unavailable serial cannot deliver HALT; the device deadman
 and a person within reach of the base power switch are required. No claim
 about a real base stopping is made. POSIX terminal required; non-terminal
@@ -164,14 +176,32 @@ commands, not measured motor state.
 Independent contract groups (SYNTHETIC without `--port`; UNTESTED with it):
 
 ```bash
-python3 python/controller/contract_check.py --group drive
-python3 python/controller/contract_check.py --group drive --port DEVICE   # commands motion: wheels on blocks, a person at the power switch
-python3 python/controller/contract_check.py --group decision --port DEVICE
+.venv/bin/python python/controller/contract_check.py --group drive
+.venv/bin/python python/controller/contract_check.py --group drive --port DEVICE   # commands motion: wheels on blocks, a person at the power switch
+.venv/bin/python python/controller/contract_check.py --group decision --port DEVICE
 ```
 
 The drive check sends motion tokens. Keep a person within reach of the
 base power switch. A drive-only sketch can pass the drive group even if
-it has no decision LEDs or decision replies. Default checks run both groups.
+it has no decision LEDs or decision replies, but it cannot move through
+`run.py --teleop`. Teleop needs the sketch's decision protocol as well as
+drive tokens: boot HOLD, command replies, decision watchdog, and ongoing
+valid serial input. The laptop needs the Brain phone's fresh pose and healthy
+health records through the receiver, plus live non-silent microphone audio
+and microphone permission. All must pass the HOLD recovery before healthy
+SEARCH and explicit resume allow movement. Bearing and gate feeds are not
+needed for keyboard movement in SEARCH; they are needed for the sound approach
+and arrival workflow. No extra drive-only runtime mode exists.
+
+Default checks run both groups on fakes, only decision on a real port.
+Real drive checks require explicit `--group drive` or `--group all`.
+The first failed drive expectation attempts HALT and stops the group;
+remaining checks are reported NOT RUN. The deadman limit is read from
+`serial_vectors.json`. The check uses a DESIGN allowance of 25 ms on each
+side of the limit, timed from the motion send rather than its reply: no
+deadman reply before 475 ms, HALT/deadman by 525 ms (DESIGN at the current
+500 ms limit). Small reply delays fit; a device 20 percent late fails
+(SYNTHETIC regression). None of this establishes physical motor behavior.
 
 ## DESIGN values
 

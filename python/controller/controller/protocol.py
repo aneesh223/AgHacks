@@ -38,11 +38,18 @@ class ProtocolError(ValueError):
 
 def encode_host(token):
     """Return the exact bytes for one host token, or raise."""
-    if not isinstance(token, str) or token not in HOST_TOKENS + DRIVE_TOKENS:
+    if not isinstance(token, str) or token not in HOST_TOKENS:
         raise ProtocolError("not a host token: %r" % (token,))
     line = token.encode("ascii") + b"\n"
     assert len(line) <= HOST_LINE_MAX
     return line
+
+
+def encode_drive(token):
+    """Opt-in teleop encoder; gate tokens remain exclusive to encode_host."""
+    if not isinstance(token, str) or token not in DRIVE_TOKENS:
+        raise ProtocolError("not a drive token: %r" % (token,))
+    return token.encode("ascii") + b"\n"
 
 
 def match_host_content(content):

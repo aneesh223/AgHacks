@@ -1,6 +1,7 @@
 """SYNTHETIC drive checks on fake clocks/devices. All timings are DESIGN."""
 
 import io
+import hashlib
 import json
 import os
 import pty
@@ -28,7 +29,7 @@ class TestDriveDevice(unittest.TestCase):
         self.assertEqual(getattr(self.mega, "motor_state", None), "HALT")
         for token in ("FWD", "LEFT", "RIGHT", "HALT"):
             self.assertEqual(protocol.parse_host_line((token + "\r\n").encode()), token)
-            self.mega.receive(protocol.encode_host(token))
+            self.mega.receive((token + "\n").encode("ascii"))
             self.assertEqual(self.mega.motor_state, token)
             self.assertEqual(self.mega.state, "HOLD")
         self.mega.receive(b"FWD\nSTOP\n")
@@ -114,6 +115,38 @@ class TestTeleopLogic(unittest.TestCase):
             self.clock.advance(t.wait_s(.06))
         self.assertEqual(sent, [0., .1, .2, .3])
 
+    def test_fresh_teleop_starts_latched(self):
+        self.assertEqual(self.teleop.update(self.search, "w"), "HALT")
+
+    def test_resume_batch_cannot_also_drive(self):
+        self.assertEqual(self.teleop.update(self.search, "rw"), "HALT")
+        self.assertEqual(self.teleop.update(self.search, "w"), "FWD")
+
+    def test_space_latches_until_resume(self):
+        t = self.teleop
+        t.update(self.search, "r")
+        t.update(self.search, "w")
+        self.assertEqual(t.update(self.search, " "), "HALT")
+        self.clock.advance(.1)
+        self.assertEqual(t.update(self.search, "w"), "HALT")
+
+    def test_unknown_key_halts(self):
+        t = self.teleop
+        t.update(self.search, "r")
+        t.update(self.search, "w")
+        self.assertEqual(t.update(self.search, "x"), "HALT")
+
+    def test_resume_in_hold_cannot_unlatch_for_next_search(self):
+        self.teleop.update(Output("HOLD", "HOLD", None), "r")
+        self.clock.advance(.1)  # DESIGN repeat deadline
+        self.assertEqual(self.teleop.update(self.search, "w"), "HALT")
+
+    def test_stale_read_resume_cannot_unlatch(self):
+        self.clock.advance(.4)  # SYNTHETIC delayed update, beyond DESIGN freshness
+        self.teleop.update(self.search, "r", key_rx=0.)
+        self.clock.advance(.1)  # DESIGN repeat deadline
+        self.assertEqual(self.teleop.update(self.search, "w"), "HALT")
+
 
 class TestKeyboard(unittest.TestCase):
     def test_tty_nonblocking_read_restore_and_eof(self):
@@ -193,7 +226,7 @@ class TestTeleopRunner(unittest.TestCase):
         from controller.audio import SyntheticAudioSource
         w.runner.audio = SyntheticAudioSource(w.clock, onset_s=None)
         w.runner.audio.start()
-        w.run_until(5.)
+        w.run_until(5.4)  # DESIGN: a full quiet second before resume
         self.keys.text = "w"
         w.step()
         self.assertEqual(w.mega.motor_state, "HALT")
@@ -203,6 +236,229 @@ class TestTeleopRunner(unittest.TestCase):
         w.step()
         self.assertEqual(w.machine.state, "SEARCH")
         self.assertEqual(w.mega.motor_state, "FWD")
+
+    def test_poll_stall_discards_motion_and_resume_batches(self):
+        for batch in ("w", "r", "rw"):
+            with self.subTest(batch=batch):
+                w = self.world()
+                if batch == "w":
+                    w.run_until(w.clock.now() + .35)  # DESIGN release timeout, still unlatched
+                else:
+                    self.keys.text = " "
+                    w.step()
+                self.assertEqual(w.mega.motor_state, "HALT")
+                self.keys.text = batch
+                w.clock.advance(2.)  # SYNTHETIC loop stall
+                start = len(w.transport.written)
+                with redirect_stderr(io.StringIO()):
+                    w.step()
+                self.assertNotIn(b"FWD\n", w.transport.written[start:])
+                self.keys.text = "w"
+                w.step()
+                self.assertEqual(w.mega.motor_state, "HALT")
+
+    def test_poll_gap_halts_a_previously_fresh_motion(self):
+        w = self.world()
+        w.clock.advance(.151)  # DESIGN poll bound exceeded, key still fresh
+        w.step()
+        self.assertEqual(w.mega.motor_state, "HALT")
+
+    def test_stale_poll_resume_prints_rate_limited_reason(self):
+        w = self.world()
+        for attempt in range(2):  # SYNTHETIC repeated stale polls
+            self.keys.text = "r"
+            w.clock.advance(.2)
+            with redirect_stderr(io.StringIO()) as err:
+                w.step()
+            if attempt == 0:
+                self.assertIn("resume refused", err.getvalue())
+                self.assertIn("poll gap", err.getvalue())
+            else:
+                self.assertEqual(err.getvalue(), "")
+
+    def test_resume_waits_for_quiet_across_sound_gaps(self):
+        w = self.world(sound_at=4.)
+        attempted = 0
+        while w.clock.now() < 6.:
+            if w.clock.now() >= 4.4 and not w.trigger.active(w.clock.now()):
+                self.keys.text = "r"
+                attempted += 1
+            with redirect_stderr(io.StringIO()):
+                w.step()
+            if w.clock.now() >= 4.4:
+                self.assertTrue(w.runner.teleop.latched)
+        self.assertGreater(attempted, 0)
+
+    def test_single_above_ratio_frame_restarts_resume_quiet_time(self):
+        import numpy as np
+        w = self.world()
+        self.keys.text = " "
+        w.step()
+        tone = .1 * np.sin(2 * np.pi * 3000 * np.arange(w.audio.frame) / w.audio.sr)
+        w.trigger.process(tone, w.clock.now())  # SYNTHETIC, below persistence
+        self.assertFalse(w.trigger.active(w.clock.now()))
+        self.keys.text = "r"
+        with redirect_stderr(io.StringIO()):
+            w.step()
+        self.assertTrue(w.runner.teleop.latched)
+        w.run_until(w.clock.now() + 1.)  # DESIGN quiet period
+        self.keys.text = "r"
+        w.step()
+        self.assertFalse(w.runner.teleop.latched)
+
+    def test_resume_in_hold_does_not_carry_into_search(self):
+        w = self.world()
+        w.machine.force_hold(w.clock.now(), ["SYNTHETIC fault"])
+        self.keys.text = "r"
+        with redirect_stderr(io.StringIO()):
+            w.step()
+        w.run_until(w.clock.now() + 2.2)
+        self.keys.text = "w"
+        w.step()
+        self.assertEqual(w.machine.state, "SEARCH")
+        self.assertEqual(w.mega.motor_state, "HALT")
+
+    def test_resume_on_hold_exit_tick_is_refused_with_rate_limited_reason(self):
+        w = self.world()
+        w.machine.force_hold(w.clock.now(), ["SYNTHETIC fault"])
+        w.run_until(w.clock.now() + 2.05)
+        self.keys.text = "r"
+        with redirect_stderr(io.StringIO()) as err:
+            w.step()
+        self.assertEqual(w.machine.state, "SEARCH")
+        self.assertTrue(w.runner.teleop.latched)
+        self.assertIn("resume refused", err.getvalue())
+        w.machine.force_hold(w.clock.now(), ["SYNTHETIC fault"])
+        self.keys.text = "r"
+        with redirect_stderr(io.StringIO()) as repeated:
+            w.step()
+        self.assertEqual(repeated.getvalue(), "")
+
+    def test_keyboard_loss_still_blocks_separate_resume_and_motion(self):
+        w = self.world()
+        self.keys.error = EOFError("lost")
+        with redirect_stderr(io.StringIO()):
+            w.step()
+        self.keys.error = None
+        w.run_until(w.clock.now() + 2.2)
+        for key in ("r", "w"):
+            self.keys.text = key
+            w.step()
+        self.assertEqual(w.mega.motor_state, "HALT")
+
+    def test_boot_wait_writes_nothing_even_when_inputs_fail(self):
+        from controller.teleop import Teleop
+        for broken in (False, True):
+            w = SimWorld(self.tmp.name)
+            w.runner.teleop, w.runner.keyboard = Teleop(w.clock), Keys()
+            w.mega.drain()  # SYNTHETIC missing boot reply
+            if broken:
+                w.runner.keyboard.error = EOFError("lost")
+            with redirect_stderr(io.StringIO()):
+                w.run_until(1.5)
+            self.assertEqual(w.transport.written, [])
+
+    def test_failed_halt_write_retries_on_next_tick(self):
+        w = self.world()
+        original = w.transport.write
+        def write(data):
+            if data == b"HALT\n":
+                raise OSError("SYNTHETIC disconnected")
+            return original(data)
+        self.keys.text = " "
+        with mock.patch.object(w.transport, "write", write), redirect_stderr(io.StringIO()):
+            w.step()
+        start = len(w.transport.written)
+        w.step()
+        self.assertIn(b"HALT\n", w.transport.written[start:])
+
+    def test_legacy_decision_bytes_unchanged(self):
+        for enabled in (False, True):
+            w = SimWorld(self.tmp.name, enable_drive=enabled, sound_at=4., bearing_at=5.)
+            w.run_until(20.)
+            self.assertEqual(hashlib.sha256(b"".join(w.transport.written)).hexdigest(),
+                             "603542416f4f693ff790c0b1e1056de0bbca5b2a11d3d7f4338abd7d250f2df6")
+
+    def test_nonteleop_mic_unavailable_writes_nothing(self):
+        from controller import audio, clock, serial_link
+        c = FakeClock()
+        transport = FakeTransport(FakeMega(c))
+        source = audio.SyntheticAudioSource(c)
+        source.start = mock.Mock(side_effect=audio.MicUnavailable("no mic"))
+        args = run.parse_args(["--port", "/dev/fake", "--run-id", "brain-x",
+                               "--receiver-dir", self.tmp.name, "--log-dir", self.tmp.name])
+        with mock.patch.object(clock, "MonotonicClock", lambda: c), \
+                mock.patch.object(serial_link, "SerialTransport", lambda port: transport), \
+                mock.patch.object(audio, "MicAudioSource", lambda clock: source), \
+                redirect_stderr(io.StringIO()):
+            self.assertEqual(run.live(args), 2)
+        self.assertEqual(transport.written, [])
+
+    def test_host_encoder_rejects_drive_tokens(self):
+        for token in protocol.DRIVE_TOKENS:
+            with self.assertRaises(protocol.ProtocolError):
+                protocol.encode_host(token)
+
+    def test_drive_encoder_rejects_gate_and_malformed_tokens(self):
+        encode = getattr(protocol, "encode_drive", None)
+        self.assertIsNotNone(encode)
+        for token in ("TREAT", "HOLD", "STOP", "PING", "w", "FWD\n", None, [], b"FWD"):
+            with self.assertRaises(protocol.ProtocolError):
+                encode(token)
+
+    def test_teleop_installs_and_ignores_suspend_and_quit_handlers(self):
+        # SYNTHETIC handler table, no job control parent needed.
+        from controller import teleop
+        keyboard = mock.MagicMock()
+        keyboard.__enter__.return_value = Keys()
+        with mock.patch.object(signal, "signal", return_value=signal.SIG_DFL) as handler, \
+                mock.patch.object(teleop, "Keyboard", return_value=keyboard), \
+                mock.patch.object(run.time, "sleep"), redirect_stderr(io.StringIO()), \
+                redirect_stdout(io.StringIO()):
+            run.main(["--simulate", "--teleop", "--enable-drive", "--seconds", ".1",
+                      "--log-dir", self.tmp.name])
+            installed = {args[0] for args, _ in handler.call_args_list
+                         if args[1] is run.interrupt_handler}
+            for sig in (signal.SIGTSTP, signal.SIGQUIT):
+                self.assertIn(sig, installed)
+            ignored = {args[0] for args, _ in handler.call_args_list
+                       if args[1] is signal.SIG_IGN}
+            for sig in (signal.SIGTSTP, signal.SIGQUIT):
+                self.assertIn(sig, ignored)
+
+    def test_suspend_and_quit_signal_path_halts_and_restores_terminal(self):
+        from controller import fakes
+        import termios
+        for sig in (signal.SIGTSTP, signal.SIGQUIT):
+            worlds = []
+            master, slave = pty.openpty()
+            self.addCleanup(os.close, master)
+            self.addCleanup(os.close, slave)
+            before = termios.tcgetattr(slave)
+            previous_handler = signal.getsignal(sig)
+            def world(*args, **kw):
+                w = SimWorld(*args, **kw)
+                worlds.append(w)
+                return w
+            def sleep(dt):
+                w = worlds[-1]
+                if w.mega.motor_state == "FWD":
+                    signal.getsignal(sig)(sig, None)
+                os.write(master, b"r" if w.clock.now() < 3.1 else b"w")
+            with os.fdopen(os.dup(slave)) as stream, \
+                    mock.patch.object(run.sys, "stdin", stream), \
+                    mock.patch.object(fakes, "SimWorld", world), \
+                    mock.patch.object(run.time, "sleep", sleep), \
+                    redirect_stdout(io.StringIO()), redirect_stderr(io.StringIO()):
+                self.assertEqual(run.main(["--simulate", "--teleop", "--enable-drive",
+                                           "--seconds", "4", "--log-dir", self.tmp.name]), 0)
+            self.assertIn(b"FWD\n", worlds[-1].transport.written)
+            self.assertEqual(worlds[-1].transport.written[-1], b"HALT\n")
+            after = termios.tcgetattr(slave)
+            for attrs in (before, after):
+                attrs[3] &= ~getattr(termios, "PENDIN", 0)
+            self.assertEqual(after, before)
+            self.assertEqual(signal.getsignal(sig), previous_handler)
 
     def test_each_component_error_halts_in_same_tick(self):
         for component, method in (("phone_feed", "poll"), ("bearing_feed", "poll"),
@@ -231,7 +487,7 @@ class TestTeleopRunner(unittest.TestCase):
 
     def test_drive_write_failure_attempts_halt_and_latches(self):
         w = self.world()
-        original = w.link.send
+        original = w.link.send_drive
         sent = []
         def send(token):
             sent.append(token)
@@ -240,7 +496,7 @@ class TestTeleopRunner(unittest.TestCase):
             return original(token)
         self.keys.text = "w"
         w.clock.advance(.1)
-        with mock.patch.object(w.link, "send", send), redirect_stderr(io.StringIO()):
+        with mock.patch.object(w.link, "send_drive", send), redirect_stderr(io.StringIO()):
             w.step()
         self.assertIn("HALT", sent)
         self.assertEqual(w.mega.motor_state, "HALT")
@@ -332,17 +588,38 @@ class TestTeleopRunner(unittest.TestCase):
             self.assertNotIn("NO MOTOR BASE EXISTS", err.getvalue())
             self.assertEqual(worlds[-1].transport.written[-1], b"HALT\n")
 
+    def test_simulation_rehearsal_sound_ends_and_can_resume(self):
+        from controller import fakes
+        worlds = []
+        keys = Keys()
+        def world(*args, **kw):
+            w = SimWorld(*args, **kw)
+            worlds.append(w)
+            return w
+        def sleep(dt):
+            now = worlds[-1].clock.now()
+            keys.text = "r" if now < 3.1 or 7.2 <= now < 7.25 else "w"
+        args = run.parse_args(["--simulate", "--teleop", "--enable-drive", "--seconds", "8",
+                               "--log-dir", self.tmp.name])
+        with mock.patch.object(fakes, "SimWorld", world), \
+                mock.patch.object(run.time, "sleep", sleep), \
+                redirect_stdout(io.StringIO()), redirect_stderr(io.StringIO()):
+            run.simulate(args, keys)
+        w = worlds[-1]
+        self.assertTrue(any(out.state == "SEARCH" and out.drive["action"] == "FWD"
+                            for t, out in w.history if t >= 7.3))
+
     def test_live_halts_on_normal_exception_and_signals_and_start_failure(self):
         from controller import audio, clock, serial_link
         for exit_kind in (None, RuntimeError, KeyboardInterrupt, signal.SIGTERM,
-                          signal.SIGHUP, "audio_start", "keyboard"):
+                          signal.SIGHUP, signal.SIGTSTP, signal.SIGQUIT, "audio_start", "keyboard"):
             c = FakeClock()
             transport = FakeTransport(FakeMega(c))
             keys = Keys()
             source = audio.SyntheticAudioSource(c)
             def sleep(dt):
                 c.advance(dt)
-                if exit_kind in (signal.SIGTERM, signal.SIGHUP):
+                if exit_kind in (signal.SIGTERM, signal.SIGHUP, signal.SIGTSTP, signal.SIGQUIT):
                     run.interrupt_handler(exit_kind, None)
                 elif exit_kind == "keyboard":
                     keys.error = EOFError("lost")
@@ -367,6 +644,70 @@ class TestTeleopRunner(unittest.TestCase):
 
 
 class TestDriveContract(unittest.TestCase):
+    def test_first_failed_drive_expectation_halts_and_marks_rest_not_run(self):
+        from controller import contract
+        for missing_boot in (False, True):
+            c = FakeClock()
+            class MissingReply(FakeMega):
+                def _drive_reply(self, cause):
+                    if cause == "boot" and not missing_boot:
+                        super()._drive_reply(cause)
+            transport = FakeTransport(MissingReply(c))
+            h = contract.Harness(lambda: transport, c, c.advance)
+            results = contract.run_drive(h, contract_check.load_vectors())
+            self.assertEqual(transport.written,
+                             [b"HALT\n"] if missing_boot else [b"FWD\n", b"HALT\n"])
+            self.assertTrue(any("NOT RUN" in str(r) for r in results))
+            self.assertEqual(sum(r.ok is False for r in results), 1)
+
+    def test_deadman_window_accepts_latency_and_rejects_late_device(self):
+        from controller import contract
+        from collections import deque
+        for latency in (0., .002, .005, .016):  # SYNTHETIC reply delay
+            for deadman in (.4, .5, .6):  # SYNTHETIC early, DESIGN correct, SYNTHETIC late
+                with self.subTest(latency=latency, deadman=deadman):
+                    c = FakeClock()
+                    class Device(FakeMega):
+                        def _drive_deadman(self, now):
+                            if (self.motor_state != "HALT" and self.last_drive is not None
+                                    and now - self.last_drive >= deadman - 1e-9):
+                                self.motor_state = "HALT"
+                                self._drive_reply("deadman")
+                    class Delayed(FakeTransport):
+                        def __init__(self, peer):
+                            super().__init__(peer)
+                            self.queue = deque()
+                        def read(self):
+                            data = super().read()
+                            if data:
+                                self.queue.append((c.now() + latency, data))
+                            out = b""
+                            while self.queue and self.queue[0][0] <= c.now() + 1e-9:
+                                out += self.queue.popleft()[1]
+                            return out
+                    h = contract.Harness(lambda: Delayed(Device(c)), c, c.advance)
+                    results = contract.run_drive(h, contract_check.load_vectors())
+                    self.assertEqual(all(r.ok for r in results), deadman == .5, results)
+
+    def test_fake_and_contract_read_json_deadman_limit(self):
+        from controller import contract, fakes
+        vectors = contract_check.load_vectors()
+        vectors["drive_limits"]["deadman_ms"] = 700  # SYNTHETIC alternate contract
+        c = FakeClock()
+        with mock.patch.object(fakes, "open", mock.mock_open(read_data=json.dumps(vectors)),
+                               create=True):
+            device = FakeMega(c)
+            device.receive(b"FWD\n")
+            c.advance(.5)
+            device.tick()
+            self.assertEqual(device.motor_state, "FWD")
+            c.advance(.2)
+            device.tick()
+            self.assertEqual(device.motor_state, "HALT")
+            h = contract.Harness(lambda: FakeTransport(FakeMega(c)), c, c.advance)
+            results = contract.run_drive(h, vectors)
+            self.assertTrue(all(r.ok for r in results), results)
+
     def test_failed_cleanup_halt_is_reported_and_port_closed(self):
         from controller import contract
         c = FakeClock()

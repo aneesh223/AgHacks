@@ -80,12 +80,18 @@ class Runner:
         self.teleop = None  # opt in only; legacy runners never write drive tokens
         self.keyboard = None
         self.keyboard_lost = False
+        self.keyboard_poll_t = clock.now()
+        self.started_t = clock.now()
 
     def halt_drive(self):
         if self.teleop is not None:
             self.teleop.latched = True
             self.teleop.action, self.teleop.key_t = "HALT", None
-            self.link.send("HALT")
+            try:
+                self.link.send_drive("HALT")
+            except BaseException:
+                self.teleop.sent_t = None  # failed HALT must retry on the next tick
+                raise
 
     def inputs(self, fired, failed=()):
         phone_ok = "phone" not in failed
@@ -144,6 +150,11 @@ class Runner:
             else:
                 keys, ok = self._guard("keyboard", failed, self.keyboard.poll)
                 key_rx = self.clock.now()
+                if key_rx - self.keyboard_poll_t > .150 + 1e-9:  # DESIGN poll gap bound
+                    if ok and "r" in keys:
+                        self.warner.warn("resume", "resume refused: keyboard poll gap exceeded 150 ms (DESIGN)")
+                    keys = " "  # discard the whole batch, including resume
+                self.keyboard_poll_t = key_rx
                 if not ok:
                     self.keyboard_lost = True
                     keys = ""
@@ -172,38 +183,59 @@ class Runner:
                 or now >= self.boot_deadline - 1e-9):
             self.boot_deadline = None
         booting = self.boot_deadline is not None
+        resume_reason = None
+        if self.teleop is not None and "r" in keys:
+            above = self.trigger.last_above_rx
+            if failed or booting:
+                resume_reason = "component fault or waiting for Mega boot"
+            elif " " in keys:
+                resume_reason = "space in keyboard batch"
+            elif not 0 <= now - key_rx < .3 - 1e-9:  # DESIGN key freshness
+                resume_reason = "stale keyboard batch"
+            elif self.machine.state == "HOLD":
+                resume_reason = "controller is in HOLD"
+            elif fired or now - (self.started_t if above is None else above) < 1.0 - 1e-9:
+                resume_reason = "sound has not been quiet for 1.0 s (DESIGN)"
+            else:
+                # step still checks all input freshness before accepting SEARCH.
+                self.machine.state = "SEARCH"
         if failed:
             out = self.machine.force_hold(
                 now, ["component failed: " + ", ".join(sorted(failed))])
         elif booting:
             out = self.machine.force_hold(now, ["waiting for Mega boot reply"])
         else:
-            if (self.teleop is not None and "r" in keys and " " not in keys
-                    and 0 <= now - key_rx < .3 - 1e-9  # DESIGN key freshness
-                    and not fired and self.machine.state != "HOLD"):
-                # Explicitly abandon the target; step still checks input freshness.
-                self.machine.state = "SEARCH"
             out = self.machine.step(self.inputs(fired, failed), now)
+        if self.teleop is not None and "r" in keys:
+            if resume_reason is None and (out.state != "SEARCH" or out.reasons):
+                resume_reason = "; ".join(out.reasons) or out.state
+            if resume_reason is not None:
+                self.warner.warn("resume", "resume refused: " + resume_reason)
+                keys = " "
         drive_token = None
         if self.teleop is not None:
             drive_token = self.teleop.update(out, keys, failed=bool(failed) or booting,
                                              key_rx=key_rx)
-            if drive_token is not None:
+            if drive_token is not None and not booting:
                 # Send while inputs/keys are fresh, before gate I/O can block.
-                self._guard("link_write", failed, self.link.send, drive_token)
+                _, ok = self._guard("link_write", failed, self.link.send_drive, drive_token)
+                if not ok:
+                    self.teleop.sent_t = None
         for token in () if booting else self.scheduler.due(now, out.mega_cmd):
             _, ok = self._guard("link_write", failed, self.link.send, token)
             if not ok:
                 break
         if "link_write" in failed and out.mega_cmd != "HOLD":
             out = self.machine.force_hold(now, ["component failed: link_write"])
-            self._guard("link_write", failed, self.link.send, "HOLD")
+            if not booting:
+                self._guard("link_write", failed, self.link.send, "HOLD")
         if "link_write" in failed:
             self.scheduler.invalidate()
         if self.teleop is not None:
             if failed:
                 out = self.machine.force_hold(now, ["component failed: " + ", ".join(sorted(failed))])
-                self._guard("link_write", failed, self.halt_drive)
+                if not booting:
+                    self._guard("link_write", failed, self.halt_drive)
                 self.scheduler.invalidate()
             out = replace(out, drive={"type": "drive", "action": self.teleop.action})
         if "link_read" in failed or "link_write" in failed:
@@ -213,7 +245,8 @@ class Runner:
             _, ok = self._guard("log", set(), self._log, now, out)
             if not ok and self.teleop is not None:
                 out = self.machine.force_hold(now, ["component failed: log"])
-                self._guard("link_write", failed, self.halt_drive)
+                if not booting:
+                    self._guard("link_write", failed, self.halt_drive)
                 out = replace(out, drive={"type": "drive", "action": "HALT"})
         self.last = out
         return out

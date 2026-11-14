@@ -72,6 +72,8 @@ bad-line behavior. Discard an oversize line through LF; halt immediately
 when overflow is known. `HALT` takes effect immediately and remains halted
 until a subsequent valid motion token. There is no priority over future
 commands; the laptop discards queued motion in any key batch containing space.
+Space also latches laptop drive until explicit resume. During the Mega boot
+wait the laptop sends nothing, including HALT; motors must boot halted.
 
 The laptop repeats its current drive token every 100 ms, sends changes
 immediately on the control tick, and treats a motion key as released after
@@ -79,11 +81,17 @@ immediately on the control tick, and treats a motion key as released after
 `--teleop --enable-drive`, healthy SEARCH (no HOLD reason), and a fresh
 operator key. `w` forward, `a` left, `d` right, space halt, `r` resume.
 Startup and every trigger, non-SEARCH state or component fault latch drive
-off. Press `r` after recovery to resume, then a motion key. Resume abandons
-the sound target and requests SEARCH; it cannot clear stale inputs or an
-active sound. A failed keyboard reader stays disabled until process restart.
-Terminal repeat delay may cause an initial halt before repeat starts.
-SIGTERM, SIGHUP, normal exit, interrupts, errors and reader loss attempt HALT.
+off. Resume requires 1.0 s with no frame over the trigger ratio, fresh inputs,
+and the controller already out of HOLD. Press `r` to abandon the sound target
+and request SEARCH, then send a motion key in a later keyboard batch; `rw`
+only resumes and halts. A refusal prints its reason at most once per 5.0 s.
+A poll gap over 150 ms discards the entire keyboard batch and halts/latches,
+including any buffered resume. A failed keyboard reader stays disabled until
+process restart. Set macOS Key Repeat fastest and Delay Until Repeat shortest
+on the demo laptop. Residual initial stutter remains possible: repeat delay
+is ASSUMED 0.375 to 0.45 s, longer than the unchanged 300 ms freshness window.
+SIGTERM, SIGHUP, SIGTSTP (Ctrl-Z), SIGQUIT (Ctrl-backslash), normal exit,
+interrupts, errors and reader loss attempt HALT and restore the terminal.
 Stdin must be a terminal; keys are read without blocking the loop.
 
 To make the drive contract independently observable, the PROPOSED reply is:
@@ -98,7 +106,24 @@ line, with `state` one of the drive tokens and `cause` respectively `boot`,
 This is a status report, not evidence that motors physically stopped.
 `contract_check.py --group drive --port DEVICE` checks this stream separately
 from `--group decision`; a drive-only sketch needs no decision reply to pass
-the drive group. Keep a person within reach of the base power switch.
+the drive group, but cannot move via `run.py --teleop`. That runtime also
+requires the sketch's decision boot HOLD, command replies and watchdog,
+ongoing valid serial input, and the laptop's fresh Brain pose/health records
+from the receiver plus live non-silent microphone audio and microphone
+permission. Those inputs must clear HOLD recovery, then explicit resume in
+healthy SEARCH permits motion. Bearing and gate feeds are not required for
+keyboard movement in SEARCH, but are required for sound approach and arrival.
+There is no drive-only runtime mode. Keep a person within reach of the base
+power switch.
+
+The real-port checker defaults to the decision group; motion requires an
+explicit drive or all group. On the first failed drive expectation it attempts
+HALT, stops, and reports remaining checks NOT RUN. Both FakeMega and the
+checker read `drive_limits.deadman_ms` from the shared vectors. The timed
+window starts when FWD is sent: no deadman reply before the limit minus 25 ms,
+HALT/deadman by the limit plus 25 ms (DESIGN latency/poll allowance each side).
+At the current limit this is 475 to 525 ms (DESIGN); a 600 ms device fails
+(SYNTHETIC, 20 percent late). Serial timing remains UNTESTED on hardware.
 
 ### Mega state and watchdog (DESIGN)
 
@@ -293,8 +318,10 @@ a microphone pair, or a test script) supplies one JSON object per line:
 - `confidence` finite, in [0, 1]. The controller moves toward a sound,
   and stays ARRIVED, only at confidence 0.6 or more (DESIGN).
 - Within 10 degrees of zero (DESIGN deadband) the drive command is
-  forward; otherwise it turns toward the bearing sign. Drive commands
-  exist only with `--enable-drive` and are only printed.
+  forward; otherwise it turns toward the bearing sign. These automatic
+  approach suggestions require `--enable-drive` and are only printed/logged.
+  Explicit `--teleop --enable-drive` sends keyboard drive tokens only in
+  healthy SEARCH, as specified in the keyboard drive extension above.
 - ARRIVED means a valid sonar reading at or under 50 cm (DESIGN).
 - `t` source timestamp, strictly increasing.
 - A two-microphone source covers -90 to +90 degrees and cannot tell

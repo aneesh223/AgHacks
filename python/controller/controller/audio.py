@@ -67,6 +67,7 @@ class EnergyTrigger:
         self.quiet_run = 0
         self.last_rx = None        # any frame
         self.last_live_rx = None   # last non-silent frame
+        self.last_above_rx = None  # any frame over the trigger ratio, even before persistence
         self.silent_frames = 0
         self.bad_frames = 0
         self.events = 0
@@ -108,6 +109,7 @@ class EnergyTrigger:
         bg = max(float(np.median(self.bg)), 1e-20)
         r = e / bg
         if r >= self.ratio:
+            self.last_above_rx = rx
             self.quiet_run = 0
             self.count += 1
             if self.armed and self.count >= self.persist:
