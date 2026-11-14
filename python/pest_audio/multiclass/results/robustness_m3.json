@@ -1,0 +1,535 @@
+{
+ "label": "SYNTHETIC channel simulation on the M3 test split, scored with the frozen app rule; COMPUTED on a Mac; not a phone or field result",
+ "model": "m3",
+ "temperature": 1.1622013111067055,
+ "threshold": 0.69,
+ "never_name": [
+  "deer",
+  "wild_boar"
+ ],
+ "noise_files": {
+  "wind": 8,
+  "engine_traffic": 32,
+  "babble": 160,
+  "footsteps": 8
+ },
+ "conditions": {
+  "clean": {
+   "cricket": {
+    "n_windows": 405,
+    "correct": 0.9111,
+    "wrong": 0.0025,
+    "no_call": 0.0864
+   },
+   "cicada": {
+    "n_windows": 805,
+    "correct": 0.8224,
+    "wrong": 0.0224,
+    "no_call": 0.1553
+   },
+   "all_named_classes": {
+    "n_windows": 3816,
+    "correct": 0.7298,
+    "wrong": 0.0341,
+    "no_call": 0.2361
+   },
+   "non_animal": {
+    "n_windows": 883,
+    "named_as_animal": 0.0091,
+    "named_as_animal_count": 8,
+    "as": {
+     "blackbird": 3,
+     "crow": 1,
+     "livestock": 2,
+     "cicada": 1,
+     "dog": 1
+    }
+   }
+  },
+  "B": {
+   "cricket": {
+    "n_windows": 405,
+    "correct": 0.8963,
+    "wrong": 0.0123,
+    "no_call": 0.0914
+   },
+   "cicada": {
+    "n_windows": 805,
+    "correct": 0.6348,
+    "wrong": 0.0273,
+    "no_call": 0.3379
+   },
+   "all_named_classes": {
+    "n_windows": 3816,
+    "correct": 0.6711,
+    "wrong": 0.0461,
+    "no_call": 0.2828
+   },
+   "non_animal": {
+    "n_windows": 883,
+    "named_as_animal": 0.0079,
+    "named_as_animal_count": 7,
+    "as": {
+     "blackbird": 1,
+     "cicada": 1,
+     "livestock": 3,
+     "dog": 2
+    }
+   }
+  },
+  "L": {
+   "cricket": {
+    "n_windows": 405,
+    "correct": 0.8963,
+    "wrong": 0.0222,
+    "no_call": 0.0815
+   },
+   "cicada": {
+    "n_windows": 805,
+    "correct": 0.6435,
+    "wrong": 0.036,
+    "no_call": 0.3205
+   },
+   "all_named_classes": {
+    "n_windows": 3816,
+    "correct": 0.6695,
+    "wrong": 0.0427,
+    "no_call": 0.2877
+   },
+   "non_animal": {
+    "n_windows": 883,
+    "named_as_animal": 0.0057,
+    "named_as_animal_count": 5,
+    "as": {
+     "blackbird": 2,
+     "other_bird": 1,
+     "grasshopper": 1,
+     "cicada": 1
+    }
+   }
+  },
+  "R": {
+   "cricket": {
+    "n_windows": 405,
+    "correct": 0.8296,
+    "wrong": 0.0296,
+    "no_call": 0.1407
+   },
+   "cicada": {
+    "n_windows": 805,
+    "correct": 0.8422,
+    "wrong": 0.0248,
+    "no_call": 0.1329
+   },
+   "all_named_classes": {
+    "n_windows": 3816,
+    "correct": 0.68,
+    "wrong": 0.0597,
+    "no_call": 0.2602
+   },
+   "non_animal": {
+    "n_windows": 883,
+    "named_as_animal": 0.0034,
+    "named_as_animal_count": 3,
+    "as": {
+     "blackbird": 1,
+     "livestock": 1,
+     "dog": 1
+    }
+   }
+  },
+  "N20": {
+   "cricket": {
+    "n_windows": 405,
+    "correct": 0.9037,
+    "wrong": 0.0049,
+    "no_call": 0.0914
+   },
+   "cicada": {
+    "n_windows": 805,
+    "correct": 0.7714,
+    "wrong": 0.0323,
+    "no_call": 0.1963
+   },
+   "all_named_classes": {
+    "n_windows": 3816,
+    "correct": 0.7031,
+    "wrong": 0.0396,
+    "no_call": 0.2573
+   },
+   "non_animal": {
+    "n_windows": 883,
+    "named_as_animal": 0.0125,
+    "named_as_animal_count": 11,
+    "as": {
+     "blackbird": 3,
+     "crow": 1,
+     "livestock": 4,
+     "cicada": 1,
+     "katydid": 2
+    }
+   }
+  },
+  "N10": {
+   "cricket": {
+    "n_windows": 405,
+    "correct": 0.8765,
+    "wrong": 0.0074,
+    "no_call": 0.116
+   },
+   "cicada": {
+    "n_windows": 805,
+    "correct": 0.6857,
+    "wrong": 0.0323,
+    "no_call": 0.282
+   },
+   "all_named_classes": {
+    "n_windows": 3816,
+    "correct": 0.6525,
+    "wrong": 0.0401,
+    "no_call": 0.3074
+   },
+   "non_animal": {
+    "n_windows": 883,
+    "named_as_animal": 0.0181,
+    "named_as_animal_count": 16,
+    "as": {
+     "blackbird": 3,
+     "raccoon": 2,
+     "livestock": 1,
+     "crow": 1,
+     "dog": 2,
+     "cicada": 4,
+     "flying_insect": 3
+    }
+   }
+  },
+  "N5": {
+   "cricket": {
+    "n_windows": 405,
+    "correct": 0.842,
+    "wrong": 0.0173,
+    "no_call": 0.1407
+   },
+   "cicada": {
+    "n_windows": 805,
+    "correct": 0.6248,
+    "wrong": 0.041,
+    "no_call": 0.3342
+   },
+   "all_named_classes": {
+    "n_windows": 3816,
+    "correct": 0.6053,
+    "wrong": 0.0438,
+    "no_call": 0.3509
+   },
+   "non_animal": {
+    "n_windows": 883,
+    "named_as_animal": 0.0079,
+    "named_as_animal_count": 7,
+    "as": {
+     "blackbird": 1,
+     "crow": 1,
+     "raccoon": 2,
+     "livestock": 1,
+     "flying_insect": 1,
+     "cicada": 1
+    }
+   }
+  },
+  "N0": {
+   "cricket": {
+    "n_windows": 405,
+    "correct": 0.837,
+    "wrong": 0.0074,
+    "no_call": 0.1556
+   },
+   "cicada": {
+    "n_windows": 805,
+    "correct": 0.5851,
+    "wrong": 0.0447,
+    "no_call": 0.3702
+   },
+   "all_named_classes": {
+    "n_windows": 3816,
+    "correct": 0.5642,
+    "wrong": 0.0474,
+    "no_call": 0.3884
+   },
+   "non_animal": {
+    "n_windows": 883,
+    "named_as_animal": 0.0125,
+    "named_as_animal_count": 11,
+    "as": {
+     "livestock": 2,
+     "crow": 2,
+     "flying_insect": 4,
+     "dog": 1,
+     "coyote": 1,
+     "blackbird": 1
+    }
+   }
+  },
+  "B+N20": {
+   "cricket": {
+    "n_windows": 405,
+    "correct": 0.8889,
+    "wrong": 0.0198,
+    "no_call": 0.0914
+   },
+   "cicada": {
+    "n_windows": 805,
+    "correct": 0.5652,
+    "wrong": 0.0286,
+    "no_call": 0.4062
+   },
+   "all_named_classes": {
+    "n_windows": 3816,
+    "correct": 0.6436,
+    "wrong": 0.0419,
+    "no_call": 0.3145
+   },
+   "non_animal": {
+    "n_windows": 883,
+    "named_as_animal": 0.0091,
+    "named_as_animal_count": 8,
+    "as": {
+     "blackbird": 1,
+     "crow": 1,
+     "livestock": 1,
+     "dog": 3,
+     "cicada": 1,
+     "katydid": 1
+    }
+   }
+  },
+  "B+N10": {
+   "cricket": {
+    "n_windows": 405,
+    "correct": 0.8593,
+    "wrong": 0.0247,
+    "no_call": 0.116
+   },
+   "cicada": {
+    "n_windows": 805,
+    "correct": 0.5081,
+    "wrong": 0.036,
+    "no_call": 0.4559
+   },
+   "all_named_classes": {
+    "n_windows": 3816,
+    "correct": 0.6085,
+    "wrong": 0.0435,
+    "no_call": 0.348
+   },
+   "non_animal": {
+    "n_windows": 883,
+    "named_as_animal": 0.0068,
+    "named_as_animal_count": 6,
+    "as": {
+     "crow": 2,
+     "raccoon": 1,
+     "livestock": 1,
+     "dog": 1,
+     "flying_insect": 1
+    }
+   }
+  },
+  "B+N5": {
+   "cricket": {
+    "n_windows": 405,
+    "correct": 0.8568,
+    "wrong": 0.0173,
+    "no_call": 0.1259
+   },
+   "cicada": {
+    "n_windows": 805,
+    "correct": 0.436,
+    "wrong": 0.0373,
+    "no_call": 0.5267
+   },
+   "all_named_classes": {
+    "n_windows": 3816,
+    "correct": 0.5744,
+    "wrong": 0.0432,
+    "no_call": 0.3823
+   },
+   "non_animal": {
+    "n_windows": 883,
+    "named_as_animal": 0.0125,
+    "named_as_animal_count": 11,
+    "as": {
+     "crow": 2,
+     "raccoon": 1,
+     "livestock": 1,
+     "frog": 1,
+     "katydid": 1,
+     "blackbird": 1,
+     "flying_insect": 3,
+     "cicada": 1
+    }
+   }
+  },
+  "B+N0": {
+   "cricket": {
+    "n_windows": 405,
+    "correct": 0.8173,
+    "wrong": 0.0173,
+    "no_call": 0.1654
+   },
+   "cicada": {
+    "n_windows": 805,
+    "correct": 0.364,
+    "wrong": 0.0646,
+    "no_call": 0.5714
+   },
+   "all_named_classes": {
+    "n_windows": 3816,
+    "correct": 0.5128,
+    "wrong": 0.048,
+    "no_call": 0.4392
+   },
+   "non_animal": {
+    "n_windows": 883,
+    "named_as_animal": 0.0147,
+    "named_as_animal_count": 13,
+    "as": {
+     "blackbird": 2,
+     "crow": 1,
+     "flying_insect": 3,
+     "raccoon": 2,
+     "livestock": 1,
+     "katydid": 1,
+     "cicada": 2,
+     "dog": 1
+    }
+   }
+  },
+  "full20": {
+   "cricket": {
+    "n_windows": 405,
+    "correct": 0.7877,
+    "wrong": 0.0617,
+    "no_call": 0.1506
+   },
+   "cicada": {
+    "n_windows": 805,
+    "correct": 0.5578,
+    "wrong": 0.0335,
+    "no_call": 0.4087
+   },
+   "all_named_classes": {
+    "n_windows": 3816,
+    "correct": 0.5985,
+    "wrong": 0.0582,
+    "no_call": 0.3433
+   },
+   "non_animal": {
+    "n_windows": 883,
+    "named_as_animal": 0.0113,
+    "named_as_animal_count": 10,
+    "as": {
+     "raccoon": 1,
+     "livestock": 1,
+     "dog": 3,
+     "katydid": 5
+    }
+   }
+  },
+  "full10": {
+   "cricket": {
+    "n_windows": 405,
+    "correct": 0.7556,
+    "wrong": 0.0444,
+    "no_call": 0.2
+   },
+   "cicada": {
+    "n_windows": 805,
+    "correct": 0.4882,
+    "wrong": 0.0311,
+    "no_call": 0.4807
+   },
+   "all_named_classes": {
+    "n_windows": 3816,
+    "correct": 0.5548,
+    "wrong": 0.055,
+    "no_call": 0.3902
+   },
+   "non_animal": {
+    "n_windows": 883,
+    "named_as_animal": 0.0125,
+    "named_as_animal_count": 11,
+    "as": {
+     "crow": 1,
+     "raccoon": 1,
+     "livestock": 1,
+     "cicada": 1,
+     "frog": 1,
+     "dog": 4,
+     "other_bird": 2
+    }
+   }
+  },
+  "full5": {
+   "cricket": {
+    "n_windows": 405,
+    "correct": 0.7309,
+    "wrong": 0.0444,
+    "no_call": 0.2247
+   },
+   "cicada": {
+    "n_windows": 805,
+    "correct": 0.4261,
+    "wrong": 0.036,
+    "no_call": 0.5379
+   },
+   "all_named_classes": {
+    "n_windows": 3816,
+    "correct": 0.5199,
+    "wrong": 0.0577,
+    "no_call": 0.4224
+   },
+   "non_animal": {
+    "n_windows": 883,
+    "named_as_animal": 0.0102,
+    "named_as_animal_count": 9,
+    "as": {
+     "flying_insect": 1,
+     "livestock": 2,
+     "crow": 1,
+     "raccoon": 2,
+     "dog": 3
+    }
+   }
+  },
+  "full0": {
+   "cricket": {
+    "n_windows": 405,
+    "correct": 0.7012,
+    "wrong": 0.0346,
+    "no_call": 0.2642
+   },
+   "cicada": {
+    "n_windows": 805,
+    "correct": 0.3528,
+    "wrong": 0.0435,
+    "no_call": 0.6037
+   },
+   "all_named_classes": {
+    "n_windows": 3816,
+    "correct": 0.4646,
+    "wrong": 0.055,
+    "no_call": 0.4803
+   },
+   "non_animal": {
+    "n_windows": 883,
+    "named_as_animal": 0.0034,
+    "named_as_animal_count": 3,
+    "as": {
+     "raccoon": 2,
+     "other_bird": 1
+    }
+   }
+  }
+ }
+}
