@@ -22,6 +22,21 @@ source .venv/bin/activate
 pip install -r requirements.txt
 ```
 
+## Publishing
+
+Build the static judge site offline with `python3 tools/web/build_static.py`.
+The output is `dist/site`; use `--out /path/to/site` to choose another directory.
+Vercel serves this static copy using the root `vercel.json`, with no framework
+or dependency install. DESIGN size limits are binary MB: 50 total and 10 per
+file. DESIGN cache lifetimes: vendor scripts 31536000 seconds (rename the
+file when it changes), images 3600 seconds, because the rehearsal still and
+the aerial image keep their names when the scene is regenerated.
+
+The phone web app runs from the laptop Python server during the live demo
+and is not hosted in this copy; its links open a short explanation instead.
+Hardware operation and hardware claims are not part of the static publication.
+Run `python3 tools/web/test_build_static.py` for offline packaging checks.
+
 ## Data (in `data/`, gitignored, never committed)
 
 [CitrusFarm](https://registry.opendata.aws/citrus-farm/) (CC BY-SA 4.0) is stored as ROS1 bags and read with `rosbags`, so no ROS install is needed.

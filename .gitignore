@@ -129,3 +129,6 @@ docs/verification/logs/
 !python/pest_audio/models/esc50_local/cnn_seed0.pt
 !python/pest_audio/models/esc50_local/cnn_seed1.pt
 !python/pest_audio/models/esc50_local/cnn_seed2.pt
+
+# Vercel project link (local only)
+.vercel/
