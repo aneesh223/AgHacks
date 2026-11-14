@@ -318,6 +318,7 @@ class TestL1TickGuards(TempDir):
 
         def reopen():
             opened.append(1)
+            good.peer._boot()  # opening the port resets the Mega (DTR)
             return good
 
         w.runner.reopen = reopen

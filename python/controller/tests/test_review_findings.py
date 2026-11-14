@@ -16,10 +16,11 @@ from unittest import mock
 import numpy as np
 
 from controller.audio import MicAudioSource
-from controller.fakes import SIM_RUN_ID, SimWorld, SyntheticPhone
+from controller.fakes import SIM_RUN_ID, FakeMega, SimWorld, SyntheticPhone
 from controller.feeds import (MAX_RECORD_BYTES, JsonlFileFeed, PhoneFileFeed,
                               validate_gate)
-from controller.state_machine import ARRIVED
+from controller.serial_link import FakeTransport
+from controller.state_machine import ARRIVED, HOLD
 
 TICK = 0.05
 
@@ -190,6 +191,67 @@ class TestRejectionKeepsStreamOrder(unittest.TestCase):
         writer.push(newer(writer.last["pose"], 2))
         w.step()
         self.assertIsNotNone(feed.pose)
+
+
+class QuietBootMega(FakeMega):
+    """SYNTHETIC Mega whose boot reply comes only when the test calls
+    boot(), as after a slow bootloader."""
+
+    def _boot(self):
+        self.state = "HOLD"
+
+    def boot(self):
+        FakeMega._boot(self)
+
+
+class TestBootWait(unittest.TestCase):
+    """Review item A: after open or reopen the laptop sends nothing until
+    the boot reply or 3 s (DESIGN), and the machine stays in HOLD."""
+
+    def setUp(self):
+        self.dir = tempfile.mkdtemp(prefix="controller-review-test-")
+        self.addCleanup(shutil.rmtree, self.dir, True)
+
+    def test_nothing_sent_before_boot_reply(self):
+        w = SimWorld(self.dir, tick_s=TICK, mega_cls=QuietBootMega)
+        w.run_until(1.5)
+        self.assertEqual(w.transport.written, [])
+        self.assertTrue(all(out.state == HOLD and out.mega_cmd == "HOLD"
+                            for _, out in w.history))
+        w.mega.boot()
+        w.step()
+        self.assertEqual(w.transport.written, [b"HOLD\n", b"PING\n"])
+
+    def test_no_boot_reply_sends_after_3s(self):
+        w = SimWorld(self.dir, tick_s=TICK, mega_cls=QuietBootMega)
+        w.run_until(2.95)
+        self.assertEqual(w.transport.written, [])
+        self.assertTrue(all(out.state == HOLD for _, out in w.history))
+        w.run_until(3.05)
+        self.assertEqual(w.transport.written, [b"HOLD\n", b"PING\n"])
+
+    def test_reopen_waits_for_boot_reply(self):
+        w = SimWorld(self.dir, tick_s=TICK)
+        w.run_until(3.0)
+        old = w.transport
+        old.cut = True
+
+        def read_fails():
+            raise OSError("device gone")
+
+        old.read = read_fails
+        mega = QuietBootMega(w.clock)
+        new = FakeTransport(mega)
+        w.runner.reopen = lambda: new
+        with mock.patch("sys.stderr"):
+            w.step()
+        self.assertIs(w.link.transport, new)
+        w.run_until(w.clock.now() + 1.0)
+        self.assertEqual(new.written, [])
+        self.assertTrue(all(out.state == HOLD for _, out in w.history[-20:]))
+        mega.boot()
+        w.step()
+        self.assertEqual(new.written, [b"HOLD\n", b"PING\n"])
 
 
 if __name__ == "__main__":

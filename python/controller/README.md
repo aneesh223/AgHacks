@@ -10,6 +10,8 @@ What it does:
 - Owns the Mega serial port (pyserial, `exclusive=True`, 115200 8N1,
   DESIGN). Sends one token per line: `TREAT`, `HOLD`, `STOP`, `PING`.
   `PING` every 250 ms; the decision on change and every 1000 ms (DESIGN).
+  After opening or reopening the port it sends nothing until the Mega's
+  boot reply or 3 s (DESIGN), and holds the machine in HOLD meanwhile.
 - Reads every Mega line. Decision replies use this package's parser;
   sonar and heartbeat go through `firmware/arduino/bridge.py`
   `handle_line` (imported read-only, guarded) and are logged to

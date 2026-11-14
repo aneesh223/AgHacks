@@ -51,11 +51,16 @@ class Runner:
     HOLD (Mega command HOLD). The loop keeps running; when the transport
     failed and a reopen callable was given, the old transport is closed
     and a new one opened, at most once per reopen_s. A failed event log write is counted and reported but does not
-    force HOLD (it is not an input)."""
+    force HOLD (it is not an input).
+
+    Boot wait (DESIGN): opening the port resets the Mega, so after the
+    transport is opened (when the Runner is made) and after each reopen,
+    nothing is sent until a decision reply with cause boot arrives or
+    boot_wait_s pass; the machine is held in HOLD meanwhile."""
 
     def __init__(self, clock, phone, bearing, gate, audio, trigger, link,
                  machine=None, scheduler=None, event_log_path=None, label="SYNTHETIC",
-                 reopen=None, reopen_s=1.0, max_events=256):
+                 reopen=None, reopen_s=1.0, max_events=256, boot_wait_s=3.0):
         self.clock = clock
         self.phone, self.bearing, self.gate = phone, bearing, gate
         self.audio, self.trigger, self.link = audio, trigger, link
@@ -69,6 +74,8 @@ class Runner:
         self.trigger_events = deque(maxlen=max_events)
         self.errors = {}
         self.warner = RateLimitedWarn(clock, label=label)
+        self.boot_wait_s = boot_wait_s
+        self.boot_deadline = clock.now() + boot_wait_s  # waiting while set
 
     def inputs(self, fired, failed=()):
         phone_ok = "phone" not in failed
@@ -114,6 +121,8 @@ class Runner:
             self.warner.warn("reopen", "transport reopen failed: %r" % (e,))
             return
         self.link.transport = new
+        self.boot_deadline = now + self.boot_wait_s
+        self.scheduler.invalidate()
 
     def tick(self):
         failed = set()
@@ -129,14 +138,21 @@ class Runner:
             if ev is not None:
                 fired = True
                 self.trigger_events.append(ev)
-        self._guard("link_read", failed, self.link.poll)
+        msgs, _ = self._guard("link_read", failed, self.link.poll)
         now = self.clock.now()
+        if self.boot_deadline is not None and (
+                any(getattr(m, "cause", None) == "boot" for m in msgs or ())
+                or now >= self.boot_deadline - 1e-9):
+            self.boot_deadline = None
+        booting = self.boot_deadline is not None
         if failed:
             out = self.machine.force_hold(
                 now, ["component failed: " + ", ".join(sorted(failed))])
+        elif booting:
+            out = self.machine.force_hold(now, ["waiting for Mega boot reply"])
         else:
             out = self.machine.step(self.inputs(fired, failed), now)
-        for token in self.scheduler.due(now, out.mega_cmd):
+        for token in () if booting else self.scheduler.due(now, out.mega_cmd):
             _, ok = self._guard("link_write", failed, self.link.send, token)
             if not ok:
                 break

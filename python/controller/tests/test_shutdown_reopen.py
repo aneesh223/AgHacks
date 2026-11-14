@@ -62,6 +62,7 @@ class TestCloseBeforeReopen(TempDir):
         opened = []
 
         def reopen():
+            good.peer._boot()  # opening the port resets the Mega (DTR)
             t = Exclusive(good)
             opened.append(t)
             return t
