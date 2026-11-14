@@ -18,10 +18,14 @@ Pass criteria (the numbers the pitch will quote, if they hold):
 Record everything. The app logs UWBRecord JSONL to the laptop; keep
 the run files. A number with no log file does not go on a slide.
 
-App wiring (Nov 13): PocketNav picks its UWB role from LiDAR support
-(DESIGN): the iPhone 16 Pro posts as `brain` and reads `anchor`; the
-base iPhone 17 posts as `anchor` and reads `brain`. Type the laptop
-IP into both phones; the relay must run on that laptop, port 8766.
+App wiring: PocketNav provides explicit UWB role selection near laptop/run controls.
+~~PocketNav picks its UWB role from LiDAR support (DESIGN): the iPhone 16 Pro posts as brain and reads anchor; base iPhone 17 posts as anchor and reads brain.~~
+Struck Nov 13: physical test phone choices changed, and LiDAR is a
+capability, not a UWB role. Brain (cart) posts as `brain` and reads `anchor`;
+Anchor (fixed) posts as `anchor` and reads `brain`. Choose Brain (cart) on
+the cart phone and Anchor (fixed) on the other phone before tapping Start.
+Type the laptop IP into both phones; the relay must run on that laptop, port 8766.
+iPhone 16 Pro remains supported as primary compatibility target.
 The `uwb` record has explicit nulls for anything not measured.
 `edm_local_supported`, `edm_peer_supported`, and `edm_requested` are
 capability and request only; `edm_active` is always null because no
@@ -31,7 +35,9 @@ Regression check before the session (Mac, repo root):
 
 ## Step 1: capability check (5 min)
 
-Open the app on both confirmed phones (iPhone 16 Pro, iPhone 17).
+Open the app on both test phones (iPhone 16 Pro supported as primary target).
+Explicitly set the UWB role: Brain (cart) on the cart phone and Anchor (fixed)
+on the other phone before Start.
 Tap Start run and read the `uwb_capability` event in the receiver
 console (and the UWB row in Run stats). It reports local capability
 only, for example "UWB capable: direction capable, camera assist
@@ -39,10 +45,7 @@ capable, EDM capable". ~~Read the checkSupport output. Expected: "UWB
 ready: direction available, EDM supported" on both.~~ Struck Nov 13:
 checkSupport was replaced by capabilityText, and capability is not
 evidence that ranging or EDM is running. Ranging is observed only
-when `uwb` records carry a non-null distance_m. If a third phone appears
-Saturday, check it too and note which model it is; the fleet
-update of Nov 13, 10:06pm CT says the iPhone 17 Pro Max is NOT
-available, so do not assume it.
+when `uwb` records carry a non-null distance_m.
 
 If a phone reports no EDM: that phone is still usable for ranging
 within 9 m, but it is not the anchor phone. Note which phone it is.

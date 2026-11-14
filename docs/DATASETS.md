@@ -1,5 +1,19 @@
 # Public datasets integrated into BiteCount Auto
 
+CURRENT STATUS: read current TRUTH.md, AGENTS.md, and WORKING_TODO.md
+first. The older fleet, stand-in dataset, schedule, and performance claims
+below are historical where they conflict with that current evidence.
+CitrusFarm is REQUIRED PRIMARY; sequence 01 is tuning only. Existing
+5.0 m diagnostic settings (DESIGN) remain frozen; a prospective cited
+tree-spacing tolerance is pending, with no held-out retuning. The measured
+replay refuses all targets and the activity operating policy abstains.
+DESIGN phone target is iPhone 16 Pro; current user handset is iPhone 17 Pro
+Max with a reported second 17 Pro to verify. Explicit Brain/cart and
+Anchor/fixed roles passed native and unsigned-build review; physical
+operation is UNTESTED. Training is on the Mac. Current deadlines, owners,
+LED/boot-HOLD/watchdog priorities, provenance limits, and remote main/CI
+proof belong in TRUTH.md. No new features until consolidation completes.
+
 Two public datasets, sent by the user, are wired into the Automation
 modules as real agricultural stand-ins. Hackathon rules allow
 complementary public datasets. Both datasets are public, no login

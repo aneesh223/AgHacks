@@ -39,12 +39,37 @@ final class DemoController: ObservableObject {
     let health = HealthMonitor()
     let stream = StreamClient()
     let logger = LocalLogger()
-    /// DESIGN role rule for the confirmed two-phone fleet: the LiDAR
-    /// phone (iPhone 16 Pro) is the brain, the non-LiDAR phone (base
-    /// iPhone 17) is the anchor. Ids must match on the token relay.
-    let uwb: UWBRangingManager = ARSessionManager.preflight().sceneDepth
-        ? UWBRangingManager(deviceId: "brain", peerId: "anchor")
-        : UWBRangingManager(deviceId: "anchor", peerId: "brain")
+
+    private static let roleDefaultsKey = "pocketnav.uwb_role"
+
+    /// Explicit UWB role for ranging between phones.
+    /// Brain posts "brain" and reads "anchor".
+    /// Anchor posts "anchor" and reads "brain".
+    /// Guarded while recording; persisted in UserDefaults.
+    @Published var role: UWBRole = {
+        let saved = UserDefaults.standard.string(forKey: "pocketnav.uwb_role")
+        return saved.flatMap { UWBRole(rawValue: $0) } ?? .brain
+    }() {
+        didSet {
+            guard role != oldValue else { return }
+            guard !isRecording else {
+                role = oldValue
+                return
+            }
+            UserDefaults.standard.set(role.rawValue, forKey: Self.roleDefaultsKey)
+            rebuildUWBManager()
+        }
+    }
+
+    /// ~~DESIGN role rule: LiDAR phone is brain, non-LiDAR is anchor.~~
+    /// Struck Nov 13: physical test phone choices changed (e.g. two Pro
+    /// models with LiDAR), and LiDAR is a capability, not a UWB role.
+    /// Role is now chosen explicitly by the user (Brain or Anchor).
+    @Published private(set) var uwb: UWBRangingManager = {
+        let saved = UserDefaults.standard.string(forKey: "pocketnav.uwb_role")
+        let role = saved.flatMap { UWBRole(rawValue: $0) } ?? .brain
+        return UWBRangingManager(deviceId: role.deviceId, peerId: role.peerId)
+    }()
 
     // MARK: Published state (for the UI)
 
@@ -175,6 +200,23 @@ final class DemoController: ObservableObject {
 
     func requestLocationPermission() {
         locationManager.requestPermission()
+    }
+
+    /// Explicitly change the UWB role when idle.
+    /// Guarded while recording: active runs cannot switch roles.
+    func setRole(_ newRole: UWBRole) {
+        guard !isRecording else { return }
+        role = newRole
+    }
+
+    private func rebuildUWBManager() {
+        uwb.stop()
+        uwb.onMeasurement = nil
+        let manager = UWBRangingManager(deviceId: role.deviceId, peerId: role.peerId)
+        manager.onMeasurement = { [weak self] m in
+            self?.handleUWB(m)
+        }
+        self.uwb = manager
     }
 
     // MARK: - Handlers

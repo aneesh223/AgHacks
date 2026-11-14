@@ -35,6 +35,7 @@ struct ContentView: View {
                 runStats
                 killToggles
                 streamControls
+                roleControls
                 runControls
                 logSection
                 honestyFooter
@@ -274,6 +275,31 @@ struct ContentView: View {
                     .foregroundStyle(.red)
             }
             Text("Run receiver.py on the laptop first; it prints the IP to type here. The local log keeps every record even if Wi-Fi drops.")
+                .font(.caption)
+                .foregroundStyle(.secondary)
+        }
+        .padding()
+        .background(Color(.secondarySystemBackground))
+        .clipShape(RoundedRectangle(cornerRadius: 12))
+    }
+
+    // MARK: - UWB Role controls
+
+    private var roleControls: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            Text("UWB ROLE")
+                .font(.caption.bold())
+                .foregroundStyle(.secondary)
+            Picker("UWB Role", selection: $controller.role) {
+                ForEach(UWBRole.allCases, id: \.self) { role in
+                    Text(role.title).tag(role)
+                }
+            }
+            .pickerStyle(.segmented)
+            .disabled(controller.isRecording)
+            Text(controller.role == .brain
+                 ? "Brain (cart): posts device_id brain, reads peer anchor."
+                 : "Anchor (fixed): posts device_id anchor, reads peer brain.")
                 .font(.caption)
                 .foregroundStyle(.secondary)
         }

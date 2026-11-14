@@ -231,5 +231,25 @@ do {
     check(ids.allSatisfy { $0.hasPrefix("pocketnav-") }, "run id: keeps the pocketnav- prefix")
 }
 
+// 10. Role selection: pure enum with brain/anchor identity and titles.
+do {
+    check(UWBRole.allCases.count == 2, "role: exactly two cases")
+    check(UWBRole.brain.rawValue == "brain" && UWBRole.anchor.rawValue == "anchor",
+          "role: exact raw values")
+    check(UWBRole.brain.title == "Brain (cart)" && UWBRole.anchor.title == "Anchor (fixed)",
+          "role: exact titles")
+    check(UWBRole.brain.deviceId != UWBRole.anchor.deviceId,
+          "role: distinct device ids")
+    check(UWBRole.brain.deviceId == "brain" && UWBRole.brain.peerId == "anchor"
+          && UWBRole.anchor.deviceId == "anchor" && UWBRole.anchor.peerId == "brain"
+          && UWBRole.brain.deviceId == UWBRole.anchor.peerId
+          && UWBRole.anchor.deviceId == UWBRole.brain.peerId,
+          "role: complementary peer ids")
+    check(UWBRole(rawValue: "brain") == .brain
+          && UWBRole(rawValue: "anchor") == .anchor
+          && UWBRole(rawValue: "invalid") == nil,
+          "role: round-trip raw decoding")
+}
+
 print(failures == 0 ? "UWB CHECKS PASS" : "UWB CHECKS FAIL: \(failures)")
 exit(failures == 0 ? 0 : 1)

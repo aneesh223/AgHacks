@@ -402,7 +402,7 @@ export function rowCenters(start, spacing, lo, hi, max = GEOMETRY_BUDGET) {
 const count = (v) => Number.isInteger(v) && v >= 0;
 
 // Wrong target among recorded TREATs: n_wrong_target / n_treat. The
-// data's own wrong_target_rate divides by all targets, so it is not used.
+// explicit counts avoid hiding an undefined rate when no target is treated.
 export function wrongTarget(m) {
   const o = m && typeof m === 'object' ? m : {};
   const res = { n_wrong: count(o.n_wrong_target) ? o.n_wrong_target : null, n_treat: count(o.n_treat) ? o.n_treat : null, n_targets: count(o.n_targets) ? o.n_targets : null, fraction: null, text: 'unavailable' };
@@ -478,6 +478,6 @@ export function resolveLoad(prev, siteRes, repRes) {
     site, siteNote, siteFailed, replays, replayError,
     buildSite, buildCourse,
     repose: !!prev.introStarted && (buildSite || buildCourse),
-    retry: !replays || siteFailed,
+    retry: !replays || !site,
   };
 }

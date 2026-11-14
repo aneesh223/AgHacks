@@ -31,12 +31,14 @@ values to calibrate Friday night against the real venue.
 
 ## What the app does
 
-Fleet (confirmed Fri Nov 13, 10:08pm CT, see TRUTH.md): iPhone 16 Pro
-is the brain and runs this app with LiDAR; base iPhone 17 is the
-anchor on a tripod and has no LiDAR. ~~iPhone 17 Pro Max as the
-brain phone.~~ Struck: no iPhone 17 Pro Max is in the fleet.
+~~Fleet: iPhone 16 Pro is the brain and base iPhone 17 is the anchor; role chosen from LiDAR.~~
+Struck Nov 13: physical test phone choices changed (e.g. multiple Pro
+models with LiDAR), and LiDAR is a capability, not a UWB role. The
+primary compatibility target remains iPhone 16 Pro. The UWB role is
+now selected explicitly in the UI before starting a run: choose
+Brain (cart) on the cart phone and Anchor (fixed) on the other.
 
-An iPhone 16 Pro (the brain, the only LiDAR phone in the fleet)
+A phone running as Brain (cart)
 taped to a rolling cart drives a tape-marked
 course with printed ArUco-style checkpoints. The app streams pose,
 depth health, IMU, GPS, and checkpoint events to a laptop over a
@@ -45,8 +47,18 @@ health monitor scores each source (GPS, VIO, LiDAR), quarantines dead
 sources, and drives a go / slow / stop recommendation from a live
 uncertainty estimate.
 
+## Phone handoff instructions
+
+1. Connect both phones and the laptop to the same Wi-Fi network (or laptop hotspot).
+2. Start the pose receiver on the laptop (port 8765) and token relay (port 8766).
+3. Open PocketNav on both phones and enter the reachable laptop IP and port 8765.
+4. Select the explicit UWB role on each phone before Start:
+   - Cart phone: choose Brain (cart)
+   - Fixed tripod phone: choose Anchor (fixed)
+5. Tap Start run on both phones. iPhone 16 Pro remains supported as primary compatibility target.
+
 ```
-iPhone 16 Pro (this app, the brain)       Laptop
+PocketNav (this app, cart phone)            Laptop
 +----------------------------+            +------------------+
 | ARKit world tracking       |  WebSocket | receiver.py      |
 |  6DoF pose, tracking state |  ws://     |  writes run      |

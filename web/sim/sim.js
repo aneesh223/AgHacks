@@ -16,6 +16,7 @@ const ui = {
   stage: $('stage'), labels: $('labels'), sceneMsg: $('sceneMsg'),
   siteLabel: $('siteLabel'), scenTitle: $('scenTitle'),
   decision: $('decision'), decWord: $('decWord'), decIcon: $('decIcon'), decReason: $('decReason'),
+  calWarning: $('calWarning'), calBadge: $('calBadge'), calCoverage: $('calCoverage'), calWrongTarget: $('calWrongTarget'),
   err95: $('err95'), naiveErr95: $('naiveErr95'), trueErr: $('trueErr'),
   meterFill: $('meterFill'), meterTol: $('meterTol'), tolText: $('tolText'), tolState: $('tolState'),
   quarState: $('quarState'), faultState: $('faultState'), detectState: $('detectState'),
@@ -135,16 +136,28 @@ on(ui.scrub, 'input', () => {
 });
 on(ui.scrub, 'pointerdown', () => { state.scrubbing = true; });
 on(window, 'pointerup', () => { state.scrubbing = false; });
+function syncTransportHeight() {
+  if (ui.transport) {
+    const h = ui.transport.offsetHeight;
+    if (h > 0) {
+      document.documentElement.style.setProperty('--transport-h', `${h}px`);
+      document.documentElement.style.setProperty('--sheet-h', `${h}px`);
+    }
+  }
+}
+
 on(ui.moreToggle, 'click', () => {
   const open = !ui.transport.classList.contains('open');
   ui.transport.classList.toggle('open', open);
   ui.moreToggle.setAttribute('aria-expanded', String(open));
+  syncTransportHeight();
 });
 on(ui.missionToggle, 'click', () => {
   const open = !ui.mission.classList.contains('open');
   ui.mission.classList.toggle('open', open);
   ui.missionToggle.setAttribute('aria-expanded', String(open));
   ui.missionToggle.textContent = open ? 'Less' : 'Details';
+  syncTransportHeight();
 });
 on(ui.helpBtn, 'click', openHelp);
 on(ui.helpClose, 'click', () => ui.help.close());
@@ -222,54 +235,58 @@ async function loadAll() {
   loading = true;
   ui.errorCard.hidden = true;
   ui.faultLine.textContent = 'Loading recorded replay.';
-  const [siteRes, repRes] = await Promise.allSettled([
-    state.site ? Promise.resolve(null) : fetchJson('assets/site.json'),
-    fetchJson('assets/replays.json'),
-  ]);
+
+  const needs = core.loadNeeds(state);
+  const fetches = [
+    needs.site ? fetchJson('assets/site.json') : Promise.resolve(null),
+    needs.replays ? fetchJson('assets/replays.json') : Promise.resolve(null),
+  ];
+  const [siteRes, repRes] = await Promise.allSettled(fetches);
   loading = false;
   if (disposed) return;
 
-  if (!state.site) {
-    if (siteRes.status === 'fulfilled') {
-      const v = core.validateSite(siteRes.value);
-      if (v.ok) {
-        state.site = v.site;
-        state.siteNote = [v.dropped ? `${v.dropped} malformed map features skipped` : '', ...v.errors].filter(Boolean).join('. ');
-      } else {
-        state.siteNote = `Site geometry rejected: ${v.errors.join('; ')}`;
-      }
-    } else {
-      state.siteNote = `Site geometry unavailable: ${siteRes.reason.message}`;
-    }
-  }
+  const res = core.resolveLoad(
+    {
+      site: state.site,
+      siteNote: state.siteNote,
+      replays: state.replays,
+      siteBuilt: scene ? scene.siteBuilt : false,
+      courseBuilt: scene ? scene.courseBuilt : false,
+      introStarted: scene ? scene.introStarted : false,
+    },
+    needs.site ? siteRes : null,
+    needs.replays ? repRes : null
+  );
 
-  let replayError = '';
-  if (repRes.status === 'fulfilled') {
-    const v = core.validateReplays(repRes.value);
-    if (!v.ok) replayError = `The replay file failed validation: ${v.errors.slice(0, 3).join('; ')}.`;
-    else if (state.site && !core.sameOrigin(state.site.origin, v.data.origin)) replayError = 'The replay origin does not match the site origin, so positions would be misplaced. Not shown.';
-    else state.replays = v.data;
-  } else {
-    replayError = repRes.reason.message;
-  }
+  state.site = res.site;
+  state.siteNote = res.siteNote;
+  state.replays = res.replays;
 
   renderSiteLabel();
-  if (scene && !scene.siteBuilt) scene.buildSite(state.site);
-  if (scene && state.replays && !scene.courseBuilt) scene.buildCourse(state.replays);
+  if (scene) {
+    if (res.buildSite) scene.buildSite(state.site);
+    if (res.buildCourse) scene.buildCourse(state.replays);
+    if (res.repose) scene.repose();
+  }
   if (state.replays) {
     applyScenario();
     renderHelpSources();
   } else {
-    ui.errorText.textContent = `${replayError} The reference scene stays visible; nothing is simulated without the recorded data.`;
+    ui.errorText.textContent = `${res.replayError} The reference scene stays visible; nothing is simulated without the recorded data.`;
     ui.errorCard.hidden = false;
     ui.faultLine.textContent = 'No recorded replay loaded.';
     ui.scenTitle.textContent = 'Replay unavailable';
+  }
+  if (res.retry) {
+    ui.errorCard.hidden = false;
+    if (state.replays) ui.errorText.textContent = `${state.siteNote} The replay is loaded; retry to restore its geographic reference.`;
   }
   if (scene && !scene.introStarted) scene.startIntro(() => {
     if (!state.userTouchedPlay && !reduceMotion && state.scenario) setPlay(true);
   });
   if (!scene && state.replays && !state.userTouchedPlay && !reduceMotion) setPlay(true);
   if (!scene) renderDataOnlySummary();
+  syncTransportHeight();
   invalidate();
 }
 
@@ -341,6 +358,7 @@ function applyScenario() {
   ui.tolText.textContent = `Tolerance ${state.replays.tolerance_m.toFixed(1)} m`;
   buildTimeline(sc);
   buildTargets(sc);
+  updateCalibrationWarning(sc);
   renderOutcome(sc);
   renderDetection(sc);
   if (scene && scene.ready) scene.setScenario(sc, state.replays.tolerance_m);
@@ -413,24 +431,55 @@ function renderDetection(sc) {
   ui.detectState.textContent = lines.join(' ');
 }
 
+function updateCalibrationWarning(sc) {
+  if (!sc || !sc.metrics) return;
+  const q = sc.metrics.quarantine || {};
+  const cal = core.calibration(q);
+  const wt = core.wrongTarget(q);
+  const tol = (state.replays && state.replays.tolerance_m ? state.replays.tolerance_m : 5.0).toFixed(1);
+
+  if (ui.calWarning) {
+    if (cal.available) {
+      ui.calWarning.hidden = false;
+      if (ui.calBadge) {
+        ui.calBadge.textContent = cal.overconfident ? 'OVERCONFIDENT (NOT CALIBRATED)' : 'NOMINAL COVERAGE MET ON THIS REPLAY';
+        ui.calBadge.className = `cal-badge ${cal.overconfident ? 'overconfident' : 'calibrated'}`;
+      }
+      if (ui.calCoverage) {
+        ui.calCoverage.textContent = `Nominal 95% error: observed coverage ${cal.pct} over ${cal.n} scored steps (${cal.overconfident ? 'OVERCONFIDENT, not calibrated' : 'this replay only, not field calibration'}).`;
+      }
+      if (ui.calWrongTarget) {
+        const totalTargets = wt.n_targets !== null ? wt.n_targets : (sc.targets ? sc.targets.length : '--');
+        ui.calWrongTarget.textContent = `Wrong target: ${wt.text} (total ${totalTargets} targets, DESIGN ${tol} m tolerance).`;
+      }
+    } else {
+      ui.calWarning.hidden = true;
+    }
+  }
+}
+
 function renderOutcome(sc) {
   const m = sc.metrics || {};
   const a = m.quarantine || {};
   const n = m.naive_baseline || {};
   const num = (v, d = 0) => (typeof v === 'number' && Number.isFinite(v) ? v.toFixed(d) : '--');
-  const wrong = (x) => (Number.isFinite(x.n_wrong_target) ? `${x.n_wrong_target} of ${num(x.n_targets)}` : '--');
+  const wtA = core.wrongTarget(a);
+  const wtN = core.wrongTarget(n);
+  const covA = core.calibration(a);
+  const covN = core.calibration(n);
   const rows = [
-    ['Targets', num(a.n_targets), num(n.n_targets)],
-    ['TREAT', num(a.n_treat), num(n.n_treat)],
-    ['STOP', num(a.n_stop), num(n.n_stop)],
+    ['Total targets', num(a.n_targets), num(n.n_targets)],
+    ['TREAT decisions', num(a.n_treat), num(n.n_treat)],
+    ['STOP decisions', num(a.n_stop), num(n.n_stop)],
     ['HOLD retries', num(a.n_holds_total), num(n.n_holds_total)],
-    ['Wrong target', wrong(a), wrong(n)],
-    ['95% coverage', num(a.coverage_95, 2), num(n.coverage_95, 2)],
+    ['Wrong target fraction (TREAT denom)', wtA.text, wtN.text],
+    ['Calibration coverage (nominal 95%)', covA.available ? `${covA.pct} (n=${covA.n})` : '--', covN.available ? `${covN.pct} (n=${covN.n})` : '--'],
     ['Horizontal RMSE, m', num(a.horizontal_rmse_m, 2), num(n.horizontal_rmse_m, 2)],
   ];
+  const tol = (state.replays && state.replays.tolerance_m ? state.replays.tolerance_m : 5.0).toFixed(1);
   ui.outcome.innerHTML = `<table><thead><tr><th scope="col">SYNTHETIC</th><th scope="col">Health-aware</th><th scope="col">Naive</th></tr></thead><tbody>${
     rows.map((r) => `<tr><th scope="row">${r[0]}</th><td>${r[1]}</td><td>${r[2]}</td></tr>`).join('')
-  }</tbody></table><p>Recorded engine output on SYNTHETIC inputs. Wrong target counts TREATs whose true error exceeded the ${state.replays.tolerance_m.toFixed(1)} m DESIGN tolerance, with n targets and 95% calibration coverage as shown. Not a field result.</p>`;
+  }</tbody></table><p>Recorded engine output on SYNTHETIC inputs. Wrong target counts TREATs whose true error exceeded the ${tol} m DESIGN tolerance, divided by n TREAT (displaying n/a when 0 TREAT). Total targets n shown separately. Not a field result.</p>`;
 }
 
 function renderFaultLine(sc, t) {
@@ -524,7 +573,7 @@ function renderDataOnlySummary() {
     const a = (sc.metrics && sc.metrics.quarantine) || {};
     const n = (sc.metrics && sc.metrics.naive_baseline) || {};
     const v = (x) => (Number.isFinite(x) ? x : '--');
-    return `<tr><td>${esc(sc.title)}</td><td>${v(a.n_treat)} / ${v(a.n_stop)}</td><td>${v(n.n_treat)} / ${v(n.n_stop)}</td><td>${v(a.n_wrong_target)} vs ${v(n.n_wrong_target)} of ${v(a.n_targets)}</td></tr>`;
+    return `<tr><td>${esc(sc.title)}</td><td>${v(a.n_treat)} / ${v(a.n_stop)}</td><td>${v(n.n_treat)} / ${v(n.n_stop)}</td><td>${core.wrongTarget(a).text} vs ${core.wrongTarget(n).text}</td></tr>`;
   }).join('');
   const box = ui.sceneMsg.querySelector('.summary');
   if (box) box.innerHTML = `<table><thead><tr><th>SYNTHETIC scenario</th><th>Aware TREAT / STOP</th><th>Naive TREAT / STOP</th><th>Wrong target, aware vs naive</th></tr></thead><tbody>${rows}</tbody></table>`;

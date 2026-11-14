@@ -471,6 +471,7 @@ test('load recovery: site failure then Retry builds the site once', () => {
   assert.equal(r.site, null);
   assert.equal(r.buildSite, false);
   assert.match(r.siteNote, /origin/);
+  assert.equal(r.retry, true, 'a rejected geographic reference remains recoverable');
 });
 
 // Loaded trace checks run against the data author's real output when present.

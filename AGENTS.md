@@ -6,24 +6,35 @@ only point here. TRUTH.md is the only place numbers live.
 
 ## Read order
 
-1. `FULL-CONTEXT.md`: the Friday night handoff. HISTORICAL context:
-   its counts and pass claims describe the old build workspace, not
-   this checkout.
-2. This file: rules, map, commands.
-3. `TRUTH.md`: the evidence ledger. If a number is not there, do
-   not quote it.
-4. `PLAN.md`: current status and the weekend schedule.
-5. `docs/verification/SETUP-STATUS.md` (root writes it): what was
-   actually run in this checkout, with exit status. Historical suite
-   counts below are not current pass evidence; that file is.
+1. `TRUTH.md`: current team decisions, evidence, limits, and deadlines.
+2. This file: scope, rules, module ownership, and exact commands.
+3. `WORKING_TODO.md`: checked status and the next authorized action.
+4. `docs/verification/SETUP-STATUS.md`: local execution and remote CI
+   evidence, kept separate from physical validation.
+5. `PLAN.md`: execution plan. `FULL-CONTEXT.md` is dated historical
+   context only; it cannot override current decisions or evidence.
+
+## Current scope and exit check
+
+Current owner: root coordinates the reviewed consolidation into `main`.
+Next action: settle existing fixes, rerun affected checks, review the PR,
+and verify the remote main commit and actual CI outcome. Preserve teammate
+changes and the intentional pre-event scaffold deletion. No new features
+until this consolidation is complete. Work only on the current checklist
+item and owned module; record its runnable exit check before editing.
+Exit check: reviewed changes are present on remote main, CI status is
+reported from an actual run, and temporary branches are retired only after
+all teammate commits are accounted for. Physical tests remain separate.
 
 ## What we intend vs what is implemented
 
 Team intent (the pitch, docs/FINAL-IDEA.md): a push cart with a
 LiDAR phone fuses GPS plus wheel odometry plus IMU, quarantines bad
 sensors, and gates every target TREAT / HOLD / STOP on the 95
-percent position error vs a 5.0 m tolerance (DESIGN). Organizer
-data is primary; CitrusFarm is the stand-in.
+percent position error vs a frozen 5.0 m diagnostic tolerance (DESIGN).
+CitrusFarm is REQUIRED PRIMARY. Sequence 01 is tuning only; report held-out
+sequences. A cited tree-spacing tolerance for a future run is pending;
+never retune held-out results or relabel the existing diagnostic.
 
 Implemented replay (python/pocketnav): GPS fixes plus odometry
 propagation increments, with optional SYNTHETIC loop closures.
@@ -32,9 +43,11 @@ There is no independent IMU stream in the current replay; the
 Do not describe the replay as a validated GPS plus wheel plus IMU
 filter. Keep the two descriptions separate in every doc and slide.
 
-Deadlines (DESIGN, Central time): iOS cut Sat 10:00, hardware cut
-Sat 14:00, feature freeze Sat 22:00, done Sun 12:00, finals Sun
-13:00. Nothing changes after done-o-clock.
+Deadlines (DESIGN, Central time): feature freeze Sat 22:00; internal
+submission Sun 11:00; iKompete deadline Sun 12:00 with the title, both
+leads, problem, approach, and a 2-minute unlisted video. Showcase Sun
+13:00: 5-minute talk, 2-minute video, 3-minute QA. Current TRUTH decisions
+supersede older schedule and done-at-noon wording.
 
 ## Repo map
 
@@ -57,7 +70,6 @@ Sat 14:00, feature freeze Sat 22:00, done Sun 12:00, finals Sun
 | `docs/design/` | OpenPencil designs (`bitecount.fig` plus PNG and SVG exports; `simulation.fig` in progress). Editable designs, not implemented UI. |
 | `tools/codeindex/` | Stdlib code index, the search fallback. |
 | `hardware/prints/`, `docs/` | Print files; plans, story, research. |
-| `src/`, `app/`, `scripts/`, `models/` | Aneesh's pre-reveal scaffold. Preserve as is; dormant. |
 
 ## Rules
 
@@ -86,13 +98,12 @@ A PR that breaks one does not merge.
 
 ## Local tools and review
 
-Verified on the Mac (Fri Nov 13): Claude Code responds locally and
-authors source. `agy` lists models, but its headless command
-permission needs a scope grant before it can run commands. OpenCode
-is installed but has no configured models. The user can use Cursor
-interactively. No plan may assume a paid API. An installed CLI or a
-model name is not evidence of free access or quota; confirm with a
-real call before planning on it.
+Local author status: Claude Code and AGY both returned verified quota
+exhaustion during this checkpoint. Root/Muse fallback is authorized; do
+not keep retrying blocked model calls. Earlier AGY command capability was
+verified with session-scoped permissions; no global config was changed.
+OpenCode has no configured model. No plan may assume a paid API or
+remaining quota from an installed CLI/model name.
 
 - Implement with a local tool that actually responds.
 - Review with a different agent than the author.
@@ -152,11 +163,10 @@ python3.11 -m venv .venv
 for real bag conversion; its unit tests stub it. The map ingest
 check also needs `ffmpeg` on PATH (m4a decode).
 
-`pip check` plus the import line are the setup evidence.
-`scripts/check_stack.py` is protected legacy scaffold: it imports
-the stack, then needs absent hydraulic and sesame data and uses a
-pre-reveal random split. It is NOT Challenge 1 verification and NOT
-a dependency doctor; do not cite it as either.
+`pip check` plus the import line are the setup evidence. The teammate
+intentionally deleted the pre-event scaffold, including `check_stack.py`;
+do not restore it. `scripts/download_citrusfarm_nav.sh` is the current
+teammate download entrypoint; see README for its options.
 
 ## Test matrix
 
@@ -170,9 +180,12 @@ eval and none is a gate result:
 ```bash
 (cd python/pocketnav && ../../.venv/bin/python -m unittest discover -s tests -v)
 (cd server/dispatch && ../../.venv/bin/python test_dispatch.py)
+(cd server/dispatch && ../../.venv/bin/python test_arrival_bounds.py)
 (cd server/app && node test.mjs)
+(cd server/app && node test_session.mjs)
 (cd python/push && ../../.venv/bin/python fusion/test_range_fusion.py)
 (cd python/push && ../../.venv/bin/python acoustic/test_acoustic.py)
+(cd python/push && ../../.venv/bin/python acoustic/test_echo.py)
 (cd python/push && ../../.venv/bin/python vlm/test_vlm_place.py)
 (cd python/push && ../../.venv/bin/python uwb/token_relay.py --selftest)
 .venv/bin/python tools/codeindex/test_codeindex.py
@@ -183,7 +196,22 @@ eval and none is a gate result:
 (cd server/integration-bridge && ../../.venv/bin/python test_run_e2e.py)
 (cd web/sim && node test.mjs)
 .venv/bin/python web/sim/test_replays.py
+c++ -std=c++11 -o /tmp/bitecount-serial1-check firmware/arduino/tests/serial1_mirror_check.cpp && /tmp/bitecount-serial1-check
 ```
+
+CPU ML unit checks (separate CI job, with CPU PyTorch, numpy, scipy,
+soundfile, librosa, resampy, scikit-learn, and ffmpeg):
+
+```bash
+(cd python/wingbeat && ../../.venv/bin/python test_sidecar_cleanup.py)
+(cd python/wingbeat && ../../.venv/bin/python test_noise_check.py)
+(cd python/wingbeat && ../../.venv/bin/python test_train_selection.py)
+(cd python/pest_audio && ../../.venv/bin/python test_audio_screen.py)
+```
+
+These use SYNTHETIC fixtures and installed-model smoke, including tiny
+SYNTHETIC training in temporary directories. They run no real-data fitting
+or evaluation and establish no field or physical performance.
 
 The PocketNav suite is not data-independent: four tests in
 `tests/test_pocketnav.py` read KITTI sequence 04 poses from
@@ -208,10 +236,17 @@ Local only (not in CI):
 ```bash
 (cd apps/ios && ../../.venv/bin/python receiver.py --selftest)
 (cd python/jar && ../../.venv/bin/python jar_counter.py validate)
+(cd server/dispatch && ../../.venv/bin/python test_dispatch_ui.py)
+(cd web/map3d && node tests/test_map_xss.mjs)
 ```
 
-Data-dependent evals (BLOCKED until inputs exist; back up results
-first, the drivers overwrite tracked files):
+The browser checks need local Chrome; the map check also needs the
+documented PLAYWRIGHT_CORE override or installed local playwright-core.
+They are not silently represented as Linux CI checks.
+
+Data-dependent evals (require documented inputs; frozen completed runs
+are recorded in TRUTH.md). Back up results first; drivers overwrite
+tracked files:
 
 ```bash
 cp -R python/pocketnav/results/challenge1 "/private/tmp/challenge1-$(date +%s)"
@@ -227,8 +262,9 @@ cp -R python/pocketnav/results/challenge1 "/private/tmp/challenge1-$(date +%s)"
 Needs: `datasets/citrusfarm/organizer_csv/` and `organizer_csv_03/`
 (convert per `datasets/DATASETS.md`); wingbeat held-out data under
 `python/wingbeat/data/`; forecaster raw data; app plus sidecar
-running for the wingbeat endpoint check. Organizer data replaces
-CitrusFarm when it arrives. The primary pipeline trains nothing.
+running for the wingbeat endpoint check. CitrusFarm remains required
+primary; absent separate organizer logs are not a blocker to that replay.
+The primary localization pipeline trains nothing.
 The optional wingbeat sidecar and its full held-out evaluation stay
 out of CI because they need torch and held-out data; root reports
 them as local checks.
@@ -290,16 +326,19 @@ mic capture is not yet verified on a handset.
 
 ## Branches, PRs, CI
 
-- No direct pushes to `main`, no force pushes, no automatic merges.
-  Work on a feature branch; land through a PR with review.
+- `main` is the sole permanent shared branch. Use a temporary feature
+  branch and reviewed PR for changes; no direct pushes, force pushes, or
+  automatic merges. Retire temporary checkpoints only after verifying all
+  teammate commits are preserved.
 - Commit subject: `module: imperative summary`. Body: test command
   and result, or eval file and numbers.
 - A PR that changes a number updates TRUTH.md in the same PR.
 - `.github/workflows/checks.yml` runs the unit and plumbing matrix
   above (with the checksummed KITTI pose fixture) plus repository
   checks (required files including
-  `docs/verification/SETUP-STATUS.md`, the exact wingbeat checkpoint
-  whitelist, dash scan, Markdown links, file size). The dash scan
+  `docs/verification/SETUP-STATUS.md`, the exact reviewed wingbeat and pest
+  checkpoint whitelist, dash scan, Markdown links, file size). A separate
+  CPU ML job runs the synthetic policy/cleanup/selection checks above. The dash scan
   excludes generated `graphify-out/`; authored source stays strict.
   Real-data scores, Xcode signing, and hardware are separate explicit
   gates. The team GitHub account has push but not admin. No branch
@@ -323,4 +362,23 @@ silently changing the coordinate contract.
 
 ## Immediate team handoffs and authoritative update
 
-Read HARDWARE-HANDOFF.md for hardware/phone-arduino and SOFTWARE-HANDOFF.md for software/bitecount. These are WIP checkpoints, not releases. CitrusFarm is the REQUIRED PRIMARY Challenge dataset per docs/evidence/organizer-clarification.png; earlier stand-in wording is superseded. Live hardware is allowed; NCSA access is unconfirmed. Primary target is iPhone 16 Pro, current test device iPhone 17 Pro Max, and a second reported 17 Pro is available. Two Pro phones require explicit complementary roles; do not infer role from LiDAR. Follow WORKING_TODO.md for pending role/audio/simulation fixes and preserve teammates changes.
+Read HARDWARE-HANDOFF.md and SOFTWARE-HANDOFF.md for module ownership and
+main quickstarts. CitrusFarm is REQUIRED PRIMARY per
+`docs/evidence/organizer-clarification.png`; earlier stand-in wording is
+superseded. Live hardware is allowed; NCSA access remains unverified and
+unused. Event-code provenance needs author confirmation, not an eligibility
+certification. Aneesh is Technical Lead for the hardware/software link;
+Aritro is Domain Lead for software/filter/gate; other assignments are open.
+
+DESIGN primary target: iPhone 16 Pro. Current user test handset: iPhone 17
+Pro Max; second reported handset: iPhone 17 Pro, identity to verify. Select
+Brain for the cart and Anchor for the fixed phone explicitly, with runtime
+capability checks; do not infer roles from LiDAR. The role fix has passed
+independent native and unsigned-build review; signed install and two-phone
+physical operation remain UNTESTED. Optional phone audio bench work is
+paused. Training runs on the Mac; phones capture and test.
+
+Hardware priority remains pending: laptop-driven decision LEDs, boot HOLD,
+and watchdog return to HOLD. Agree the serial contract and verify the real
+hardware before marking this complete. Follow WORKING_TODO.md and preserve
+teammate changes.

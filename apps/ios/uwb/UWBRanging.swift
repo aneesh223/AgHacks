@@ -11,8 +11,10 @@
 //
 // What it does: runs a NearbyInteraction peer session between the
 // brain phone (Phone 1, on the cart) and the anchor phone (Phone 2,
-// base iPhone 17, on a tripod at a known position). ~~watcher phone~~
-// Struck: the watcher role was cut; Phone 2 is the anchor.
+// on a tripod at a known position). ~~base iPhone 17 as anchor phone~~
+// Struck Nov 13: physical test phone choices changed, and LiDAR is
+// a capability, not a UWB role. The role (Brain or Anchor) is selected
+// explicitly in the UI on each device before Start.
 // The brain gets distance (time of flight, robust) and direction
 // (angle of arrival plus camera assist, fragile) to the anchor.
 // Distance plus direction from one known anchor is a full position
@@ -27,12 +29,13 @@
 // python/pocketnav does not consume them.
 //
 // Verified facts this file relies on (PROVED, Apple docs, Nov 2026):
-// - The iPhone 16 Pro and iPhone 17 both have second-generation UWB
-//   chips (iPhone 15 and later except 16e/17e, Apple Support), so
-//   both support Extended Distance Measurement (EDM) in iOS 17+.
-//   Fleet update Nov 13, 10:06pm CT: the iPhone 17 Pro Max is NOT
-//   available. The confirmed fleet is the 16 Pro (brain, has
-//   LiDAR) and the 17 (watcher and anchor, no LiDAR).
+// - Second-generation UWB chips exist on iPhone 15 and later (except 16e/17e,
+//   Apple Support), so devices support Extended Distance Measurement (EDM)
+//   in iOS 17+. iPhone 16 Pro remains supported as a primary target.
+//   ~~Fleet update Nov 13, 10:06pm CT: 16 Pro (brain, has LiDAR) and 17 (anchor, no LiDAR).~~
+//   Struck Nov 13: physical test phone choices changed, and LiDAR is a
+//   capability, not a UWB role. Both Brain and Anchor roles are chosen
+//   explicitly in UI controls regardless of phone model or LiDAR presence.
 // - ~~EDM is negotiated automatically when both peers have second-gen
 //   chips; there is no explicit enable flag in NINearbyPeerConfiguration.~~
 //   Struck Nov 13, checked against the installed iOS 27.0 SDK headers:

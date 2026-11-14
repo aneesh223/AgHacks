@@ -8,10 +8,11 @@ guessing silently.
 ## Prerequisites
 
 - A Mac with Xcode 15 or later (Xcode 16 preferred for iOS 26 SDK).
-- ~~iPhone 17 Pro Max with LiDAR.~~ Struck: not in the fleet.
-  The brain is the iPhone 16 Pro with LiDAR, running iOS 17 or
-  later; the anchor is a base iPhone 17 (no LiDAR). ARKit world
-  tracking with scene depth needs a LiDAR iPhone; a non-LiDAR phone
+- ~~The brain is the iPhone 16 Pro with LiDAR, running iOS 17 or later; the anchor is a base iPhone 17 (no LiDAR).~~
+  Struck Nov 13: physical test phone choices changed, and LiDAR is a
+  capability, not a UWB role. Role selection is explicit in the app
+  (Brain or Anchor). The primary compatibility target remains iPhone 16 Pro.
+  ARKit world tracking with scene depth needs a LiDAR iPhone; a non-LiDAR phone
   runs VIO-only and LiDAR health reads zero.
 - A USB cable (first install) and the laptop and phone on the same
   Wi-Fi network (streaming). If event Wi-Fi has client isolation, use
@@ -89,18 +90,22 @@ python3 receiver.py --selftest
 
 ## Connect both phones
 
-1. Put the laptop, the brain (iPhone 16 Pro), and the anchor (base
-   iPhone 17) on one network where each phone can reach the laptop
-   directly. If event Wi-Fi isolates clients, use a hotspot.
+1. Put the laptop and both test phones on one network where each phone
+   can reach the laptop directly. If event Wi-Fi isolates clients, use a hotspot.
 2. On the laptop, start the pose receiver (port 8765, the app
    default) and the UWB token relay from `python/push/`
    (`python3 uwb/token_relay.py`, port 8766, fixed in
    `uwb/UWBRanging.swift`).
 3. In Xcode, pick your own signing team and install on each phone
    (steps 3 to 5 above). Allow local network, camera, location, and
-   Nearby Interaction access on both.
+   Nearby Interaction access on both. Primary compatibility target
+   remains iPhone 16 Pro.
 4. In the app on each phone, enter the laptop LAN IP and receiver
-   port 8765, then tap Start run on both.
+   port 8765.
+5. Choose UWB role explicitly before starting:
+   - Cart phone: choose Brain (cart)
+   - Other phone: choose Anchor (fixed)
+6. Tap Start run on both phones.
 
 An unsigned `xcodebuild` (`CODE_SIGNING_ALLOWED=NO`) proves the code
 compiles, nothing more. Signed install, on-device permissions, and

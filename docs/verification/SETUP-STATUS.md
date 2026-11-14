@@ -1,21 +1,19 @@
 # Local setup and verification status
 
-Work is on `setup/bitecount-environment`. Nothing has been merged into
-`main`. Remote CI and physical-device checks are separate from this Mac's
-checks. The live execution checklist is [WORKING_TODO.md](../../WORKING_TODO.md).
+This records local milestone execution. Root is consolidating reviewed
+work into main; remote commit and CI status need actual observation in
+TRUTH.md. Physical-device checks are separate from this Mac's checks. The live execution checklist is [WORKING_TODO.md](../../WORKING_TODO.md).
 
 ## Reproducible local environment
 
 The root `.venv` is installed, dependency imports work, and
 `.venv/bin/python -m pip check` passes. Use the root environment for
 module checks. Exact commands are in [AGENTS.md](../../AGENTS.md).
-The protected pre-reveal scaffold is byte-identical to its pre-import
-hash manifest.
-
-The legacy `scripts/check_stack.py` reaches the installed scientific
-stack but stops at missing hydraulic data. It is a pre-reveal classifier
-and camera demo, not the Challenge localization acceptance test. Its
-missing datasets are not silently replaced and its code is preserved.
+The archive/scaffold was hashed before import. The teammate subsequently
+removed pre-event scaffold files, including `check_stack.py`, intentionally;
+do not restore them. The current download entrypoint is
+`scripts/download_citrusfarm_nav.sh`. The current requirements preserve the
+teammate setup with only the needed module dependencies.
 
 ## Current observed checks
 
@@ -27,7 +25,9 @@ missing datasets are not silently replaced and its code is preserved.
   self-test, and receiver trust-boundary checks have passed on this Mac.
 - App launcher, audio temporary-file cleanup, map ingest, dispatch,
   codeindex, and push module checks have passed at module milestones.
-  Final app provenance/arrival boundary fixes are still under review.
+  App provenance, arrival bounds, keyboard access, frame labels, and input
+  escaping passed independent module review. Final consolidation/browser
+  rechecks remain separate gates.
 - Native Chrome computer QA found incorrect challenge text, misleading
   backend availability, treatment-imperative activity advice, and
   synthetic-session provenance/duration bugs. These were sent to local
@@ -66,6 +66,11 @@ Current connection details and owned-process logs are recorded in
 `mobile-staging-pids.json`. They were communicated to Aritro when ready.
 See [the phone setup steps](../../apps/ios/BUILD.md).
 
+Explicit Brain/cart and Anchor/fixed selection with runtime capability
+checks passed independent native checks, unsigned build, and review. This
+does not prove signed install or two-phone operation. Optional phone audio
+bench work is paused at wireframe stage.
+
 Signed install, phone reachability, actual UWB/ARKit compatibility,
 speaker/microphone calibration, sonar accuracy, UART wiring, and FTDI
 availability remain UNTESTED until physically observed.
@@ -75,14 +80,27 @@ availability remain UNTESTED until physically observed.
 - UIUC simulation: attributed historical aerial imagery, mapped geometry,
   ASSUMED building heights, and a SYNTHETIC course/replay. It is separate
   from scored data and physical evidence. Check [its data README](../../web/sim/README.md).
-- Audio: noise robustness and calibrated echo analysis are being tested.
-  A new local activity/noise training lane uses verified source-recording
-  groups. No broad Illinois pest species model is claimed.
+- Audio: noise, echo, cleanup, validation-only seed selection, and activity
+  policy checks pass on SYNTHETIC fixtures and installed-model controls.
+  The reviewed local activity model uses verified grouped inputs but its
+  frozen operating policy abstains throughout. Forced diagnostics are not
+  usable field detection. Physical acoustic performance is UNMEASURED.
 - Existing wingbeat held-out feature/manifests and demonstration clips
   are absent, so its historical species accuracy is not rerun locally.
 - Forecaster raw inputs are absent; that research module remains cut from
-  the demo. Organizer robot logs have not been supplied, so CitrusFarm is
-  explicitly the stand-in.
+  the demo. CitrusFarm is REQUIRED PRIMARY, not a stand-in. Frozen sequence
+  runs already exist; sequence 01 is tuning only and held-out results stay
+  separate. The prospective cited tree-spacing tolerance remains pending;
+  existing diagnostic settings are not retuned after seeing results.
 - GitHub branch push access is verified. Repository administration is
   unavailable to the current actor, so branch-protection enforcement
   requires the owner. No enforcement or remote green CI is claimed yet.
+  The pre-consolidation GitHub API inspection returned no registered
+  workflows or runs; the Actions permissions endpoint was unavailable to
+  this actor. This does not establish that Actions are disabled. The
+  workflow now includes main pushes, PRs, repository checks, existing
+  plumbing regressions, and separate CPU ML unit checks. YAML and embedded
+  shell syntax passed, its repository checker passed locally, and the
+  added commands passed locally. CPU ML includes tiny SYNTHETIC training
+  smoke in temporary directories, with no real-data fitting/evaluation.
+  Final remote CI proof is root-owned after the consolidation push.

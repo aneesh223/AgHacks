@@ -17,7 +17,34 @@ sensor dies it knows whether it can still find them.
 
 No em dashes or en dashes anywhere in this repo, by team rule.
 
-## Current status (Fri Nov 13, late night)
+## Current status
+
+Current owner: root, consolidating existing reviewed work into main.
+Next action and exit check: finish affected QA and independent review,
+verify the remote main commit and actual CI outcome, then account for all
+teammate commits before retiring checkpoint branches. No new features.
+
+CitrusFarm is REQUIRED PRIMARY. Sequence 01 is tuning only; the frozen
+independent replay is recorded in TRUTH.md and refuses all targets.
+Wrong-target rate is n/a with no treatments. The existing diagnostic
+5.0 m tolerance (DESIGN) stays frozen; a prospective cited tree-spacing
+tolerance remains unresolved, with no held-out retuning.
+
+Latest deadlines (DESIGN): Sunday 11:00am internal submission, 12:00pm
+iKompete including the 2-minute unlisted video, 1:00pm showcase with a
+5-minute talk, 2-minute video, and 3-minute QA. These supersede the older
+schedule below. Aneesh is Technical Lead for hardware/software integration;
+Aritro is Domain Lead for software/filter/gate; other assignments are open.
+Mega decision LEDs, boot HOLD, watchdog HOLD, and the serial contract remain
+pending hardware priorities. The explicit Brain/Anchor role fix has passed
+native and unsigned-build review; physical install/ranging is UNTESTED.
+Audio operating outputs abstain, echo proof is SYNTHETIC, and final sim QA
+is open. Training runs on the Mac. See WORKING_TODO.md for active work.
+
+## Historical Friday setup notes (superseded)
+
+The notes and detailed schedule below are historical planning context,
+not current blocker or pass evidence. Current TRUTH.md takes precedence.
 
 Setup is in progress on the Mac checkout in parallel lanes: scored
 gate fixes (no TREAT while GPS is quarantined, interval inflation,
@@ -59,10 +86,10 @@ not move feature freeze.
 
 | Role | Person | Owns |
 |---|---|---|
-| SOFTWARE | Aritro | Apps, servers, integration, gate verification, eval runs, slides, demo, rehearsal |
-| ARDUINO | Teammate | Mega, sonar, ESP32-CAM, the phone-to-Arduino link, UWB and acoustic test support |
-| HARDWARE | Teammate | Cart build, mounts, brackets, wiring, tape course, 3D prints, props, jars |
-| SIM/CLIPS | Teammate | Sim build (Saturday afternoon, 6:00pm gate) and the backup clips |
+| DOMAIN LEAD | Aritro | Software, filter, gate, evaluation |
+| TECHNICAL LEAD | Aneesh | Hardware/software link, Mega, sensors, camera board, serial bridge |
+| UNASSIGNED | Aarush | Assignment pending |
+| UNASSIGNED | Ansh | Assignment pending |
 
 The full plan was written for three people; with four, the fourth
 person owns the sim and the backup clips (BUILD-PLAN.md section 9,
@@ -78,9 +105,8 @@ The entry is judged on the filter eval, not on breadth:
    decisions where the robot was actually off by more than the
    tolerance. Supporting metrics: treat rate, detection latency.
 3. Fault injection on real runs: GPS out 10, 30, 60 s; wheel slip;
-   IMU drift. Organizer data first (primary); CitrusFarm seq 01 is
-   the stand-in and cross-check. Scored vs RTK ground truth on
-   held-out sequences.
+   IMU drift. CitrusFarm is required primary; sequence 01 is tuning only.
+   Report held-out sequences against RTK ground truth.
 4. Uncertainty calibration: coverage of the reported 95 percent
    interval against actual error.
 5. Baselines: odometry alone, and naive fusion (trusts every

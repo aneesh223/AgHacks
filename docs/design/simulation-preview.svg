@@ -98,24 +98,28 @@
         <g transform="translate(731.6, 530)">
           <rect width="14" height="10" rx="2" ry="2" fill="#14161A"/>
         </g>
-        <g transform="translate(460.8, 394)">
-          <text x="0" y="11" font-family="Inter" font-size="11" fill="#FFFFFF">SYNTHETIC test course. Illustrative, not a surveyed route or planting</text>
+        <g transform="translate(460.8, 390)">
+          <rect width="374.4" height="22" rx="4" ry="4" fill="#14161A"/>
+          <g transform="translate(-460.8, -390)">
+            <text x="0" y="11" font-family="Inter" font-size="11" font-weight="700" fill="#FFFFFF">SYNTHETIC test course (illustrative)</text>
+          </g>
         </g>
       </g>
       <g transform="translate(24, 20)">
-        <g transform="translate(0, 10)">
+        <rect width="1392" height="48" rx="10" ry="10" fill="#FBFAF7" stroke="#D9D4C8" stroke-width="1"/>
+        <g transform="translate(18, 12)">
           <text x="0" y="18" font-family="Inter" font-size="18" font-weight="700" fill="#14161A">BiteCount Auto / UIUC field rehearsal</text>
         </g>
-        <g transform="translate(385, 9)">
+        <g transform="translate(403, 11)">
           <rect width="104" height="26" rx="4" ry="4" fill="#D99A1E"/>
           <g transform="translate(8, 5)">
             <text x="0" y="12" font-family="Inter" font-size="12" font-weight="700" fill="#14161A">SIMULATION</text>
           </g>
         </g>
-        <g transform="translate(501, 14)">
+        <g transform="translate(519, 16)">
           <text x="0" y="12" font-family="Inter" font-size="12" fill="#3A3F47">Research Park venue, origin 40.08891, -88.23933</text>
         </g>
-        <g transform="translate(829, 0)">
+        <g transform="translate(847, 2)">
           <rect width="84" height="44" rx="8" ry="8" fill="#FBFAF7" stroke="#D9D4C8" stroke-width="1"/>
           <g transform="translate(12, 13)">
             <text x="0" y="13" font-family="Inter" font-size="13" fill="#14161A">? Help</text>
@@ -125,14 +129,14 @@
       <g transform="translate(24, 84)">
         <rect width="320" height="420" rx="12" ry="12" fill="#FBFAF7"/>
         <g transform="translate(18, 18)">
-          <text x="0" y="15" font-family="Inter" font-size="15" font-weight="700" fill="#14161A">GPS denial</text>
+          <text x="0" y="15" font-family="Inter" font-size="15" font-weight="700" fill="#14161A">GPS denial (DESIGN mockup)</text>
         </g>
         <g transform="translate(18, 52)">
           <rect width="284" height="110" rx="8" ry="8" fill="#F4F1EA"/>
           <g transform="translate(14, 12)">
-            <rect width="78" height="20" rx="4" ry="4" fill="none" stroke="#6B717B" stroke-width="1"/>
+            <rect width="78" height="20" rx="4" ry="4" fill="none" stroke="#3A3F47" stroke-width="1"/>
             <g transform="translate(6, 3)">
-              <text x="0" y="10" font-family="Inter" font-size="10" font-weight="700" fill="#6B717B">SYNTHETIC</text>
+              <text x="0" y="10" font-family="Inter" font-size="10" font-weight="700" fill="#3A3F47">SYNTHETIC</text>
             </g>
           </g>
           <g transform="translate(14, 36)">
@@ -144,9 +148,9 @@
         </g>
         <g transform="translate(18, 176)">
           <g>
-            <rect width="78" height="20" rx="4" ry="4" fill="none" stroke="#6B717B" stroke-width="1"/>
+            <rect width="78" height="20" rx="4" ry="4" fill="none" stroke="#3A3F47" stroke-width="1"/>
             <g transform="translate(6, 3)">
-              <text x="0" y="10" font-family="Inter" font-size="10" font-weight="700" fill="#6B717B">SYNTHETIC</text>
+              <text x="0" y="10" font-family="Inter" font-size="10" font-weight="700" fill="#3A3F47">SYNTHETIC</text>
             </g>
           </g>
           <g transform="translate(0, 26)">
@@ -156,14 +160,14 @@
             <rect width="284" height="8" rx="4" ry="4" fill="#D9D4C8"/>
           </g>
           <g transform="translate(0, 64)">
-            <text x="0" y="12" font-family="Inter" font-size="12" fill="#3A3F47">Position error: aware 2.1 m  naive 9.8 m  COMPUTED</text>
+            <text x="0" y="12" font-family="Inter" font-size="12" fill="#3A3F47">Nominal 95% error vs 5.0 m DESIGN tolerance (illustrative)</text>
           </g>
         </g>
         <g transform="translate(18, 286)">
           <g>
-            <rect width="78" height="20" rx="4" ry="4" fill="none" stroke="#6B717B" stroke-width="1"/>
+            <rect width="78" height="20" rx="4" ry="4" fill="none" stroke="#3A3F47" stroke-width="1"/>
             <g transform="translate(6, 3)">
-              <text x="0" y="10" font-family="Inter" font-size="10" font-weight="700" fill="#6B717B">SYNTHETIC</text>
+              <text x="0" y="10" font-family="Inter" font-size="10" font-weight="700" fill="#3A3F47">SYNTHETIC</text>
             </g>
           </g>
           <g transform="translate(0, 26)">
@@ -175,7 +179,7 @@
         </g>
         <g transform="translate(18, 380)">
           <g>
-            <text x="0" y="12" font-family="Inter" font-size="12" fill="#3A3F47">Targets T1 to T6 (SYNTHETIC course)</text>
+            <text x="0" y="12" font-family="Inter" font-size="12" fill="#3A3F47">Targets T01 to T13 (SYNTHETIC course targets, illustrative)</text>
           </g>
         </g>
       </g>
@@ -188,10 +192,10 @@
           <text x="0" y="12" font-family="Inter" font-size="12" fill="#3A3F47">___ Truth (SYNTHETIC ground truth)</text>
         </g>
         <g transform="translate(16, 62)">
-          <text x="0" y="12" font-family="Inter" font-size="12" fill="#E84A27">___ Health-aware estimate</text>
+          <text x="0" y="12" font-family="Inter" font-size="12" fill="#14161A">--- Health-aware estimate</text>
         </g>
         <g transform="translate(16, 86)">
-          <text x="0" y="12" font-family="Inter" font-size="12" fill="#7F95B8">- - Naive baseline</text>
+          <text x="0" y="12" font-family="Inter" font-size="12" fill="#14161A">- - Naive baseline (dashed)</text>
         </g>
         <g transform="translate(16, 110)">
           <text x="0" y="12" font-family="Inter" font-size="12" fill="#3A3F47">( ) err95 disc, dashed ring tolerance</text>
@@ -386,15 +390,19 @@
         <g transform="translate(217.1, 504.24)">
           <rect width="14" height="10" rx="2" ry="2" fill="#14161A"/>
         </g>
-        <g transform="translate(124.8, 368.24)">
-          <text x="0" y="11" font-family="Inter" font-size="11" fill="#FFFFFF">SYNTHETIC test course. Illustrative, not a surveyed route or planting</text>
+        <g transform="translate(124.8, 364.24)">
+          <rect width="220" height="22" rx="4" ry="4" fill="#14161A"/>
+          <g transform="translate(-1644.8, -364.24)">
+            <text x="0" y="11" font-family="Inter" font-size="11" font-weight="700" fill="#FFFFFF">SYNTHETIC test course (illustrative)</text>
+          </g>
         </g>
       </g>
       <g transform="translate(12, 12)">
-        <g transform="translate(0, 10.5)">
+        <rect width="366" height="42" rx="8" ry="8" fill="#FBFAF7" stroke="#D9D4C8" stroke-width="1"/>
+        <g transform="translate(12, 11.5)">
           <text x="0" y="14" font-family="Inter" font-size="14" font-weight="700" fill="#14161A">BiteCount Auto / UIUC</text>
         </g>
-        <g transform="translate(173, 8)">
+        <g transform="translate(185, 9)">
           <rect width="90" height="24" rx="4" ry="4" fill="#D99A1E"/>
           <g transform="translate(6, 4.5)">
             <text x="0" y="11" font-family="Inter" font-size="11" font-weight="700" fill="#14161A">SIMULATION</text>

@@ -314,3 +314,12 @@ Ag Impact 25 · Technical Implementation 25 · Innovation 20 · Feasibility 15 �
 - Results so far come from sequence 01 only.
 - Any figures computed before this weekend must be recomputed before they go on a slide.
 - The gate code needs a named owner and a second person checking it.
+
+## Final local role and context followup
+
+- COMPUTED/SYNTHETIC explicit cart/anchor role checks: 56 pass, with complementary IDs independent of LiDAR. Two independent unsigned iOS builds pass with stable source hashes. The role picker is disabled during recording and the controller rejects active changes. Source: local mobile-role-evidence.md and mobile-final-review-native/build logs. ~~Explicit role selection is pending.~~ Struck: current source implements and verifies it locally; signed/device ranging remains UNTESTED.
+- The corrected ESP32 composite wiring diagram now connects only the resistor midpoint through its lower resistor to common ground. Independent hardware review confirms the former TX1-side ground short was removed. Firmware compile evidence is unchanged; physical wiring is still UNTESTED.
+- Local Claude and AGY weekly quotas were exhausted. The user-authorized root/Muse fallback closed final scoped source/context fixes. No global model configuration or secrets were changed.
+- COMPUTED simulation pure checks: 32 pass, including upward face winding, bounded course geometry, true TREAT denominators, nominal coverage visibility, and retry initialization. OpenPencil simulation artifact reports 0 lint errors after contrast/mockup-label correction; style warnings are not claimed resolved. Final independent review and browser verification are recorded separately.
+
+- COMPUTED final local main gate: all 22 requested commands pass with exit status zero. Source: `docs/verification/final-local-matrix.json`. Final app core/session counts are 67 and 39 respectively; other counts are in that matrix. Protected evaluation, map, photos, real dispatch state, and tracked E2E output stayed byte-identical during checks. This supersedes earlier module milestone counts, not physical or remote-CI evidence.

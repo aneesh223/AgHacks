@@ -7,6 +7,35 @@
 import Foundation
 import simd
 
+// MARK: - UWB Role
+
+/// Explicit role for UWB ranging between two phones.
+/// Brain posts device_id "brain" and reads "anchor".
+/// Anchor posts device_id "anchor" and reads "brain".
+/// Role is an explicit choice, not inferred from LiDAR or phone model.
+enum UWBRole: String, CaseIterable {
+    case brain = "brain"
+    case anchor = "anchor"
+
+    var title: String {
+        switch self {
+        case .brain: return "Brain (cart)"
+        case .anchor: return "Anchor (fixed)"
+        }
+    }
+
+    var deviceId: String {
+        return rawValue
+    }
+
+    var peerId: String {
+        switch self {
+        case .brain: return "anchor"
+        case .anchor: return "brain"
+        }
+    }
+}
+
 // MARK: - Measurement model
 
 /// One UWB reading. distanceM is nil when no range is available.

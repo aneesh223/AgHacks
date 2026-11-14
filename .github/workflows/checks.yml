@@ -7,7 +7,7 @@ name: checks
 on:
   pull_request:
   push:
-    branches-ignore: [main]
+    branches: [main]
   workflow_dispatch:
 
 permissions:
@@ -125,16 +125,24 @@ jobs:
         run: (cd python/pocketnav && ../../.venv/bin/python -m unittest discover -s tests -v)
       - name: Dispatch
         run: (cd server/dispatch && ../../.venv/bin/python test_dispatch.py)
+      - name: Dispatch arrival bounds
+        run: (cd server/dispatch && ../../.venv/bin/python test_arrival_bounds.py)
       - name: App core (Node)
         run: (cd server/app && node test.mjs)
+      - name: App session (Node)
+        run: (cd server/app && node test_session.mjs)
       - name: Push range fusion
         run: (cd python/push && ../../.venv/bin/python fusion/test_range_fusion.py)
       - name: Push acoustic
         run: (cd python/push && ../../.venv/bin/python acoustic/test_acoustic.py)
+      - name: Push acoustic echo
+        run: (cd python/push && ../../.venv/bin/python acoustic/test_echo.py)
       - name: Push VLM place
         run: (cd python/push && ../../.venv/bin/python vlm/test_vlm_place.py)
       - name: UWB token relay self-test
         run: (cd python/push && ../../.venv/bin/python uwb/token_relay.py --selftest)
+      - name: Arduino Serial1 mirror check (native C++)
+        run: c++ -std=c++11 -o "${RUNNER_TEMP:-/tmp}/serial1_mirror_check" firmware/arduino/tests/serial1_mirror_check.cpp && "${RUNNER_TEMP:-/tmp}/serial1_mirror_check"
       - name: Codeindex
         run: .venv/bin/python tools/codeindex/test_codeindex.py
       - name: Map ingest (SYNTHETIC jar audio, m4a via ffmpeg)
@@ -151,3 +159,28 @@ jobs:
         run: (cd web/sim && node test.mjs)
       - name: Simulation replays (SYNTHETIC)
         run: .venv/bin/python web/sim/test_replays.py
+
+  cpu-ml:
+    # Scope: generated SYNTHETIC data and installed-model smoke, includes
+    # tiny synthetic training smoke in temp dirs, no real-data fitting/eval
+    # or physical/field proof.
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install CPU PyTorch and audio dependencies
+        run: |
+          sudo apt-get update && sudo apt-get install -y ffmpeg
+          python -m venv .venv
+          .venv/bin/python -m pip install torch --index-url https://download.pytorch.org/whl/cpu
+          .venv/bin/python -m pip install numpy scipy soundfile librosa resampy scikit-learn
+      - name: Wingbeat sidecar cleanup regression
+        run: (cd python/wingbeat && ../../.venv/bin/python test_sidecar_cleanup.py)
+      - name: Wingbeat noise check unit tests
+        run: (cd python/wingbeat && ../../.venv/bin/python test_noise_check.py)
+      - name: Wingbeat train selection regression
+        run: (cd python/wingbeat && ../../.venv/bin/python test_train_selection.py)
+      - name: Pest audio screen unit tests
+        run: (cd python/pest_audio && ../../.venv/bin/python test_audio_screen.py)

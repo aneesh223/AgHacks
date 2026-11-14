@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="light">
 <title>BiteCount Auto / UIUC field rehearsal (SIMULATION)</title>
-<link rel="icon" href="data:,">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Ccircle cx='8' cy='8' r='7' fill='%232e6a36'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="styles.css">
 </head>
 <body>
@@ -34,9 +34,18 @@
     </div>
 
     <div class="decision" id="decision" data-decision="none">
-      <div class="group-head"><span>Gate decision, this sample</span><span class="tag">SYNTHETIC</span></div>
+      <div class="group-head"><span>First-attempt gate preview</span><span class="tag">SYNTHETIC</span></div>
       <p class="decision-word"><svg class="dec-icon" viewBox="0 0 24 24" aria-hidden="true"><use id="decIcon" href="#i-none"/></svg><span id="decWord">Waiting</span></p>
       <p class="decision-reason" id="decReason">Recorded gate output appears here.</p>
+      <p class="decision-subnote">First-attempt preview (0 holds used); target ledger records retries up to final STOP. Cart continues along recorded path during HOLD.</p>
+      <div class="cal-warning" id="calWarning" role="note">
+        <div class="cal-badge-row">
+          <span class="cal-badge overconfident" id="calBadge">OVERCONFIDENT (NOT CALIBRATED)</span>
+          <span class="tag tag-design">DESIGN 5.0 m</span>
+        </div>
+        <p class="cal-stat" id="calCoverage">Nominal 95% error: actual coverage --</p>
+        <p class="cal-stat" id="calWrongTarget">Wrong target: --</p>
+      </div>
     </div>
 
     <div class="mission-body" id="missionBody">
@@ -99,7 +108,7 @@
       <button type="button" class="btn" id="restartBtn" title="Restart (R)"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-restart"/></svg><span>Restart</span></button>
       <label class="field scen-field">
         <span class="field-label">Scenario</span>
-        <select id="scenario">
+        <select id="scenario" aria-label="Scenario">
           <option value="gps_denial">GPS denial</option>
           <option value="wheel_slip">Wheel slip</option>
           <option value="imu_drift">IMU drift (propagation perturbation)</option>
@@ -124,7 +133,7 @@
     <div class="more" id="more">
       <label class="field">
         <span class="field-label">Speed</span>
-        <select id="speed">
+          <select id="speed" aria-label="Speed">
           <option value="1">1x</option>
           <option value="2">2x</option>
           <option value="4" selected>4x</option>
@@ -144,7 +153,7 @@
         <label class="chip"><input type="checkbox" data-layer="uncertainty" checked><span>Uncertainty</span></label>
         <label class="chip"><input type="checkbox" data-layer="buildings" checked><span>Buildings</span></label>
       </fieldset>
-      <p class="semantics">Recorded replay: the Python pocketnav filter and gate ran offline on SYNTHETIC inputs. Choosing a scenario restarts its recording; faults are not injected live.</p>
+      <p class="semantics">Recorded replay: the Python pocketnav filter and gate ran offline on SYNTHETIC inputs. Choosing a scenario restarts its recording; faults are not injected live. Cart continues along recorded path during HOLD; first-attempt gate preview assumes 0 holds used, while target ledger records actual retries.</p>
     </div>
   </section>
 
@@ -166,7 +175,7 @@
   </div>
   <div class="help-body">
     <p><strong>What this is.</strong> A SIMULATION replay of a push cart crossing a SYNTHETIC test course placed in the University of Illinois South Farms, near the John Deere Technology Innovation Center in Research Park. The course, the trees on it, every sensor input, and every fault are SYNTHETIC. It is not a surveyed or approved route and does not claim any crop grows there.</p>
-    <p><strong>Replay semantics.</strong> The positions, 95% error, quarantine set, and TREAT / HOLD / STOP decisions were recorded from the actual Python pocketnav filter and gate run offline. This page only plays those recordings back; it never recomputes a decision. Positions are interpolated between recorded samples for smooth motion; every readout holds the last recorded sample. Choosing a scenario restarts its recording. Faults are not injected live.</p>
+    <p><strong>Replay semantics.</strong> The positions, 95% error, quarantine set, and TREAT / HOLD / STOP decisions were recorded from the actual Python pocketnav filter and gate run offline. This page only plays those recordings back; it never recomputes a decision. Positions are interpolated between recorded samples for smooth motion; every readout holds the last recorded sample. During HOLD, the cart continues along its recorded trajectory rather than physically stopping and waiting in place. The first-attempt gate preview assumes 0 holds used, whereas the target ledger below records actual retries and final STOP. Choosing a scenario restarts its recording. Faults are not injected live.</p>
     <p><strong>IMU drift.</strong> The replay has no independent IMU stream. The IMU drift scenario adds a drift ramp to the propagation increments.</p>
     <p><strong>Geography.</strong> Aerial imagery is historical USDA NAIP orthoimagery from USGS The National Map, a geographic reference and not current crop condition. Buildings and roads come from OpenStreetMap; building heights are ASSUMED unless tagged. There is no photogrammetry or survey here.</p>
     <p><strong>Labels.</strong> SYNTHETIC: generated input or engine output on generated input. DESIGN: an operating setting, such as the 5.0 m tolerance. ASSUMED: estimated geometry. COMPUTED: derived on this page from recorded values.</p>

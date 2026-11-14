@@ -170,6 +170,13 @@ select {
 .decision[data-decision="TREAT"] { background: var(--treat-bg); color: var(--treat); }
 .decision[data-decision="HOLD"] { background: var(--amber-bg); color: var(--amber-ink); }
 .decision[data-decision="STOP"] { background: var(--stop-bg); color: var(--stop); }
+.decision-subnote { margin: 6px 0 0; font-size: 11px; line-height: 1.35; color: inherit; opacity: 0.85; }
+.cal-warning { margin-top: 8px; padding: 8px 10px; border-radius: 6px; background: rgba(21, 23, 26, 0.08); border: 1px solid var(--line-2); }
+.cal-badge-row { display: flex; align-items: center; justify-content: space-between; gap: 6px; margin-bottom: 4px; }
+.cal-badge { font-family: var(--mono); font-size: 10px; font-weight: 700; letter-spacing: 0.04em; padding: 2px 6px; border-radius: 4px; background: var(--ink); color: #fff; white-space: nowrap; }
+.cal-badge.overconfident { background: var(--stop); color: #fff; }
+.cal-badge.calibrated { background: var(--treat); color: #fff; }
+.cal-stat { margin: 3px 0 0; font-size: 11.5px; line-height: 1.35; color: var(--ink); }
 
 .group { padding: 12px 0; border-top: 1px solid var(--line); }
 .readout { margin: 0; }
@@ -287,7 +294,21 @@ select {
 .chip input:focus-visible + span { outline: 3px solid var(--focus); outline-offset: 2px; }
 .semantics { flex: 1 1 280px; margin: 0; font-size: 12px; color: var(--ink-3); align-self: center; }
 
-.attrib { position: absolute; z-index: 1; left: calc(var(--gap) + 344px); right: calc(var(--gap) + 300px); bottom: calc(var(--transport-h) + var(--gap) + 6px); margin: 0; font-size: 10.5px; color: #fff; text-shadow: 0 1px 2px rgba(0, 0, 0, 0.75); pointer-events: none; }
+.attrib {
+  position: absolute; z-index: 1;
+  left: calc(var(--gap) + 344px);
+  bottom: calc(var(--transport-h) + var(--gap) + 8px);
+  margin: 0;
+  padding: 4px 10px;
+  font-size: 11px;
+  color: var(--ink);
+  background: var(--paper-solid);
+  border: 1px solid var(--line);
+  border-radius: 5px;
+  box-shadow: 0 1px 3px rgba(16, 18, 20, 0.1);
+  pointer-events: none;
+  max-width: fit-content;
+}
 
 .error-card { position: absolute; left: 50%; top: 40%; transform: translate(-50%, -50%); width: min(440px, calc(100% - 32px)); padding: 18px 20px; }
 .error-title { margin: 0 0 6px; font-weight: 700; font-size: 15px; }
@@ -315,7 +336,7 @@ select {
   .help-btn kbd { display: none; }
   .help-btn { padding: 0 10px; }
 
-  .mission { top: calc(var(--gap) + 48px + 8px); left: var(--gap); right: var(--gap); width: auto; padding: 10px 12px; max-height: calc(100% - 48px - 3 * var(--gap) - var(--sheet-h, 220px)); }
+  .mission { top: calc(var(--gap) + 48px + 8px); left: var(--gap); right: var(--gap); width: auto; padding: 10px 12px; max-height: calc(100% - 48px - 3 * var(--gap) - var(--sheet-h, 220px)); overflow-y: auto; overscroll-behavior: contain; }
   .mission-head { margin-bottom: 6px; }
   .mission h2 { font-size: 15px; }
   .mission-toggle { display: inline-flex; }
@@ -326,6 +347,7 @@ select {
   .decision-word { font-size: 24px; }
   .dec-icon { width: 22px; height: 22px; }
   .decision-reason { font-size: 12px; }
+  .decision-subnote, .cal-warning { grid-column: 1 / -1; }
 
   .legend { display: none; }
   .transport { left: 0; right: 0; bottom: 0; border-radius: 12px 12px 0 0; padding: 10px 12px calc(10px + env(safe-area-inset-bottom)); max-height: 55%; overflow: auto; }
@@ -335,7 +357,7 @@ select {
   .scen-field { flex: 1 1 140px; min-width: 0; }
   .scen-field .field-label { display: none; }
   .scen-field select { min-width: 0; width: 100%; }
-  .clock { order: 5; margin: 0; min-width: 0; font-size: 12.5px; flex: 1 0 55%; text-align: left; white-space: nowrap; }
+  .clock { order: 5; margin: 0; min-width: 0; font-size: 12.5px; flex: 1 0 auto; text-align: left; white-space: nowrap !important; }
   .more-toggle { display: inline-flex; order: 6; }
   .more { display: none; }
   .transport.open .more { display: flex; }
@@ -344,7 +366,7 @@ select {
   .compass { padding: 5px 8px; gap: 8px; }
   .north { width: 26px; height: 26px; }
   .coord { display: none; }
-  .attrib { left: var(--gap); right: 160px; bottom: calc(var(--sheet-h, 220px) + 6px); font-size: 9.5px; }
+  .attrib { left: var(--gap); right: auto; bottom: calc(var(--sheet-h, 220px) + 8px); font-size: 10px; padding: 3px 7px; }
   .mission.open + .legend + .instruments, .mission.open ~ .attrib { display: none; }
 }
 

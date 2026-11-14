@@ -1,5 +1,11 @@
 # AgHacks
 
+Current workflow: read TRUTH.md, AGENTS.md, then WORKING_TODO.md. Main is
+the sole permanent shared branch; use the branch quickstart below.
+
+Preserve uncommitted work. Remote main and CI status require actual proof
+in TRUTH.md; local checks and unsigned builds do not prove phone operation.
+
 AgHack, Nov 13-15, 2026, Track 3, Challenge 1: localization under sensor degradation.
 
 **Team:** Aneesh Jonnala (Technical Lead), Aritro Bhattacharjee (Domain Lead), Aarush Laddha, Ansh Codavalli
@@ -48,8 +54,18 @@ Physical target-phone behavior remains to be tested.
 - Checked execution list: [WORKING_TODO.md](WORKING_TODO.md).
 - Verification and known failures: [SETUP-STATUS.md](docs/verification/SETUP-STATUS.md).
 
-The handoff branches are temporary checkpoints pending consolidation into
-main. Do not overwrite teammate work or force-push.
+Branch quickstart (main is the sole permanent central branch):
+
+```bash
+git fetch origin
+git switch main
+git pull --ff-only
+```
+
+Fetch the reviewed consolidation after its PR lands; check TRUTH.md for
+observed remote main and CI proof. Historical `hardware/phone-arduino` and
+`software/bitecount` are temporary checkpoints until root confirms
+retirement. Preserve uncommitted work; no reset or force-push.
 
 ## Current modules
 
