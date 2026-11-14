@@ -126,3 +126,55 @@ channel (band limit with high pass 200 to 450 Hz and low pass 6 to 10 kHz on hal
 batch, random reverb RT60 0.2 to 0.7 s on 0.3 of the batch, gain low end extended from
 minus 20 to minus 30 dB; DESIGN). Training noise is unchanged (ESC-50 folds 1 to 3,
 LibriSpeech dev-clean, SYNTHETIC wind and babble), disjoint from the suite noise.
+
+## Results: candidate m4 (COMPUTED, `results/m4_eval.json`, `results/robustness_m4.json`)
+
+Clean test split (app windows, rules fit on validation: temperature 1.176, threshold 0.72,
+never-name deer and wild boar): accuracy 0.8637, balanced accuracy 0.8306, macro F1 0.7795,
+coverage 0.7567, accuracy when answering 0.9569 (COMPUTED). Suite:
+
+| condition | cricket | cicada | all named classes | non-animal named as animal |
+|---|---|---|---|---|
+| clean | 0.894 / 0.007 / 0.099 | 0.830 / 0.009 / 0.162 | 0.708 / 0.035 / 0.256 | 0.0091 (8 of 883) |
+| B | 0.864 / 0.007 / 0.128 | 0.743 / 0.031 / 0.226 | 0.680 / 0.041 / 0.280 | 0.0079 (7 of 883) |
+| L | 0.874 / 0.017 / 0.109 | 0.759 / 0.007 / 0.234 | 0.693 / 0.029 / 0.278 | 0.0034 (3 of 883) |
+| R | 0.869 / 0.005 / 0.126 | 0.866 / 0.009 / 0.126 | 0.701 / 0.040 / 0.260 | 0.0023 (2 of 883) |
+| N20 | 0.889 / 0.007 / 0.104 | 0.774 / 0.005 / 0.221 | 0.678 / 0.034 / 0.288 | 0.0102 (9 of 883) |
+| N10 | 0.876 / 0.007 / 0.116 | 0.674 / 0.015 / 0.311 | 0.621 / 0.037 / 0.342 | 0.0227 (20 of 883) |
+| N5 | 0.825 / 0.022 / 0.153 | 0.605 / 0.020 / 0.375 | 0.571 / 0.038 / 0.391 | 0.0125 (11 of 883) |
+| N0 | 0.810 / 0.007 / 0.183 | 0.515 / 0.038 / 0.446 | 0.501 / 0.047 / 0.452 | 0.0170 (15 of 883) |
+| B+N20 | 0.867 / 0.017 / 0.116 | 0.665 / 0.014 / 0.322 | 0.657 / 0.034 / 0.309 | 0.0079 (7 of 883) |
+| B+N10 | 0.842 / 0.015 / 0.143 | 0.583 / 0.014 / 0.404 | 0.620 / 0.036 / 0.344 | 0.0159 (14 of 883) |
+| B+N5 | 0.844 / 0.012 / 0.143 | 0.515 / 0.017 / 0.467 | 0.585 / 0.036 / 0.379 | 0.0125 (11 of 883) |
+| B+N0 | 0.795 / 0.017 / 0.188 | 0.431 / 0.042 / 0.527 | 0.520 / 0.043 / 0.437 | 0.0125 (11 of 883) |
+| full20 | 0.859 / 0.015 / 0.126 | 0.686 / 0.021 / 0.293 | 0.652 / 0.042 / 0.306 | 0.0045 (4 of 883) |
+| full10 | 0.827 / 0.015 / 0.158 | 0.593 / 0.016 / 0.391 | 0.605 / 0.038 / 0.356 | 0.0125 (11 of 883) |
+| full5 | 0.790 / 0.022 / 0.188 | 0.544 / 0.030 / 0.426 | 0.570 / 0.042 / 0.388 | 0.0102 (9 of 883) |
+| full0 | 0.758 / 0.022 / 0.220 | 0.455 / 0.029 / 0.517 | 0.509 / 0.040 / 0.451 | 0.0079 (7 of 883) |
+
+Windows: cricket 405, cicada 805, all named 3816, non-animal 883.
+Animal names on non-animal inputs, summed over the 16 conditions: 149.
+Share named correctly summed over the 15 non-clean conditions: cricket 12.5902, cicada 9.4074.
+
+## Acceptance (pre-registered rule, `results/acceptance_m4.json`, COMPUTED)
+
+| rule | m4 | needed | result |
+|---|---|---|---|
+| 1 clean accuracy when answering | 0.9569 | at least 0.9488 | pass |
+| 1 clean coverage | 0.7567 | at least 0.7362 | pass |
+| 2 animal names on non-animal inputs, 16 conditions | 149 | fewer than m3's 139 | fail |
+| 3 cricket: summed correct over 15 stress conditions; B plus N 5 dB | 12.5902; 0.8444 | above 12.4791; at least 0.8568 | fail (B plus N 5 dB lower) |
+| 3 cicada: summed correct over 15 stress conditions; B plus N 5 dB | 9.4074; 0.5155 | above 8.4857; at least 0.4360 | pass |
+| 4 over-the-air bench | NOT RUN | names cricket and cicada | not run: the bench speaker and microphone are disconnected and the owner muted the built-in speakers on purpose |
+
+**Decision: m4 rejected, m3 kept.** m4 helps cicada through the speaker band limit (0.635 to
+0.743 under B alone, 0.436 to 0.515 under B plus N at 5 dB) but names cricket correctly
+less often under the band limit (0.896 to 0.864 under B) and makes more animal names on
+non-animal inputs (149 versus 139 over the suite), so it is not better everywhere. No
+export; the bundled model stays `pest-sound-m3`.
+
+What this means for the shoot (SYNTHETIC simulation, not a field result): with m3 a
+recorded cricket through a small speaker is named correctly on about 0.86 to 0.89 of
+windows at 5 to 20 dB SNR of unseen noise, and wrongly on at most 0.025; the rest is No
+call. Cicada through the same channel is named on only 0.44 to 0.57 of windows (mostly No
+call), so cricket is the safer demo clip.
