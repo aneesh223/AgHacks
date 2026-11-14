@@ -70,7 +70,7 @@ so every time it was not sure."
 - UWB ranges phone to phone, never to a sound, and on LiDAR phones the metres
   are not on screen, only a "UWB ranging" pill (`SensePage.swift` lines 38 to
   39 and 374 to 378). It stays out of the main cut.
-- A signed build of `main` at `258f9f0` is installed on the iPhone 17 Pro Max (PROVED once, Sat 11:44) and has never been launched; no `apps/ios` commit has landed since (COMPUTED), so the gates need no cable unless a reinstall is needed.
+- A signed build of `main` at `258f9f0` is installed on the iPhone 17 Pro Max (PROVED once, Sat 11:44) and has never been launched, so the gates need no cable unless a reinstall is needed. `main` has since gained two capture fixes (pull request 24: screen awake while recording, stop only on a real route change); a phone gets them only with a fresh install.
   Microphone capture, a real classifier result, the assistant on the phone,
   camera scan of the laptop code and LiDAR lanes are UNTESTED (TRUTH.md, same section).
 - No pesticide advice. The assistant was red-teamed so it never confirms an

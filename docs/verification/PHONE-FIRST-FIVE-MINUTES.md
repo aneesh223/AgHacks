@@ -3,8 +3,12 @@
 For whoever holds the Brain phone (iPhone 17 Pro Max) before the shoot. It
 exercises every risky transition once: Run capture, Listen while the capture
 records, the result reaching the laptop, the assistant, and a second capture.
-No cable is needed: a signed build of `main` at `258f9f0` is installed (PROVED
-once, Sat Nov 14) and has never been launched. Everything below is UNTESTED on
+No cable is needed on Aritro's iPhone 17 Pro Max: a signed build of `main` at
+`258f9f0` is installed (PROVED once, Sat Nov 14) and has never been launched.
+That build predates two capture fixes now on `main` (pull request 24: the
+screen stays awake while a capture records, and the recorder stops only on a
+real audio route change). A phone installed from `main` after that has them; on
+the `258f9f0` build keep Auto-Lock Never and retry Record ambient once. Everything below is UNTESTED on
 the phone; this script is how it gets tested. It comes from a code review
 against Apple's documentation, not from a run.
 
