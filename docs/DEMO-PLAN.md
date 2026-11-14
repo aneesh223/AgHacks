@@ -20,8 +20,9 @@ the row markers with LiDAR. A teammate plays a recorded public cricket call
 from a speaker; the laptop microphone hears energy in the insect band, the
 cart stops, and we bring it to the sound. There the phone records 10 s, names
 the sound with a calibrated confidence or says "No call", its assistant card
-adds the "not field validated" caveat and a next check, and the result is
-stored on the laptop next to the run log.
+adds the "not field validated" caveat and a next check. With build B1 the
+result itself is stored on the laptop next to the run log; without B1 only the
+recording and its metadata reach the laptop, and we say exactly that.
 
 The one sentence a judge should remember: "It heard something, stopped, told
 us what it thinks it is and how sure it is, and kept the record, and it said
@@ -174,7 +175,7 @@ with the new run id, see SEARCH on the laptop, then roll.
 | 7 | 1:16 to 1:30 | Cart goes to the speaker | "No direction finding yet. A person brings the cart to the sound." | "It cannot find the direction yet, so we bring it there." | A | "Pushed by hand" or "Teleoperated by a teammate" | T3: 10 s (minus 4 s) |
 | 8 | 1:30 to 1:50 | Listen, Record ambient next to the speaker, result card | "The phone records 10 s and classifies it on the device." | Read what the card shows. A class: "The phone says [class], and how sure it is." "No call, Not confident enough.": "It is not sure, so it names nothing. That is the designed answer." Any other reason ("Too quiet", "Capture not clean", "Model did not load", "Classifier could not run"): not a confidence answer; log it and retake | BR | "Edited: 10 s capture shortened." "Tested on public recordings only. Field performance UNMEASURED." | T4: 16 s (minus 4 s) |
 | 9 | 1:50 to 2:10 | Stop capture (laptop line turns HOLD, stale pose); Explain with assistant; card | "We stop the capture to open the assistant, so the laptop holds. The card: what it heard, how sure, what to check next." | "We stop the capture, so the laptop holds. The card says what it heard, that the model is not field validated, and what to check next. It never decides a treatment." | BR, LP | "Not a pest diagnosis. Not a treatment decision." | T5: 16 s (minus 4 s) |
-| 10 | 2:10 to 2:22 | With B1: receiver console prints the `listen_result` event; the run file holds it. Fallback: Share audio, AirDrop to the laptop, Finder shows the files beside the run folder | B1: "The phone's result is stored on the laptop, in the run log." Fallback: "The recording and its metadata are stored on the laptop, beside the run log." | "The result is stored on the laptop with the log of the whole run." | LP, BR | none beyond the caption | keep |
+| 10 | 2:10 to 2:22 | With B1: receiver console prints the `listen_result` event; the run file holds it. Fallback: Share audio, AirDrop to the laptop, Finder shows the files beside the run folder | B1: "The phone's result is stored on the laptop, in the run log." Fallback: "The recording and its metadata are stored on the laptop, beside the run log." | B1: "The result is stored on the laptop with the log of the whole run." Fallback: "The recording is stored on the laptop beside the log. The result itself stays on the phone." | LP, BR | none beyond the caption | keep |
 | 11 | 2:22 to 2:30 | End card, team, repo link, clip credit, reuse note | "Prototype. Public-data classifier. Not a pest diagnosis or a treatment decision. Reuses our pre-event OpenCane code (see description)." | "Hear it, stop, check it, log it. Thank you." | edit | the caption is the label | keep |
 
 Trims T1 to T5 remove 30 s and give the 2:00 cut. Never trim a label. Never
