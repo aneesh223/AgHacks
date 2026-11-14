@@ -1,3 +1,4 @@
+<!-- This weekend execution plan replaces the deleted pre-reveal placeholder PLAN, not the teammate cleanup. Latest team deadlines in TRUTH.md take precedence. -->
 # PLAN.md: BiteCount Auto weekend plan (condensed)
 
 Precision and Digital Agriculture Hackathon, UIUC, Nov 13 to 15, 2026.

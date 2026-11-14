@@ -13,8 +13,11 @@ localization. The sonar bridge feeds a range input into the
 navigation integrity layer, and the camera stream is a second
 perception source when the phone camera degrades. Challenge 1
 (localization) is CONFIRMED (Fri Nov 13, 10:09pm CT). Phone fleet is
-CONFIRMED as iPhone 17 + iPhone 16 Pro, no 17 Pro Max (Fri Nov 13,
-10:08pm CT); the 16 Pro is the LiDAR phone.
+~~Previously confirmed as iPhone 17 plus iPhone 16 Pro, no Pro Max.~~
+Struck: the primary target remains iPhone 16 Pro, but current testing
+uses iPhone 17 Pro Max and a second reported iPhone 17 Pro. Both Pro
+models have LiDAR; phone roles must be selected explicitly, not inferred
+from LiDAR. Verify the second device model on-device.
 
 ## What this module is
 
@@ -70,10 +73,10 @@ the divider resistors (1.8k and 3.3k, or 1k and 2k).
 Mega 2560 R3                     ESP32-CAM (AI-Thinker)
 +--------------+                 +----------------------+
 | TX1 pin 18 o--+-- 1.8k --+---->o GPIO13 (UART2 RX)    |
-|               |           |    |                      |
-|               |          3.3k  |                      |
-|               |           |    |                      |
-| GND o---------+-----------+---->o GND                  |
+|                           |    |                      |
+|                          3.3k  |                      |
+|                           |    |                      |
+| GND o---------------------+---->o GND                  |
 | RX1 pin 19 o------------------->o GPIO15 (UART2 TX)   |
 |              |                 |                      |
 | 5V pin       | (see power note below, do NOT assume   |

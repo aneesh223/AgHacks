@@ -1,153 +1,82 @@
-# AgHacks: BiteCount Auto
+# AgHacks
 
-Precision and Digital Agriculture Hackathon, UIUC, Nov 13 to 15, 2026.
-Track 3, Automation, Robotics and Intelligent Machines. Challenge 1
-(localization). Finals Sun Nov 15, 1:00pm CT.
+AgHack, Nov 13-15, 2026, Track 3, Challenge 1: localization under sensor degradation.
 
-Team: Aneesh Jonnala, Aritro Bhattacharjee, Aarush Laddha,
-Ansh Codavalli.
+**Team:** Aneesh Jonnala (Technical Lead), Aritro Bhattacharjee (Domain Lead), Aarush Laddha, Ansh Codavalli
 
-Agents and new teammates: start with `AGENTS.md` (read order, rules,
-exact commands). This README merges Aneesh's pre-reveal scaffold
-README (team line, setup, layout) with the Challenge 1 direction.
+> Our robot treats only the trees that need it, and when a sensor dies it knows whether it can still find them.
 
-## Decided direction: Challenge 1, BiteCount Auto
-
-Our robot treats only the trees that need it, and when a sensor dies
-it knows whether it can still find them.
-
-BiteCount Auto is a Challenge 1 localization entry with a pest mission
-on top. A phone hears pests and turns listening sessions into a target
-list. A push cart carrying a LiDAR phone navigates to each target
-through failing sensors: a filter fuses odometry, GPS, and loop
-closures with per-sensor health checks that quarantine bad sensors.
-At every target a gate decides TREAT, HOLD, or STOP and fall back,
-from the 95 percent position error against a set tolerance. Every
-decision goes in a treatment ledger. The scored core is the
-wrong-target rate on held-out sequences against RTK ground truth,
-versus wheel-odometry-alone and naive-fusion baselines.
-
-Pre-reveal, the team listed five directions: A. Spray-decision
-auditor, B. Uptime copilot (marked likely pick), C. Row-follow
-guardian, D. Exception inbox, E. Scout-to-work-order. The challenge
-reveal settled it: the entry is Challenge 1, BiteCount Auto, and the
-pre-reveal directions are not the entry. `src/uptime/` and
-`src/vision/` are dormant placeholders for directions the team did
-not pick; their files are 0-byte placeholders except the stack check
-(see Layout). Do not build on them this weekend.
+**Read [`TRUTH.md`](TRUTH.md) first.** It is the team's shared source of truth for decisions, rules, deadlines, and results.
 
 ## Setup
 
 ```bash
 python3.11 -m venv .venv
-.venv/bin/python -m pip install -r requirements.txt
-.venv/bin/python -m pip check
+source .venv/bin/activate
+pip install -r requirements.txt
 ```
 
-~~`check_stack.py` verifies the stack.~~ Struck Fri Nov 13:
-`scripts/check_stack.py` is the preserved pre-reveal scaffold check.
-It needs the absent hydraulic and sesame data and uses a random
-split, so it is not Challenge 1 verification and not a dependency
-check. Setup evidence is `pip check` plus the import check in
-AGENTS.md.
+## Data (in `data/`, gitignored, never committed)
 
-Challenge 1 quickstart, after setup, from the repo root:
+[CitrusFarm](https://registry.opendata.aws/citrus-farm/) (CC BY-SA 4.0) is stored as ROS1 bags and read with `rosbags`, so no ROS install is needed.
 
 ```bash
-# Scored core eval (needs datasets/citrusfarm/organizer_csv/, see datasets/DATASETS.md)
-(cd python/pocketnav && ../../.venv/bin/python run_challenge1.py)
-
-# App server (port 8000) and dispatch server (port 8001)
-(cd server/app && ../../.venv/bin/python server.py --https --port 8000)
-(cd server/dispatch && ../../.venv/bin/python dispatch_server.py --demo --port 8001)
-
-# 3D map: open map3d/map.html through the app server.
+ONLY_SMALL=1 bash scripts/download_citrusfarm_nav.sh   # wheel odometry and RTK ground truth, all 7 sequences (~250 MB)
+bash scripts/download_citrusfarm_nav.sh 06 02          # full navigation bags for chosen sequences
 ```
 
-Full test matrix, ports, and platform gates: `AGENTS.md`. What was
-actually run in this checkout: `docs/verification/SETUP-STATUS.md`.
+| File | Contents |
+| --- | --- |
+| `base_*.bag` | IMU `/microstrain/imu/data`, raw RTK `/piksi/navsatfix_best_fix`, LiDAR `/velodyne_points` |
+| `odom_*.bag` | wheel odometry `/jackal_velocity_controller/odom` |
+| `gt.csv` / `gt.bag` | RTK reference trajectory `timestamp,tx,ty,tz,qx,qy,qz,qw` |
 
-Per-module setup lives in each module README. Start with
-`docs/FINAL-IDEA.md` for the full idea, `PLAN.md` for the condensed
-weekend plan (`docs/BUILD-PLAN.md` is the full plan), and
-`docs/INTEGRATION.md` for how the modules fit together.
+Navigation subset sizes: 06 2.3 GB, 02 3.3 GB, 05 6.0 GB, 04 6.0 GB, 07 7.9 GB, 01 9.6 GB, 03 12.6 GB.
+Split by sequence: tune on 01, and report only on held-out sequences.
 
-## Layout
+## Mobile and hardware quickstart
 
-Scaffold (pre-reveal, preserved as is):
+The primary application target is iPhone 16 Pro. Aritro is currently
+testing on iPhone 17 Pro Max, with a second reported 17 Pro available.
+Physical target-phone behavior remains to be tested.
 
-| Path | What it is |
+- Native project: `apps/ios/PocketNav.xcodeproj`. Connect by USB, select
+  your signing team and device in Xcode, then Run.
+- Hardware setup and current limits: [HARDWARE-HANDOFF.md](HARDWARE-HANDOFF.md).
+- Software setup and module ownership: [SOFTWARE-HANDOFF.md](SOFTWARE-HANDOFF.md).
+- Agent working rules and exact checks: [AGENTS.md](AGENTS.md).
+- Checked execution list: [WORKING_TODO.md](WORKING_TODO.md).
+- Verification and known failures: [SETUP-STATUS.md](docs/verification/SETUP-STATUS.md).
+
+The handoff branches are temporary checkpoints pending consolidation into
+main. Do not overwrite teammate work or force-push.
+
+## Current modules
+
+| Path | Purpose |
 |---|---|
-| `src/uptime/` | DORMANT placeholder: uptime copilot direction (features.py, train.py, replay.py), 0-byte files, not picked |
-| `src/vision/` | DORMANT placeholder: vision direction (detect.py, cam.py), 0-byte files, not picked |
-| `app/dashboard.py` | DORMANT placeholder: Streamlit dashboard for the pre-reveal directions, 0-byte file |
-| `scripts/check_stack.py` | REAL file, legacy: pre-reveal stack check that needs absent scaffold data; not Challenge 1 verification |
-| `models/` | Model weights, gitignored |
-| `data/` | Raw datasets, gitignored |
+| `apps/ios/` | PocketNav, UWB, phone logs and receiver |
+| `firmware/arduino/` | Mega sonar, Serial1 mirror and Mac bridge |
+| `firmware/esp32cam/` | Camera/AP and sonar UART receiver |
+| `python/pocketnav/` | Localization, integrity gate and frozen evaluation |
+| `python/pest_audio/` | New local insect-activity/background experiment |
+| `python/wingbeat/` | Existing experimental mosquito model and sidecar |
+| `python/jar/` | Feeding-activity counter, not species identification |
+| `python/push/` | Ranging prototypes and tests |
+| `server/` | App, dispatch queue/ledger and plumbing replay |
+| `web/map3d/` | Canonical hotspot map and ingest |
+| `web/sim/` | Geographic UIUC context and SYNTHETIC replay |
+| `hardware/prints/` | Print sources and rendered fixtures |
+| `docs/design/` | Editable OpenPencil designs and previews |
 
-Challenge 1 (BiteCount Auto):
+Training runs on the Mac. Phones capture inputs and test the app. The
+current insect-activity model has no validated operating threshold and
+abstains; diagnostic scores are not deployable crop-pest identification.
+The measured replay gate currently refuses all targets, so practical
+targeting and calibration remain unresolved. Read TRUTH before pitching.
 
-| Path | What it is |
-|---|---|
-| `apps/ios/` | PocketNav Xcode project (iPhone 16 Pro, the brain), pose receiver, plus UWB and acoustic Swift prototypes (untested on device) |
-| `firmware/arduino/` | Elegoo Mega 2560 sonar sketch (`mega_sonar/mega_sonar.ino`) plus the Mac USB bridge |
-| `firmware/esp32cam/` | ESP32-CAM firmware: Wi-Fi AP, MJPEG stream, sonar bridge |
-| `server/app/` | BiteCount mobile web app server (port 8000) |
-| `server/dispatch/` | Dispatch server: tasks, ledger, queue UI (port 8001) |
-| `server/integration-bridge/` | Map to dispatch adapter plus the end to end test runner |
-| `web/map3d/` | 3D hotspot map, ingest script, demo data (its default origin is an arbitrary demo frame, not the venue) |
-| `web/sim/` | UIUC simulation of SYNTHETIC replays, separate from the measured score |
-| `python/pocketnav/` | Localization integrity layer, gate, fault injection, Challenge 1 eval |
-| `python/jar/` | Offline jar impulse counter (feeding activity) |
-| `python/forecaster/` | Yield forecaster (research context, not the Automation entry) |
-| `python/wingbeat/` | Wingbeat species classifier (HumBugDB) |
-| `python/push/` | UWB range fusion, acoustic ranging, VLM place recognition (Python side) |
-| `hardware/prints/` | 3D print files: phone mounts, Mega plate, sonar bracket, ESP32-CAM mount, gnomon, ArUco holders |
-| `datasets/` | Dataset fetch and convert scripts only (no raw data in this repo) |
-| `docs/` | Final idea, build plan, pitch, demo script, integration record, research notes, OpenPencil designs in `docs/design/` |
-| `tools/` | Code index (search fallback to Graphify) |
-| `.github/` | Pull request template, review checklist, and the `checks` workflow |
-
-## Datasets
-
-Pre-reveal scaffold datasets: UCI Hydraulic, CRDLD v3.0, Sesame
-(Kaggle). Challenge 1 datasets: CitrusFarm (farm robot eval,
-stand-in until organizer logs arrive), AGHRI (background only),
-HumBugDB (wingbeat), KITTI odometry (arrival story), AGC2
-(forecaster context). No raw data lives in this repo; fetch
-scripts live in `datasets/` and provenance is in
-`datasets/DATASETS.md`.
-
-## Status and honesty labels
-
-Labels used across the docs: PROVED means measured on cited public
-data, a cited paper, a supplier page, or our own run on ground
-truth. COMPUTED means derived from PROVED inputs by code in this
-repo. DESIGN means the team's stated operating choice. ASSUMED
-means a stated assumption with a value and a reason. UNTESTED means
-specified but not yet run on hardware. SYNTHETIC means generated
-data, never a measurement. DEMO means demo hotspot data, never a
-real measurement.
-
-Known status, Fri Nov 13 night: ~~neither iOS app has ever been
-compiled (no Xcode on the build VM)~~ struck Fri Nov 13: that
-described the build VM; the canonical iOS project is now
-`apps/ios/` on the Mac with the UWB sources linked into the target,
-and root records the unsigned build result in
-`docs/verification/SETUP-STATUS.md`. A compile is not a device
-test. The ESP32-CAM firmware and the Mega sonar sketch are UNTESTED
-on hardware; the gate and its metrics landed Fri night and are under
-active fix (see `python/pocketnav/CHALLENGE1-EVAL.md`). PocketGuard (people
-tracking) was cut from the entry and is not in this repo. The
-dispatch Orders and Savings UI is cut from the entry; the ledger is
-the output. See `server/README.md`.
-
-No em dashes or en dashes anywhere in this repo, by team rule.
-
-## Provenance
-
-The Challenge 1 tree was ported from the Friday night build
-workspace into this repo layout. `PORT-MANIFEST.md` at the repo root
-lists every ported file with its source path, size, and source
-mtime, plus everything deliberately left out (raw datasets, venvs,
-oversized files, the cut PocketGuard module) and why.
+Graphify has a local structural graph and `tools/codeindex/` is the
+lightweight fallback. Refresh after source changes. No raw dataset/audio
+files belong in Git. The old pre-reveal scaffold was removed intentionally
+by the team's latest main commit; current setup does not run its deleted
+`check_stack.py`.
