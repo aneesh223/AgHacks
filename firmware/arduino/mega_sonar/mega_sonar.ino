@@ -39,8 +39,19 @@
  *   Serial 115200 baud: DESIGN.
  */
 
-const int TRIG_PIN = 9;   // matches header wiring; pin 0 is RX0 (USB serial/upload)
+#if defined(ARDUINO_ARCH_ESP32)
+// ESP32-CAM (AI-Thinker) running this sketch directly, no Mega.
+// GPIO13/14 are free when the microSD card is unused. Avoid GPIO0
+// (boot/flash-mode strap, camera clock), GPIO16 (PSRAM chip select),
+// GPIO1/3 (USB serial), GPIO6-11 (flash), GPIO12 (strap), GPIO4 (LED).
+// ECHO is a 5V output: put a 1k/2k divider between ECHO and GPIO13.
+const int TRIG_PIN = 14;
+const int ECHO_PIN = 13;
+#else
+// Mega 2560: matches header wiring. Pin 0 is RX0 (USB serial/upload).
+const int TRIG_PIN = 9;
 const int ECHO_PIN = 10;
+#endif
 
 const unsigned long MEASURE_INTERVAL_MS = 100;   // 10 Hz, DESIGN
 const unsigned long HEARTBEAT_INTERVAL_MS = 1000; // 1 Hz, DESIGN
