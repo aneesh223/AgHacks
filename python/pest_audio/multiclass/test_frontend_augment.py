@@ -113,6 +113,16 @@ class AugmentTest(unittest.TestCase):
         spec = torch.fft.rfft(w[0]).abs()
         self.assertLess((spec[2000:] ** 2).sum().item(), 1e-3 * (spec ** 2).sum().item())  # energy above 2 kHz
 
+    def test_speaker_channel_shapes_and_band(self):
+        x = torch.tensor(tone(32000, 32000, 100) + tone(32000, 32000, 1000), dtype=torch.float32)[None].repeat(3, 1)
+        y = augment.speaker_band(x, 32000, self.gen)
+        self.assertEqual(y.shape, x.shape)
+        spec = torch.fft.rfft(y[0]).abs()
+        self.assertLess(spec[100].item(), 1e-2 * spec[1000].item())
+        r = augment.random_reverb(x, 32000, self.gen)
+        self.assertEqual(r.shape, x.shape)
+        self.assertTrue(torch.isfinite(r).all())
+
     def test_phone_bandwidth_shape(self):
         y = augment.phone_bandwidth(self.s, 32000, self.gen)
         self.assertEqual(y.shape, self.s.shape)

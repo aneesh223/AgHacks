@@ -21,7 +21,7 @@ import paths
 import taxonomy
 
 DEFAULTS = dict(seed=20261114, batch=32, epochs=12, steps_per_epoch=250, lr_backbone=1e-4,
-                lr_head=1e-3, weight_decay=1e-3, warmup_steps=200, p_noise=0.7, p_babble=0.15, p_wind=0.15, snr_low=-5.0,
+                lr_head=1e-3, weight_decay=1e-3, warmup_steps=200, p_noise=0.7, p_babble=0.15, p_wind=0.15, p_speaker=0.0, p_reverb=0.0, snr_low=-5.0,
                 snr_high=30.0, gain_low=-20.0, gain_high=10.0, p_shift=0.5, freq_masks=2,
                 freq_mask_max=16, time_masks=2, time_mask_max=50, threads=4)
 
@@ -159,6 +159,13 @@ def main():
             idx = [train.by_label[l][rng.integers(len(train.by_label[l]))] for l in lab]
             x = torch.tensor(np.stack([train.random_crop(i, rng) for i in idx]))
             y = torch.tensor([classes.index(l) for l in lab])
+            # speaker and room channel on the signal before ambient noise (off unless configured)
+            spk = torch.rand(len(idx), generator=gen) < cfg['p_speaker']
+            if spk.any():
+                x[spk] = augment.speaker_band(x[spk], fe.SR, gen)
+            rev = torch.rand(len(idx), generator=gen) < cfg['p_reverb']
+            if rev.any():
+                x[rev] = augment.random_reverb(x[rev], fe.SR, gen)
             # noise mixing only for foreground classes, noise from training split only
             nz = torch.tensor(np.stack([noise_crop(noise, babble_idx, rng, cfg) for _ in idx]))
             wind = rng.random(len(idx)) < cfg['p_wind']

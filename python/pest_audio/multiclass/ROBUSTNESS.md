@@ -84,3 +84,45 @@ Candidate training (if needed): same M3 splits and recipe, plus training-split-o
 augmentations for the speaker channel (band limit, reverb, level drop); training noise
 stays ESC-50 folds 1 to 3 and LibriSpeech dev-clean, disjoint from the suite noise;
 temperature, threshold and never-name re-fit on validation only; one test read.
+
+## Results: pest-sound-m3 (step 2, COMPUTED, SYNTHETIC channel, `results/robustness_m3.json`)
+
+Model m3 (temperature 1.162, threshold 0.69). Shares are correct / wrong / No call.
+
+| condition | cricket | cicada | all named classes | non-animal named as animal |
+|---|---|---|---|---|
+| clean | 0.911 / 0.003 / 0.086 | 0.822 / 0.022 / 0.155 | 0.730 / 0.034 / 0.236 | 0.0091 (8 of 883) |
+| B | 0.896 / 0.012 / 0.091 | 0.635 / 0.027 / 0.338 | 0.671 / 0.046 / 0.283 | 0.0079 (7 of 883) |
+| L | 0.896 / 0.022 / 0.082 | 0.643 / 0.036 / 0.321 | 0.669 / 0.043 / 0.288 | 0.0057 (5 of 883) |
+| R | 0.830 / 0.030 / 0.141 | 0.842 / 0.025 / 0.133 | 0.680 / 0.060 / 0.260 | 0.0034 (3 of 883) |
+| N20 | 0.904 / 0.005 / 0.091 | 0.771 / 0.032 / 0.196 | 0.703 / 0.040 / 0.257 | 0.0125 (11 of 883) |
+| N10 | 0.876 / 0.007 / 0.116 | 0.686 / 0.032 / 0.282 | 0.652 / 0.040 / 0.307 | 0.0181 (16 of 883) |
+| N5 | 0.842 / 0.017 / 0.141 | 0.625 / 0.041 / 0.334 | 0.605 / 0.044 / 0.351 | 0.0079 (7 of 883) |
+| N0 | 0.837 / 0.007 / 0.156 | 0.585 / 0.045 / 0.370 | 0.564 / 0.047 / 0.388 | 0.0125 (11 of 883) |
+| B+N20 | 0.889 / 0.020 / 0.091 | 0.565 / 0.029 / 0.406 | 0.644 / 0.042 / 0.315 | 0.0091 (8 of 883) |
+| B+N10 | 0.859 / 0.025 / 0.116 | 0.508 / 0.036 / 0.456 | 0.609 / 0.043 / 0.348 | 0.0068 (6 of 883) |
+| B+N5 | 0.857 / 0.017 / 0.126 | 0.436 / 0.037 / 0.527 | 0.574 / 0.043 / 0.382 | 0.0125 (11 of 883) |
+| B+N0 | 0.817 / 0.017 / 0.165 | 0.364 / 0.065 / 0.571 | 0.513 / 0.048 / 0.439 | 0.0147 (13 of 883) |
+| full20 | 0.788 / 0.062 / 0.151 | 0.558 / 0.034 / 0.409 | 0.599 / 0.058 / 0.343 | 0.0113 (10 of 883) |
+| full10 | 0.756 / 0.044 / 0.200 | 0.488 / 0.031 / 0.481 | 0.555 / 0.055 / 0.390 | 0.0125 (11 of 883) |
+| full5 | 0.731 / 0.044 / 0.225 | 0.426 / 0.036 / 0.538 | 0.520 / 0.058 / 0.422 | 0.0102 (9 of 883) |
+| full0 | 0.701 / 0.035 / 0.264 | 0.353 / 0.043 / 0.604 | 0.465 / 0.055 / 0.480 | 0.0034 (3 of 883) |
+
+Windows: cricket 405, cicada 805, all named 3816, non-animal 883.
+Animal names on non-animal inputs, summed over the 16 conditions: 139.
+Share named correctly summed over the 15 non-clean conditions: cricket 12.4791, cicada 8.4857.
+
+Most losses are No call rather than wrong names: under B plus N at 5 dB, cicada is named
+correctly on 0.436 of windows, wrongly on 0.037 and abstains on 0.527 (COMPUTED). The band
+limit alone already drops cicada from 0.822 to 0.635 (COMPUTED); many cicada recordings
+carry energy above 8 kHz.
+
+## Decision (step 3, 15:34 Central)
+
+The keep-m3 test fails: under B plus N at 20 dB cricket is named correctly on 0.889 and
+cicada on 0.565 of windows, both below 0.90 (COMPUTED). One candidate (`m4`) is trained:
+the M3 recipe, splits and seed, plus training-split-only augmentation for the speaker
+channel (band limit with high pass 200 to 450 Hz and low pass 6 to 10 kHz on half the
+batch, random reverb RT60 0.2 to 0.7 s on 0.3 of the batch, gain low end extended from
+minus 20 to minus 30 dB; DESIGN). Training noise is unchanged (ESC-50 folds 1 to 3,
+LibriSpeech dev-clean, SYNTHETIC wind and babble), disjoint from the suite noise.
