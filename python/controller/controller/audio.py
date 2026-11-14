@@ -184,8 +184,10 @@ class SyntheticAudioSource:
 
 
 class MicAudioSource:
-    """Laptop default microphone (UNTESTED). Frames are stamped with the
-    injected clock at poll time; a bounded queue drops the oldest."""
+    """Laptop default microphone (UNTESTED). Each frame is stamped with the
+    injected clock in the capture callback, and poll() returns that capture
+    time, so frames queued before a loop stall still look as old as they
+    are; a bounded queue drops the oldest."""
 
     label = "UNTESTED"
 
@@ -208,8 +210,10 @@ class MicAudioSource:
         def callback(indata, frames, time_info, status):
             if status:
                 self.status_errors += 1
+            rx = self.clock.now()
             with self.lock:
-                self.q.append(np.array(indata[:, 0], dtype=np.float32, copy=True))
+                self.q.append((rx, np.array(indata[:, 0], dtype=np.float32,
+                                            copy=True)))
 
         self.stream = sd.InputStream(samplerate=self.sr, channels=1,
                                      blocksize=self.frame, dtype="float32",
@@ -220,8 +224,7 @@ class MicAudioSource:
         with self.lock:
             frames = list(self.q)
             self.q.clear()
-        now = self.clock.now()
-        return [(now, f) for f in frames]
+        return frames
 
     def stop(self):
         if self.stream is not None:

@@ -246,7 +246,10 @@ band energy is at least 4.0 times the background for 3 consecutive
 frames, after 8 background frames. A frame with RMS below 1e-4 is
 silent and never triggers, and for the state machine silent frames do
 not count as audio input, so a source that delivers only silence goes
-stale; a source with no frame for 1.0 s is stale and never triggers. Sources: a SYNTHETIC generator for tests and the
+stale; a source with no frame for 1.0 s is stale and never triggers. A
+microphone frame's receive time is taken in the capture callback, not
+when the controller polls it, so frames queued during a loop stall keep
+their age. Sources: a SYNTHETIC generator for tests and the
 laptop microphone (`try_mic.py`, UNTESTED).
 
 ## 4. Staleness
