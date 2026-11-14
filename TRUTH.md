@@ -1,5 +1,14 @@
 # TRUTH.md: the verified-facts ledger
 
+## Laptop controller and PROPOSED interfaces (Sat Nov 14, 2026)
+
+Branch `software/controller-and-contracts`, owner Aneesh. Evidence only; nothing in this section is a team decision. The interface text is a proposal for the team to accept in the PR.
+
+- PROPOSED, not agreed: laptop/Mega serial contract, gate message, phone, bearing and audio feed fields in `docs/INTERFACES.md`, with machine-readable vectors in `docs/interfaces/serial_vectors.json`. Values in it are DESIGN (115200 baud; tokens TREAT, HOLD, STOP, PING, max 16 bytes; boot HOLD; 1000 ms watchdog to HOLD; Mega JSON replies with a type field, max 160 bytes).
+- COMPUTED/SYNTHETIC: `python/controller` suite 200 tests pass (`(cd python/controller && ../../.venv/bin/python -m unittest discover -s tests -v)`); `python/controller/contract_check.py` 65 of 65 checks pass against the SYNTHETIC FakeMega. Independent mutation review (59 mutants plus a final round of 8): 3 survivors remain, one functionally equivalent and two in defensive-only paths (mtime reset covered by the fingerprint check; bridge False-return counting behind pre-filtering). Independent security audit findings were fixed and re-verified. These are software checks on fakes, not hardware results.
+- UNTESTED: real Mega (the current sketch reads no serial input, so `contract_check.py --port` fails until the firmware implements the contract), laptop microphone trigger (`try_mic.py`), live phone feed tail, serial reopen and signal handling on a real port, and any drive command (off by default; no motor base exists).
+- The DEMO gate adapter uses `GateConfig()` defaults unchanged (tolerance 5.0 m DESIGN). No tolerance, split, or frozen evaluation setting changed; `python/pocketnav/results` hashes are unchanged.
+
 ## Reviewed OpenRover main handoff
 
 - PROVED remote observation: reviewed code and teammate ownership merge are on main at `c7950ef1bc5d9e34419da65ec070d1708054d7de`. Teammate commit `bfa535e511b16d24968c510353015ce270cb646e` is retained in ancestry. The pull-before-push document conflicts were resolved and independently reviewed.
@@ -334,8 +343,8 @@ Ag Impact 25 · Technical Implementation 25 · Innovation 20 · Feasibility 15 �
 | 10:00 PM | Feature freeze |
 
 ### Interfaces (fill in once agreed)
-- Laptop to Mega serial format: _TBD_
-- Gate output format: _TBD_
+- Laptop to Mega serial format: _TBD_ (PROPOSED draft in `docs/INTERFACES.md`, not agreed)
+- Gate output format: _TBD_ (PROPOSED draft in `docs/INTERFACES.md`, not agreed)
 
 ### Results (held-out sequences only)
 | Fault | Wrong-target rate | Treat rate | Detection latency | Coverage |
