@@ -73,6 +73,10 @@ class SerialTransport:
         self.ser = serial.Serial(port=port, baudrate=baud, bytesize=8,
                                  parity="N", stopbits=1, timeout=0,
                                  write_timeout=0.5, exclusive=True)
+        # Opening resets the Mega; bytes queued before the reset are stale.
+        reset = getattr(self.ser, "reset_input_buffer", None)
+        if reset is not None:
+            reset()
 
     def write(self, data):
         self.ser.write(bytes(data))

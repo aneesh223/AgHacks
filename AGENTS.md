@@ -217,6 +217,7 @@ eval and none is a gate result:
 .venv/bin/python server/app/test_server_static.py
 node web/showcase/test.mjs
 (cd apps/ios && ../../.venv/bin/python -m unittest test_receiver_trust -v)
+(cd python/controller && ../../.venv/bin/python -m unittest discover -s tests -v)
 (cd datasets/citrusfarm && ../../.venv/bin/python -m unittest test_convert_citrusfarm -v)
 (cd server/integration-bridge && ../../.venv/bin/python test_run_e2e.py)
 (cd web/sim && node test.mjs)
