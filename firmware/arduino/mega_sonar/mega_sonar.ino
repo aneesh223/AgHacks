@@ -61,6 +61,13 @@ void setup() {
   Serial1.begin(115200);  // TX1 pin 18 to ESP32-CAM, through the divider
   // Give the serial link a moment to settle before the first line.
   delay(500);
+  // Contract boot reply (docs/INTERFACES.md section 1, PROPOSED): one decision
+  // line, state HOLD, cause boot. The laptop controller stays in HOLD until it
+  // sees a decision reply. USB only: Serial1 carries sonar and heartbeat lines.
+  // This sketch still reads no serial input: it reports HOLD and never TREAT.
+  Serial.print("{\"type\":\"decision\",\"t_ms\":");
+  Serial.print(millis());
+  Serial.println(",\"state\":\"HOLD\",\"cause\":\"boot\"}");
 }
 
 void loop() {
