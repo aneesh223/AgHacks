@@ -150,3 +150,93 @@ and the valid fractions from Tests 2 to 5. Do not quote the
 datasheet 0.3 cm resolution as our accuracy; our accuracy is
 whatever Test 1 measured. The fusion sigma comes from Test 1,
 not from the datasheet.
+
+## Host harness: the sketch against the serial contract, no board
+
+This is not one of the Saturday tests above and it produces no
+hardware number. It runs the real `mega_sonar/mega_sonar.ino` source
+on the MacBook, in real time, behind a pseudo terminal, so
+`python/controller/contract_check.py --port` and the laptop
+controller can talk to the sketch logic before a board is flashed.
+Local macOS check only; it is not in CI.
+
+Needs: `arduino-cli` with the `arduino:avr` core (it adds the
+function prototypes to the .ino, nothing is uploaded), a C++
+compiler, and the repo `.venv` with pyserial.
+
+Run from the repo root:
+
+```bash
+bash firmware/arduino/tests/run_host_contract.sh
+```
+
+It builds the sketch for the host into a temp directory, starts the
+bridge, runs `contract_check.py --port <pty> --group all`, prints
+every check and then one line starting `host contract: GREEN` or
+`host contract: RED` with the summary counts, and stops everything.
+Exit status 0 means every check passed, 1 means a check failed, 2
+means the build, the bridge or the port failed. Until the sketch
+reads the host and prints decision and drive replies, RED is the
+correct result.
+
+Other ways to use it:
+
+```bash
+# a sketch somewhere else (another worktree, a draft)
+bash firmware/arduino/tests/run_host_contract.sh /path/to/mega_sonar
+# one group only, keep the build and the logs
+GROUP=decision KEEP=1 bash firmware/arduino/tests/run_host_contract.sh
+# the harness's own checks, under 30 s (DESIGN limit)
+.venv/bin/python -m unittest firmware/arduino/tests/test_host_mega.py -v
+# by hand: build, start the bridge, then open the printed device
+bash firmware/arduino/tests/build_host_mega.sh /private/tmp/host-mega
+.venv/bin/python firmware/arduino/tests/host_mega_pty.py -- /private/tmp/host-mega/host_mega
+.venv/bin/python python/controller/contract_check.py --port /dev/ttysNNN --group all
+```
+
+Settings, all environment variables read by the host binary:
+
+| Variable | Effect |
+|---|---|
+| `HOST_MEGA_DISTANCE_CM` | Distance the fake echo reports. Default 300 (DESIGN). 0 means no echo. |
+| `HOST_MEGA_PIN_LOG` | File that gets one JSON line per `pinMode`, `digitalWrite` and `analogWrite` call, with `t_ms` on the sketch clock. |
+| `HOST_MEGA_SERIAL1_LOG` | File that gets what the sketch prints to Serial1. Unset: discarded. |
+| `HOST_MEGA_PULSE_BLOCK` | Set to 1 to make `pulseIn` sleep for the echo time, or for its timeout when there is no echo, the way a real ping stalls `loop()`. Unset: it returns at once. |
+
+Pieces, all in `firmware/arduino/tests/`: `host_mega.cpp` (Arduino
+stubs, then the real sketch, then `main`), `build_host_mega.sh`,
+`host_mega_pty.py` (the pseudo terminal bridge; its header explains
+how it stands in for the reset a real Mega does when the port opens,
+and where that stand in differs), `run_host_contract.sh`,
+`test_host_mega.py`, and `host_api_probe/` (a fixture sketch for the
+stubs, never uploaded).
+
+What a GREEN run proves: the sketch source, compiled for the host
+and run on the host clock, parses the host lines and prints the
+replies, the watchdog trip and the deadman halt that the contract
+vectors ask for, inside the contract's time windows. That is
+SYNTHETIC evidence about the sketch logic.
+
+What it does not prove, whatever the colour:
+
+- Pins and motors. Pin writes only go to a log file. No voltage, no
+  driver, no wheel is involved. Which way a motor turns is UNTESTED.
+- Timing on the AVR. The host is far faster, `loop()` runs once per
+  200 microseconds (DESIGN) here, and by default the fake `pulseIn`
+  returns at once where a real ping blocks `loop()` for up to the
+  30000 microsecond timeout (DESIGN, the sketch's `PULSE_TIMEOUT_US`).
+  A deadman or watchdog that is on time here can be late on the board.
+- Integer sizes. `int` is 16 bit on the AVR and 32 bit here;
+  `unsigned long` is 32 bit there and 64 bit here (PROVED, compiler
+  type sizes). An overflow bug can hide on the host.
+- The real serial port. No USB, no baud rate, no 64 byte receive
+  buffer (PROVED, arduino:avr 1.8.8 `HardwareSerial.h`) that drops
+  bytes when `loop()` stalls, no DTR reset and no bootloader. The bridge restarts the program when pyserial opens the
+  pseudo terminal, with a 1000 ms (DESIGN) stand in for the
+  bootloader wait; the real wait is UNMEASURED.
+- The sonar. The echo time is a number from an environment variable.
+- Serial1 on the wire, the ESP32-CAM, the LEDs.
+
+The board stays UNTESTED on hardware until a person runs the checks
+on the real Mega and watches the pins, as the rest of this file and
+`python/controller/README.md` describe.
