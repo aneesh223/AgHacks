@@ -203,9 +203,9 @@ def main():
         print(f'{key} -> {label}: {len(got)} candidates', flush=True)
         (OUT / 'candidates.json').write_text(json.dumps(cands, indent=0))
     with ThreadPoolExecutor(4) as ex:
-        paths = list(ex.map(download, cands))
+        downloaded = list(ex.map(download, cands))
     rows = []
-    for c, p in zip(cands, paths):
+    for c, p in zip(cands, downloaded):
         if p is None:
             continue
         rows.append({'dataset': 'inaturalist', 'path': str(paths.relative(p)), 'label': c['label'], 'split': None,

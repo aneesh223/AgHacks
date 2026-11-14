@@ -58,5 +58,20 @@ class NoPersonalPathsTest(unittest.TestCase):
                 json.loads(text)
 
 
+    def test_no_script_rebinds_the_paths_module(self):
+        """A local named `paths` hides the module and breaks every later `paths.` call."""
+        import ast
+        here = Path(__file__).resolve().parent
+        for p in sorted(here.glob('*.py')):
+            tree = ast.parse(p.read_text(encoding='utf-8'))
+            imports = any(isinstance(n, ast.Import) and any(a.name == 'paths' for a in n.names)
+                          for n in ast.walk(tree))
+            if not imports:
+                continue
+            rebound = [n.lineno for n in ast.walk(tree)
+                       if isinstance(n, ast.Name) and n.id == 'paths' and isinstance(n.ctx, ast.Store)]
+            self.assertEqual(rebound, [], f'{p.name} rebinds paths at lines {rebound}')
+
+
 if __name__ == '__main__':
     unittest.main()
