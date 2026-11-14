@@ -90,7 +90,7 @@ class Runner:
             try:
                 self.link.send_drive("HALT")
             except BaseException:
-                self.teleop.sent_t = None  # failed HALT must retry on the next tick
+                self.teleop.retry = True  # failed HALT must retry on the next tick
                 raise
 
     def inputs(self, fired, failed=()):
@@ -151,9 +151,12 @@ class Runner:
                 keys, ok = self._guard("keyboard", failed, self.keyboard.poll)
                 key_rx = self.clock.now()
                 if key_rx - self.keyboard_poll_t > .150 + 1e-9:  # DESIGN poll gap bound
-                    if ok and "r" in keys:
-                        self.warner.warn("resume", "resume refused: keyboard poll gap exceeded 150 ms (DESIGN)")
-                    keys = " "  # discard the whole batch, including resume
+                    if ok and keys:
+                        self.warner.warn("keyboard_gap", ("resume refused: " if "r" in keys else "") +
+                                         "keyboard batch discarded: poll gap exceeded 150 ms (DESIGN)")
+                        keys = " "  # discard the whole batch, including resume
+                    else:
+                        self.teleop.key_t = None  # expire motion without latching an empty read
                 self.keyboard_poll_t = key_rx
                 if not ok:
                     self.keyboard_lost = True
@@ -220,7 +223,7 @@ class Runner:
                 # Send while inputs/keys are fresh, before gate I/O can block.
                 _, ok = self._guard("link_write", failed, self.link.send_drive, drive_token)
                 if not ok:
-                    self.teleop.sent_t = None
+                    self.teleop.retry = True
         for token in () if booting else self.scheduler.due(now, out.mega_cmd):
             _, ok = self._guard("link_write", failed, self.link.send, token)
             if not ok:

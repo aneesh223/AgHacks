@@ -55,6 +55,7 @@ class Teleop:
         self.key_t = None
         self.last_sent = None
         self.sent_t = None
+        self.retry = False
 
     def update(self, out, keys="", failed=False, key_rx=None):
         now = self.clock.now()
@@ -82,14 +83,15 @@ class Teleop:
                         self.action, self.key_t = "HALT", None
         if self.key_t is None or not 0 <= now - self.key_t < .3 - 1e-9:
             self.action = "HALT"
-        if (self.action != self.last_sent or self.sent_t is None
+        if (self.retry or self.action != self.last_sent or self.sent_t is None
                 or now - self.sent_t >= .1 - 1e-9):
+            self.retry = False
             self.last_sent, self.sent_t = self.action, now
             return self.action
         return None
 
     def wait_s(self, tick_s):
         """Wake for the next DESIGN repeat even when tick_s does not divide it."""
-        if self.sent_t is None:
-            return 0.
+        if self.retry or self.sent_t is None:
+            return tick_s
         return max(0., min(tick_s, self.sent_t + .1 - self.clock.now()))

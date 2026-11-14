@@ -81,17 +81,22 @@ immediately on the control tick, and treats a motion key as released after
 `--teleop --enable-drive`, healthy SEARCH (no HOLD reason), and a fresh
 operator key. `w` forward, `a` left, `d` right, space halt, `r` resume.
 Startup and every trigger, non-SEARCH state or component fault latch drive
-off. Resume requires 1.0 s with no frame over the trigger ratio, fresh inputs,
+off. Resume requires 1.0 s (DESIGN) without above-ratio frames meeting the
+trigger's configured persistence, fresh inputs,
 and the controller already out of HOLD. Press `r` to abandon the sound target
 and request SEARCH, then send a motion key in a later keyboard batch; `rw`
 only resumes and halts. A refusal prints its reason at most once per 5.0 s.
-A poll gap over 150 ms discards the entire keyboard batch and halts/latches,
-including any buffered resume. A failed keyboard reader stays disabled until
+A poll gap over 150 ms (DESIGN) discards a nonempty keyboard batch and
+halts/latches, including any buffered resume, with a rate-limited reason.
+An empty late poll expires motion without latching. The teleop loop period
+is capped at 50 ms (DESIGN); failed drive writes wait one tick before retrying.
+A failed keyboard reader stays disabled until
 process restart. Set macOS Key Repeat fastest and Delay Until Repeat shortest
 on the demo laptop. Residual initial stutter remains possible: repeat delay
 is ASSUMED 0.375 to 0.45 s, longer than the unchanged 300 ms freshness window.
 SIGTERM, SIGHUP, SIGTSTP (Ctrl-Z), SIGQUIT (Ctrl-backslash), normal exit,
-interrupts, errors and reader loss attempt HALT and restore the terminal.
+interrupts, errors and reader loss attempt HALT and restore the terminal,
+except microphone startup failure during the boot wait writes nothing.
 Stdin must be a terminal; keys are read without blocking the loop.
 
 To make the drive contract independently observable, the PROPOSED reply is:
