@@ -106,7 +106,7 @@ UNTESTED on hardware for the current build: LiDAR lanes against known objects,
 ground rejection at the real mount height, haptic feel, the microphone path,
 the sound classifier on a real capture, the assistant model on the phone,
 camera scanning of the laptop code, UWB ranging, two phones together, battery
-and heat.
+and heat, and the `listen_result` event reaching the laptop from the phone.
 
 ## Sound classifier (Listen)
 
@@ -128,6 +128,19 @@ Model card with every number and its label: `python/pest_audio/multiclass/README
   usually says "Other background" instead of abstaining.
 - A capture that fails the integrity check always shows "No call".
 - Ants, rodents and mosquitoes are not supported: too few independent sources.
+
+Listen result to the laptop: when a classification finishes while a capture is running and the
+laptop is connected, the phone streams one `event` record named `listen_result`; otherwise it
+sends nothing and the result card says "Not sent: laptop not connected" ("Sent to laptop" when
+sent). The record's `message` has one fixed order, built by `ListenResultEvent` in RoverLogic:
+`class=<display name or No call>; percent=<0 to 100 or none>; reason=<code or none>;
+model=pest-sound-m3; source=<microphone, file or simulated>; not field validated`. Only bundled,
+never-name-free display names and closed-set reason codes travel; a flagged capture is No call.
+The receiver writes it to the run file and prints one `LISTEN RESULT` line; the controller's
+phone tail ignores it. Simulator only (COMPUTED): the cricket fixture classified through
+`--classify-file` during a running capture reached `receiver.py` as
+`class=Cricket; percent=100; ...; source=file; not field validated`. On the phone this is
+UNTESTED.
 
 ## Local assistant
 

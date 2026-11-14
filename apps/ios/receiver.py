@@ -204,6 +204,10 @@ def summarize(record):
                    ",".join(record.get("quarantined") or []) or "none",
                    record.get("sigma_m", 0), record.get("recommendation")))
     if t == "event":
+        # What the phone heard on Listen, on its own easy-to-spot line. The phone builds the
+        # message in a fixed order (ListenResultEvent in RoverLogic); it is printed as sent.
+        if record.get("name") == "listen_result":
+            return "LISTEN RESULT %s" % record.get("message")
         return "event %s: %s" % (record.get("name"), record.get("message"))
     return json.dumps(record)
 

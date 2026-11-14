@@ -15,7 +15,13 @@ final class AudioBench: ObservableObject {
     /// True while a chirp capture is the active or last mode; Listen words the pill from it.
     @Published private(set) var chirpMode = false
     /// Classifier outcome for the last completed capture (spec 4.5.3 and 4.5.4).
-    @Published private(set) var result: ORAudioResult?
+    @Published private(set) var result: ORAudioResult? {
+        didSet { if result != nil { resultSerial += 1; laptopNote = nil } else { laptopNote = nil } }
+    }
+    /// Counts finished classifications, so each one is offered to the laptop exactly once.
+    @Published private(set) var resultSerial = 0
+    /// "Sent to laptop" or "Not sent: laptop not connected" for the current result; set by the shell.
+    @Published var laptopNote: String?
     /// True only for the simulator `--simulated-audio unsaved` fixture.
     @Published private(set) var simulatedUnsaved = false
     private var generation: UUID?
@@ -36,7 +42,10 @@ final class AudioBench: ObservableObject {
             needsSave = true; simulatedUnsaved = true
             status = "Save failed. Samples retained in memory. Retry save: SIMULATED fixture."
         } else if let path = PestSoundFileInput.path() {
-            classifyFile(URL(fileURLWithPath: path))
+            // With --auto-start-capture the shell classifies the file once the capture is running
+            // (classifyPendingFile), so the result can reach the laptop; otherwise right away.
+            if args.contains("--auto-start-capture") { pendingFile = URL(fileURLWithPath: path) }
+            else { classifyFile(URL(fileURLWithPath: path)) }
         } else if let fixture = ORAudioResult.simulatedFixture() {
             result = fixture
             diagnostic = "SIMULATED fixture. Not a real capture."
@@ -312,16 +321,22 @@ final class AudioBench: ObservableObject {
             DispatchQueue.main.async {
                 guard let self = self else { return }
                 self.analyzing = false
-                self.result = outcome
+                var final = outcome
 #if targetEnvironment(simulator)
-                if let name = self.fileSourceName { self.markFileResult(name) }
+                // Set the FILE source before publishing, so the result is published (and offered
+                // to the laptop) once, already marked as a file.
+                if let name = self.fileSourceName { final.fileSource = name }
 #endif
+                self.result = final
                 self.diagnostic = "Operational decision: uncertain. " + result.reason
                 if let score = result.rawInsectScore {
                     self.diagnostic += String(format: " Raw diagnostic score %.6f; NOT a calibrated probability or species ID.", score)
                 }
                 if let url = savedURL { self.files.append(url) }
                 if let error = saveError { self.diagnostic += " Diagnostic save failed: " + error }
+#if targetEnvironment(simulator)
+                if let name = self.fileSourceName { self.markFileResult(name) }
+#endif
             }
         }
     }
@@ -329,6 +344,15 @@ final class AudioBench: ObservableObject {
 #if targetEnvironment(simulator)
     /// `--classify-file`: the name of the file whose samples were analyzed, never a capture.
     private var fileSourceName: String?
+    /// `--classify-file` held back until a launch-started capture is running.
+    private var pendingFile: URL?
+
+    /// Simulator only: classify the held-back `--classify-file` input now (once).
+    func classifyPendingFile() {
+        guard let url = pendingFile else { return }
+        pendingFile = nil
+        classifyFile(url)
+    }
 
     /// Simulator only: decode a real audio file and send its samples through the same
     /// post-capture analysis a microphone capture gets. Nothing is recorded or saved as a capture.
@@ -350,7 +374,6 @@ final class AudioBench: ObservableObject {
     }
 
     private func markFileResult(_ name: String) {
-        result?.fileSource = name
         diagnostic = "FILE input " + name + ". " + diagnostic
     }
 #endif

@@ -344,6 +344,15 @@ final class DemoController: ObservableObject {
         }
     }
 
+    /// Streams one event to the laptop only while a capture runs and the laptop is connected.
+    /// Returns true when it was sent. Used for Listen results (`listen_result`).
+    @discardableResult
+    func sendEventToLaptop(name: String, message: String) -> Bool {
+        guard isRecording, stream.state == .connected else { return false }
+        handleEvent(name: name, message: message)
+        return true
+    }
+
     private func handleEvent(name: String, message: String) {
         guard isRecording else { return }
         let record = EventRecord(
