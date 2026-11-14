@@ -216,3 +216,56 @@ Limits of the suite (from the same report):
   share a recordist with train and 20 share a session code (ASSUMED meaning of the code);
   cicada, 77 of 165 share a recordist.
 - One seeded noise draw per condition.
+
+## Addendum: candidate m5 (pre-registered Sat Nov 14, 17:55 Central, before training)
+
+Owner's request: train again tonight and hand the model to the phone only if it is better.
+Written and committed before m5 starts training; nothing below has been measured for m5.
+
+**What m3 and m4 taught us.** Under the speaker band limit plus unseen noise m3 holds
+cricket (0.889, 0.859, 0.857 at 20, 10, 5 dB) but cicada collapses (0.565, 0.508, 0.436),
+mostly to No call (COMPUTED). m4 (m3 recipe plus speaker band, reverb and level-drop
+augmentation) raised cicada under the band limit by plus 0.075 to plus 0.108 with every
+interval excluding 0, while its cricket and non-animal differences were inside noise
+(COMPUTED by the independent verifier). m4 itself is not eligible: its test numbers were
+already read under the earlier rule.
+
+**The one change.** m5 is the m4 recipe retrained from scratch with a new seed (20261115
+instead of 20261114): the speaker channel augmentation (band limit high pass 200 to 450 Hz
+and low pass 6 to 10 kHz on half of each batch, reverb RT60 0.2 to 0.7 s on 0.3, gain low
+end minus 30 dB), training noise unchanged and disjoint from the suite noise, same M3
+splits, 16 epochs of 300 steps, validation macro F1 selects the epoch. Reason: it is the
+only change with a measured, clearly real benefit for the demo failure (cicada through a
+small speaker); a fresh seed makes the result an independent replication rather than a
+reread of m4. Honest expectation: the cicada gain probably replicates; whether everything
+else stays within the margins below is uncertain, and "m3 stays" is an acceptable result.
+
+**Procedure.** Temperature, threshold and never-name refit on validation only
+(`evaluate_app.py`, same rules as m3), then one read of the test split, the 16-condition
+suite (`robustness.py`, same seeds, so m3 and m5 see identical windows and noise draws),
+and the independent verifier's 315-probe non-animal family (seed 4747, script unchanged).
+
+**Acceptance rule for m5 versus m3 (all must hold; DESIGN margins):**
+1. Clean test split, app windows: accuracy when answering at least 0.9488 (m3 0.9588 minus
+   0.01), coverage at least 0.7362 (m3 0.7662 minus 0.03), macro F1 at least 0.7590 (m3
+   0.7790 minus 0.02).
+2. Non-animal false names: on the verifier's 315-probe family no more animal or insect
+   names than m3 (10, COMPUTED by the verifier); summed over the 16 suite conditions at most
+   160 (m3 139 plus 15 percent, about the width of the Poisson interval seen for m4).
+3. Stress gain: cicada windows named correctly under band limit plus noise at 20, 10 and 5
+   dB pooled, m5 minus m3, paired bootstrap over recordings (1000 resamples, seed 31), 95
+   percent lower bound above 0. Cricket under the same pooled conditions: lower bound above
+   minus 0.03 (non-inferiority).
+4. Never-name set unchanged: the validation refit must give exactly deer and wild boar.
+5. Hand-off checks green: Core ML parity, `apps/ios/pest-sound-checks/run.sh`, the sound
+   model tests, RoverLogic tests and the controller tests including the Core ML integration
+   class.
+
+The over-the-air bench cannot run tonight (devices disconnected, speakers muted by the
+owner); it is recorded as NOT RUN and an install still needs the owner's own check.
+
+**Tie or failure:** any rule missed, or any rule that cannot be evaluated in time, keeps
+m3. **Time box (Eastern clock on this laptop):** training starts by 19:05 and is expected
+to end near 19:50; if it has not finished by 20:20 the run stops and the best checkpoint by
+validation macro F1 so far is evaluated instead (stated in the report). Decision reported
+by 21:30 Eastern (20:30 Central).
