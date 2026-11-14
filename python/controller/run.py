@@ -166,6 +166,7 @@ def live(args, keyboard=None):
     except SerialUnavailable as e:
         print("error: %s" % e, file=sys.stderr)
         return 2
+    boot_deadline = clock.now() + 3.0  # DESIGN Mega reset wait, as in Runner
     audio = link = None
     mic_unavailable = False
     old_handlers = {}
@@ -207,6 +208,8 @@ def live(args, keyboard=None):
         ignored = ignore_signals(teleop=args.teleop)
         from controller.protocol import encode_drive, encode_host
         tokens = ("HALT", "HOLD") if args.teleop else (() if mic_unavailable else ("HOLD",))
+        if mic_unavailable and clock.now() < boot_deadline:
+            tokens = ()
         for token in tokens:
             try:
                 if link is not None:
@@ -235,8 +238,8 @@ def main(argv=None):
                   file=sys.stderr)
             return 2
         import math
-        if not math.isfinite(args.tick_ms) or not 0 < args.tick_ms <= 100:
-            print("error: --teleop needs a positive --tick-ms at most 100 (DESIGN)",
+        if not math.isfinite(args.tick_ms) or not 0 < args.tick_ms <= 50:
+            print("error: --teleop needs a positive --tick-ms at most 50 (DESIGN)",
                   file=sys.stderr)
             return 2
         print("UNTESTED: PROPOSED teleop can move the base; a person must stay "

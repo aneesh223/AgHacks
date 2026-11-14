@@ -263,6 +263,45 @@ class TestTeleopRunner(unittest.TestCase):
         w.step()
         self.assertEqual(w.mega.motor_state, "HALT")
 
+    def test_empty_late_poll_halts_without_latching(self):
+        w = self.world()
+        w.clock.advance(.11)  # SYNTHETIC lateness plus DESIGN tick exceeds poll bound
+        w.step()
+        self.assertEqual(w.mega.motor_state, "HALT")
+        self.assertFalse(w.runner.teleop.latched)
+        self.keys.text = "w"
+        w.step()
+        self.assertEqual(w.mega.motor_state, "FWD")
+
+    def test_discarded_motion_batch_prints_rate_limited_reason(self):
+        w = self.world()
+        for attempt in range(2):  # SYNTHETIC repeated delayed batches
+            self.keys.text = "w"
+            w.clock.advance(.11)
+            with redirect_stderr(io.StringIO()) as err:
+                w.step()
+            self.assertTrue(w.runner.teleop.latched)
+            self.assertEqual(w.mega.motor_state, "HALT")
+            if attempt == 0:
+                self.assertIn("discarded", err.getvalue())
+                self.assertIn("poll gap", err.getvalue())
+                self.assertEqual(len(err.getvalue().splitlines()), 1)
+            else:
+                self.assertEqual(err.getvalue(), "")
+
+    def test_teleop_tick_period_capped_at_design_limit(self):
+        from controller import teleop
+        for period in ("50.001", "100", "nan", "inf", "0", "-1"):
+            with self.subTest(period=period), \
+                    mock.patch.object(teleop, "Keyboard") as keyboard, \
+                    mock.patch.object(run, "simulate", return_value=0), \
+                    redirect_stderr(io.StringIO()) as err:
+                code = run.main(["--simulate", "--teleop", "--enable-drive",
+                                 "--tick-ms", period, "--log-dir", self.tmp.name])
+                self.assertEqual(code, 2)
+                self.assertIn("at most 50 (DESIGN)", err.getvalue())
+                keyboard.assert_not_called()
+
     def test_stale_poll_resume_prints_rate_limited_reason(self):
         w = self.world()
         for attempt in range(2):  # SYNTHETIC repeated stale polls
@@ -289,14 +328,15 @@ class TestTeleopRunner(unittest.TestCase):
                 self.assertTrue(w.runner.teleop.latched)
         self.assertGreater(attempted, 0)
 
-    def test_single_above_ratio_frame_restarts_resume_quiet_time(self):
+    def test_persistent_above_ratio_frames_restart_resume_quiet_time(self):
         import numpy as np
         w = self.world()
         self.keys.text = " "
         w.step()
         tone = .1 * np.sin(2 * np.pi * 3000 * np.arange(w.audio.frame) / w.audio.sr)
-        w.trigger.process(tone, w.clock.now())  # SYNTHETIC, below persistence
-        self.assertFalse(w.trigger.active(w.clock.now()))
+        for _ in range(w.trigger.persist):
+            w.trigger.process(tone, w.clock.now())  # SYNTHETIC persistent sound
+        self.assertTrue(w.trigger.active(w.clock.now()))
         self.keys.text = "r"
         with redirect_stderr(io.StringIO()):
             w.step()
@@ -305,6 +345,24 @@ class TestTeleopRunner(unittest.TestCase):
         self.keys.text = "r"
         w.step()
         self.assertFalse(w.runner.teleop.latched)
+
+    def test_isolated_above_ratio_frames_do_not_block_resume(self):
+        import numpy as np
+        w = self.world()
+        tone = .1 * np.sin(2 * np.pi * 3000 * np.arange(w.audio.frame) / w.audio.sr)
+        attempts = 0
+        events = w.trigger.events
+        end = w.clock.now() + 20.  # SYNTHETIC isolated spikes for this duration
+        while w.clock.now() < end:
+            if attempts % 10 == 0:  # SYNTHETIC spike cadence: .5 s
+                w.trigger.process(tone, w.clock.now())
+            self.keys.text = "r"
+            with redirect_stderr(io.StringIO()):
+                w.step()
+            self.assertEqual(w.machine.state, "SEARCH")
+            self.assertFalse(w.runner.teleop.latched)
+            attempts += 1
+        self.assertEqual(w.trigger.events, events)
 
     def test_resume_in_hold_does_not_carry_into_search(self):
         w = self.world()
@@ -372,6 +430,18 @@ class TestTeleopRunner(unittest.TestCase):
         w.step()
         self.assertIn(b"HALT\n", w.transport.written[start:])
 
+    def test_failed_drive_writes_wait_one_tick_and_retry_before_repeat(self):
+        w = self.world()
+        self.keys.text = " "
+        with mock.patch.object(w.link, "send_drive", side_effect=OSError("SYNTHETIC lost")) as send, \
+                redirect_stderr(io.StringIO()):
+            for _ in range(10):  # SYNTHETIC repeated write failures
+                w.step()
+                self.assertEqual(w.runner.teleop.wait_s(w.tick_s), w.tick_s)
+                before = send.call_count
+                w.step()  # next DESIGN tick is before the token repeat deadline
+                self.assertGreater(send.call_count, before)
+
     def test_legacy_decision_bytes_unchanged(self):
         for enabled in (False, True):
             w = SimWorld(self.tmp.name, enable_drive=enabled, sound_at=4., bearing_at=5.)
@@ -393,6 +463,31 @@ class TestTeleopRunner(unittest.TestCase):
                 redirect_stderr(io.StringIO()):
             self.assertEqual(run.live(args), 2)
         self.assertEqual(transport.written, [])
+
+    def test_teleop_mic_unavailable_respects_boot_wait(self):
+        from controller import audio, clock, serial_link
+        for delay in (0., 3.):  # SYNTHETIC failure before/at DESIGN boot deadline
+            with self.subTest(delay=delay):
+                c = FakeClock()
+                transport = FakeTransport(FakeMega(c))
+                source = audio.SyntheticAudioSource(c)
+                def start():
+                    c.advance(delay)
+                    raise audio.MicUnavailable("SYNTHETIC no mic")
+                source.start = start
+                args = run.parse_args(["--teleop", "--enable-drive", "--port", "/dev/fake",
+                                       "--run-id", "brain-x", "--receiver-dir", self.tmp.name,
+                                       "--log-dir", self.tmp.name])
+                with mock.patch.object(clock, "MonotonicClock", lambda: c), \
+                        mock.patch.object(serial_link, "SerialTransport", lambda port: transport), \
+                        mock.patch.object(audio, "MicAudioSource", lambda clock: source), \
+                        mock.patch.object(transport, "close", wraps=transport.close) as close, \
+                        mock.patch.object(source, "stop", wraps=source.stop) as stop, \
+                        redirect_stderr(io.StringIO()):
+                    self.assertEqual(run.live(args, keyboard=Keys()), 2)
+                    close.assert_called_once()
+                    stop.assert_called_once()
+                self.assertEqual(transport.written, [] if delay < 3. else [b"HALT\n", b"HOLD\n"])
 
     def test_host_encoder_rejects_drive_tokens(self):
         for token in protocol.DRIVE_TOKENS:
@@ -548,6 +643,29 @@ class TestTeleopRunner(unittest.TestCase):
         self.assertNotIn(b"FWD\n", w.transport.written[start:])
         self.assertEqual(w.mega.motor_state, "HALT")
 
+    def test_key_read_time_survives_slow_input_poll_until_release(self):
+        w = self.world()
+        original_keys, original_phone = self.keys.poll, w.phone_feed.poll
+        read_times = []
+        def keys():
+            w.clock.advance(.02)  # SYNTHETIC keyboard read latency
+            batch = original_keys()
+            read_times.append(w.clock.now())
+            return batch
+        def phone():
+            w.clock.advance(.1)  # SYNTHETIC input latency below DESIGN key freshness
+            return original_phone()
+        self.keys.text = "w"
+        with mock.patch.object(self.keys, "poll", keys), \
+                mock.patch.object(w.phone_feed, "poll", phone):
+            w.step()
+        self.assertEqual(w.runner.teleop.key_t, read_times[0])
+        self.assertEqual(w.mega.motor_state, "FWD")
+        w.run_until(read_times[0] + .25)  # DESIGN key still fresh despite slow input
+        self.assertEqual(w.mega.motor_state, "FWD")
+        w.step()  # DESIGN release at read time plus .3 s
+        self.assertEqual(w.mega.motor_state, "HALT")
+
     def test_display_reports_teleop_token_and_no_autonomous_approach_drive(self):
         w = self.world(sound_at=4., bearing_at=5.)
         self.assertEqual(w.runner.last.drive["action"], "FWD")
@@ -634,7 +752,10 @@ class TestTeleopRunner(unittest.TestCase):
                     mock.patch.object(run.time, "sleep", sleep), \
                     redirect_stdout(io.StringIO()), redirect_stderr(io.StringIO()):
                 if exit_kind == "audio_start":
-                    source.start = mock.Mock(side_effect=audio.MicUnavailable("no mic"))
+                    def start():
+                        c.advance(3.)  # SYNTHETIC failure after DESIGN boot wait
+                        raise audio.MicUnavailable("no mic")
+                    source.start = start
                 try:
                     run.live(args, keyboard=keys)
                 except RuntimeError:

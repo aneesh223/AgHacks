@@ -151,7 +151,9 @@ set macOS System Settings, Keyboard: Key Repeat fastest and Delay Until Repeat
 shortest. The initial repeat delay can still exceed the freshness window and
 cause residual start stutter (ASSUMED macOS delay 0.375 to 0.45 s); test on the
 demo laptop. The freshness window stays 300 ms. A keyboard poll gap over
-150 ms discards the whole batch, halts and latches, including any queued `r`.
+150 ms (DESIGN) discards a nonempty batch, halts and latches, including any
+queued `r`, and prints a rate-limited reason. An empty late poll expires
+motion without latching, so a fresh motion key can drive again.
 Tokens repeat every 100 ms; firmware
 must halt after 500 ms without a valid drive token, boot halted, and halt
 on malformed lines. `STOP` retains its gate meaning. Space wins over motion
@@ -160,17 +162,20 @@ No drive token is sent without `--teleop`.
 The original NO MOTOR BASE warning is retained for legacy `--enable-drive`.
 
 Sound triggers and all non-SEARCH states or component errors halt and latch
-out motion. Resume needs 1.0 s with no frame over the trigger ratio and fresh
+out motion. Resume needs 1.0 s (DESIGN) without above-ratio frames meeting
+the trigger's configured persistence, and fresh
 inputs, after leaving HOLD. Then `r` abandons the sound target and requests
 SEARCH; a motion key in a later keyboard batch can drive. `rw` only resumes
 and halts. Refused resumes print a reason at most once per 5.0 s.
 Keyboard loss requires a restart. Exit, SIGTERM, SIGHUP, SIGTSTP (Ctrl-Z),
 SIGQUIT (Ctrl-backslash), interrupts and errors attempt HALT before
-closing serial. Unavailable serial cannot deliver HALT; the device deadman
+closing serial, except microphone startup failure during the boot wait,
+which writes nothing. Unavailable serial cannot deliver HALT; the device deadman
 and a person within reach of the base power switch are required. No claim
 about a real base stopping is made. POSIX terminal required; non-terminal
-stdin is refused. The loop period is capped for teleop (100 ms, DESIGN);
-it also wakes at the next drive deadline. Printed drive tokens are requested
+stdin is refused. The loop period is capped for teleop (50 ms, DESIGN);
+it also wakes at the next drive deadline, or waits one tick after a failed
+drive write before retrying. Printed drive tokens are requested
 commands, not measured motor state.
 
 Independent contract groups (SYNTHETIC without `--port`; UNTESTED with it):
