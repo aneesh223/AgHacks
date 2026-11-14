@@ -435,7 +435,7 @@ clip credit and "classifier for non-commercial demo use only".
 
 ## 15. Pre-flight checklist
 
-- [ ] Brain: Auto-Lock off, unlocked, Do Not Disturb on, permission prompts cleared (`docs/verification/PHONE-FIRST-FIVE-MINUTES.md`)
+- [ ] Brain: Auto-Lock off, unlocked, Airplane Mode on with Wi-Fi back on (a call got through Do Not Disturb and ended a capture, PROVED once), opened from the Home Screen, permission prompts cleared (`docs/verification/PHONE-FIRST-FIVE-MINUTES.md`)
 - [ ] Phones, laptop, speaker, hotspot phone and motor battery charged
 - [ ] No Bluetooth audio paired to the Brain
 - [ ] Hotspot on; both iPhones and the laptop joined; receiver started from `apps/ios` with `--advertise-host`
