@@ -1,0 +1,389 @@
+{
+  "label": "COMPUTED: model trained and evaluated on HumBugDB ComParE 2022 dev partition, grouped split by source recording file. Not a field trial.",
+  "n_windows": {
+    "train": 5760,
+    "val": 3753,
+    "test": 3452
+  },
+  "n_test_files": 771,
+  "test_support_per_class": {
+    "ae aegypti": 102,
+    "an arabiensis": 1313,
+    "an funestus ss": 481,
+    "an gambiae ss": 157,
+    "culex pipiens complex": 612,
+    "culex quinquefasciatus": 787
+  },
+  "test_accuracy_mean": 0.719,
+  "test_accuracy_std": 0.0068,
+  "test_accuracy_per_seed": [
+    0.7152,
+    0.7286,
+    0.7132
+  ],
+  "macro_f1_mean": 0.6995,
+  "macro_f1_std": 0.0028,
+  "macro_f1_per_seed": [
+    0.6968,
+    0.6984,
+    0.7033
+  ],
+  "per_class": {
+    "ae aegypti": {
+      "precision_best_seed": 0.5667,
+      "recall_best_seed": 0.3333,
+      "f1_mean_across_seeds": 0.4302,
+      "f1_std_across_seeds": 0.0212
+    },
+    "an arabiensis": {
+      "precision_best_seed": 0.7559,
+      "recall_best_seed": 0.7121,
+      "f1_mean_across_seeds": 0.7146,
+      "f1_std_across_seeds": 0.0145
+    },
+    "an funestus ss": {
+      "precision_best_seed": 0.5031,
+      "recall_best_seed": 0.6757,
+      "f1_mean_across_seeds": 0.6026,
+      "f1_std_across_seeds": 0.0206
+    },
+    "an gambiae ss": {
+      "precision_best_seed": 0.9808,
+      "recall_best_seed": 0.9745,
+      "f1_mean_across_seeds": 0.9726,
+      "f1_std_across_seeds": 0.0037
+    },
+    "culex pipiens complex": {
+      "precision_best_seed": 0.5609,
+      "recall_best_seed": 0.4967,
+      "f1_mean_across_seeds": 0.5231,
+      "f1_std_across_seeds": 0.0076
+    },
+    "culex quinquefasciatus": {
+      "precision_best_seed": 0.942,
+      "recall_best_seed": 0.9708,
+      "f1_mean_across_seeds": 0.954,
+      "f1_std_across_seeds": 0.0037
+    }
+  },
+  "confusion_matrix_best_seed": {
+    "rows_true": [
+      "ae aegypti",
+      "an arabiensis",
+      "an funestus ss",
+      "an gambiae ss",
+      "culex pipiens complex",
+      "culex quinquefasciatus"
+    ],
+    "cols_pred": [
+      "ae aegypti",
+      "an arabiensis",
+      "an funestus ss",
+      "an gambiae ss",
+      "culex pipiens complex",
+      "culex quinquefasciatus"
+    ],
+    "matrix": [
+      [
+        34,
+        9,
+        46,
+        0,
+        13,
+        0
+      ],
+      [
+        2,
+        935,
+        147,
+        0,
+        192,
+        37
+      ],
+      [
+        13,
+        113,
+        325,
+        0,
+        29,
+        1
+      ],
+      [
+        0,
+        2,
+        0,
+        153,
+        1,
+        1
+      ],
+      [
+        10,
+        163,
+        127,
+        0,
+        304,
+        8
+      ],
+      [
+        1,
+        15,
+        1,
+        3,
+        3,
+        764
+      ]
+    ]
+  },
+  "per_seed": [
+    {
+      "seed": 0,
+      "val_acc_best": 0.7213,
+      "test_acc": 0.7152,
+      "per_class_f1": [
+        0.411,
+        0.7125,
+        0.6273,
+        0.9686,
+        0.5124,
+        0.9488
+      ],
+      "per_class_precision": [
+        0.2761,
+        0.8517,
+        0.5502,
+        0.9565,
+        0.5367,
+        0.9121
+      ],
+      "per_class_recall": [
+        0.8039,
+        0.6123,
+        0.7297,
+        0.9809,
+        0.4902,
+        0.9886
+      ],
+      "runtime_sec": 899.7,
+      "history": [
+        {
+          "epoch": 1,
+          "val_acc": 0.4127
+        },
+        {
+          "epoch": 2,
+          "val_acc": 0.6563
+        },
+        {
+          "epoch": 3,
+          "val_acc": 0.5734
+        },
+        {
+          "epoch": 4,
+          "val_acc": 0.6992
+        },
+        {
+          "epoch": 5,
+          "val_acc": 0.7106
+        },
+        {
+          "epoch": 6,
+          "val_acc": 0.5889
+        },
+        {
+          "epoch": 7,
+          "val_acc": 0.7029
+        },
+        {
+          "epoch": 8,
+          "val_acc": 0.6592
+        },
+        {
+          "epoch": 9,
+          "val_acc": 0.713
+        },
+        {
+          "epoch": 10,
+          "val_acc": 0.6773
+        },
+        {
+          "epoch": 11,
+          "val_acc": 0.7213
+        },
+        {
+          "epoch": 12,
+          "val_acc": 0.6914
+        }
+      ]
+    },
+    {
+      "seed": 1,
+      "val_acc_best": 0.7341,
+      "test_acc": 0.7286,
+      "per_class_f1": [
+        0.4198,
+        0.7333,
+        0.5768,
+        0.9776,
+        0.5269,
+        0.9562
+      ],
+      "per_class_precision": [
+        0.5667,
+        0.7559,
+        0.5031,
+        0.9808,
+        0.5609,
+        0.942
+      ],
+      "per_class_recall": [
+        0.3333,
+        0.7121,
+        0.6757,
+        0.9745,
+        0.4967,
+        0.9708
+      ],
+      "runtime_sec": 662.0,
+      "history": [
+        {
+          "epoch": 1,
+          "val_acc": 0.4247
+        },
+        {
+          "epoch": 2,
+          "val_acc": 0.5297
+        },
+        {
+          "epoch": 3,
+          "val_acc": 0.6717
+        },
+        {
+          "epoch": 4,
+          "val_acc": 0.5977
+        },
+        {
+          "epoch": 5,
+          "val_acc": 0.5412
+        },
+        {
+          "epoch": 6,
+          "val_acc": 0.7335
+        },
+        {
+          "epoch": 7,
+          "val_acc": 0.7341
+        },
+        {
+          "epoch": 8,
+          "val_acc": 0.6331
+        },
+        {
+          "epoch": 9,
+          "val_acc": 0.7117
+        },
+        {
+          "epoch": 10,
+          "val_acc": 0.6086
+        },
+        {
+          "epoch": 11,
+          "val_acc": 0.7053
+        }
+      ]
+    },
+    {
+      "seed": 2,
+      "val_acc_best": 0.697,
+      "test_acc": 0.7132,
+      "per_class_f1": [
+        0.4598,
+        0.698,
+        0.6036,
+        0.9716,
+        0.5299,
+        0.9569
+      ],
+      "per_class_precision": [
+        0.3252,
+        0.8477,
+        0.494,
+        0.9625,
+        0.5556,
+        0.941
+      ],
+      "per_class_recall": [
+        0.7843,
+        0.5933,
+        0.7755,
+        0.9809,
+        0.5065,
+        0.9733
+      ],
+      "runtime_sec": 749.7,
+      "history": [
+        {
+          "epoch": 1,
+          "val_acc": 0.4508
+        },
+        {
+          "epoch": 2,
+          "val_acc": 0.2734
+        },
+        {
+          "epoch": 3,
+          "val_acc": 0.498
+        },
+        {
+          "epoch": 4,
+          "val_acc": 0.6041
+        },
+        {
+          "epoch": 5,
+          "val_acc": 0.3387
+        },
+        {
+          "epoch": 6,
+          "val_acc": 0.668
+        },
+        {
+          "epoch": 7,
+          "val_acc": 0.6027
+        },
+        {
+          "epoch": 8,
+          "val_acc": 0.5433
+        },
+        {
+          "epoch": 9,
+          "val_acc": 0.6693
+        },
+        {
+          "epoch": 10,
+          "val_acc": 0.6504
+        },
+        {
+          "epoch": 11,
+          "val_acc": 0.697
+        },
+        {
+          "epoch": 12,
+          "val_acc": 0.697
+        }
+      ]
+    }
+  ],
+  "hyperparameters": {
+    "epochs_max": 12,
+    "patience": 4,
+    "batch_size": 64,
+    "optimizer": "AdamW lr=1e-3 wd=1e-4",
+    "scheduler": "cosine",
+    "loss": "CrossEntropyLoss balanced class weights",
+    "precision": "float32",
+    "max_train_per_class": 1000,
+    "n_train_windows_before_subsample": 23671,
+    "torch_threads": 2
+  },
+  "total_runtime_sec": 2378.9,
+  "device": "CPU, 4 threads"
+}

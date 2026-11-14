@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="mobile-web-app-capable" content="yes">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Ccircle cx='8' cy='8' r='7' fill='%232e9e5b'/%3E%3C/svg%3E">
+<title>BiteCount Auto: 3D Pest Map</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header class="topbar">
+  <div class="title">
+    <h1>BiteCount Auto: 3D Pest Map</h1>
+    <p class="subtitle">Listen. Locate. Queue inspection targets. Treatment needs separate localization authorization.</p>
+  </div>
+  <div class="badges">
+    <span id="source-badge" class="badge badge-loading">LOADING</span>
+    <span id="count-badge" class="badge badge-count"></span>
+  </div>
+</header>
+
+<main class="layout">
+  <section class="map-wrap">
+    <div id="map-container"></div>
+    <div id="map-error" class="map-error hidden"></div>
+    <div class="map-controls">
+      <button id="btn-reset" class="btn">Reset view</button>
+      <button id="btn-osm" class="btn" aria-pressed="true">Satellite ground: on</button>
+      <button id="btn-rotate" class="btn" aria-pressed="false">Auto rotate: off</button>
+    </div>
+    <div class="legend">
+      <span class="legend-title">Impulses / min</span>
+      <span><i class="dot dot-severe"></i>severe 30+</span>
+      <span><i class="dot dot-treat"></i>treat 15-30</span>
+      <span><i class="dot dot-monitor"></i>monitor 5-15</span>
+      <span><i class="dot dot-clear"></i>clear under 5</span>
+      <span><i class="dot dot-surveyed"></i>surveyed, no audio</span>
+    </div>
+    <p id="osm-attr" class="osm-attr hidden">Ground imagery: map data (c) OpenStreetMap contributors</p>
+  </section>
+
+  <aside class="sidebar">
+    <h2>Hotspots</h2>
+    <p class="hint">Tap a pin on the map, or a row below, for detail. Pin height
+    scales with feeding rate. The ring on the ground is the position
+    error radius, not a spray radius.</p>
+    <ul id="hotspot-list" class="hotspot-list"></ul>
+    <h2>Unlocated sessions</h2>
+    <p class="hint">Audio with a real count but no photo nearby, so no pin.
+    Drop a photo taken within 10 minutes of the session and re-run ingest.</p>
+    <ul id="unlocated-list" class="unlocated-list"></ul>
+    <p id="origin-note" class="origin-note"></p>
+  </aside>
+</main>
+
+<section id="detail" class="detail hidden" aria-live="polite">
+  <button id="btn-close-detail" class="btn-close" aria-label="Close detail">x</button>
+  <div class="detail-head">
+    <h2 id="detail-title"></h2>
+    <span id="detail-level" class="level-chip"></span>
+    <span id="detail-data" class="badge"></span>
+  </div>
+  <p id="detail-label" class="detail-label"></p>
+  <img id="detail-photo" class="detail-photo hidden" alt="Site photo for this hotspot">
+  <p id="detail-video" class="detail-video hidden"></p>
+  <dl class="detail-grid">
+    <div><dt>Feeding rate</dt><dd id="detail-rate"></dd></div>
+    <div><dt>Impulses counted</dt><dd id="detail-count"></dd></div>
+    <div><dt>Clip length</dt><dd id="detail-duration"></dd></div>
+    <div><dt>Species</dt><dd id="detail-species"></dd></div>
+    <div><dt>Recorded</dt><dd id="detail-time"></dd></div>
+    <div><dt>Lat / lon</dt><dd id="detail-latlon"></dd></div>
+    <div><dt>Local ENU (m)</dt><dd id="detail-local"></dd></div>
+    <div><dt>Position error radius</dt><dd id="detail-radius"></dd></div>
+    <div><dt>Located by</dt><dd id="detail-source"></dd></div>
+    <div><dt>Audio to photo gap</dt><dd id="detail-gap"></dd></div>
+  </dl>
+  <div class="detail-actions">
+    <button id="btn-waypoint" class="btn btn-primary">Copy waypoint JSON for PocketNav</button>
+  </div>
+  <p class="hint">The position error radius is geographic pin uncertainty,
+  carried as metadata only. The copied JSON field toleranceM holds that
+  radius for legacy reasons; it must not override the goal tolerance_m the
+  dispatch outbox emits (0.5 m, DESIGN), which alone judges arrival. The
+  localization gate (95 percent position error against 5.0 m, DESIGN) is a
+  separate check in pocketnav. Arrival does not authorize treatment.</p>
+</section>
+
+<div id="toast" class="toast hidden"></div>
+
+<script src="vendor/three.min.js"></script>
+<script src="vendor/OrbitControls.js"></script>
+<script src="map.js"></script>
+</body>
+</html>

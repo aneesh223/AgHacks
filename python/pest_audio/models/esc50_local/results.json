@@ -1,0 +1,5213 @@
+{
+ "best_cnn_for_comparison": "cnn_seed1",
+ "data_attribution": {
+  "full_license_text": "see frozen.json attribution.esc50_license_full_text",
+  "license_sha256": "f6aec3a3283a2efdcbb1feff334adad7ab17c097bdec0cbb4eebdb9e16886074",
+  "selected_clips": [
+   {
+    "attribution": "clip derived from thunderstorm.wav (http://www.freesound.org/people/raoul_slayer/sounds/101296/) by raoul_slayer [CC0]",
+    "attribution_key": "1-101296-A.ogg",
+    "attribution_license": "CC0",
+    "filename": "1-101296-A-19.wav"
+   },
+   {
+    "attribution": "clip derived from thunderstorm.wav (http://www.freesound.org/people/raoul_slayer/sounds/101296/) by raoul_slayer [CC0]",
+    "attribution_key": "1-101296-B.ogg",
+    "attribution_license": "CC0",
+    "filename": "1-101296-B-19.wav"
+   },
+   {
+    "attribution": "clip derived from 20100614thunder7.wav (http://www.freesound.org/people/csengeri/sounds/115521/) by csengeri [CC-BY]",
+    "attribution_key": "1-115521-A.ogg",
+    "attribution_license": "CC-BY",
+    "filename": "1-115521-A-19.wav"
+   },
+   {
+    "attribution": "clip derived from chainsaw.wav (http://www.freesound.org/people/UncleSigmund/sounds/116765/) by UncleSigmund [CC0]",
+    "attribution_key": "1-116765-A.ogg",
+    "attribution_license": "CC0",
+    "filename": "1-116765-A-41.wav"
+   },
+   {
+    "attribution": "clip derived from Drink Pouring.wav (http://www.freesound.org/people/antwash/sounds/118559/) by antwash [CC0]",
+    "attribution_key": "1-118559-A.ogg",
+    "attribution_license": "CC0",
+    "filename": "1-118559-A-17.wav"
+   },
+   {
+    "attribution": "clip derived from Rain And Wind On Glass.flac (http://www.freesound.org/people/Benboncan/sounds/137296/) by Benboncan [CC-BY]",
+    "attribution_key": "1-137296-A.ogg",
+    "attribution_license": "CC-BY",
+    "filename": "1-137296-A-16.wav"
+   },
+   {
+    "attribution": "clip derived from Footsteps in Factory Hall on Wood and Concrete.wav (http://www.freesound.org/people/RutgerMuller/sounds/155858/) by RutgerMuller [CC0]",
+    "attribution_key": "1-155858-A.ogg",
+    "attribution_license": "CC0",
+    "filename": "1-155858-A-25.wav"
+   },
+   {
+    "attribution": "clip derived from Footsteps in Factory Hall on Wood and Concrete.wav (http://www.freesound.org/people/RutgerMuller/sounds/155858/) by RutgerMuller [CC0]",
+    "attribution_key": "1-155858-B.ogg",
+    "attribution_license": "CC0",
+    "filename": "1-155858-B-25.wav"
+   },
+   {
+    "attribution": "clip derived from Footsteps in Factory Hall on Wood and Concrete.wav (http://www.freesound.org/people/RutgerMuller/sounds/155858/) by RutgerMuller [CC0]",
+    "attribution_key": "1-155858-C.ogg",
+    "attribution_license": "CC0",
+    "filename": "1-155858-C-25.wav"
+   },
+   {
+    "attribution": "clip derived from Footsteps in Factory Hall on Wood and Concrete.wav (http://www.freesound.org/people/RutgerMuller/sounds/155858/) by RutgerMuller [CC0]",
+    "attribution_key": "1-155858-D.ogg",
+    "attribution_license": "CC0",
+    "filename": "1-155858-D-25.wav"
+   },
+   {
+    "attribution": "clip derived from Footsteps in Factory Hall on Wood and Concrete.wav (http://www.freesound.org/people/RutgerMuller/sounds/155858/) by RutgerMuller [CC0]",
+    "attribution_key": "1-155858-E.ogg",
+    "attribution_license": "CC0",
+    "filename": "1-155858-E-25.wav"
+   },
+   {
+    "attribution": "clip derived from Footsteps in Factory Hall on Wood and Concrete.wav (http://www.freesound.org/people/RutgerMuller/sounds/155858/) by RutgerMuller [CC0]",
+    "attribution_key": "1-155858-F.ogg",
+    "attribution_license": "CC0",
+    "filename": "1-155858-F-25.wav"
+   },
+   {
+    "attribution": "clip derived from unlocki door to mod rain.wav (http://www.freesound.org/people/cognito%20perceptu/sounds/17367/) by cognito perceptu [CC0]",
+    "attribution_key": "1-17367-A.ogg",
+    "attribution_license": "CC0",
+    "filename": "1-17367-A-10.wav"
+   },
+   {
+    "attribution": "clip derived from 20060328.fat.fly.flac (http://www.freesound.org/people/dobroide/sounds/17585/) by dobroide [CC-BY]",
+    "attribution_key": "1-17585-A.ogg",
+    "attribution_license": "CC-BY",
+    "filename": "1-17585-A-7.wav"
+   },
+   {
+    "attribution": "clip derived from garbage_truck.wav (http://www.freesound.org/people/Corsica_S/sounds/18527/) by Corsica_S [CC-BY]",
+    "attribution_key": "1-18527-A.ogg",
+    "attribution_license": "CC-BY",
+    "filename": "1-18527-A-44.wav"
+   },
+   {
+    "attribution": "clip derived from garbage_truck.wav (http://www.freesound.org/people/Corsica_S/sounds/18527/) by Corsica_S [CC-BY]",
+    "attribution_key": "1-18527-B.ogg",
+    "attribution_license": "CC-BY",
+    "filename": "1-18527-B-44.wav"
+   },
+   {
+    "attribution": "clip derived from Sawing_02.wav (http://www.freesound.org/people/Koops/sounds/18810/) by Koops [CC-BY]",
+    "attribution_key": "1-18810-A.ogg",
+    "attribution_license": "CC-BY",
+    "filename": "1-18810-A-49.wav"
+   },
+   {
+    "attribution": "clip derived from 20060524.fly.flac (http://www.freesound.org/people/dobroide/sounds/19501/) by dobroide [CC-BY]",
+    "attribution_key": "1-19501-A.ogg",
+    "attribution_license": "CC-BY",
+    "filename": "1-19501-A-7.wav"
+   },
+   {
+    "attribution": "clip derived from CHAINSAW.wav (http://www.freesound.org/people/JFBSAUVE/sounds/19898/) by JFBSAUVE [CC-BY]",
+    "attribution_key": "1-19898-A.ogg",
+    "attribution_license": "CC-BY",
+    "filename": "1-19898-A-41.wav"
+   },
+   {
+    "attribution": "clip derived from CHAINSAW.wav (http://www.freesound.org/people/JFBSAUVE/sounds/19898/) by JFBSAUVE [CC-BY]",
+    "attribution_key": "1-19898-B.ogg",
+    "attribution_license": "CC-BY",
+    "filename": "1-19898-B-41.wav"
+   },
+   {
+    "attribution": "clip derived from CHAINSAW.wav (http://www.freesound.org/people/JFBSAUVE/sounds/19898/) by JFBSAUVE [CC-BY]",
+    "attribution_key": "1-19898-C.ogg",
+    "attribution_license": "CC-BY",
+    "filename": "1-19898-C-41.wav"
+   },
+   {
+    "attribution": "clip derived from Louisiana Rain 1.wav (http://www.freesound.org/people/uberhuberman/sounds/21189/) by uberhuberman [CC0]",
+    "attribution_key": "1-21189-A.ogg",
+    "attribution_license": "CC0",
+    "filename": "1-21189-A-10.wav"
+   },
+   {
+    "attribution": "clip derived from wooden panel footstep 3 (http://www.freesound.org/people/Yoyodaman234/sounds/223162/) by Yoyodaman234 [CC0]",
+    "attribution_key": "1-223162-A.ogg",
+    "attribution_license": "CC0",
+    "filename": "1-223162-A-25.wav"
+   },
+   {
+    "attribution": "clip derived from idle truck.flac (http://www.freesound.org/people/Corsica_S/sounds/22882/) by Corsica_S [CC-BY]",
+    "attribution_key": "1-22882-A.ogg",
+    "attribution_license": "CC-BY",
+    "filename": "1-22882-A-44.wav"
+   },
+   {
+    "attribution": "clip derived from thunderstorm2.flac (http://www.freesound.org/people/Erdie/sounds/23222/) by Erdie [CC-BY]",
+    "attribution_key": "1-23222-A.ogg",
+    "attribution_license": "CC-BY",
+    "filename": "1-23222-A-19.wav"
+   },
+   {
+    "attribution": "clip derived from thunderstorm2.flac (http://www.freesound.org/people/Erdie/sounds/23222/) by Erdie [CC-BY]",
+    "attribution_key": "1-23222-B.ogg",
+    "attribution_license": "CC-BY",
+    "filename": "1-23222-B-19.wav"
+   },
+   {
+    "attribution": "clip derived from saw.wav (http://www.freesound.org/people/hazure/sounds/23706/) by hazure [CC-BY]",
+    "attribution_key": "1-23706-A.ogg",
+    "attribution_license": "CC-BY",
+    "filename": "1-23706-A-49.wav"
+   },
+   {
+    "attribution": "clip derived from thunderstorm-raw-data.flac (http://www.freesound.org/people/Erdie/sounds/24524/) by Erdie [CC-BY]",
+    "attribution_key": "1-24524-A.ogg",
+    "attribution_license": "CC-BY",
+    "filename": "1-24524-A-19.wav"
+   },
+   {
+    "attribution": "clip derived from thunderstorm-raw-data.flac (http://www.freesound.org/people/Erdie/sounds/24524/) by Erdie [CC-BY]",
+    "attribution_key": "1-24524-B.ogg",
+    "attribution_license": "CC-BY",
+    "filename": "1-24524-B-19.wav"
+   },
+   {
+    "attribution": "clip derived from thunderstorm-raw-data.flac (http://www.freesound.org/people/Erdie/sounds/24524/) by Erdie [CC-BY]",
+    "attribution_key": "1-24524-C.ogg",
+    "attribution_license": "CC-BY",
+    "filename": "1-24524-C-19.wav"
+   },
+   {
+    "attribution": "clip derived from medium heavey rain.wav (http://www.freesound.org/people/Walter_Odington/sounds/26222/) by Walter_Odington [CC0]",
+    "attribution_key": "1-26222-A.ogg",
+    "attribution_license": "CC0",
+    "filename": "1-26222-A-10.wav"
+   },
+   {
+    "attribution": "clip derived from wind3.wav (http://www.freesound.org/people/eliasheuninck/sounds/29532/) by eliasheuninck [CC0]",
+    "attribution_key": "1-29532-A.ogg",
+    "attribution_license": "CC0",
+    "filename": "1-29532-A-16.wav"
+   },
+   {
+    "attribution": "clip derived from rain.aif (http://www.freesound.org/people/palem/sounds/29561/) by palem [CC0]",
+    "attribution_key": "1-29561-A.ogg",
+    "attribution_license": "CC0",
+    "filename": "1-29561-A-10.wav"
+   },
+   {
+    "attribution": "clip derived from little saw petite scie.wav (http://www.freesound.org/people/arnaud%20coutancier/sounds/46353/) by arnaud coutancier [CC-BY-NC]",
+    "attribution_key": "1-46353-A.ogg",
+    "attribution_license": "CC-BY-NC",
+    "filename": "1-46353-A-49.wav"
+   },
+   {
+    "attribution": "clip derived from flys-I.wav (http://www.freesound.org/people/galeku/sounds/46938/) by galeku [CC0]",
+    "attribution_key": "1-46938-A.ogg",
+    "attribution_license": "CC0",
+    "filename": "1-46938-A-7.wav"
+   },
+   {
+    "attribution": "clip derived from flys-I.wav (http://www.freesound.org/people/galeku/sounds/46938/) by galeku [CC0]",
+    "attribution_key": "1-46938-B.ogg",
+    "attribution_license": "CC0",
+    "filename": "1-46938-B-7.wav"
+   },
+   {
+    "attribution": "clip derived from chainsaw.WAV (http://www.freesound.org/people/stomachache/sounds/47250/) by stomachache [CC0]",
+    "attribution_key": "1-47250-A.ogg",
+    "attribution_license": "CC0",
+    "filename": "1-47250-A-41.wav"
+   },
+   {
+    "attribution": "clip derived from chainsaw.WAV (http://www.freesound.org/people/stomachache/sounds/47250/) by stomachache [CC0]",
+    "attribution_key": "1-47250-B.ogg",
+    "attribution_license": "CC0",
+    "filename": "1-47250-B-41.wav"
+   },
+   {
+    "attribution": "clip derived from Wind 02.flac (http://www.freesound.org/people/Jovica/sounds/47709/) by Jovica [CC-BY]",
+    "attribution_key": "1-47709-A.ogg",
+    "attribution_license": "CC-BY",
+    "filename": "1-47709-A-16.wav"
+   },
+   {
+    "attribution": "clip derived from Wind 07.flac (http://www.freesound.org/people/Jovica/sounds/47714/) by Jovica [CC-BY]",
+    "attribution_key": "1-47714-A.ogg",
+    "attribution_license": "CC-BY",
+    "filename": "1-47714-A-16.wav"
+   },
+   {
+    "attribution": "clip derived from rain_session_27sec_2006.wav (http://www.freesound.org/people/vibe_crc/sounds/50060/) by vibe_crc [CC0]",
+    "attribution_key": "1-50060-A.ogg",
+    "attribution_license": "CC0",
+    "filename": "1-50060-A-10.wav"
+   },
+   {
+    "attribution": "clip derived from STE-030.wav (http://www.freesound.org/people/MeltyMcFace/sounds/50454/) by MeltyMcFace [CC-Sampling+]",
+    "attribution_key": "1-50454-A.ogg",
+    "attribution_license": "CC-Sampling+",
+    "filename": "1-50454-A-44.wav"
+   },
+   {
+    "attribution": "clip derived from STE-031.wav (http://www.freesound.org/people/MeltyMcFace/sounds/50455/) by MeltyMcFace [CC-Sampling+]",
+    "attribution_key": "1-50455-A.ogg",
+    "attribution_license": "CC-Sampling+",
+    "filename": "1-50455-A-44.wav"
+   },
+   {
+    "attribution": "clip derived from pouring_water_in_glass2.wav (http://www.freesound.org/people/vibe_crc/sounds/50625/) by vibe_crc [CC0]",
+    "attribution_key": "1-50625-A.ogg",
+    "attribution_license": "CC0",
+    "filename": "1-50625-A-17.wav"
+   },
+   {
+    "attribution": "clip derived from Bobcat idling 080320.wav (http://www.freesound.org/people/BoilingSand/sounds/50661/) by BoilingSand [CC-BY]",
+    "attribution_key": "1-50661-A.ogg",
+    "attribution_license": "CC-BY",
+    "filename": "1-50661-A-44.wav"
+   },
+   {
+    "attribution": "clip derived from 00052 nalewanie wody kubek 2.wav (http://www.freesound.org/people/Robinhood76/sounds/50688/) by Robinhood76 [CC-BY-NC]",
+    "attribution_key": "1-50688-A.ogg",
+    "attribution_license": "CC-BY-NC",
+    "filename": "1-50688-A-17.wav"
+   },
+   {
+    "attribution": "clip derived from 20080322.wind.light.wav (http://www.freesound.org/people/dobroide/sounds/51035/) by dobroide [CC-BY]",
+    "attribution_key": "1-51035-A.ogg",
+    "attribution_license": "CC-BY",
+    "filename": "1-51035-A-16.wav"
+   },
+   {
+    "attribution": "clip derived from 20080322.wind.medium.wav (http://www.freesound.org/people/dobroide/sounds/51036/) by dobroide [CC-BY]",
+    "attribution_key": "1-51036-A.ogg",
+    "attribution_license": "CC-BY",
+    "filename": "1-51036-A-16.wav"
+   },
+   {
+    "attribution": "clip derived from 20080322.wind.strong.wav (http://www.freesound.org/people/dobroide/sounds/51037/) by dobroide [CC-BY]",
+    "attribution_key": "1-51037-A.ogg",
+    "attribution_license": "CC-BY",
+    "filename": "1-51037-A-16.wav"
+   },
+   {
+    "attribution": "clip derived from Wet Footsteps in Small Shower Cabin.wav (http://www.freesound.org/people/RutgerMuller/sounds/51147/) by RutgerMuller [CC0]",
+    "attribution_key": "1-51147-A.ogg",
+    "attribution_license": "CC0",
+    "filename": "1-51147-A-25.wav"
+   },
+   {
+    "attribution": "clip derived from pouring_water_4.wav (http://www.freesound.org/people/vibe_crc/sounds/51433/) by vibe_crc [CC0]",
+    "attribution_key": "1-51433-A.ogg",
+    "attribution_license": "CC0",
+    "filename": "1-51433-A-17.wav"
+   },
+   {
+    "attribution": "clip derived from pouring_water_6.wav (http://www.freesound.org/people/vibe_crc/sounds/51436/) by vibe_crc [CC0]",
+    "attribution_key": "1-51436-A.ogg",
+    "attribution_license": "CC0",
+    "filename": "1-51436-A-17.wav"
+   },
+   {
+    "attribution": "clip derived from rain.ogg (http://www.freesound.org/people/thammo/sounds/54958/) by thammo [CC0]",
+    "attribution_key": "1-54958-A.ogg",
+    "attribution_license": "CC0",
+    "filename": "1-54958-A-10.wav"
+   },
+   {
+    "attribution": "clip derived from Rain_06.wav (http://www.freesound.org/people/Q.K./sounds/56311/) by Q.K. [CC0]",
+    "attribution_key": "1-56311-A.ogg",
+    "attribution_license": "CC0",
+    "filename": "1-56311-A-10.wav"
+   },
+   {
+    "attribution": "clip derived from Grillons1.WAV (http://www.freesound.org/people/J%20-%20Luc/sounds/57316/) by J - Luc [CC-BY]",
+    "attribution_key": "1-57316-A.ogg",
+    "attribution_license": "CC-BY",
+    "filename": "1-57316-A-13.wav"
+   },
+   {
+    "attribution": "clip derived from Grillons3.WAV (http://www.freesound.org/people/J%20-%20Luc/sounds/57318/) by J - Luc [CC-BY]",
+    "attribution_key": "1-57318-A.ogg",
+    "attribution_license": "CC-BY",
+    "filename": "1-57318-A-13.wav"
+   },
+   {
+    "attribution": "clip derived from emmentaler crickets.wav (http://www.freesound.org/people/Zozzy/sounds/59102/) by Zozzy [CC0]",
+    "attribution_key": "1-59102-A.ogg",
+    "attribution_license": "CC0",
+    "filename": "1-59102-A-13.wav"
+   },
+   {
+    "attribution": "clip derived from water in cup.wav (http://www.freesound.org/people/timtube/sounds/61221/) by timtube [CC-BY-NC]",
+    "attribution_key": "1-61221-A.ogg",
+    "attribution_license": "CC-BY-NC",
+    "filename": "1-61221-A-17.wav"
+   },
+   {
+    "attribution": "clip derived from V8_308_ENGINE.mp3 (http://www.freesound.org/people/Hybrid34/sounds/61261/) by Hybrid34 [CC-Sampling+]",
+    "attribution_key": "1-61261-A.ogg",
+    "attribution_license": "CC-Sampling+",
+    "filename": "1-61261-A-44.wav"
+   },
+   {
+    "attribution": "clip derived from 1951 Mercury-Turnover and Cold Start.wav (http://www.freesound.org/people/lonemonk/sounds/62565/) by lonemonk [CC-BY]",
+    "attribution_key": "1-62565-A.ogg",
+    "attribution_license": "CC-BY",
+    "filename": "1-62565-A-44.wav"
+   },
+   {
+    "attribution": "clip derived from rain.mp3 (http://www.freesound.org/people/liliangorini/sounds/63871/) by liliangorini [CC0]",
+    "attribution_key": "1-63871-A.ogg",
+    "attribution_license": "CC0",
+    "filename": "1-63871-A-10.wav"
+   },
+   {
+    "attribution": "clip derived from Chainsaw Crosscutting  3.wav (http://www.freesound.org/people/Benboncan/sounds/64398/) by Benboncan [CC-BY]",
+    "attribution_key": "1-64398-A.ogg",
+    "attribution_license": "CC-BY",
+    "filename": "1-64398-A-41.wav"
+   },
+   {
+    "attribution": "clip derived from Chainsaw Crosscutting  3.wav (http://www.freesound.org/people/Benboncan/sounds/64398/) by Benboncan [CC-BY]",
+    "attribution_key": "1-64398-B.ogg",
+    "attribution_license": "CC-BY",
+    "filename": "1-64398-B-41.wav"
+   },
+   {
+    "attribution": "clip derived from Crickets.wav (http://www.freesound.org/people/Pogotron/sounds/65483/) by Pogotron [CC-Sampling+]",
+    "attribution_key": "1-65483-A.ogg",
+    "attribution_license": "CC-Sampling+",
+    "filename": "1-65483-A-13.wav"
+   },
+   {
+    "attribution": "clip derived from pouring water (dif speeds).wav (http://www.freesound.org/people/jrssandoval/sounds/67152/) by jrssandoval [CC-Sampling+]",
+    "attribution_key": "1-67152-A.ogg",
+    "attribution_license": "CC-Sampling+",
+    "filename": "1-67152-A-17.wav"
+   },
+   {
+    "attribution": "clip derived from Wind In Bamboo.wav (http://www.freesound.org/people/Benboncan/sounds/69760/) by Benboncan [CC-BY]",
+    "attribution_key": "1-69760-A.ogg",
+    "attribution_license": "CC-BY",
+    "filename": "1-69760-A-16.wav"
+   },
+   {
+    "attribution": "clip derived from Bees in treetop.wav (http://www.freesound.org/people/J.Zazvurek/sounds/73585/) by J.Zazvurek [CC-BY]",
+    "attribution_key": "1-73585-A.ogg",
+    "attribution_license": "CC-BY",
+    "filename": "1-73585-A-7.wav"
+   },
+   {
+    "attribution": "clip derived from crickets.wav (http://www.freesound.org/people/mystiscool/sounds/7456/) by mystiscool [CC-BY]",
+    "attribution_key": "1-7456-A.ogg",
+    "attribution_license": "CC-BY",
+    "filename": "1-7456-A-13.wav"
+   },
+   {
+    "attribution": "clip derived from BunchOfFlies.wav (http://www.freesound.org/people/HerbertBoland/sounds/75189/) by HerbertBoland [CC-BY]",
+    "attribution_key": "1-75189-A.ogg",
+    "attribution_license": "CC-BY",
+    "filename": "1-75189-A-7.wav"
+   },
+   {
+    "attribution": "clip derived from water_pouring_ceramicbowl.wav (http://www.freesound.org/people/axiyee/sounds/79220/) by axiyee [CC-Sampling+]",
+    "attribution_key": "1-79220-A.ogg",
+    "attribution_license": "CC-Sampling+",
+    "filename": "1-79220-A-17.wav"
+   },
+   {
+    "attribution": "clip derived from fly.00.wav (http://www.freesound.org/people/dobroide/sounds/7973/) by dobroide [CC-BY]",
+    "attribution_key": "1-7973-A.ogg",
+    "attribution_license": "CC-BY",
+    "filename": "1-7973-A-7.wav"
+   },
+   {
+    "attribution": "clip derived from handsaw.wav (http://www.freesound.org/people/dobroide/sounds/7974/) by dobroide [CC-BY]",
+    "attribution_key": "1-7974-A.ogg",
+    "attribution_license": "CC-BY",
+    "filename": "1-7974-A-49.wav"
+   },
+   {
+    "attribution": "clip derived from handsaw.wav (http://www.freesound.org/people/dobroide/sounds/7974/) by dobroide [CC-BY]",
+    "attribution_key": "1-7974-B.ogg",
+    "attribution_license": "CC-BY",
+    "filename": "1-7974-B-49.wav"
+   },
+   {
+    "attribution": "clip derived from flyrawflyby2.wav (http://www.freesound.org/people/NoiseCollector/sounds/80785/) by NoiseCollector [CC-BY]",
+    "attribution_key": "1-80785-A.ogg",
+    "attribution_license": "CC-BY",
+    "filename": "1-80785-A-7.wav"
+   },
+   {
+    "attribution": "clip derived from Night Crickets & Bullfrogs.wav (http://www.freesound.org/people/sunsinger/sounds/80840/) by sunsinger [CC-BY]",
+    "attribution_key": "1-80840-A.ogg",
+    "attribution_license": "CC-BY",
+    "filename": "1-80840-A-13.wav"
+   },
+   {
+    "attribution": "clip derived from Night Crickets at Bosque Del Apache-2.wav (http://www.freesound.org/people/sunsinger/sounds/80841/) by sunsinger [CC-BY]",
+    "attribution_key": "1-80841-A.ogg",
+    "attribution_license": "CC-BY",
+    "filename": "1-80841-A-13.wav"
+   },
+   {
+    "attribution": "clip derived from crickets near ftn2.mp3 (http://www.freesound.org/people/LS/sounds/9841/) by LS [CC-BY]",
+    "attribution_key": "1-9841-A.ogg",
+    "attribution_license": "CC-BY",
+    "filename": "1-9841-A-13.wav"
+   },
+   {
+    "attribution": "clip derived from WoodSaw1.wav (http://www.freesound.org/people/Pingel/sounds/9886/) by Pingel [CC0]",
+    "attribution_key": "1-9886-A.ogg",
+    "attribution_license": "CC0",
+    "filename": "1-9886-A-49.wav"
+   },
+   {
+    "attribution": "clip derived from WoodSaw2.wav (http://www.freesound.org/people/Pingel/sounds/9887/) by Pingel [CC0]",
+    "attribution_key": "1-9887-A.ogg",
+    "attribution_license": "CC0",
+    "filename": "1-9887-A-49.wav"
+   },
+   {
+    "attribution": "clip derived from WoodSaw2.wav (http://www.freesound.org/people/Pingel/sounds/9887/) by Pingel [CC0]",
+    "attribution_key": "1-9887-B.ogg",
+    "attribution_license": "CC0",
+    "filename": "1-9887-B-49.wav"
+   },
+   {
+    "attribution": "clip derived from rain, sm57.wav (http://www.freesound.org/people/nialldoran/sounds/101676/) by nialldoran [CC0]",
+    "attribution_key": "2-101676-A.ogg",
+    "attribution_license": "CC0",
+    "filename": "2-101676-A-10.wav"
+   },
+   {
+    "attribution": "clip derived from WATER POURING MULTIPLE.mp3 (http://www.freesound.org/people/deankonidaris/sounds/102414/) by deankonidaris [CC-BY]",
+    "attribution_key": "2-102414-A.ogg",
+    "attribution_license": "CC-BY",
+    "filename": "2-102414-A-17.wav"
+   },
+   {
+    "attribution": "clip derived from WATER POURING MULTIPLE.mp3 (http://www.freesound.org/people/deankonidaris/sounds/102414/) by deankonidaris [CC-BY]",
+    "attribution_key": "2-102414-B.ogg",
+    "attribution_license": "CC-BY",
+    "filename": "2-102414-B-17.wav"
+   },
+   {
+    "attribution": "clip derived from WATER POURING MULTIPLE.mp3 (http://www.freesound.org/people/deankonidaris/sounds/102414/) by deankonidaris [CC-BY]",
+    "attribution_key": "2-102414-C.ogg",
+    "attribution_license": "CC-BY",
+    "filename": "2-102414-C-17.wav"
+   },
+   {
+    "attribution": "clip derived from WATER POURING MULTIPLE.mp3 (http://www.freesound.org/people/deankonidaris/sounds/102414/) by deankonidaris [CC-BY]",
+    "attribution_key": "2-102414-D.ogg",
+    "attribution_license": "CC-BY",
+    "filename": "2-102414-D-17.wav"
+   },
+   {
+    "attribution": "clip derived from WATER POURING MULTIPLE.mp3 (http://www.freesound.org/people/deankonidaris/sounds/102414/) by deankonidaris [CC-BY]",
+    "attribution_key": "2-102414-E.ogg",
+    "attribution_license": "CC-BY",
+    "filename": "2-102414-E-17.wav"
+   },
+   {
+    "attribution": "clip derived from WATER POURING MULTIPLE.mp3 (http://www.freesound.org/people/deankonidaris/sounds/102414/) by deankonidaris [CC-BY]",
+    "attribution_key": "2-102414-F.ogg",
+    "attribution_license": "CC-BY",
+    "filename": "2-102414-F-17.wav"
+   },
+   {
+    "attribution": "clip derived from WATER POURING MULTIPLE.mp3 (http://www.freesound.org/people/deankonidaris/sounds/102414/) by deankonidaris [CC-BY]",
+    "attribution_key": "2-102414-G.ogg",
+    "attribution_license": "CC-BY",
+    "filename": "2-102414-G-17.wav"
+   },
+   {
+    "attribution": "clip derived from 02139 rolling thunderstorm.wav (http://www.freesound.org/people/Robinhood76/sounds/104105/) by Robinhood76 [CC-BY-NC]",
+    "attribution_key": "2-104105-A.ogg",
+    "attribution_license": "CC-BY-NC",
+    "filename": "2-104105-A-19.wav"
+   },
+   {
+    "attribution": "clip derived from 02139 rolling thunderstorm.wav (http://www.freesound.org/people/Robinhood76/sounds/104105/) by Robinhood76 [CC-BY-NC]",
+    "attribution_key": "2-104105-B.ogg",
+    "attribution_license": "CC-BY-NC",
+    "filename": "2-104105-B-19.wav"
+   },
+   {
+    "attribution": "clip derived from Vent - wind (1).wav (http://www.freesound.org/people/Glaneur%20de%20sons/sounds/104952/) by Glaneur de sons [CC-BY]",
+    "attribution_key": "2-104952-A.ogg",
+    "attribution_license": "CC-BY",
+    "filename": "2-104952-A-16.wav"
+   },
+   {
+    "attribution": "clip derived from Vent - wind (1).wav (http://www.freesound.org/people/Glaneur%20de%20sons/sounds/104952/) by Glaneur de sons [CC-BY]",
+    "attribution_key": "2-104952-B.ogg",
+    "attribution_license": "CC-BY",
+    "filename": "2-104952-B-16.wav"
+   },
+   {
+    "attribution": "clip derived from samurai_engine.wav (http://www.freesound.org/people/Corsica_S/sounds/106014/) by Corsica_S [CC-BY]",
+    "attribution_key": "2-106014-A.ogg",
+    "attribution_license": "CC-BY",
+    "filename": "2-106014-A-44.wav"
+   },
+   {
+    "attribution": "clip derived from samurai_tailpipe.wav (http://www.freesound.org/people/Corsica_S/sounds/106015/) by Corsica_S [CC-BY]",
+    "attribution_key": "2-106015-A.ogg",
+    "attribution_license": "CC-BY",
+    "filename": "2-106015-A-44.wav"
+   },
+   {
+    "attribution": "clip derived from samurai_tailpipe.wav (http://www.freesound.org/people/Corsica_S/sounds/106015/) by Corsica_S [CC-BY]",
+    "attribution_key": "2-106015-B.ogg",
+    "attribution_license": "CC-BY",
+    "filename": "2-106015-B-44.wav"
+   },
+   {
+    "attribution": "clip derived from crickets.wav (http://www.freesound.org/people/Christoff45/sounds/106019/) by Christoff45 [CC-BY]",
+    "attribution_key": "2-106019-A.ogg",
+    "attribution_license": "CC-BY",
+    "filename": "2-106019-A-13.wav"
+   },
+   {
+    "attribution": "clip derived from 4banger_engine_outside_1.aiff (http://www.freesound.org/people/KlankOntwerp/sounds/106486/) by KlankOntwerp [CC-BY-NC]",
+    "attribution_key": "2-106486-A.ogg",
+    "attribution_license": "CC-BY-NC",
+    "filename": "2-106486-A-44.wav"
+   },
+   {
+    "attribution": "clip derived from 4banger_engine_outside_2.aiff (http://www.freesound.org/people/KlankOntwerp/sounds/106487/) by KlankOntwerp [CC-BY-NC]",
+    "attribution_key": "2-106487-A.ogg",
+    "attribution_license": "CC-BY-NC",
+    "filename": "2-106487-A-44.wav"
+   },
+   {
+    "attribution": "clip derived from Triumph start and idle.wav (http://www.freesound.org/people/lonemonk/sounds/107228/) by lonemonk [CC-BY]",
+    "attribution_key": "2-107228-A.ogg",
+    "attribution_license": "CC-BY",
+    "filename": "2-107228-A-44.wav"
+   },
+   {
+    "attribution": "clip derived from Triumph start and idle.wav (http://www.freesound.org/people/lonemonk/sounds/107228/) by lonemonk [CC-BY]",
+    "attribution_key": "2-107228-B.ogg",
+    "attribution_license": "CC-BY",
+    "filename": "2-107228-B-44.wav"
+   },
+   {
+    "attribution": "clip derived from 20101121.wind.howl.furious.01.wav (http://www.freesound.org/people/dobroide/sounds/109371/) by dobroide [CC-BY]",
+    "attribution_key": "2-109371-A.ogg",
+    "attribution_license": "CC-BY",
+    "filename": "2-109371-A-16.wav"
+   },
+   {
+    "attribution": "clip derived from 20101121.wind.howl.furious.01.wav (http://www.freesound.org/people/dobroide/sounds/109371/) by dobroide [CC-BY]",
+    "attribution_key": "2-109371-B.ogg",
+    "attribution_license": "CC-BY",
+    "filename": "2-109371-B-16.wav"
+   },
+   {
+    "attribution": "clip derived from 20101121.wind.howl.furious.01.wav (http://www.freesound.org/people/dobroide/sounds/109371/) by dobroide [CC-BY]",
+    "attribution_key": "2-109371-C.ogg",
+    "attribution_license": "CC-BY",
+    "filename": "2-109371-C-16.wav"
+   },
+   {
+    "attribution": "clip derived from 20101121.wind.howl.furious.01.wav (http://www.freesound.org/people/dobroide/sounds/109371/) by dobroide [CC-BY]",
+    "attribution_key": "2-109371-D.ogg",
+    "attribution_license": "CC-BY",
+    "filename": "2-109371-D-16.wav"
+   },
+   {
+    "attribution": "clip derived from 20101121.wind.howl.soft.01.wav (http://www.freesound.org/people/dobroide/sounds/109374/) by dobroide [CC-BY]",
+    "attribution_key": "2-109374-A.ogg",
+    "attribution_license": "CC-BY",
+    "filename": "2-109374-A-16.wav"
+   },
+   {
+    "attribution": "clip derived from animals_insect_cricket_001.wav (http://www.freesound.org/people/soundscalpel.com/sounds/110613/) by soundscalpel.com [CC-BY]",
+    "attribution_key": "2-110613-A.ogg",
+    "attribution_license": "CC-BY",
+    "filename": "2-110613-A-13.wav"
+   },
+   {
+    "attribution": "clip derived from Tent - int - rain on canvas.wav (http://www.freesound.org/people/soundmary/sounds/117625/) by soundmary [CC0]",
+    "attribution_key": "2-117625-A.ogg",
+    "attribution_license": "CC0",
+    "filename": "2-117625-A-10.wav"
+   },
+   {
+    "attribution": "clip derived from Crickets in Pont de Gau.wav (http://www.freesound.org/people/truflabart/sounds/125821/) by truflabart [CC-BY-NC]",
+    "attribution_key": "2-125821-A.ogg",
+    "attribution_license": "CC-BY-NC",
+    "filename": "2-125821-A-13.wav"
+   },
+   {
+    "attribution": "clip derived from Crickets and frogs in Camargue.wav (http://www.freesound.org/people/truflabart/sounds/125875/) by truflabart [CC-BY-NC]",
+    "attribution_key": "2-125875-A.ogg",
+    "attribution_license": "CC-BY-NC",
+    "filename": "2-125875-A-13.wav"
+   },
+   {
+    "attribution": "clip derived from pouring-water.wav (http://www.freesound.org/people/rocketlazor/sounds/126433/) by rocketlazor [CC-Sampling+]",
+    "attribution_key": "2-126433-A.ogg",
+    "attribution_license": "CC-Sampling+",
+    "filename": "2-126433-A-17.wav"
+   },
+   {
+    "attribution": "clip derived from WOOD_SAW_LONG_001.wav (http://www.freesound.org/people/JoelAudio/sounds/135860/) by JoelAudio [CC-BY]",
+    "attribution_key": "2-135860-A.ogg",
+    "attribution_license": "CC-BY",
+    "filename": "2-135860-A-49.wav"
+   },
+   {
+    "attribution": "clip derived from flybuzzing_fafe_ambient.wav (http://www.freesound.org/people/dio_333/sounds/160128/) by dio_333 [CC-BY]",
+    "attribution_key": "2-160128-A.ogg",
+    "attribution_license": "CC-BY",
+    "filename": "2-160128-A-7.wav"
+   },
+   {
+    "attribution": "clip derived from Scie.aif (http://www.freesound.org/people/jcarrascovazquez/sounds/184077/) by jcarrascovazquez [CC0]",
+    "attribution_key": "2-184077-A.ogg",
+    "attribution_license": "CC0",
+    "filename": "2-184077-A-49.wav"
+   },
+   {
+    "attribution": "clip derived from Medium Wind (http://www.freesound.org/people/kangaroovindaloo/sounds/205966/) by kangaroovindaloo [CC-BY]",
+    "attribution_key": "2-205966-A.ogg",
+    "attribution_license": "CC-BY",
+    "filename": "2-205966-A-16.wav"
+   },
+   {
+    "attribution": "clip derived from footsteps_down_stairs_1.WAV (http://www.freesound.org/people/sinatra314/sounds/209471/) by sinatra314 [CC-BY]",
+    "attribution_key": "2-209471-A.ogg",
+    "attribution_license": "CC-BY",
+    "filename": "2-209471-A-25.wav"
+   },
+   {
+    "attribution": "clip derived from footsteps_down_stairs_5.WAV (http://www.freesound.org/people/sinatra314/sounds/209472/) by sinatra314 [CC-BY]",
+    "attribution_key": "2-209472-A.ogg",
+    "attribution_license": "CC-BY",
+    "filename": "2-209472-A-25.wav"
+   },
+   {
+    "attribution": "clip derived from footsteps_down_stairs_4.WAV (http://www.freesound.org/people/sinatra314/sounds/209473/) by sinatra314 [CC-BY]",
+    "attribution_key": "2-209473-A.ogg",
+    "attribution_license": "CC-BY",
+    "filename": "2-209473-A-25.wav"
+   },
+   {
+    "attribution": "clip derived from footsteps_down_stairs_3.WAV (http://www.freesound.org/people/sinatra314/sounds/209474/) by sinatra314 [CC-BY]",
+    "attribution_key": "2-209474-A.ogg",
+    "attribution_license": "CC-BY",
+    "filename": "2-209474-A-25.wav"
+   },
+   {
+    "attribution": "clip derived from footsteps_down_stairs_2.WAV (http://www.freesound.org/people/sinatra314/sounds/209475/) by sinatra314 [CC-BY]",
+    "attribution_key": "2-209475-A.ogg",
+    "attribution_license": "CC-BY",
+    "filename": "2-209475-A-25.wav"
+   },
+   {
+    "attribution": "clip derived from footsteps_up_stairs_3.WAV (http://www.freesound.org/people/sinatra314/sounds/209476/) by sinatra314 [CC-BY]",
+    "attribution_key": "2-209476-A.ogg",
+    "attribution_license": "CC-BY",
+    "filename": "2-209476-A-25.wav"
+   },
+   {
+    "attribution": "clip derived from footsteps_up_stairs_2.WAV (http://www.freesound.org/people/sinatra314/sounds/209477/) by sinatra314 [CC-BY]",
+    "attribution_key": "2-209477-A.ogg",
+    "attribution_license": "CC-BY",
+    "filename": "2-209477-A-25.wav"
+   },
+   {
+    "attribution": "clip derived from footsteps_up_stairs_1.WAV (http://www.freesound.org/people/sinatra314/sounds/209478/) by sinatra314 [CC-BY]",
+    "attribution_key": "2-209478-A.ogg",
+    "attribution_license": "CC-BY",
+    "filename": "2-209478-A-25.wav"
+   },
+   {
+    "attribution": "clip derived from Vihar2.MP3 (http://www.freesound.org/people/csengeri/sounds/39441/) by csengeri [CC-BY]",
+    "attribution_key": "2-39441-A.ogg",
+    "attribution_license": "CC-BY",
+    "filename": "2-39441-A-19.wav"
+   },
+   {
+    "attribution": "clip derived from Vihar4.MP3 (http://www.freesound.org/people/csengeri/sounds/39443/) by csengeri [CC-BY]",
+    "attribution_key": "2-39443-A.ogg",
+    "attribution_license": "CC-BY",
+    "filename": "2-39443-A-19.wav"
+   },
+   {
+    "attribution": "clip derived from Vihar4.MP3 (http://www.freesound.org/people/csengeri/sounds/39443/) by csengeri [CC-BY]",
+    "attribution_key": "2-39443-B.ogg",
+    "attribution_license": "CC-BY",
+    "filename": "2-39443-B-19.wav"
+   },
+   {
+    "attribution": "clip derived from EQCloseLightningBolts20August2007.mp3 (http://www.freesound.org/people/csengeri/sounds/39945/) by csengeri [CC-BY]",
+    "attribution_key": "2-39945-A.ogg",
+    "attribution_license": "CC-BY",
+    "filename": "2-39945-A-19.wav"
+   },
+   {
+    "attribution": "clip derived from EQCloseLightningBolts20August2007.mp3 (http://www.freesound.org/people/csengeri/sounds/39945/) by csengeri [CC-BY]",
+    "attribution_key": "2-39945-B.ogg",
+    "attribution_license": "CC-BY",
+    "filename": "2-39945-B-19.wav"
+   },
+   {
+    "attribution": "clip derived from EQCloseLightningBolts20August2007.mp3 (http://www.freesound.org/people/csengeri/sounds/39945/) by csengeri [CC-BY]",
+    "attribution_key": "2-39945-C.ogg",
+    "attribution_license": "CC-BY",
+    "filename": "2-39945-C-19.wav"
+   },
+   {
+    "attribution": "clip derived from 080320 Chainsaw start, branches falling and engine cut.wav (http://www.freesound.org/people/BoilingSand/sounds/50667/) by BoilingSand [CC-BY]",
+    "attribution_key": "2-50667-A.ogg",
+    "attribution_license": "CC-BY",
+    "filename": "2-50667-A-41.wav"
+   },
+   {
+    "attribution": "clip derived from 080320 Chainsaw start, branches falling and engine cut.wav (http://www.freesound.org/people/BoilingSand/sounds/50667/) by BoilingSand [CC-BY]",
+    "attribution_key": "2-50667-B.ogg",
+    "attribution_license": "CC-BY",
+    "filename": "2-50667-B-41.wav"
+   },
+   {
+    "attribution": "clip derived from Chainsaw with Bobcat idling and tree bits falling 080320.wav (http://www.freesound.org/people/BoilingSand/sounds/50668/) by BoilingSand [CC-BY]",
+    "attribution_key": "2-50668-A.ogg",
+    "attribution_license": "CC-BY",
+    "filename": "2-50668-A-41.wav"
+   },
+   {
+    "attribution": "clip derived from Chainsaw with Bobcat idling and tree bits falling 080320.wav (http://www.freesound.org/people/BoilingSand/sounds/50668/) by BoilingSand [CC-BY]",
+    "attribution_key": "2-50668-B.ogg",
+    "attribution_license": "CC-BY",
+    "filename": "2-50668-B-41.wav"
+   },
+   {
+    "attribution": "clip derived from 00135 pilowanie 2.wav (http://www.freesound.org/people/Robinhood76/sounds/51630/) by Robinhood76 [CC-BY-NC]",
+    "attribution_key": "2-51630-A.ogg",
+    "attribution_license": "CC-BY-NC",
+    "filename": "2-51630-A-49.wav"
+   },
+   {
+    "attribution": "clip derived from 00135 pilowanie 2.wav (http://www.freesound.org/people/Robinhood76/sounds/51630/) by Robinhood76 [CC-BY-NC]",
+    "attribution_key": "2-51630-B.ogg",
+    "attribution_license": "CC-BY-NC",
+    "filename": "2-51630-B-49.wav"
+   },
+   {
+    "attribution": "clip derived from saw_lumber.wav (http://www.freesound.org/people/vibe_crc/sounds/59321/) by vibe_crc [CC0]",
+    "attribution_key": "2-59321-A.ogg",
+    "attribution_license": "CC0",
+    "filename": "2-59321-A-49.wav"
+   },
+   {
+    "attribution": "clip derived from Coping saw.wav (http://www.freesound.org/people/Benboncan/sounds/60180/) by Benboncan [CC-BY]",
+    "attribution_key": "2-60180-A.ogg",
+    "attribution_license": "CC-BY",
+    "filename": "2-60180-A-49.wav"
+   },
+   {
+    "attribution": "clip derived from Coping saw.wav (http://www.freesound.org/people/Benboncan/sounds/60180/) by Benboncan [CC-BY]",
+    "attribution_key": "2-60180-B.ogg",
+    "attribution_license": "CC-BY",
+    "filename": "2-60180-B-49.wav"
+   },
+   {
+    "attribution": "clip derived from Chainsaw - Tree cases.WAV (http://www.freesound.org/people/Ohrwurm/sounds/68391/) by Ohrwurm [CC0]",
+    "attribution_key": "2-68391-A.ogg",
+    "attribution_license": "CC0",
+    "filename": "2-68391-A-41.wav"
+   },
+   {
+    "attribution": "clip derived from Chainsaw - Tree cases.WAV (http://www.freesound.org/people/Ohrwurm/sounds/68391/) by Ohrwurm [CC0]",
+    "attribution_key": "2-68391-B.ogg",
+    "attribution_license": "CC0",
+    "filename": "2-68391-B-41.wav"
+   },
+   {
+    "attribution": "clip derived from RAIN indoors.ogg (http://www.freesound.org/people/bsyapril88/sounds/72970/) by bsyapril88 [CC0]",
+    "attribution_key": "2-72970-A.ogg",
+    "attribution_license": "CC0",
+    "filename": "2-72970-A-10.wav"
+   },
+   {
+    "attribution": "clip derived from rain_on_greenhouse.mp3 (http://www.freesound.org/people/j1987/sounds/73027/) by j1987 [CC0]",
+    "attribution_key": "2-73027-A.ogg",
+    "attribution_license": "CC0",
+    "filename": "2-73027-A-10.wav"
+   },
+   {
+    "attribution": "clip derived from Rain on car roof.wav (http://www.freesound.org/people/jakobhandersen/sounds/73260/) by jakobhandersen [CC0]",
+    "attribution_key": "2-73260-A.ogg",
+    "attribution_license": "CC0",
+    "filename": "2-73260-A-10.wav"
+   },
+   {
+    "attribution": "clip derived from chainsaw_Husqvarna_385XPG.wav (http://www.freesound.org/people/theTone/sounds/77945/) by theTone [CC-BY]",
+    "attribution_key": "2-77945-A.ogg",
+    "attribution_license": "CC-BY",
+    "filename": "2-77945-A-41.wav"
+   },
+   {
+    "attribution": "clip derived from chainsaw_Husqvarna_385XPG.wav (http://www.freesound.org/people/theTone/sounds/77945/) by theTone [CC-BY]",
+    "attribution_key": "2-77945-B.ogg",
+    "attribution_license": "CC-BY",
+    "filename": "2-77945-B-41.wav"
+   },
+   {
+    "attribution": "clip derived from Moped Motor.wav (http://www.freesound.org/people/JustinBW/sounds/78651/) by JustinBW [CC-BY]",
+    "attribution_key": "2-78651-A.ogg",
+    "attribution_license": "CC-BY",
+    "filename": "2-78651-A-44.wav"
+   },
+   {
+    "attribution": "clip derived from One Cricket Louder.wav (http://www.freesound.org/people/sunsinger/sounds/80844/) by sunsinger [CC-BY]",
+    "attribution_key": "2-80844-A.ogg",
+    "attribution_license": "CC-BY",
+    "filename": "2-80844-A-13.wav"
+   },
+   {
+    "attribution": "clip derived from Silencyo_RAIN_NIGHT_Village_Drips_Courtyard.aif (http://www.freesound.org/people/silencyo/sounds/81731/) by silencyo [CC0]",
+    "attribution_key": "2-81731-A.ogg",
+    "attribution_license": "CC0",
+    "filename": "2-81731-A-10.wav"
+   },
+   {
+    "attribution": "clip derived from Fly.wav (http://www.freesound.org/people/Benboncan/sounds/81970/) by Benboncan [CC-BY]",
+    "attribution_key": "2-81970-A.ogg",
+    "attribution_license": "CC-BY",
+    "filename": "2-81970-A-7.wav"
+   },
+   {
+    "attribution": "clip derived from Fly.wav (http://www.freesound.org/people/Benboncan/sounds/81970/) by Benboncan [CC-BY]",
+    "attribution_key": "2-81970-B.ogg",
+    "attribution_license": "CC-BY",
+    "filename": "2-81970-B-7.wav"
+   },
+   {
+    "attribution": "clip derived from Fly.wav (http://www.freesound.org/people/Benboncan/sounds/81970/) by Benboncan [CC-BY]",
+    "attribution_key": "2-81970-C.ogg",
+    "attribution_license": "CC-BY",
+    "filename": "2-81970-C-7.wav"
+   },
+   {
+    "attribution": "clip derived from Fly 1.wav (http://www.freesound.org/people/Benboncan/sounds/82077/) by Benboncan [CC-BY]",
+    "attribution_key": "2-82077-A.ogg",
+    "attribution_license": "CC-BY",
+    "filename": "2-82077-A-7.wav"
+   },
+   {
+    "attribution": "clip derived from Rain on Plastic Roof.WAV (http://www.freesound.org/people/gynation/sounds/82367/) by gynation [CC0]",
+    "attribution_key": "2-82367-A.ogg",
+    "attribution_license": "CC0",
+    "filename": "2-82367-A-10.wav"
+   },
+   {
+    "attribution": "clip derived from lonely cricket.wav (http://www.freesound.org/people/Tito%20Lahaye/sounds/83270/) by Tito Lahaye [CC-BY-NC]",
+    "attribution_key": "2-83270-A.ogg",
+    "attribution_license": "CC-BY-NC",
+    "filename": "2-83270-A-13.wav"
+   },
+   {
+    "attribution": "clip derived from Wood, Sawed_Dropped.wav (http://www.freesound.org/people/cmusounddesign/sounds/84693/) by cmusounddesign [CC-BY]",
+    "attribution_key": "2-84693-A.ogg",
+    "attribution_license": "CC-BY",
+    "filename": "2-84693-A-49.wav"
+   },
+   {
+    "attribution": "clip derived from crickets.wav.mp3 (http://www.freesound.org/people/becks77/sounds/85139/) by becks77 [CC-BY]",
+    "attribution_key": "2-85139-A.ogg",
+    "attribution_license": "CC-BY",
+    "filename": "2-85139-A-13.wav"
+   },
+   {
+    "attribution": "clip derived from rain.wav (http://www.freesound.org/people/sagetyrtle/sounds/87781/) by sagetyrtle [CC0]",
+    "attribution_key": "2-87781-A.ogg",
+    "attribution_license": "CC0",
+    "filename": "2-87781-A-10.wav"
+   },
+   {
+    "attribution": "clip derived from FR.AO.CricketsAmbience.3.1.mp3 (http://www.freesound.org/people/rfhache/sounds/96033/) by rfhache [CC-BY]",
+    "attribution_key": "2-96033-A.ogg",
+    "attribution_license": "CC-BY",
+    "filename": "2-96033-A-13.wav"
+   },
+   {
+    "attribution": "clip derived from Bumble bee long.wav (http://www.freesound.org/people/CGEffex/sounds/99955/) by CGEffex [CC-BY]",
+    "attribution_key": "2-99955-A.ogg",
+    "attribution_license": "CC-BY",
+    "filename": "2-99955-A-7.wav"
+   },
+   {
+    "attribution": "clip derived from Bumble bee long.wav (http://www.freesound.org/people/CGEffex/sounds/99955/) by CGEffex [CC-BY]",
+    "attribution_key": "2-99955-B.ogg",
+    "attribution_license": "CC-BY",
+    "filename": "2-99955-B-7.wav"
+   },
+   {
+    "attribution": "clip derived from Bumble bee long.wav (http://www.freesound.org/people/CGEffex/sounds/99955/) by CGEffex [CC-BY]",
+    "attribution_key": "2-99955-C.ogg",
+    "attribution_license": "CC-BY",
+    "filename": "2-99955-C-7.wav"
+   },
+   {
+    "attribution": "clip derived from Sawing 2x4.wav (http://www.freesound.org/people/CGEffex/sounds/102583/) by CGEffex [CC-BY]",
+    "attribution_key": "3-102583-A.ogg",
+    "attribution_license": "CC-BY",
+    "filename": "3-102583-A-49.wav"
+   },
+   {
+    "attribution": "clip derived from Sawing 2x4.wav (http://www.freesound.org/people/CGEffex/sounds/102583/) by CGEffex [CC-BY]",
+    "attribution_key": "3-102583-B.ogg",
+    "attribution_license": "CC-BY",
+    "filename": "3-102583-B-49.wav"
+   },
+   {
+    "attribution": "clip derived from Sawing 2x4.wav (http://www.freesound.org/people/CGEffex/sounds/102583/) by CGEffex [CC-BY]",
+    "attribution_key": "3-102583-C.ogg",
+    "attribution_license": "CC-BY",
+    "filename": "3-102583-C-49.wav"
+   },
+   {
+    "attribution": "clip derived from Storm1408201001.mp3 (http://www.freesound.org/people/csengeri/sounds/103050/) by csengeri [CC-BY]",
+    "attribution_key": "3-103050-A.ogg",
+    "attribution_license": "CC-BY",
+    "filename": "3-103050-A-19.wav"
+   },
+   {
+    "attribution": "clip derived from Storm1408201002.mp3 (http://www.freesound.org/people/csengeri/sounds/103051/) by csengeri [CC-BY]",
+    "attribution_key": "3-103051-A.ogg",
+    "attribution_license": "CC-BY",
+    "filename": "3-103051-A-19.wav"
+   },
+   {
+    "attribution": "clip derived from Storm1408201002.mp3 (http://www.freesound.org/people/csengeri/sounds/103051/) by csengeri [CC-BY]",
+    "attribution_key": "3-103051-B.ogg",
+    "attribution_license": "CC-BY",
+    "filename": "3-103051-B-19.wav"
+   },
+   {
+    "attribution": "clip derived from Storm1408201002.mp3 (http://www.freesound.org/people/csengeri/sounds/103051/) by csengeri [CC-BY]",
+    "attribution_key": "3-103051-C.ogg",
+    "attribution_license": "CC-BY",
+    "filename": "3-103051-C-19.wav"
+   },
+   {
+    "attribution": "clip derived from walking-in-a-hut-with-stream.mp3 (http://www.freesound.org/people/floating%20tree/sounds/103597/) by floating tree [CC-BY-NC]",
+    "attribution_key": "3-103597-A.ogg",
+    "attribution_license": "CC-BY-NC",
+    "filename": "3-103597-A-25.wav"
+   },
+   {
+    "attribution": "clip derived from walking-in-the-lone-shieling.mp3 (http://www.freesound.org/people/floating%20tree/sounds/103598/) by floating tree [CC-BY-NC]",
+    "attribution_key": "3-103598-A.ogg",
+    "attribution_license": "CC-BY-NC",
+    "filename": "3-103598-A-25.wav"
+   },
+   {
+    "attribution": "clip derived from walking-lone-shieling-quack.mp3 (http://www.freesound.org/people/floating%20tree/sounds/103599/) by floating tree [CC-BY-NC]",
+    "attribution_key": "3-103599-A.ogg",
+    "attribution_license": "CC-BY-NC",
+    "filename": "3-103599-A-25.wav"
+   },
+   {
+    "attribution": "clip derived from walking-lone-shieling-quack.mp3 (http://www.freesound.org/people/floating%20tree/sounds/103599/) by floating tree [CC-BY-NC]",
+    "attribution_key": "3-103599-B.ogg",
+    "attribution_license": "CC-BY-NC",
+    "filename": "3-103599-B-25.wav"
+   },
+   {
+    "attribution": "clip derived from momoscas 1.flac (http://www.freesound.org/people/galeku/sounds/104761/) by galeku [CC0]",
+    "attribution_key": "3-104761-A.ogg",
+    "attribution_license": "CC0",
+    "filename": "3-104761-A-7.wav"
+   },
+   {
+    "attribution": "clip derived from momoscas 1.flac (http://www.freesound.org/people/galeku/sounds/104761/) by galeku [CC0]",
+    "attribution_key": "3-104761-B.ogg",
+    "attribution_license": "CC0",
+    "filename": "3-104761-B-7.wav"
+   },
+   {
+    "attribution": "clip derived from 20100923.buzz.00.wav (http://www.freesound.org/people/dobroide/sounds/105235/) by dobroide [CC-BY]",
+    "attribution_key": "3-105235-A.ogg",
+    "attribution_license": "CC-BY",
+    "filename": "3-105235-A-7.wav"
+   },
+   {
+    "attribution": "clip derived from 20100923.buzz.01.wav (http://www.freesound.org/people/dobroide/sounds/105236/) by dobroide [CC-BY]",
+    "attribution_key": "3-105236-A.ogg",
+    "attribution_license": "CC-BY",
+    "filename": "3-105236-A-7.wav"
+   },
+   {
+    "attribution": "clip derived from Pouring Into Glass.wav (http://www.freesound.org/people/Swoboman87/sounds/108451/) by Swoboman87 [CC0]",
+    "attribution_key": "3-108451-A.ogg",
+    "attribution_license": "CC0",
+    "filename": "3-108451-A-17.wav"
+   },
+   {
+    "attribution": "clip derived from Pouring Into Glass.wav (http://www.freesound.org/people/Swoboman87/sounds/108451/) by Swoboman87 [CC0]",
+    "attribution_key": "3-108451-B.ogg",
+    "attribution_license": "CC0",
+    "filename": "3-108451-B-17.wav"
+   },
+   {
+    "attribution": "clip derived from 20101206.02.flies.wav (http://www.freesound.org/people/dobroide/sounds/110913/) by dobroide [CC-BY]",
+    "attribution_key": "3-110913-A.ogg",
+    "attribution_license": "CC-BY",
+    "filename": "3-110913-A-7.wav"
+   },
+   {
+    "attribution": "clip derived from 20101206.02.flies.wav (http://www.freesound.org/people/dobroide/sounds/110913/) by dobroide [CC-BY]",
+    "attribution_key": "3-110913-B.ogg",
+    "attribution_license": "CC-BY",
+    "filename": "3-110913-B-7.wav"
+   },
+   {
+    "attribution": "clip derived from 20101206.02.flies.wav (http://www.freesound.org/people/dobroide/sounds/110913/) by dobroide [CC-BY]",
+    "attribution_key": "3-110913-C.ogg",
+    "attribution_license": "CC-BY",
+    "filename": "3-110913-C-7.wav"
+   },
+   {
+    "attribution": "clip derived from 20101206.02.flies.wav (http://www.freesound.org/people/dobroide/sounds/110913/) by dobroide [CC-BY]",
+    "attribution_key": "3-110913-D.ogg",
+    "attribution_license": "CC-BY",
+    "filename": "3-110913-D-7.wav"
+   },
+   {
+    "attribution": "clip derived from Before-after Remix of 11704__alister667__vroom22.mp3 (http://www.freesound.org/people/Timbre/sounds/115382/) by Timbre [CC-BY-NC]",
+    "attribution_key": "3-115382-A.ogg",
+    "attribution_license": "CC-BY-NC",
+    "filename": "3-115382-A-44.wav"
+   },
+   {
+    "attribution": "clip derived from winter wind 01a.aiff (http://www.freesound.org/people/klangfabrik/sounds/117504/) by klangfabrik [CC0]",
+    "attribution_key": "3-117504-A.ogg",
+    "attribution_license": "CC0",
+    "filename": "3-117504-A-16.wav"
+   },
+   {
+    "attribution": "clip derived from winter wind 01a.aiff (http://www.freesound.org/people/klangfabrik/sounds/117504/) by klangfabrik [CC0]",
+    "attribution_key": "3-117504-B.ogg",
+    "attribution_license": "CC0",
+    "filename": "3-117504-B-16.wav"
+   },
+   {
+    "attribution": "clip derived from Chainsaw in the garden.wav (http://www.freesound.org/people/Kyster/sounds/118656/) by Kyster [CC-BY]",
+    "attribution_key": "3-118656-A.ogg",
+    "attribution_license": "CC-BY",
+    "filename": "3-118656-A-41.wav"
+   },
+   {
+    "attribution": "clip derived from chainsaw and little tree.wav (http://www.freesound.org/people/Kyster/sounds/118657/) by Kyster [CC-BY]",
+    "attribution_key": "3-118657-A.ogg",
+    "attribution_license": "CC-BY",
+    "filename": "3-118657-A-41.wav"
+   },
+   {
+    "attribution": "clip derived from chainsaw and little tree.wav (http://www.freesound.org/people/Kyster/sounds/118657/) by Kyster [CC-BY]",
+    "attribution_key": "3-118657-B.ogg",
+    "attribution_license": "CC-BY",
+    "filename": "3-118657-B-41.wav"
+   },
+   {
+    "attribution": "clip derived from chainsaw vs chestnut tree.wav (http://www.freesound.org/people/Kyster/sounds/118658/) by Kyster [CC-BY]",
+    "attribution_key": "3-118658-A.ogg",
+    "attribution_license": "CC-BY",
+    "filename": "3-118658-A-41.wav"
+   },
+   {
+    "attribution": "clip derived from chainsaw vs chestnut tree.wav (http://www.freesound.org/people/Kyster/sounds/118658/) by Kyster [CC-BY]",
+    "attribution_key": "3-118658-B.ogg",
+    "attribution_license": "CC-BY",
+    "filename": "3-118658-B-41.wav"
+   },
+   {
+    "attribution": "clip derived from Chainsaw.wav (http://www.freesound.org/people/esperri/sounds/118972/) by esperri [CC0]",
+    "attribution_key": "3-118972-A.ogg",
+    "attribution_license": "CC0",
+    "filename": "3-118972-A-41.wav"
+   },
+   {
+    "attribution": "clip derived from Chainsaw.wav (http://www.freesound.org/people/esperri/sounds/118972/) by esperri [CC0]",
+    "attribution_key": "3-118972-B.ogg",
+    "attribution_license": "CC0",
+    "filename": "3-118972-B-41.wav"
+   },
+   {
+    "attribution": "clip derived from Motorbike Idling.wav (http://www.freesound.org/people/lmbubec/sounds/119455/) by lmbubec [CC0]",
+    "attribution_key": "3-119455-A.ogg",
+    "attribution_license": "CC0",
+    "filename": "3-119455-A-44.wav"
+   },
+   {
+    "attribution": "clip derived from Thunderstorm.WAV (http://www.freesound.org/people/inchadney/sounds/123224/) by inchadney [CC-BY]",
+    "attribution_key": "3-123224-A.ogg",
+    "attribution_license": "CC-BY",
+    "filename": "3-123224-A-19.wav"
+   },
+   {
+    "attribution": "clip derived from Thunderstorm.WAV (http://www.freesound.org/people/inchadney/sounds/124600/) by inchadney [CC-BY]",
+    "attribution_key": "3-124600-A.ogg",
+    "attribution_license": "CC-BY",
+    "filename": "3-124600-A-19.wav"
+   },
+   {
+    "attribution": "clip derived from Household_Water_Cooler_Pour_Cup.wav (http://www.freesound.org/people/StephenSaldanha/sounds/127874/) by StephenSaldanha [CC-BY]",
+    "attribution_key": "3-127874-A.ogg",
+    "attribution_license": "CC-BY",
+    "filename": "3-127874-A-17.wav"
+   },
+   {
+    "attribution": "clip derived from Diesel Truck Idling Front.wav (http://www.freesound.org/people/ibirdfilm/sounds/128160/) by ibirdfilm [CC0]",
+    "attribution_key": "3-128160-A.ogg",
+    "attribution_license": "CC0",
+    "filename": "3-128160-A-44.wav"
+   },
+   {
+    "attribution": "clip derived from Cricket 5.aif (http://www.freesound.org/people/le_abbaye_Noirlac/sounds/129338/) by le_abbaye_Noirlac [CC-BY]",
+    "attribution_key": "3-129338-A.ogg",
+    "attribution_license": "CC-BY",
+    "filename": "3-129338-A-13.wav"
+   },
+   {
+    "attribution": "clip derived from crickets (http://www.freesound.org/people/FreethinkerAnon/sounds/129678/) by FreethinkerAnon [CC0]",
+    "attribution_key": "3-129678-A.ogg",
+    "attribution_license": "CC0",
+    "filename": "3-129678-A-13.wav"
+   },
+   {
+    "attribution": "clip derived from rain from a car.WAV (http://www.freesound.org/people/inchadney/sounds/132852/) by inchadney [CC0]",
+    "attribution_key": "3-132852-A.ogg",
+    "attribution_license": "CC0",
+    "filename": "3-132852-A-10.wav"
+   },
+   {
+    "attribution": "clip derived from Wind With Rigging.flac (http://www.freesound.org/people/Benboncan/sounds/134699/) by Benboncan [CC-BY]",
+    "attribution_key": "3-134699-A.ogg",
+    "attribution_license": "CC-BY",
+    "filename": "3-134699-A-16.wav"
+   },
+   {
+    "attribution": "clip derived from Wind With Rigging.flac (http://www.freesound.org/people/Benboncan/sounds/134699/) by Benboncan [CC-BY]",
+    "attribution_key": "3-134699-B.ogg",
+    "attribution_license": "CC-BY",
+    "filename": "3-134699-B-16.wav"
+   },
+   {
+    "attribution": "clip derived from Wind With Rigging.flac (http://www.freesound.org/people/Benboncan/sounds/134699/) by Benboncan [CC-BY]",
+    "attribution_key": "3-134699-C.ogg",
+    "attribution_license": "CC-BY",
+    "filename": "3-134699-C-16.wav"
+   },
+   {
+    "attribution": "clip derived from barrage_of_crickets_chirping.wav (http://www.freesound.org/people/ianjuby/sounds/134802/) by ianjuby [CC0]",
+    "attribution_key": "3-134802-A.ogg",
+    "attribution_license": "CC0",
+    "filename": "3-134802-A-13.wav"
+   },
+   {
+    "attribution": "clip derived from Wind in small Forrest_01.wav (http://www.freesound.org/people/TheSoundcatcher/sounds/136608/) by TheSoundcatcher [CC-BY]",
+    "attribution_key": "3-136608-A.ogg",
+    "attribution_license": "CC-BY",
+    "filename": "3-136608-A-16.wav"
+   },
+   {
+    "attribution": "clip derived from Rain over a car (http://www.freesound.org/people/Sam80/sounds/140774/) by Sam80 [CC0]",
+    "attribution_key": "3-140774-A.ogg",
+    "attribution_license": "CC0",
+    "filename": "3-140774-A-10.wav"
+   },
+   {
+    "attribution": "clip derived from Renault 19 underhood acceleration (http://www.freesound.org/people/lovretta/sounds/141240/) by lovretta [CC0]",
+    "attribution_key": "3-141240-A.ogg",
+    "attribution_license": "CC0",
+    "filename": "3-141240-A-44.wav"
+   },
+   {
+    "attribution": "clip derived from Renault 19 underhood acceleration (http://www.freesound.org/people/lovretta/sounds/141240/) by lovretta [CC0]",
+    "attribution_key": "3-141240-B.ogg",
+    "attribution_license": "CC0",
+    "filename": "3-141240-B-44.wav"
+   },
+   {
+    "attribution": "clip derived from Heavy rain - some people 1 (http://www.freesound.org/people/jop9798/sounds/142005/) by jop9798 [CC0]",
+    "attribution_key": "3-142005-A.ogg",
+    "attribution_license": "CC0",
+    "filename": "3-142005-A-10.wav"
+   },
+   {
+    "attribution": "clip derived from Heavy rain - some people 2 (http://www.freesound.org/people/jop9798/sounds/142006/) by jop9798 [CC0]",
+    "attribution_key": "3-142006-A.ogg",
+    "attribution_license": "CC0",
+    "filename": "3-142006-A-10.wav"
+   },
+   {
+    "attribution": "clip derived from Pouring sounds (http://www.freesound.org/people/BranRainey/sounds/142349/) by BranRainey [CC0]",
+    "attribution_key": "3-142349-A.ogg",
+    "attribution_license": "CC0",
+    "filename": "3-142349-A-17.wav"
+   },
+   {
+    "attribution": "clip derived from Driving in rain.wav (http://www.freesound.org/people/Polmantz/sounds/143929/) by Polmantz [CC0]",
+    "attribution_key": "3-143929-A.ogg",
+    "attribution_license": "CC0",
+    "filename": "3-143929-A-10.wav"
+   },
+   {
+    "attribution": "clip derived from 20120202 Bangkok Thunderstorm (http://www.freesound.org/people/kijjaz/sounds/144891/) by kijjaz [CC0]",
+    "attribution_key": "3-144891-A.ogg",
+    "attribution_license": "CC0",
+    "filename": "3-144891-A-19.wav"
+   },
+   {
+    "attribution": "clip derived from 20120202 Bangkok Thunderstorm (http://www.freesound.org/people/kijjaz/sounds/144891/) by kijjaz [CC0]",
+    "attribution_key": "3-144891-B.ogg",
+    "attribution_license": "CC0",
+    "filename": "3-144891-B-19.wav"
+   },
+   {
+    "attribution": "clip derived from pouring water into a cup.wav (http://www.freesound.org/people/Zabuhailo/sounds/145719/) by Zabuhailo [CC0]",
+    "attribution_key": "3-145719-A.ogg",
+    "attribution_license": "CC0",
+    "filename": "3-145719-A-17.wav"
+   },
+   {
+    "attribution": "clip derived from Crickets (http://www.freesound.org/people/thedogryan420/sounds/146033/) by thedogryan420 [CC0]",
+    "attribution_key": "3-146033-A.ogg",
+    "attribution_license": "CC0",
+    "filename": "3-146033-A-13.wav"
+   },
+   {
+    "attribution": "clip derived from DeLorean Engine Idle - 1 (http://www.freesound.org/people/HazMattt/sounds/146186/) by HazMattt [CC-BY-NC]",
+    "attribution_key": "3-146186-A.ogg",
+    "attribution_license": "CC-BY-NC",
+    "filename": "3-146186-A-44.wav"
+   },
+   {
+    "attribution": "clip derived from Pouring Water in metallic cup.mp3 (http://www.freesound.org/people/orginaljun/sounds/149448/) by orginaljun [CC-BY]",
+    "attribution_key": "3-149448-A.ogg",
+    "attribution_license": "CC-BY",
+    "filename": "3-149448-A-17.wav"
+   },
+   {
+    "attribution": "clip derived from Water on Cup_1-2.aif (http://www.freesound.org/people/lucaslara/sounds/154439/) by lucaslara [CC0]",
+    "attribution_key": "3-154439-A.ogg",
+    "attribution_license": "CC0",
+    "filename": "3-154439-A-17.wav"
+   },
+   {
+    "attribution": "clip derived from Car Engine Idling.wav (http://www.freesound.org/people/jpkweli/sounds/154758/) by jpkweli [CC0]",
+    "attribution_key": "3-154758-A.ogg",
+    "attribution_license": "CC0",
+    "filename": "3-154758-A-44.wav"
+   },
+   {
+    "attribution": "clip derived from Crickets and Other Insects (http://www.freesound.org/people/kslagerman/sounds/155766/) by kslagerman [CC0]",
+    "attribution_key": "3-155766-A.ogg",
+    "attribution_license": "CC0",
+    "filename": "3-155766-A-13.wav"
+   },
+   {
+    "attribution": "clip derived from raininwoods.aiff (http://www.freesound.org/people/klangfabrik/sounds/157149/) by klangfabrik [CC0]",
+    "attribution_key": "3-157149-A.ogg",
+    "attribution_license": "CC0",
+    "filename": "3-157149-A-10.wav"
+   },
+   {
+    "attribution": "clip derived from rain_near_smooth.aif (http://www.freesound.org/people/loopbasedmusic/sounds/157487/) by loopbasedmusic [CC0]",
+    "attribution_key": "3-157487-A.ogg",
+    "attribution_license": "CC0",
+    "filename": "3-157487-A-10.wav"
+   },
+   {
+    "attribution": "clip derived from rain recording.mp3 (http://www.freesound.org/people/Keygenerator/sounds/157615/) by Keygenerator [CC0]",
+    "attribution_key": "3-157615-A.ogg",
+    "attribution_license": "CC0",
+    "filename": "3-157615-A-10.wav"
+   },
+   {
+    "attribution": "clip derived from Water 03 (http://www.freesound.org/people/unfa/sounds/161500/) by unfa [CC-BY]",
+    "attribution_key": "3-161500-A.ogg",
+    "attribution_license": "CC-BY",
+    "filename": "3-161500-A-17.wav"
+   },
+   {
+    "attribution": "clip derived from CricketFX.wav (http://www.freesound.org/people/Mark_Ian/sounds/162786/) by Mark_Ian [CC0]",
+    "attribution_key": "3-162786-A.ogg",
+    "attribution_license": "CC0",
+    "filename": "3-162786-A-13.wav"
+   },
+   {
+    "attribution": "clip derived from Wind, Soft. Crickets.wav (http://www.freesound.org/people/Leandros.Ntounis/sounds/163607/) by Leandros.Ntounis [CC-BY]",
+    "attribution_key": "3-163607-A.ogg",
+    "attribution_license": "CC-BY",
+    "filename": "3-163607-A-13.wav"
+   },
+   {
+    "attribution": "clip derived from Wind, Soft. Crickets.wav (http://www.freesound.org/people/Leandros.Ntounis/sounds/163607/) by Leandros.Ntounis [CC-BY]",
+    "attribution_key": "3-163607-B.ogg",
+    "attribution_license": "CC-BY",
+    "filename": "3-163607-B-13.wav"
+   },
+   {
+    "attribution": "clip derived from Chainsawing.wav (http://www.freesound.org/people/Puniho/sounds/165856/) by Puniho [CC-BY]",
+    "attribution_key": "3-165856-A.ogg",
+    "attribution_license": "CC-BY",
+    "filename": "3-165856-A-41.wav"
+   },
+   {
+    "attribution": "clip derived from Music wood.wav (http://www.freesound.org/people/vumseplutten1709/sounds/208820/) by vumseplutten1709 [CC0]",
+    "attribution_key": "3-208820-A.ogg",
+    "attribution_license": "CC0",
+    "filename": "3-208820-A-49.wav"
+   },
+   {
+    "attribution": "clip derived from Pt. Lonsdale Wind #3 (http://www.freesound.org/people/kangaroovindaloo/sounds/246513/) by kangaroovindaloo [CC-BY]",
+    "attribution_key": "3-246513-A.ogg",
+    "attribution_license": "CC-BY",
+    "filename": "3-246513-A-16.wav"
+   },
+   {
+    "attribution": "clip derived from Pt. Lonsdale Wind #3 (http://www.freesound.org/people/kangaroovindaloo/sounds/246513/) by kangaroovindaloo [CC-BY]",
+    "attribution_key": "3-246513-B.ogg",
+    "attribution_license": "CC-BY",
+    "filename": "3-246513-B-16.wav"
+   },
+   {
+    "attribution": "clip derived from walking slow on the street (http://www.freesound.org/people/hintringer/sounds/249913/) by hintringer [CC0]",
+    "attribution_key": "3-249913-A.ogg",
+    "attribution_license": "CC0",
+    "filename": "3-249913-A-25.wav"
+   },
+   {
+    "attribution": "clip derived from Diesel Engine Rattle.wav (http://www.freesound.org/people/Stevious42/sounds/259622/) by Stevious42 [CC-BY]",
+    "attribution_key": "3-259622-A.ogg",
+    "attribution_license": "CC-BY",
+    "filename": "3-259622-A-44.wav"
+   },
+   {
+    "attribution": "clip derived from Fotsteg i p\\xe5 v\\xe5ta l\\xf6v.wav (http://www.freesound.org/people/Ryding/sounds/94342/) by Ryding [CC0]",
+    "attribution_key": "3-94342-A.ogg",
+    "attribution_license": "CC0",
+    "filename": "3-94342-A-25.wav"
+   },
+   {
+    "attribution": "clip derived from Fotsteg p\\xe5 asfalt.wav (http://www.freesound.org/people/Ryding/sounds/94343/) by Ryding [CC0]",
+    "attribution_key": "3-94343-A.ogg",
+    "attribution_license": "CC0",
+    "filename": "3-94343-A-25.wav"
+   },
+   {
+    "attribution": "clip derived from Fotsteg p\\xe5 grus.wav (http://www.freesound.org/people/Ryding/sounds/94344/) by Ryding [CC0]",
+    "attribution_key": "3-94344-A.ogg",
+    "attribution_license": "CC0",
+    "filename": "3-94344-A-25.wav"
+   },
+   {
+    "attribution": "clip derived from Wood saw.wav (http://www.freesound.org/people/Ohrwurm/sounds/96606/) by Ohrwurm [CC0]",
+    "attribution_key": "3-96606-A.ogg",
+    "attribution_license": "CC0",
+    "filename": "3-96606-A-49.wav"
+   },
+   {
+    "attribution": "clip derived from Wood saw.wav (http://www.freesound.org/people/Ohrwurm/sounds/96606/) by Ohrwurm [CC0]",
+    "attribution_key": "3-96606-B.ogg",
+    "attribution_license": "CC0",
+    "filename": "3-96606-B-49.wav"
+   },
+   {
+    "attribution": "clip derived from scie.aif (http://www.freesound.org/people/julietteg/sounds/97909/) by julietteg [CC-BY-NC]",
+    "attribution_key": "3-97909-A.ogg",
+    "attribution_license": "CC-BY-NC",
+    "filename": "3-97909-A-49.wav"
+   },
+   {
+    "attribution": "clip derived from scie.aif (http://www.freesound.org/people/julietteg/sounds/97909/) by julietteg [CC-BY-NC]",
+    "attribution_key": "3-97909-B.ogg",
+    "attribution_license": "CC-BY-NC",
+    "filename": "3-97909-B-49.wav"
+   },
+   {
+    "attribution": "clip derived from 20100802.sawing.wav (http://www.freesound.org/people/dobroide/sounds/102844/) by dobroide [CC-BY]",
+    "attribution_key": "4-102844-A.ogg",
+    "attribution_license": "CC-BY",
+    "filename": "4-102844-A-49.wav"
+   },
+   {
+    "attribution": "clip derived from 20100802.sawing.wav (http://www.freesound.org/people/dobroide/sounds/102844/) by dobroide [CC-BY]",
+    "attribution_key": "4-102844-B.ogg",
+    "attribution_license": "CC-BY",
+    "filename": "4-102844-B-49.wav"
+   },
+   {
+    "attribution": "clip derived from 20100802.sawing.wav (http://www.freesound.org/people/dobroide/sounds/102844/) by dobroide [CC-BY]",
+    "attribution_key": "4-102844-C.ogg",
+    "attribution_license": "CC-BY",
+    "filename": "4-102844-C-49.wav"
+   },
+   {
+    "attribution": "clip derived from footsteps - gravel pavement.wav (http://www.freesound.org/people/soundmary/sounds/117627/) by soundmary [CC0]",
+    "attribution_key": "4-117627-A.ogg",
+    "attribution_license": "CC0",
+    "filename": "4-117627-A-25.wav"
+   },
+   {
+    "attribution": "clip derived from footsteps woodland.wav (http://www.freesound.org/people/soundmary/sounds/117630/) by soundmary [CC0]",
+    "attribution_key": "4-117630-A.ogg",
+    "attribution_license": "CC0",
+    "filename": "4-117630-A-25.wav"
+   },
+   {
+    "attribution": "clip derived from 2011julius1901.wav (http://www.freesound.org/people/csengeri/sounds/125070/) by csengeri [CC-BY]",
+    "attribution_key": "4-125070-A.ogg",
+    "attribution_license": "CC-BY",
+    "filename": "4-125070-A-19.wav"
+   },
+   {
+    "attribution": "clip derived from 2011julius1902.wav (http://www.freesound.org/people/csengeri/sounds/125071/) by csengeri [CC-BY]",
+    "attribution_key": "4-125071-A.ogg",
+    "attribution_license": "CC-BY",
+    "filename": "4-125071-A-19.wav"
+   },
+   {
+    "attribution": "clip derived from 2011julius1903.wav (http://www.freesound.org/people/csengeri/sounds/125072/) by csengeri [CC-BY]",
+    "attribution_key": "4-125072-A.ogg",
+    "attribution_license": "CC-BY",
+    "filename": "4-125072-A-19.wav"
+   },
+   {
+    "attribution": "clip derived from 2011julius1903.wav (http://www.freesound.org/people/csengeri/sounds/125072/) by csengeri [CC-BY]",
+    "attribution_key": "4-125072-B.ogg",
+    "attribution_license": "CC-BY",
+    "filename": "4-125072-B-19.wav"
+   },
+   {
+    "attribution": "clip derived from Fly LOOP-01.wav (http://www.freesound.org/people/toyoto/sounds/130891/) by toyoto [CC-BY]",
+    "attribution_key": "4-130891-A.ogg",
+    "attribution_license": "CC-BY",
+    "filename": "4-130891-A-7.wav"
+   },
+   {
+    "attribution": "clip derived from FLY_STUCK_BUZZING_002.wav (http://www.freesound.org/people/JoelAudio/sounds/133895/) by JoelAudio [CC-BY]",
+    "attribution_key": "4-133895-A.ogg",
+    "attribution_license": "CC-BY",
+    "filename": "4-133895-A-7.wav"
+   },
+   {
+    "attribution": "clip derived from Fly_versus_Lamp.wav (http://www.freesound.org/people/1pjladd2/sounds/143118/) by 1pjladd2 [CC0]",
+    "attribution_key": "4-143118-A.ogg",
+    "attribution_license": "CC0",
+    "filename": "4-143118-A-7.wav"
+   },
+   {
+    "attribution": "clip derived from Fly_versus_Lamp.wav (http://www.freesound.org/people/1pjladd2/sounds/143118/) by 1pjladd2 [CC0]",
+    "attribution_key": "4-143118-B.ogg",
+    "attribution_license": "CC0",
+    "filename": "4-143118-B-7.wav"
+   },
+   {
+    "attribution": "clip derived from Wind Houling 1 .wav (http://www.freesound.org/people/Bosk1/sounds/144083/) by Bosk1 [CC-BY-NC]",
+    "attribution_key": "4-144083-A.ogg",
+    "attribution_license": "CC-BY-NC",
+    "filename": "4-144083-A-16.wav"
+   },
+   {
+    "attribution": "clip derived from Wind Houling 1 .wav (http://www.freesound.org/people/Bosk1/sounds/144083/) by Bosk1 [CC-BY-NC]",
+    "attribution_key": "4-144083-B.ogg",
+    "attribution_license": "CC-BY-NC",
+    "filename": "4-144083-B-16.wav"
+   },
+   {
+    "attribution": "clip derived from Wind Houling 1 .wav (http://www.freesound.org/people/Bosk1/sounds/144083/) by Bosk1 [CC-BY-NC]",
+    "attribution_key": "4-144083-C.ogg",
+    "attribution_license": "CC-BY-NC",
+    "filename": "4-144083-C-16.wav"
+   },
+   {
+    "attribution": "clip derived from Wind Houling little 2.wav (http://www.freesound.org/people/Bosk1/sounds/144085/) by Bosk1 [CC-BY-NC]",
+    "attribution_key": "4-144085-A.ogg",
+    "attribution_license": "CC-BY-NC",
+    "filename": "4-144085-A-16.wav"
+   },
+   {
+    "attribution": "clip derived from chainsaw_cutting01.wav (http://www.freesound.org/people/Vocalphobic/sounds/149294/) by Vocalphobic [CC0]",
+    "attribution_key": "4-149294-A.ogg",
+    "attribution_license": "CC0",
+    "filename": "4-149294-A-41.wav"
+   },
+   {
+    "attribution": "clip derived from chainsaw_cutting01.wav (http://www.freesound.org/people/Vocalphobic/sounds/149294/) by Vocalphobic [CC0]",
+    "attribution_key": "4-149294-B.ogg",
+    "attribution_license": "CC0",
+    "filename": "4-149294-B-41.wav"
+   },
+   {
+    "attribution": "clip derived from Thunder.wav (http://www.freesound.org/people/chrscrwfrd18/sounds/156993/) by chrscrwfrd18 [CC0]",
+    "attribution_key": "4-156993-A.ogg",
+    "attribution_license": "CC0",
+    "filename": "4-156993-A-19.wav"
+   },
+   {
+    "attribution": "clip derived from Exterior_Chainsaw.wav (http://www.freesound.org/people/DJillcom/sounds/157611/) by DJillcom [CC0]",
+    "attribution_key": "4-157611-A.ogg",
+    "attribution_license": "CC0",
+    "filename": "4-157611-A-41.wav"
+   },
+   {
+    "attribution": "clip derived from Exterior_Chainsaw.wav (http://www.freesound.org/people/DJillcom/sounds/157611/) by DJillcom [CC0]",
+    "attribution_key": "4-157611-B.ogg",
+    "attribution_license": "CC0",
+    "filename": "4-157611-B-41.wav"
+   },
+   {
+    "attribution": "clip derived from rain.MP3 (http://www.freesound.org/people/Mafon2/sounds/160999/) by Mafon2 [CC0]",
+    "attribution_key": "4-160999-A.ogg",
+    "attribution_license": "CC0",
+    "filename": "4-160999-A-10.wav"
+   },
+   {
+    "attribution": "clip derived from Heavy rain.wav (http://www.freesound.org/people/reelworldstudio/sounds/161127/) by reelworldstudio [CC0]",
+    "attribution_key": "4-161127-A.ogg",
+    "attribution_license": "CC0",
+    "filename": "4-161127-A-10.wav"
+   },
+   {
+    "attribution": "clip derived from 20120720Thunder.wav (http://www.freesound.org/people/daveincamas/sounds/161519/) by daveincamas [CC0]",
+    "attribution_key": "4-161519-A.ogg",
+    "attribution_license": "CC0",
+    "filename": "4-161519-A-19.wav"
+   },
+   {
+    "attribution": "clip derived from Light rain (http://www.freesound.org/people/Zepp2010/sounds/163264/) by Zepp2010 [CC0]",
+    "attribution_key": "4-163264-A.ogg",
+    "attribution_license": "CC0",
+    "filename": "4-163264-A-10.wav"
+   },
+   {
+    "attribution": "clip derived from Wind, strong. through power cables.wav (http://www.freesound.org/people/Leandros.Ntounis/sounds/163606/) by Leandros.Ntounis [CC-BY]",
+    "attribution_key": "4-163606-A.ogg",
+    "attribution_license": "CC-BY",
+    "filename": "4-163606-A-16.wav"
+   },
+   {
+    "attribution": "clip derived from Wind, strong. through rocks 2.wav (http://www.freesound.org/people/Leandros.Ntounis/sounds/163608/) by Leandros.Ntounis [CC-BY]",
+    "attribution_key": "4-163608-B.ogg",
+    "attribution_license": "CC-BY",
+    "filename": "4-163608-B-16.wav"
+   },
+   {
+    "attribution": "clip derived from Wind, strong. through rocks 1.wav (http://www.freesound.org/people/Leandros.Ntounis/sounds/163609/) by Leandros.Ntounis [CC-BY]",
+    "attribution_key": "4-163609-A.ogg",
+    "attribution_license": "CC-BY",
+    "filename": "4-163609-A-16.wav"
+   },
+   {
+    "attribution": "clip derived from Wind, strong. through rocks 1.wav (http://www.freesound.org/people/Leandros.Ntounis/sounds/163609/) by Leandros.Ntounis [CC-BY]",
+    "attribution_key": "4-163609-B.ogg",
+    "attribution_license": "CC-BY",
+    "filename": "4-163609-B-16.wav"
+   },
+   {
+    "attribution": "clip derived from Crickets Orchestra.flac (http://www.freesound.org/people/Znalac/sounds/163697/) by Znalac [CC0]",
+    "attribution_key": "4-163697-A.ogg",
+    "attribution_license": "CC0",
+    "filename": "4-163697-A-13.wav"
+   },
+   {
+    "attribution": "clip derived from Rain very heavy with thunder.wav (http://www.freesound.org/people/Danjocross/sounds/164206/) by Danjocross [CC0]",
+    "attribution_key": "4-164206-A.ogg",
+    "attribution_license": "CC0",
+    "filename": "4-164206-A-10.wav"
+   },
+   {
+    "attribution": "clip derived from 120925_0011.mp3 (http://www.freesound.org/people/csengeri/sounds/165813/) by csengeri [CC-BY]",
+    "attribution_key": "4-165813-A.ogg",
+    "attribution_license": "CC-BY",
+    "filename": "4-165813-A-19.wav"
+   },
+   {
+    "attribution": "clip derived from 120925_0011.mp3 (http://www.freesound.org/people/csengeri/sounds/165813/) by csengeri [CC-BY]",
+    "attribution_key": "4-165813-B.ogg",
+    "attribution_license": "CC-BY",
+    "filename": "4-165813-B-19.wav"
+   },
+   {
+    "attribution": "clip derived from Chainsaw Rampage in the Forest (http://www.freesound.org/people/unfa/sounds/165823/) by unfa [CC-BY]",
+    "attribution_key": "4-165823-A.ogg",
+    "attribution_license": "CC-BY",
+    "filename": "4-165823-A-41.wav"
+   },
+   {
+    "attribution": "clip derived from Chainsaw Rampage in the Forest (http://www.freesound.org/people/unfa/sounds/165823/) by unfa [CC-BY]",
+    "attribution_key": "4-165823-B.ogg",
+    "attribution_license": "CC-BY",
+    "filename": "4-165823-B-41.wav"
+   },
+   {
+    "attribution": "clip derived from pheiland (http://www.freesound.org/people/pheiland/sounds/166661/) by pheiland [CC0]",
+    "attribution_key": "4-166661-A.ogg",
+    "attribution_license": "CC0",
+    "filename": "4-166661-A-10.wav"
+   },
+   {
+    "attribution": "clip derived from Pouring water 1 (http://www.freesound.org/people/DSPena/sounds/168868/) by DSPena [CC0]",
+    "attribution_key": "4-168868-A.ogg",
+    "attribution_license": "CC0",
+    "filename": "4-168868-A-17.wav"
+   },
+   {
+    "attribution": "clip derived from cutting_tree.wav (http://www.freesound.org/people/fkurz/sounds/169127/) by fkurz [CC0]",
+    "attribution_key": "4-169127-A.ogg",
+    "attribution_license": "CC0",
+    "filename": "4-169127-A-41.wav"
+   },
+   {
+    "attribution": "clip derived from cutting_tree.wav (http://www.freesound.org/people/fkurz/sounds/169127/) by fkurz [CC0]",
+    "attribution_key": "4-169127-B.ogg",
+    "attribution_license": "CC0",
+    "filename": "4-169127-B-41.wav"
+   },
+   {
+    "attribution": "clip derived from Chainsaw Idle loops (http://www.freesound.org/people/Audionautics/sounds/171652/) by Audionautics [CC-BY]",
+    "attribution_key": "4-171652-A.ogg",
+    "attribution_license": "CC-BY",
+    "filename": "4-171652-A-44.wav"
+   },
+   {
+    "attribution": "clip derived from crickets_creek.wav (http://www.freesound.org/people/rhapsodize/sounds/171823/) by rhapsodize [CC-BY]",
+    "attribution_key": "4-171823-A.ogg",
+    "attribution_license": "CC-BY",
+    "filename": "4-171823-A-13.wav"
+   },
+   {
+    "attribution": "clip derived from Crickets (http://www.freesound.org/people/frus/sounds/172143/) by frus [CC-BY-NC]",
+    "attribution_key": "4-172143-A.ogg",
+    "attribution_license": "CC-BY-NC",
+    "filename": "4-172143-A-13.wav"
+   },
+   {
+    "attribution": "clip derived from Pouring Water (http://www.freesound.org/people/runirasmussen/sounds/172377/) by runirasmussen [CC0]",
+    "attribution_key": "4-172377-A.ogg",
+    "attribution_license": "CC0",
+    "filename": "4-172377-A-17.wav"
+   },
+   {
+    "attribution": "clip derived from Rain and Storm (http://www.freesound.org/people/josephsardin/sounds/177250/) by josephsardin [CC0]",
+    "attribution_key": "4-177250-A.ogg",
+    "attribution_license": "CC0",
+    "filename": "4-177250-A-10.wav"
+   },
+   {
+    "attribution": "clip derived from rain.wav (http://www.freesound.org/people/aumguy/sounds/180380/) by aumguy [CC0]",
+    "attribution_key": "4-180380-A.ogg",
+    "attribution_license": "CC0",
+    "filename": "4-180380-A-10.wav"
+   },
+   {
+    "attribution": "clip derived from KOFFIE1.wav (http://www.freesound.org/people/RTFS/sounds/180453/) by RTFS [CC0]",
+    "attribution_key": "4-180453-A.ogg",
+    "attribution_license": "CC0",
+    "filename": "4-180453-A-17.wav"
+   },
+   {
+    "attribution": "clip derived from Wind and Sprinkling Rain (http://www.freesound.org/people/asbestos%20bill/sounds/181286/) by asbestos bill [CC0]",
+    "attribution_key": "4-181286-A.ogg",
+    "attribution_license": "CC0",
+    "filename": "4-181286-A-10.wav"
+   },
+   {
+    "attribution": "clip derived from Crickets calling at night, UK (http://www.freesound.org/people/icuttv/sounds/181362/) by icuttv [CC0]",
+    "attribution_key": "4-181362-A.ogg",
+    "attribution_license": "CC0",
+    "filename": "4-181362-A-13.wav"
+   },
+   {
+    "attribution": "clip derived from Pouring water in a glass.wav (http://www.freesound.org/people/ancorapazzo/sounds/181628/) by ancorapazzo [CC-BY]",
+    "attribution_key": "4-181628-A.ogg",
+    "attribution_license": "CC-BY",
+    "filename": "4-181628-A-17.wav"
+   },
+   {
+    "attribution": "clip derived from A fly, a plane, a rockslide. (http://www.freesound.org/people/stomachache/sounds/182314/) by stomachache [CC-BY]",
+    "attribution_key": "4-182314-A.ogg",
+    "attribution_license": "CC-BY",
+    "filename": "4-182314-A-7.wav"
+   },
+   {
+    "attribution": "clip derived from A fly, a plane, a rockslide. (http://www.freesound.org/people/stomachache/sounds/182314/) by stomachache [CC-BY]",
+    "attribution_key": "4-182314-B.ogg",
+    "attribution_license": "CC-BY",
+    "filename": "4-182314-B-7.wav"
+   },
+   {
+    "attribution": "clip derived from Filling Teapot (http://www.freesound.org/people/LanDub/sounds/182839/) by LanDub [CC0]",
+    "attribution_key": "4-182839-A.ogg",
+    "attribution_license": "CC0",
+    "filename": "4-182839-A-17.wav"
+   },
+   {
+    "attribution": "clip derived from Fill Cup of Tea (Stereo Mic) (http://www.freesound.org/people/DrZoom/sounds/186693/) by DrZoom [CC-BY]",
+    "attribution_key": "4-186693-A.ogg",
+    "attribution_license": "CC-BY",
+    "filename": "4-186693-A-17.wav"
+   },
+   {
+    "attribution": "clip derived from engine_idle_loop.wav (http://www.freesound.org/people/ReadeOnly/sounds/186935/) by ReadeOnly [CC0]",
+    "attribution_key": "4-186935-A.ogg",
+    "attribution_license": "CC0",
+    "filename": "4-186935-A-44.wav"
+   },
+   {
+    "attribution": "clip derived from engine2_idle_loop2.wav (http://www.freesound.org/people/ReadeOnly/sounds/186936/) by ReadeOnly [CC0]",
+    "attribution_key": "4-186936-A.ogg",
+    "attribution_license": "CC0",
+    "filename": "4-186936-A-44.wav"
+   },
+   {
+    "attribution": "clip derived from engine2_down.wav (http://www.freesound.org/people/ReadeOnly/sounds/186938/) by ReadeOnly [CC0]",
+    "attribution_key": "4-186938-A.ogg",
+    "attribution_license": "CC0",
+    "filename": "4-186938-A-44.wav"
+   },
+   {
+    "attribution": "clip derived from engine3_idle_loop.wav (http://www.freesound.org/people/ReadeOnly/sounds/186940/) by ReadeOnly [CC0]",
+    "attribution_key": "4-186940-A.ogg",
+    "attribution_license": "CC0",
+    "filename": "4-186940-A-44.wav"
+   },
+   {
+    "attribution": "clip derived from engine2_up.wav (http://www.freesound.org/people/ReadeOnly/sounds/186962/) by ReadeOnly [CC0]",
+    "attribution_key": "4-186962-A.ogg",
+    "attribution_license": "CC0",
+    "filename": "4-186962-A-44.wav"
+   },
+   {
+    "attribution": "clip derived from ds-001-teacup-pouring-steering.flac (http://www.freesound.org/people/datSilencer/sounds/187504/) by datSilencer [CC-BY]",
+    "attribution_key": "4-187504-A.ogg",
+    "attribution_license": "CC-BY",
+    "filename": "4-187504-A-17.wav"
+   },
+   {
+    "attribution": "clip derived from ds-001-teacup-pouring-steering.flac (http://www.freesound.org/people/datSilencer/sounds/187504/) by datSilencer [CC-BY]",
+    "attribution_key": "4-187504-B.ogg",
+    "attribution_license": "CC-BY",
+    "filename": "4-187504-B-17.wav"
+   },
+   {
+    "attribution": "clip derived from 110703_05 blue bottle fly.WAV (http://www.freesound.org/people/toiletrolltube/sounds/191246/) by toiletrolltube [CC0]",
+    "attribution_key": "4-191246-A.ogg",
+    "attribution_license": "CC0",
+    "filename": "4-191246-A-7.wav"
+   },
+   {
+    "attribution": "clip derived from 110703_05 blue bottle fly.WAV (http://www.freesound.org/people/toiletrolltube/sounds/191246/) by toiletrolltube [CC0]",
+    "attribution_key": "4-191246-B.ogg",
+    "attribution_license": "CC0",
+    "filename": "4-191246-B-7.wav"
+   },
+   {
+    "attribution": "clip derived from meadow, fly, horse, crickets.wav (http://www.freesound.org/people/cosmician/sounds/194246/) by cosmician [CC0]",
+    "attribution_key": "4-194246-A.ogg",
+    "attribution_license": "CC0",
+    "filename": "4-194246-A-13.wav"
+   },
+   {
+    "attribution": "clip derived from footsteps in long grass.mp3 (http://www.freesound.org/people/soundmary/sounds/194979/) by soundmary [CC-BY]",
+    "attribution_key": "4-194979-A.ogg",
+    "attribution_license": "CC-BY",
+    "filename": "4-194979-A-25.wav"
+   },
+   {
+    "attribution": "clip derived from footsteps on snow .mp3 (http://www.freesound.org/people/soundmary/sounds/194981/) by soundmary [CC-BY]",
+    "attribution_key": "4-194981-A.ogg",
+    "attribution_license": "CC-BY",
+    "filename": "4-194981-A-25.wav"
+   },
+   {
+    "attribution": "clip derived from Diesel_start_idle2.wav (http://www.freesound.org/people/phenoxy/sounds/195451/) by phenoxy [CC-BY]",
+    "attribution_key": "4-195451-A.ogg",
+    "attribution_license": "CC-BY",
+    "filename": "4-195451-A-44.wav"
+   },
+   {
+    "attribution": "clip derived from Evening_crickets.wav (http://www.freesound.org/people/adneonlux/sounds/195707/) by adneonlux [CC0]",
+    "attribution_key": "4-195707-A.ogg",
+    "attribution_license": "CC0",
+    "filename": "4-195707-A-13.wav"
+   },
+   {
+    "attribution": "clip derived from crickets-and-bg.wav (http://www.freesound.org/people/arseniiv/sounds/195805/) by arseniiv [CC0]",
+    "attribution_key": "4-195805-A.ogg",
+    "attribution_license": "CC0",
+    "filename": "4-195805-A-13.wav"
+   },
+   {
+    "attribution": "clip derived from Hand sawing.WAV (http://www.freesound.org/people/paulw2k/sounds/198360/) by paulw2k [CC-BY]",
+    "attribution_key": "4-198360-A.ogg",
+    "attribution_license": "CC-BY",
+    "filename": "4-198360-A-49.wav"
+   },
+   {
+    "attribution": "clip derived from Hand sawing.WAV (http://www.freesound.org/people/paulw2k/sounds/198360/) by paulw2k [CC-BY]",
+    "attribution_key": "4-198360-B.ogg",
+    "attribution_license": "CC-BY",
+    "filename": "4-198360-B-49.wav"
+   },
+   {
+    "attribution": "clip derived from Hand sawing.WAV (http://www.freesound.org/people/paulw2k/sounds/198360/) by paulw2k [CC-BY]",
+    "attribution_key": "4-198360-C.ogg",
+    "attribution_license": "CC-BY",
+    "filename": "4-198360-C-49.wav"
+   },
+   {
+    "attribution": "clip derived from footsteps on wood (http://www.freesound.org/people/Mydo1/sounds/198962/) by Mydo1 [CC0]",
+    "attribution_key": "4-198962-A.ogg",
+    "attribution_license": "CC0",
+    "filename": "4-198962-A-25.wav"
+   },
+   {
+    "attribution": "clip derived from footsteps on wood (http://www.freesound.org/people/Mydo1/sounds/198962/) by Mydo1 [CC0]",
+    "attribution_key": "4-198962-B.ogg",
+    "attribution_license": "CC0",
+    "filename": "4-198962-B-25.wav"
+   },
+   {
+    "attribution": "clip derived from 1953 Studebaker-Starts, Rev and Idle (http://www.freesound.org/people/lonemonk/sounds/201988/) by lonemonk [CC-BY]",
+    "attribution_key": "4-201988-A.ogg",
+    "attribution_license": "CC-BY",
+    "filename": "4-201988-A-44.wav"
+   },
+   {
+    "attribution": "clip derived from Soft, Chilled Crickets Field Recording (http://www.freesound.org/people/rayjensen/sounds/202749/) by rayjensen [CC0]",
+    "attribution_key": "4-202749-A.ogg",
+    "attribution_license": "CC0",
+    "filename": "4-202749-A-13.wav"
+   },
+   {
+    "attribution": "clip derived from 01-21 Footsteps, sneakers on gravel and leaves.wav (http://www.freesound.org/people/MentalSanityOff/sounds/218304/) by MentalSanityOff [CC0]",
+    "attribution_key": "4-218304-A.ogg",
+    "attribution_license": "CC0",
+    "filename": "4-218304-A-25.wav"
+   },
+   {
+    "attribution": "clip derived from 01-21 Footsteps, sneakers on gravel and leaves.wav (http://www.freesound.org/people/MentalSanityOff/sounds/218304/) by MentalSanityOff [CC0]",
+    "attribution_key": "4-218304-B.ogg",
+    "attribution_license": "CC0",
+    "filename": "4-218304-B-25.wav"
+   },
+   {
+    "attribution": "clip derived from Woodshop sawing planing.wav (http://www.freesound.org/people/BitsyMcNics/sounds/251645/) by BitsyMcNics [CC0]",
+    "attribution_key": "4-251645-A.ogg",
+    "attribution_license": "CC0",
+    "filename": "4-251645-A-49.wav"
+   },
+   {
+    "attribution": "clip derived from Woodshop sawing planing.wav (http://www.freesound.org/people/BitsyMcNics/sounds/251645/) by BitsyMcNics [CC0]",
+    "attribution_key": "4-251645-B.ogg",
+    "attribution_license": "CC0",
+    "filename": "4-251645-B-49.wav"
+   },
+   {
+    "attribution": "clip derived from roaring wind.aiff (http://www.freesound.org/people/klangfabrik/sounds/117773/) by klangfabrik [CC0]",
+    "attribution_key": "5-117773-A.ogg",
+    "attribution_license": "CC0",
+    "filename": "5-117773-A-16.wav"
+   },
+   {
+    "attribution": "clip derived from Lightening.wav (http://www.freesound.org/people/chrscrwfrd18/sounds/156999/) by chrscrwfrd18 [CC0]",
+    "attribution_key": "5-156999-A.ogg",
+    "attribution_license": "CC0",
+    "filename": "5-156999-A-19.wav"
+   },
+   {
+    "attribution": "clip derived from Lightening.wav (http://www.freesound.org/people/chrscrwfrd18/sounds/156999/) by chrscrwfrd18 [CC0]",
+    "attribution_key": "5-156999-B.ogg",
+    "attribution_license": "CC0",
+    "filename": "5-156999-B-19.wav"
+   },
+   {
+    "attribution": "clip derived from Lightening.wav (http://www.freesound.org/people/chrscrwfrd18/sounds/156999/) by chrscrwfrd18 [CC0]",
+    "attribution_key": "5-156999-C.ogg",
+    "attribution_license": "CC0",
+    "filename": "5-156999-C-19.wav"
+   },
+   {
+    "attribution": "clip derived from Lightening.wav (http://www.freesound.org/people/chrscrwfrd18/sounds/156999/) by chrscrwfrd18 [CC0]",
+    "attribution_key": "5-156999-D.ogg",
+    "attribution_license": "CC0",
+    "filename": "5-156999-D-19.wav"
+   },
+   {
+    "attribution": "clip derived from Lightening.wav (http://www.freesound.org/people/chrscrwfrd18/sounds/156999/) by chrscrwfrd18 [CC0]",
+    "attribution_key": "5-156999-E.ogg",
+    "attribution_license": "CC0",
+    "filename": "5-156999-E-19.wav"
+   },
+   {
+    "attribution": "clip derived from howling wind.WAV (http://www.freesound.org/people/inchadney/sounds/157204/) by inchadney [CC-BY]",
+    "attribution_key": "5-157204-A.ogg",
+    "attribution_license": "CC-BY",
+    "filename": "5-157204-A-16.wav"
+   },
+   {
+    "attribution": "clip derived from howling wind.WAV (http://www.freesound.org/people/inchadney/sounds/157204/) by inchadney [CC-BY]",
+    "attribution_key": "5-157204-B.ogg",
+    "attribution_license": "CC-BY",
+    "filename": "5-157204-B-16.wav"
+   },
+   {
+    "attribution": "clip derived from Chainsaws (distant) (http://www.freesound.org/people/micadoe/sounds/170338/) by micadoe [CC0]",
+    "attribution_key": "5-170338-A.ogg",
+    "attribution_license": "CC0",
+    "filename": "5-170338-A-41.wav"
+   },
+   {
+    "attribution": "clip derived from Chainsaws (distant) (http://www.freesound.org/people/micadoe/sounds/170338/) by micadoe [CC0]",
+    "attribution_key": "5-170338-B.ogg",
+    "attribution_license": "CC0",
+    "filename": "5-170338-B-41.wav"
+   },
+   {
+    "attribution": "clip derived from Chainsaw cutting through flesh (http://www.freesound.org/people/Audionautics/sounds/171653/) by Audionautics [CC-BY]",
+    "attribution_key": "5-171653-A.ogg",
+    "attribution_license": "CC-BY",
+    "filename": "5-171653-A-41.wav"
+   },
+   {
+    "attribution": "clip derived from 111224_04 wind.WAV (http://www.freesound.org/people/toiletrolltube/sounds/179496/) by toiletrolltube [CC0]",
+    "attribution_key": "5-179496-A.ogg",
+    "attribution_license": "CC0",
+    "filename": "5-179496-A-16.wav"
+   },
+   {
+    "attribution": "clip derived from 111224_04 wind.WAV (http://www.freesound.org/people/toiletrolltube/sounds/179496/) by toiletrolltube [CC0]",
+    "attribution_key": "5-179496-B.ogg",
+    "attribution_license": "CC0",
+    "filename": "5-179496-B-16.wav"
+   },
+   {
+    "attribution": "clip derived from rain.aiff (http://www.freesound.org/people/laura222/sounds/181766/) by laura222 [CC0]",
+    "attribution_key": "5-181766-A.ogg",
+    "attribution_license": "CC0",
+    "filename": "5-181766-A-10.wav"
+   },
+   {
+    "attribution": "clip derived from Chainsaw Cutting.wav (http://www.freesound.org/people/lonemonk/sounds/185579/) by lonemonk [CC-BY]",
+    "attribution_key": "5-185579-A.ogg",
+    "attribution_license": "CC-BY",
+    "filename": "5-185579-A-41.wav"
+   },
+   {
+    "attribution": "clip derived from Chainsaw Cutting.wav (http://www.freesound.org/people/lonemonk/sounds/185579/) by lonemonk [CC-BY]",
+    "attribution_key": "5-185579-B.ogg",
+    "attribution_license": "CC-BY",
+    "filename": "5-185579-B-41.wav"
+   },
+   {
+    "attribution": "clip derived from Thunderstorm.WAV (http://www.freesound.org/people/inchadney/sounds/188495/) by inchadney [CC-BY-NC]",
+    "attribution_key": "5-188495-A.ogg",
+    "attribution_license": "CC-BY-NC",
+    "filename": "5-188495-A-19.wav"
+   },
+   {
+    "attribution": "clip derived from 1 Minute Rain (Medium) (http://www.freesound.org/people/yzhamua/sounds/188655/) by yzhamua [CC0]",
+    "attribution_key": "5-188655-A.ogg",
+    "attribution_license": "CC0",
+    "filename": "5-188655-A-10.wav"
+   },
+   {
+    "attribution": "clip derived from Thunderstorm.WAV (http://www.freesound.org/people/inchadney/sounds/192191/) by inchadney [CC-BY-NC]",
+    "attribution_key": "5-192191-A.ogg",
+    "attribution_license": "CC-BY-NC",
+    "filename": "5-192191-A-19.wav"
+   },
+   {
+    "attribution": "clip derived from rain.mp3 (http://www.freesound.org/people/soundman9826/sounds/193339/) by soundman9826 [CC0]",
+    "attribution_key": "5-193339-A.ogg",
+    "attribution_license": "CC0",
+    "filename": "5-193339-A-10.wav"
+   },
+   {
+    "attribution": "clip derived from lo-fi-rain-and-thunder.wav (http://www.freesound.org/people/arseniiv/sounds/194892/) by arseniiv [CC0]",
+    "attribution_key": "5-194892-A.ogg",
+    "attribution_license": "CC0",
+    "filename": "5-194892-A-10.wav"
+   },
+   {
+    "attribution": "clip derived from bee fly .mp3 (http://www.freesound.org/people/soundmary/sounds/194932/) by soundmary [CC-BY]",
+    "attribution_key": "5-194932-A.ogg",
+    "attribution_license": "CC-BY",
+    "filename": "5-194932-A-7.wav"
+   },
+   {
+    "attribution": "clip derived from Foley Small Fly.WAV (http://www.freesound.org/people/jamesrodavidson/sounds/195517/) by jamesrodavidson [CC0]",
+    "attribution_key": "5-195517-A.ogg",
+    "attribution_license": "CC0",
+    "filename": "5-195517-A-7.wav"
+   },
+   {
+    "attribution": "clip derived from Foley Bluebottle Fly.WAV (http://www.freesound.org/people/jamesrodavidson/sounds/195518/) by jamesrodavidson [CC0]",
+    "attribution_key": "5-195518-A.ogg",
+    "attribution_license": "CC0",
+    "filename": "5-195518-A-7.wav"
+   },
+   {
+    "attribution": "clip derived from Thunderstorm at night.WAV (http://www.freesound.org/people/inchadney/sounds/195557/) by inchadney [CC-BY-NC]",
+    "attribution_key": "5-195557-A.ogg",
+    "attribution_license": "CC-BY-NC",
+    "filename": "5-195557-A-19.wav"
+   },
+   {
+    "attribution": "clip derived from Ambient_Summer Rain_Storm_Urban_Dogs_People_Water Drops.wav (http://www.freesound.org/people/janstumpa/sounds/195710/) by janstumpa [CC0]",
+    "attribution_key": "5-195710-A.ogg",
+    "attribution_license": "CC0",
+    "filename": "5-195710-A-10.wav"
+   },
+   {
+    "attribution": "clip derived from A young calf is born during the night, he suck his mother pie with a lot of fly around. (http://www.freesound.org/people/felix.blume/sounds/197446/) by felix.blume [CC0]",
+    "attribution_key": "5-197446-A.ogg",
+    "attribution_license": "CC0",
+    "filename": "5-197446-A-7.wav"
+   },
+   {
+    "attribution": "clip derived from Flies (http://www.freesound.org/people/miklovan/sounds/198278/) by miklovan [CC0]",
+    "attribution_key": "5-198278-A.ogg",
+    "attribution_license": "CC0",
+    "filename": "5-198278-A-7.wav"
+   },
+   {
+    "attribution": "clip derived from Flies (http://www.freesound.org/people/miklovan/sounds/198278/) by miklovan [CC0]",
+    "attribution_key": "5-198278-B.ogg",
+    "attribution_license": "CC0",
+    "filename": "5-198278-B-7.wav"
+   },
+   {
+    "attribution": "clip derived from Flies (http://www.freesound.org/people/miklovan/sounds/198278/) by miklovan [CC0]",
+    "attribution_key": "5-198278-C.ogg",
+    "attribution_license": "CC0",
+    "filename": "5-198278-C-7.wav"
+   },
+   {
+    "attribution": "clip derived from rain.wav (http://www.freesound.org/people/schafferdavid/sounds/198321/) by schafferdavid [CC0]",
+    "attribution_key": "5-198321-A.ogg",
+    "attribution_license": "CC0",
+    "filename": "5-198321-A-10.wav"
+   },
+   {
+    "attribution": "clip derived from EXT_RainInPuddle.wav (http://www.freesound.org/people/jongrubbs/sounds/202898/) by jongrubbs [CC0]",
+    "attribution_key": "5-202898-A.ogg",
+    "attribution_license": "CC0",
+    "filename": "5-202898-A-10.wav"
+   },
+   {
+    "attribution": "clip derived from rain with occasional thunder.wav (http://www.freesound.org/people/MrBoing/sounds/203739/) by MrBoing [CC0]",
+    "attribution_key": "5-203739-A.ogg",
+    "attribution_license": "CC0",
+    "filename": "5-203739-A-10.wav"
+   },
+   {
+    "attribution": "clip derived from crickets.wav (http://www.freesound.org/people/tagigobaso/sounds/204352/) by tagigobaso [CC-BY-NC]",
+    "attribution_key": "5-204352-A.ogg",
+    "attribution_license": "CC-BY-NC",
+    "filename": "5-204352-A-13.wav"
+   },
+   {
+    "attribution": "clip derived from crickets.wav (http://www.freesound.org/people/tagigobaso/sounds/204352/) by tagigobaso [CC-BY-NC]",
+    "attribution_key": "5-204352-B.ogg",
+    "attribution_license": "CC-BY-NC",
+    "filename": "5-204352-B-13.wav"
+   },
+   {
+    "attribution": "clip derived from WATER_INTO_GLASS_CLOSE_01.wav (http://www.freesound.org/people/justingregoire/sounds/205589/) by justingregoire [CC0]",
+    "attribution_key": "5-205589-A.ogg",
+    "attribution_license": "CC0",
+    "filename": "5-205589-A-17.wav"
+   },
+   {
+    "attribution": "clip derived from WATER_INTO_GLASS_CLOSE_01.wav (http://www.freesound.org/people/justingregoire/sounds/205589/) by justingregoire [CC0]",
+    "attribution_key": "5-205589-B.ogg",
+    "attribution_license": "CC0",
+    "filename": "5-205589-B-17.wav"
+   },
+   {
+    "attribution": "clip derived from Pouring Liquid.wav (http://www.freesound.org/people/Dvideoguy/sounds/207781/) by Dvideoguy [CC0]",
+    "attribution_key": "5-207781-A.ogg",
+    "attribution_license": "CC0",
+    "filename": "5-207781-A-17.wav"
+   },
+   {
+    "attribution": "clip derived from big crane idle  (http://www.freesound.org/people/Yuval/sounds/209992/) by Yuval [CC-BY]",
+    "attribution_key": "5-209992-A.ogg",
+    "attribution_license": "CC-BY",
+    "filename": "5-209992-A-44.wav"
+   },
+   {
+    "attribution": "clip derived from big crane idle  (http://www.freesound.org/people/Yuval/sounds/209992/) by Yuval [CC-BY]",
+    "attribution_key": "5-209992-B.ogg",
+    "attribution_license": "CC-BY",
+    "filename": "5-209992-B-44.wav"
+   },
+   {
+    "attribution": "clip derived from crickets.wav (http://www.freesound.org/people/Sclolex/sounds/210540/) by Sclolex [CC0]",
+    "attribution_key": "5-210540-A.ogg",
+    "attribution_license": "CC0",
+    "filename": "5-210540-A-13.wav"
+   },
+   {
+    "attribution": "clip derived from pouring01.mp3 (http://www.freesound.org/people/Taira%20Komori/sounds/212730/) by Taira Komori [CC-BY]",
+    "attribution_key": "5-212730-A.ogg",
+    "attribution_license": "CC-BY",
+    "filename": "5-212730-A-17.wav"
+   },
+   {
+    "attribution": "clip derived from Pouring_into_grass.mp3 (http://www.freesound.org/people/Taira%20Komori/sounds/212734/) by Taira Komori [CC-BY]",
+    "attribution_key": "5-212734-A.ogg",
+    "attribution_license": "CC-BY",
+    "filename": "5-212734-A-17.wav"
+   },
+   {
+    "attribution": "clip derived from Pouring_cold_tea.mp3 (http://www.freesound.org/people/Taira%20Komori/sounds/212736/) by Taira Komori [CC-BY]",
+    "attribution_key": "5-212736-A.ogg",
+    "attribution_license": "CC-BY",
+    "filename": "5-212736-A-17.wav"
+   },
+   {
+    "attribution": "clip derived from  pouring Water into a glass  (http://www.freesound.org/people/edhutschek/sounds/214362/) by edhutschek [CC0]",
+    "attribution_key": "5-214362-A.ogg",
+    "attribution_license": "CC0",
+    "filename": "5-214362-A-17.wav"
+   },
+   {
+    "attribution": "clip derived from Chip and the outdoor cricket.mp3 (http://www.freesound.org/people/john9/sounds/215172/) by john9 [CC-BY]",
+    "attribution_key": "5-215172-A.ogg",
+    "attribution_license": "CC-BY",
+    "filename": "5-215172-A-13.wav"
+   },
+   {
+    "attribution": "clip derived from high park crickets.3.wav (http://www.freesound.org/people/john9/sounds/215179/) by john9 [CC-BY]",
+    "attribution_key": "5-215179-A.ogg",
+    "attribution_license": "CC-BY",
+    "filename": "5-215179-A-13.wav"
+   },
+   {
+    "attribution": "clip derived from Pouring beer into a glass (http://www.freesound.org/people/edhutschek/sounds/215634/) by edhutschek [CC0]",
+    "attribution_key": "5-215634-A.ogg",
+    "attribution_license": "CC0",
+    "filename": "5-215634-A-17.wav"
+   },
+   {
+    "attribution": "clip derived from Crickets_04.wav (http://www.freesound.org/people/RSilveira_88/sounds/216213/) by RSilveira_88 [CC-BY]",
+    "attribution_key": "5-216213-A.ogg",
+    "attribution_license": "CC-BY",
+    "filename": "5-216213-A-13.wav"
+   },
+   {
+    "attribution": "clip derived from Crickets_03.wav (http://www.freesound.org/people/RSilveira_88/sounds/216214/) by RSilveira_88 [CC-BY]",
+    "attribution_key": "5-216214-A.ogg",
+    "attribution_license": "CC-BY",
+    "filename": "5-216214-A-13.wav"
+   },
+   {
+    "attribution": "clip derived from Crickets_01.wav (http://www.freesound.org/people/RSilveira_88/sounds/216216/) by RSilveira_88 [CC-BY]",
+    "attribution_key": "5-216216-A.ogg",
+    "attribution_license": "CC-BY",
+    "filename": "5-216216-A-13.wav"
+   },
+   {
+    "attribution": "clip derived from Chainsaw.wav (http://www.freesound.org/people/RSilveira_88/sounds/216370/) by RSilveira_88 [CC-BY]",
+    "attribution_key": "5-216370-A.ogg",
+    "attribution_license": "CC-BY",
+    "filename": "5-216370-A-41.wav"
+   },
+   {
+    "attribution": "clip derived from Chainsaw.wav (http://www.freesound.org/people/RSilveira_88/sounds/216370/) by RSilveira_88 [CC-BY]",
+    "attribution_key": "5-216370-B.ogg",
+    "attribution_license": "CC-BY",
+    "filename": "5-216370-B-41.wav"
+   },
+   {
+    "attribution": "clip derived from Wind at door howling 4.wav (http://www.freesound.org/people/Bosk1/sounds/217186/) by Bosk1 [CC-BY]",
+    "attribution_key": "5-217186-A.ogg",
+    "attribution_license": "CC-BY",
+    "filename": "5-217186-A-16.wav"
+   },
+   {
+    "attribution": "clip derived from Wind at door howling 4.wav (http://www.freesound.org/people/Bosk1/sounds/217186/) by Bosk1 [CC-BY]",
+    "attribution_key": "5-217186-B.ogg",
+    "attribution_license": "CC-BY",
+    "filename": "5-217186-B-16.wav"
+   },
+   {
+    "attribution": "clip derived from Wind at door howling 4.wav (http://www.freesound.org/people/Bosk1/sounds/217186/) by Bosk1 [CC-BY]",
+    "attribution_key": "5-217186-C.ogg",
+    "attribution_license": "CC-BY",
+    "filename": "5-217186-C-16.wav"
+   },
+   {
+    "attribution": "clip derived from wood chipper and chainsaw (http://www.freesound.org/people/Darrenlibrarian/sounds/222524/) by Darrenlibrarian [CC0]",
+    "attribution_key": "5-222524-A.ogg",
+    "attribution_license": "CC0",
+    "filename": "5-222524-A-41.wav"
+   },
+   {
+    "attribution": "clip derived from Idle and Rev - Engine.wav (http://www.freesound.org/people/wikusv/sounds/232272/) by wikusv [CC-BY]",
+    "attribution_key": "5-232272-A.ogg",
+    "attribution_license": "CC-BY",
+    "filename": "5-232272-A-44.wav"
+   },
+   {
+    "attribution": "clip derived from BUMBLEBEE 16.wav (http://www.freesound.org/people/delphidebrain/sounds/233787/) by delphidebrain [CC-BY]",
+    "attribution_key": "5-233787-A.ogg",
+    "attribution_license": "CC-BY",
+    "filename": "5-233787-A-7.wav"
+   },
+   {
+    "attribution": "clip derived from Footsteps - Wood (http://www.freesound.org/people/Fewes/sounds/234263/) by Fewes [CC-BY]",
+    "attribution_key": "5-234263-A.ogg",
+    "attribution_license": "CC-BY",
+    "filename": "5-234263-A-25.wav"
+   },
+   {
+    "attribution": "clip derived from Footsteps_Carpet.wav (http://www.freesound.org/people/mlsulli/sounds/234855/) by mlsulli [CC0]",
+    "attribution_key": "5-234855-A.ogg",
+    "attribution_license": "CC0",
+    "filename": "5-234855-A-25.wav"
+   },
+   {
+    "attribution": "clip derived from Car Engine.wav (http://www.freesound.org/people/ceberation/sounds/235507/) by ceberation [CC-BY]",
+    "attribution_key": "5-235507-A.ogg",
+    "attribution_license": "CC-BY",
+    "filename": "5-235507-A-44.wav"
+   },
+   {
+    "attribution": "clip derived from Chrysler Start and Idle (Exhaust perspective) (http://www.freesound.org/people/lonemonk/sounds/240671/) by lonemonk [CC-BY]",
+    "attribution_key": "5-240671-A.ogg",
+    "attribution_license": "CC-BY",
+    "filename": "5-240671-A-44.wav"
+   },
+   {
+    "attribution": "clip derived from Dirt & Rocks Footsteps SFX #3.wav (http://www.freesound.org/people/AdamWayneGistarb/sounds/243025/) by AdamWayneGistarb [CC-BY]",
+    "attribution_key": "5-243025-A.ogg",
+    "attribution_license": "CC-BY",
+    "filename": "5-243025-A-25.wav"
+   },
+   {
+    "attribution": "clip derived from Diesel-drive2.wav (http://www.freesound.org/people/fastson/sounds/243773/) by fastson [CC0]",
+    "attribution_key": "5-243773-A.ogg",
+    "attribution_license": "CC0",
+    "filename": "5-243773-A-44.wav"
+   },
+   {
+    "attribution": "clip derived from Diesel-drive2.wav (http://www.freesound.org/people/fastson/sounds/243773/) by fastson [CC0]",
+    "attribution_key": "5-243773-B.ogg",
+    "attribution_license": "CC0",
+    "filename": "5-243773-B-44.wav"
+   },
+   {
+    "attribution": "clip derived from Diesel-drive.wav (http://www.freesound.org/people/fastson/sounds/243783/) by fastson [CC0]",
+    "attribution_key": "5-243783-A.ogg",
+    "attribution_license": "CC0",
+    "filename": "5-243783-A-44.wav"
+   },
+   {
+    "attribution": "clip derived from Walking on pavement.wav (http://www.freesound.org/people/JohnsonBrandEditing/sounds/244310/) by JohnsonBrandEditing [CC0]",
+    "attribution_key": "5-244310-A.ogg",
+    "attribution_license": "CC0",
+    "filename": "5-244310-A-25.wav"
+   },
+   {
+    "attribution": "clip derived from Saw 2.wav (http://www.freesound.org/people/kwahmah_02/sounds/250258/) by kwahmah_02 [CC-BY]",
+    "attribution_key": "5-250258-A.ogg",
+    "attribution_license": "CC-BY",
+    "filename": "5-250258-A-49.wav"
+   },
+   {
+    "attribution": "clip derived from Saha, halkosaha / Saw, logsaw, man sawing wood manually (http://www.freesound.org/people/YleArkisto/sounds/253094/) by YleArkisto [CC-BY]",
+    "attribution_key": "5-253094-A.ogg",
+    "attribution_license": "CC-BY",
+    "filename": "5-253094-A-49.wav"
+   },
+   {
+    "attribution": "clip derived from Saha, halkosaha / Saw, logsaw, man sawing wood manually (http://www.freesound.org/people/YleArkisto/sounds/253094/) by YleArkisto [CC-BY]",
+    "attribution_key": "5-253094-B.ogg",
+    "attribution_license": "CC-BY",
+    "filename": "5-253094-B-49.wav"
+   },
+   {
+    "attribution": "clip derived from Saha, halkosaha / Saw, logsaw, man sawing wood manually (http://www.freesound.org/people/YleArkisto/sounds/253094/) by YleArkisto [CC-BY]",
+    "attribution_key": "5-253094-C.ogg",
+    "attribution_license": "CC-BY",
+    "filename": "5-253094-C-49.wav"
+   },
+   {
+    "attribution": "clip derived from Saha, halkosaha / Saw, logsaw, man sawing wood manually (http://www.freesound.org/people/YleArkisto/sounds/253094/) by YleArkisto [CC-BY]",
+    "attribution_key": "5-253094-D.ogg",
+    "attribution_license": "CC-BY",
+    "filename": "5-253094-D-49.wav"
+   },
+   {
+    "attribution": "clip derived from Saha, justeeri / Saw , a two-man saw, whipsaw, men sawing a stump (http://www.freesound.org/people/YleArkisto/sounds/253101/) by YleArkisto [CC-BY]",
+    "attribution_key": "5-253101-A.ogg",
+    "attribution_license": "CC-BY",
+    "filename": "5-253101-A-49.wav"
+   },
+   {
+    "attribution": "clip derived from Saha, justeeri / Saw , a two-man saw, whipsaw, men sawing a stump (http://www.freesound.org/people/YleArkisto/sounds/253101/) by YleArkisto [CC-BY]",
+    "attribution_key": "5-253101-B.ogg",
+    "attribution_license": "CC-BY",
+    "filename": "5-253101-B-49.wav"
+   },
+   {
+    "attribution": "clip derived from Saha, justeeri / Saw , a two-man saw, whipsaw, men sawing a stump (http://www.freesound.org/people/YleArkisto/sounds/253101/) by YleArkisto [CC-BY]",
+    "attribution_key": "5-253101-C.ogg",
+    "attribution_license": "CC-BY",
+    "filename": "5-253101-C-49.wav"
+   },
+   {
+    "attribution": "clip derived from footsteps snow wet crunchy.wav (http://www.freesound.org/people/lwdickens/sounds/263490/) by lwdickens [CC0]",
+    "attribution_key": "5-263490-A.ogg",
+    "attribution_license": "CC0",
+    "filename": "5-263490-A-25.wav"
+   },
+   {
+    "attribution": "clip derived from footsteps crunchy ice.wav (http://www.freesound.org/people/lwdickens/sounds/263491/) by lwdickens [CC0]",
+    "attribution_key": "5-263491-A.ogg",
+    "attribution_license": "CC0",
+    "filename": "5-263491-A-25.wav"
+   },
+   {
+    "attribution": "clip derived from footsteps wet snow.wav (http://www.freesound.org/people/lwdickens/sounds/263501/) by lwdickens [CC0]",
+    "attribution_key": "5-263501-A.ogg",
+    "attribution_license": "CC0",
+    "filename": "5-263501-A-25.wav"
+   },
+   {
+    "attribution": "clip derived from Footsteps Wooden Stairs Squeaking 1.wav (http://www.freesound.org/people/RutgerMuller/sounds/51149/) by RutgerMuller [CC0]",
+    "attribution_key": "5-51149-A.ogg",
+    "attribution_license": "CC0",
+    "filename": "5-51149-A-25.wav"
+   }
+  ]
+ },
+ "dependency_versions": {
+  "librosa": "0.11.0",
+  "numpy": "2.4.6",
+  "platform": "macOS-27.3-arm64-arm-64bit",
+  "python": "3.11.14",
+  "scipy": "1.17.1",
+  "sklearn": "1.9.1",
+  "soundfile": "0.14.0",
+  "torch": "2.15.0"
+ },
+ "finished_utc": "2026-11-14T05:41:37+00:00",
+ "frozen_json_sha256": "cee6379e33f7ff7219153fd293cc1e7faf025733431d8a8192ee043ab738f54c",
+ "model_file_sha256": {
+  "cnn_seed0.pt": "7e70081b2b7270e98303f9caadf7eb98f35a7962d3ad342cc56f576ddc543d16",
+  "cnn_seed1.pt": "04472920c8009c074203a41f8a7056bc270466fb608fd3cfda56dc1ad074af72",
+  "cnn_seed2.pt": "1e116f2c50e93c3af89e4da07f9c5dce02e4c617e7f7bb75d6ac045d6282c195",
+  "inference.json": "0824f5cd2a0d891502fd9b39910dc7a693e894f13e06e3d2c3b645dd7f98aa84",
+  "logistic.json": "3978be49bf734d94833074c3fc205f78698660778572ced2368cf7640883aa37"
+ },
+ "runtime_sec": 20.622380018234253,
+ "scope": "Broad insect acoustic presence vs background screen trained on an ESC-50 subset. Not species ID, not crop pest ID, not pesticide or treatment advice.",
+ "score_kind": "raw model score in [0, 1]; NOT a calibrated probability",
+ "selected_model": "cnn_seed1",
+ "settings": {
+  "cnn_precision": "float32",
+  "deterministic_algorithms": true,
+  "device": "cpu",
+  "label": "DESIGN",
+  "logistic_precision": "float64",
+  "logmel_cache_precision": "float32",
+  "precision_scope": "CNN training and scoring in float32; logistic summary features, scaler and LogisticRegression arithmetic in float64; log-mel features and cache stored float32",
+  "seeds": [
+   0,
+   1,
+   2
+  ],
+  "threads": 4
+ },
+ "started_utc": "2026-11-14T05:41:16+00:00",
+ "synthetic_diagnostic": {
+  "label": "SYNTHETIC",
+  "mixtures": [
+   {
+    "background": {
+     "category": "rain",
+     "filename": "5-181766-A-10.wav",
+     "fold": 5,
+     "src_file": "181766"
+    },
+    "background_source_quality_reason": null,
+    "decision_guarded_on_mixture_waveform": "uncertain",
+    "decision_reason": "no validated threshold",
+    "mixture_quality_reason": null,
+    "positive": {
+     "category": "insects",
+     "filename": "5-194932-A-7.wav",
+     "fold": 5,
+     "src_file": "194932"
+    },
+    "positive_source_quality_reason": null,
+    "score": 0.2303767204284668,
+    "snr_db": -5
+   },
+   {
+    "background": {
+     "category": "wind",
+     "filename": "5-117773-A-16.wav",
+     "fold": 5,
+     "src_file": "117773"
+    },
+    "background_source_quality_reason": null,
+    "decision_guarded_on_mixture_waveform": "uncertain",
+    "decision_reason": "no validated threshold",
+    "mixture_quality_reason": null,
+    "positive": {
+     "category": "insects",
+     "filename": "5-195517-A-7.wav",
+     "fold": 5,
+     "src_file": "195517"
+    },
+    "positive_source_quality_reason": null,
+    "score": 0.5632118582725525,
+    "snr_db": -5
+   },
+   {
+    "background": {
+     "category": "engine",
+     "filename": "5-209992-A-44.wav",
+     "fold": 5,
+     "src_file": "209992"
+    },
+    "background_source_quality_reason": null,
+    "decision_guarded_on_mixture_waveform": "uncertain",
+    "decision_reason": "no validated threshold",
+    "mixture_quality_reason": null,
+    "positive": {
+     "category": "insects",
+     "filename": "5-195518-A-7.wav",
+     "fold": 5,
+     "src_file": "195518"
+    },
+    "positive_source_quality_reason": "clipped",
+    "score": 0.5261518359184265,
+    "snr_db": -5
+   },
+   {
+    "background": {
+     "category": "chainsaw",
+     "filename": "5-170338-A-41.wav",
+     "fold": 5,
+     "src_file": "170338"
+    },
+    "background_source_quality_reason": null,
+    "decision_guarded_on_mixture_waveform": "uncertain",
+    "decision_reason": "no validated threshold",
+    "mixture_quality_reason": null,
+    "positive": {
+     "category": "insects",
+     "filename": "5-197446-A-7.wav",
+     "fold": 5,
+     "src_file": "197446"
+    },
+    "positive_source_quality_reason": null,
+    "score": 0.33185458183288574,
+    "snr_db": -5
+   },
+   {
+    "background": {
+     "category": "footsteps",
+     "filename": "5-234263-A-25.wav",
+     "fold": 5,
+     "src_file": "234263"
+    },
+    "background_source_quality_reason": null,
+    "decision_guarded_on_mixture_waveform": "uncertain",
+    "decision_reason": "no validated threshold",
+    "mixture_quality_reason": null,
+    "positive": {
+     "category": "insects",
+     "filename": "5-198278-A-7.wav",
+     "fold": 5,
+     "src_file": "198278"
+    },
+    "positive_source_quality_reason": null,
+    "score": 0.5695657730102539,
+    "snr_db": -5
+   },
+   {
+    "background": {
+     "category": "hand_saw",
+     "filename": "5-250258-A-49.wav",
+     "fold": 5,
+     "src_file": "250258"
+    },
+    "background_source_quality_reason": null,
+    "decision_guarded_on_mixture_waveform": "uncertain",
+    "decision_reason": "no validated threshold",
+    "mixture_quality_reason": null,
+    "positive": {
+     "category": "insects",
+     "filename": "5-198278-B-7.wav",
+     "fold": 5,
+     "src_file": "198278"
+    },
+    "positive_source_quality_reason": null,
+    "score": 0.3354693353176117,
+    "snr_db": -5
+   },
+   {
+    "background": {
+     "category": "pouring_water",
+     "filename": "5-205589-A-17.wav",
+     "fold": 5,
+     "src_file": "205589"
+    },
+    "background_source_quality_reason": null,
+    "decision_guarded_on_mixture_waveform": "uncertain",
+    "decision_reason": "no validated threshold",
+    "mixture_quality_reason": null,
+    "positive": {
+     "category": "insects",
+     "filename": "5-198278-C-7.wav",
+     "fold": 5,
+     "src_file": "198278"
+    },
+    "positive_source_quality_reason": null,
+    "score": 0.3071799874305725,
+    "snr_db": -5
+   },
+   {
+    "background": {
+     "category": "thunderstorm",
+     "filename": "5-156999-A-19.wav",
+     "fold": 5,
+     "src_file": "156999"
+    },
+    "background_source_quality_reason": "clipped",
+    "decision_guarded_on_mixture_waveform": "uncertain",
+    "decision_reason": "no validated threshold",
+    "mixture_quality_reason": null,
+    "positive": {
+     "category": "crickets",
+     "filename": "5-204352-A-13.wav",
+     "fold": 5,
+     "src_file": "204352"
+    },
+    "positive_source_quality_reason": null,
+    "score": 0.5912997126579285,
+    "snr_db": -5
+   },
+   {
+    "background": {
+     "category": "rain",
+     "filename": "5-188655-A-10.wav",
+     "fold": 5,
+     "src_file": "188655"
+    },
+    "background_source_quality_reason": null,
+    "decision_guarded_on_mixture_waveform": "uncertain",
+    "decision_reason": "no validated threshold",
+    "mixture_quality_reason": null,
+    "positive": {
+     "category": "crickets",
+     "filename": "5-204352-B-13.wav",
+     "fold": 5,
+     "src_file": "204352"
+    },
+    "positive_source_quality_reason": null,
+    "score": 0.29257333278656006,
+    "snr_db": -5
+   },
+   {
+    "background": {
+     "category": "wind",
+     "filename": "5-157204-A-16.wav",
+     "fold": 5,
+     "src_file": "157204"
+    },
+    "background_source_quality_reason": null,
+    "decision_guarded_on_mixture_waveform": "uncertain",
+    "decision_reason": "no validated threshold",
+    "mixture_quality_reason": null,
+    "positive": {
+     "category": "crickets",
+     "filename": "5-210540-A-13.wav",
+     "fold": 5,
+     "src_file": "210540"
+    },
+    "positive_source_quality_reason": null,
+    "score": 0.3961635231971741,
+    "snr_db": -5
+   },
+   {
+    "background": {
+     "category": "engine",
+     "filename": "5-209992-B-44.wav",
+     "fold": 5,
+     "src_file": "209992"
+    },
+    "background_source_quality_reason": null,
+    "decision_guarded_on_mixture_waveform": "uncertain",
+    "decision_reason": "no validated threshold",
+    "mixture_quality_reason": null,
+    "positive": {
+     "category": "crickets",
+     "filename": "5-215172-A-13.wav",
+     "fold": 5,
+     "src_file": "215172"
+    },
+    "positive_source_quality_reason": null,
+    "score": 0.664624035358429,
+    "snr_db": -5
+   },
+   {
+    "background": {
+     "category": "chainsaw",
+     "filename": "5-170338-B-41.wav",
+     "fold": 5,
+     "src_file": "170338"
+    },
+    "background_source_quality_reason": null,
+    "decision_guarded_on_mixture_waveform": "uncertain",
+    "decision_reason": "no validated threshold",
+    "mixture_quality_reason": null,
+    "positive": {
+     "category": "crickets",
+     "filename": "5-215179-A-13.wav",
+     "fold": 5,
+     "src_file": "215179"
+    },
+    "positive_source_quality_reason": null,
+    "score": 0.5601381063461304,
+    "snr_db": -5
+   },
+   {
+    "background": {
+     "category": "footsteps",
+     "filename": "5-234855-A-25.wav",
+     "fold": 5,
+     "src_file": "234855"
+    },
+    "background_source_quality_reason": null,
+    "decision_guarded_on_mixture_waveform": "uncertain",
+    "decision_reason": "no validated threshold",
+    "mixture_quality_reason": null,
+    "positive": {
+     "category": "crickets",
+     "filename": "5-216213-A-13.wav",
+     "fold": 5,
+     "src_file": "216213"
+    },
+    "positive_source_quality_reason": null,
+    "score": 0.19298650324344635,
+    "snr_db": -5
+   },
+   {
+    "background": {
+     "category": "hand_saw",
+     "filename": "5-253094-A-49.wav",
+     "fold": 5,
+     "src_file": "253094"
+    },
+    "background_source_quality_reason": null,
+    "decision_guarded_on_mixture_waveform": "uncertain",
+    "decision_reason": "no validated threshold",
+    "mixture_quality_reason": null,
+    "positive": {
+     "category": "crickets",
+     "filename": "5-216214-A-13.wav",
+     "fold": 5,
+     "src_file": "216214"
+    },
+    "positive_source_quality_reason": null,
+    "score": 0.025406671687960625,
+    "snr_db": -5
+   },
+   {
+    "background": {
+     "category": "pouring_water",
+     "filename": "5-205589-B-17.wav",
+     "fold": 5,
+     "src_file": "205589"
+    },
+    "background_source_quality_reason": null,
+    "decision_guarded_on_mixture_waveform": "uncertain",
+    "decision_reason": "no validated threshold",
+    "mixture_quality_reason": null,
+    "positive": {
+     "category": "crickets",
+     "filename": "5-216216-A-13.wav",
+     "fold": 5,
+     "src_file": "216216"
+    },
+    "positive_source_quality_reason": null,
+    "score": 0.3171803951263428,
+    "snr_db": -5
+   },
+   {
+    "background": {
+     "category": "thunderstorm",
+     "filename": "5-156999-B-19.wav",
+     "fold": 5,
+     "src_file": "156999"
+    },
+    "background_source_quality_reason": "clipped",
+    "decision_guarded_on_mixture_waveform": "uncertain",
+    "decision_reason": "no validated threshold",
+    "mixture_quality_reason": null,
+    "positive": {
+     "category": "insects",
+     "filename": "5-233787-A-7.wav",
+     "fold": 5,
+     "src_file": "233787"
+    },
+    "positive_source_quality_reason": null,
+    "score": 0.6861546039581299,
+    "snr_db": -5
+   },
+   {
+    "background": {
+     "category": "rain",
+     "filename": "5-181766-A-10.wav",
+     "fold": 5,
+     "src_file": "181766"
+    },
+    "background_source_quality_reason": null,
+    "decision_guarded_on_mixture_waveform": "uncertain",
+    "decision_reason": "no validated threshold",
+    "mixture_quality_reason": null,
+    "positive": {
+     "category": "insects",
+     "filename": "5-194932-A-7.wav",
+     "fold": 5,
+     "src_file": "194932"
+    },
+    "positive_source_quality_reason": null,
+    "score": 0.3696066737174988,
+    "snr_db": 0
+   },
+   {
+    "background": {
+     "category": "wind",
+     "filename": "5-117773-A-16.wav",
+     "fold": 5,
+     "src_file": "117773"
+    },
+    "background_source_quality_reason": null,
+    "decision_guarded_on_mixture_waveform": "uncertain",
+    "decision_reason": "no validated threshold",
+    "mixture_quality_reason": null,
+    "positive": {
+     "category": "insects",
+     "filename": "5-195517-A-7.wav",
+     "fold": 5,
+     "src_file": "195517"
+    },
+    "positive_source_quality_reason": null,
+    "score": 0.6107518076896667,
+    "snr_db": 0
+   },
+   {
+    "background": {
+     "category": "engine",
+     "filename": "5-209992-A-44.wav",
+     "fold": 5,
+     "src_file": "209992"
+    },
+    "background_source_quality_reason": null,
+    "decision_guarded_on_mixture_waveform": "uncertain",
+    "decision_reason": "no validated threshold",
+    "mixture_quality_reason": null,
+    "positive": {
+     "category": "insects",
+     "filename": "5-195518-A-7.wav",
+     "fold": 5,
+     "src_file": "195518"
+    },
+    "positive_source_quality_reason": "clipped",
+    "score": 0.5877854228019714,
+    "snr_db": 0
+   },
+   {
+    "background": {
+     "category": "chainsaw",
+     "filename": "5-170338-A-41.wav",
+     "fold": 5,
+     "src_file": "170338"
+    },
+    "background_source_quality_reason": null,
+    "decision_guarded_on_mixture_waveform": "uncertain",
+    "decision_reason": "no validated threshold",
+    "mixture_quality_reason": null,
+    "positive": {
+     "category": "insects",
+     "filename": "5-197446-A-7.wav",
+     "fold": 5,
+     "src_file": "197446"
+    },
+    "positive_source_quality_reason": null,
+    "score": 0.29413366317749023,
+    "snr_db": 0
+   },
+   {
+    "background": {
+     "category": "footsteps",
+     "filename": "5-234263-A-25.wav",
+     "fold": 5,
+     "src_file": "234263"
+    },
+    "background_source_quality_reason": null,
+    "decision_guarded_on_mixture_waveform": "uncertain",
+    "decision_reason": "no validated threshold",
+    "mixture_quality_reason": null,
+    "positive": {
+     "category": "insects",
+     "filename": "5-198278-A-7.wav",
+     "fold": 5,
+     "src_file": "198278"
+    },
+    "positive_source_quality_reason": null,
+    "score": 0.5501896739006042,
+    "snr_db": 0
+   },
+   {
+    "background": {
+     "category": "hand_saw",
+     "filename": "5-250258-A-49.wav",
+     "fold": 5,
+     "src_file": "250258"
+    },
+    "background_source_quality_reason": null,
+    "decision_guarded_on_mixture_waveform": "uncertain",
+    "decision_reason": "no validated threshold",
+    "mixture_quality_reason": null,
+    "positive": {
+     "category": "insects",
+     "filename": "5-198278-B-7.wav",
+     "fold": 5,
+     "src_file": "198278"
+    },
+    "positive_source_quality_reason": null,
+    "score": 0.3753817081451416,
+    "snr_db": 0
+   },
+   {
+    "background": {
+     "category": "pouring_water",
+     "filename": "5-205589-A-17.wav",
+     "fold": 5,
+     "src_file": "205589"
+    },
+    "background_source_quality_reason": null,
+    "decision_guarded_on_mixture_waveform": "uncertain",
+    "decision_reason": "no validated threshold",
+    "mixture_quality_reason": null,
+    "positive": {
+     "category": "insects",
+     "filename": "5-198278-C-7.wav",
+     "fold": 5,
+     "src_file": "198278"
+    },
+    "positive_source_quality_reason": null,
+    "score": 0.3054525852203369,
+    "snr_db": 0
+   },
+   {
+    "background": {
+     "category": "thunderstorm",
+     "filename": "5-156999-A-19.wav",
+     "fold": 5,
+     "src_file": "156999"
+    },
+    "background_source_quality_reason": "clipped",
+    "decision_guarded_on_mixture_waveform": "uncertain",
+    "decision_reason": "no validated threshold",
+    "mixture_quality_reason": null,
+    "positive": {
+     "category": "crickets",
+     "filename": "5-204352-A-13.wav",
+     "fold": 5,
+     "src_file": "204352"
+    },
+    "positive_source_quality_reason": null,
+    "score": 0.6598864197731018,
+    "snr_db": 0
+   },
+   {
+    "background": {
+     "category": "rain",
+     "filename": "5-188655-A-10.wav",
+     "fold": 5,
+     "src_file": "188655"
+    },
+    "background_source_quality_reason": null,
+    "decision_guarded_on_mixture_waveform": "uncertain",
+    "decision_reason": "no validated threshold",
+    "mixture_quality_reason": null,
+    "positive": {
+     "category": "crickets",
+     "filename": "5-204352-B-13.wav",
+     "fold": 5,
+     "src_file": "204352"
+    },
+    "positive_source_quality_reason": null,
+    "score": 0.32817888259887695,
+    "snr_db": 0
+   },
+   {
+    "background": {
+     "category": "wind",
+     "filename": "5-157204-A-16.wav",
+     "fold": 5,
+     "src_file": "157204"
+    },
+    "background_source_quality_reason": null,
+    "decision_guarded_on_mixture_waveform": "uncertain",
+    "decision_reason": "no validated threshold",
+    "mixture_quality_reason": null,
+    "positive": {
+     "category": "crickets",
+     "filename": "5-210540-A-13.wav",
+     "fold": 5,
+     "src_file": "210540"
+    },
+    "positive_source_quality_reason": null,
+    "score": 0.49765053391456604,
+    "snr_db": 0
+   },
+   {
+    "background": {
+     "category": "engine",
+     "filename": "5-209992-B-44.wav",
+     "fold": 5,
+     "src_file": "209992"
+    },
+    "background_source_quality_reason": null,
+    "decision_guarded_on_mixture_waveform": "uncertain",
+    "decision_reason": "no validated threshold",
+    "mixture_quality_reason": null,
+    "positive": {
+     "category": "crickets",
+     "filename": "5-215172-A-13.wav",
+     "fold": 5,
+     "src_file": "215172"
+    },
+    "positive_source_quality_reason": null,
+    "score": 0.7241432070732117,
+    "snr_db": 0
+   },
+   {
+    "background": {
+     "category": "chainsaw",
+     "filename": "5-170338-B-41.wav",
+     "fold": 5,
+     "src_file": "170338"
+    },
+    "background_source_quality_reason": null,
+    "decision_guarded_on_mixture_waveform": "uncertain",
+    "decision_reason": "no validated threshold",
+    "mixture_quality_reason": null,
+    "positive": {
+     "category": "crickets",
+     "filename": "5-215179-A-13.wav",
+     "fold": 5,
+     "src_file": "215179"
+    },
+    "positive_source_quality_reason": null,
+    "score": 0.5175367593765259,
+    "snr_db": 0
+   },
+   {
+    "background": {
+     "category": "footsteps",
+     "filename": "5-234855-A-25.wav",
+     "fold": 5,
+     "src_file": "234855"
+    },
+    "background_source_quality_reason": null,
+    "decision_guarded_on_mixture_waveform": "uncertain",
+    "decision_reason": "no validated threshold",
+    "mixture_quality_reason": null,
+    "positive": {
+     "category": "crickets",
+     "filename": "5-216213-A-13.wav",
+     "fold": 5,
+     "src_file": "216213"
+    },
+    "positive_source_quality_reason": null,
+    "score": 0.21627427637577057,
+    "snr_db": 0
+   },
+   {
+    "background": {
+     "category": "hand_saw",
+     "filename": "5-253094-A-49.wav",
+     "fold": 5,
+     "src_file": "253094"
+    },
+    "background_source_quality_reason": null,
+    "decision_guarded_on_mixture_waveform": "uncertain",
+    "decision_reason": "no validated threshold",
+    "mixture_quality_reason": null,
+    "positive": {
+     "category": "crickets",
+     "filename": "5-216214-A-13.wav",
+     "fold": 5,
+     "src_file": "216214"
+    },
+    "positive_source_quality_reason": null,
+    "score": 0.04517286643385887,
+    "snr_db": 0
+   },
+   {
+    "background": {
+     "category": "pouring_water",
+     "filename": "5-205589-B-17.wav",
+     "fold": 5,
+     "src_file": "205589"
+    },
+    "background_source_quality_reason": null,
+    "decision_guarded_on_mixture_waveform": "uncertain",
+    "decision_reason": "no validated threshold",
+    "mixture_quality_reason": null,
+    "positive": {
+     "category": "crickets",
+     "filename": "5-216216-A-13.wav",
+     "fold": 5,
+     "src_file": "216216"
+    },
+    "positive_source_quality_reason": null,
+    "score": 0.35895463824272156,
+    "snr_db": 0
+   },
+   {
+    "background": {
+     "category": "thunderstorm",
+     "filename": "5-156999-B-19.wav",
+     "fold": 5,
+     "src_file": "156999"
+    },
+    "background_source_quality_reason": "clipped",
+    "decision_guarded_on_mixture_waveform": "uncertain",
+    "decision_reason": "no validated threshold",
+    "mixture_quality_reason": null,
+    "positive": {
+     "category": "insects",
+     "filename": "5-233787-A-7.wav",
+     "fold": 5,
+     "src_file": "233787"
+    },
+    "positive_source_quality_reason": null,
+    "score": 0.7258689403533936,
+    "snr_db": 0
+   },
+   {
+    "background": {
+     "category": "rain",
+     "filename": "5-181766-A-10.wav",
+     "fold": 5,
+     "src_file": "181766"
+    },
+    "background_source_quality_reason": null,
+    "decision_guarded_on_mixture_waveform": "uncertain",
+    "decision_reason": "no validated threshold",
+    "mixture_quality_reason": null,
+    "positive": {
+     "category": "insects",
+     "filename": "5-194932-A-7.wav",
+     "fold": 5,
+     "src_file": "194932"
+    },
+    "positive_source_quality_reason": null,
+    "score": 0.5461887717247009,
+    "snr_db": 5
+   },
+   {
+    "background": {
+     "category": "wind",
+     "filename": "5-117773-A-16.wav",
+     "fold": 5,
+     "src_file": "117773"
+    },
+    "background_source_quality_reason": null,
+    "decision_guarded_on_mixture_waveform": "uncertain",
+    "decision_reason": "no validated threshold",
+    "mixture_quality_reason": null,
+    "positive": {
+     "category": "insects",
+     "filename": "5-195517-A-7.wav",
+     "fold": 5,
+     "src_file": "195517"
+    },
+    "positive_source_quality_reason": null,
+    "score": 0.6451067328453064,
+    "snr_db": 5
+   },
+   {
+    "background": {
+     "category": "engine",
+     "filename": "5-209992-A-44.wav",
+     "fold": 5,
+     "src_file": "209992"
+    },
+    "background_source_quality_reason": null,
+    "decision_guarded_on_mixture_waveform": "uncertain",
+    "decision_reason": "no validated threshold",
+    "mixture_quality_reason": null,
+    "positive": {
+     "category": "insects",
+     "filename": "5-195518-A-7.wav",
+     "fold": 5,
+     "src_file": "195518"
+    },
+    "positive_source_quality_reason": "clipped",
+    "score": 0.6240882277488708,
+    "snr_db": 5
+   },
+   {
+    "background": {
+     "category": "chainsaw",
+     "filename": "5-170338-A-41.wav",
+     "fold": 5,
+     "src_file": "170338"
+    },
+    "background_source_quality_reason": null,
+    "decision_guarded_on_mixture_waveform": "uncertain",
+    "decision_reason": "no validated threshold",
+    "mixture_quality_reason": null,
+    "positive": {
+     "category": "insects",
+     "filename": "5-197446-A-7.wav",
+     "fold": 5,
+     "src_file": "197446"
+    },
+    "positive_source_quality_reason": null,
+    "score": 0.3056819438934326,
+    "snr_db": 5
+   },
+   {
+    "background": {
+     "category": "footsteps",
+     "filename": "5-234263-A-25.wav",
+     "fold": 5,
+     "src_file": "234263"
+    },
+    "background_source_quality_reason": null,
+    "decision_guarded_on_mixture_waveform": "uncertain",
+    "decision_reason": "no validated threshold",
+    "mixture_quality_reason": null,
+    "positive": {
+     "category": "insects",
+     "filename": "5-198278-A-7.wav",
+     "fold": 5,
+     "src_file": "198278"
+    },
+    "positive_source_quality_reason": null,
+    "score": 0.47560927271842957,
+    "snr_db": 5
+   },
+   {
+    "background": {
+     "category": "hand_saw",
+     "filename": "5-250258-A-49.wav",
+     "fold": 5,
+     "src_file": "250258"
+    },
+    "background_source_quality_reason": null,
+    "decision_guarded_on_mixture_waveform": "uncertain",
+    "decision_reason": "no validated threshold",
+    "mixture_quality_reason": null,
+    "positive": {
+     "category": "insects",
+     "filename": "5-198278-B-7.wav",
+     "fold": 5,
+     "src_file": "198278"
+    },
+    "positive_source_quality_reason": null,
+    "score": 0.3681688606739044,
+    "snr_db": 5
+   },
+   {
+    "background": {
+     "category": "pouring_water",
+     "filename": "5-205589-A-17.wav",
+     "fold": 5,
+     "src_file": "205589"
+    },
+    "background_source_quality_reason": null,
+    "decision_guarded_on_mixture_waveform": "uncertain",
+    "decision_reason": "no validated threshold",
+    "mixture_quality_reason": null,
+    "positive": {
+     "category": "insects",
+     "filename": "5-198278-C-7.wav",
+     "fold": 5,
+     "src_file": "198278"
+    },
+    "positive_source_quality_reason": null,
+    "score": 0.35297098755836487,
+    "snr_db": 5
+   },
+   {
+    "background": {
+     "category": "thunderstorm",
+     "filename": "5-156999-A-19.wav",
+     "fold": 5,
+     "src_file": "156999"
+    },
+    "background_source_quality_reason": "clipped",
+    "decision_guarded_on_mixture_waveform": "uncertain",
+    "decision_reason": "no validated threshold",
+    "mixture_quality_reason": null,
+    "positive": {
+     "category": "crickets",
+     "filename": "5-204352-A-13.wav",
+     "fold": 5,
+     "src_file": "204352"
+    },
+    "positive_source_quality_reason": null,
+    "score": 0.7276079654693604,
+    "snr_db": 5
+   },
+   {
+    "background": {
+     "category": "rain",
+     "filename": "5-188655-A-10.wav",
+     "fold": 5,
+     "src_file": "188655"
+    },
+    "background_source_quality_reason": null,
+    "decision_guarded_on_mixture_waveform": "uncertain",
+    "decision_reason": "no validated threshold",
+    "mixture_quality_reason": null,
+    "positive": {
+     "category": "crickets",
+     "filename": "5-204352-B-13.wav",
+     "fold": 5,
+     "src_file": "204352"
+    },
+    "positive_source_quality_reason": null,
+    "score": 0.4928659498691559,
+    "snr_db": 5
+   },
+   {
+    "background": {
+     "category": "wind",
+     "filename": "5-157204-A-16.wav",
+     "fold": 5,
+     "src_file": "157204"
+    },
+    "background_source_quality_reason": null,
+    "decision_guarded_on_mixture_waveform": "uncertain",
+    "decision_reason": "no validated threshold",
+    "mixture_quality_reason": null,
+    "positive": {
+     "category": "crickets",
+     "filename": "5-210540-A-13.wav",
+     "fold": 5,
+     "src_file": "210540"
+    },
+    "positive_source_quality_reason": null,
+    "score": 0.6776169538497925,
+    "snr_db": 5
+   },
+   {
+    "background": {
+     "category": "engine",
+     "filename": "5-209992-B-44.wav",
+     "fold": 5,
+     "src_file": "209992"
+    },
+    "background_source_quality_reason": null,
+    "decision_guarded_on_mixture_waveform": "uncertain",
+    "decision_reason": "no validated threshold",
+    "mixture_quality_reason": null,
+    "positive": {
+     "category": "crickets",
+     "filename": "5-215172-A-13.wav",
+     "fold": 5,
+     "src_file": "215172"
+    },
+    "positive_source_quality_reason": null,
+    "score": 0.7981461882591248,
+    "snr_db": 5
+   },
+   {
+    "background": {
+     "category": "chainsaw",
+     "filename": "5-170338-B-41.wav",
+     "fold": 5,
+     "src_file": "170338"
+    },
+    "background_source_quality_reason": null,
+    "decision_guarded_on_mixture_waveform": "uncertain",
+    "decision_reason": "no validated threshold",
+    "mixture_quality_reason": null,
+    "positive": {
+     "category": "crickets",
+     "filename": "5-215179-A-13.wav",
+     "fold": 5,
+     "src_file": "215179"
+    },
+    "positive_source_quality_reason": null,
+    "score": 0.4299609959125519,
+    "snr_db": 5
+   },
+   {
+    "background": {
+     "category": "footsteps",
+     "filename": "5-234855-A-25.wav",
+     "fold": 5,
+     "src_file": "234855"
+    },
+    "background_source_quality_reason": null,
+    "decision_guarded_on_mixture_waveform": "uncertain",
+    "decision_reason": "no validated threshold",
+    "mixture_quality_reason": null,
+    "positive": {
+     "category": "crickets",
+     "filename": "5-216213-A-13.wav",
+     "fold": 5,
+     "src_file": "216213"
+    },
+    "positive_source_quality_reason": null,
+    "score": 0.2541349530220032,
+    "snr_db": 5
+   },
+   {
+    "background": {
+     "category": "hand_saw",
+     "filename": "5-253094-A-49.wav",
+     "fold": 5,
+     "src_file": "253094"
+    },
+    "background_source_quality_reason": null,
+    "decision_guarded_on_mixture_waveform": "uncertain",
+    "decision_reason": "no validated threshold",
+    "mixture_quality_reason": null,
+    "positive": {
+     "category": "crickets",
+     "filename": "5-216214-A-13.wav",
+     "fold": 5,
+     "src_file": "216214"
+    },
+    "positive_source_quality_reason": null,
+    "score": 0.12002593278884888,
+    "snr_db": 5
+   },
+   {
+    "background": {
+     "category": "pouring_water",
+     "filename": "5-205589-B-17.wav",
+     "fold": 5,
+     "src_file": "205589"
+    },
+    "background_source_quality_reason": null,
+    "decision_guarded_on_mixture_waveform": "uncertain",
+    "decision_reason": "no validated threshold",
+    "mixture_quality_reason": null,
+    "positive": {
+     "category": "crickets",
+     "filename": "5-216216-A-13.wav",
+     "fold": 5,
+     "src_file": "216216"
+    },
+    "positive_source_quality_reason": null,
+    "score": 0.41873788833618164,
+    "snr_db": 5
+   },
+   {
+    "background": {
+     "category": "thunderstorm",
+     "filename": "5-156999-B-19.wav",
+     "fold": 5,
+     "src_file": "156999"
+    },
+    "background_source_quality_reason": "clipped",
+    "decision_guarded_on_mixture_waveform": "uncertain",
+    "decision_reason": "no validated threshold",
+    "mixture_quality_reason": null,
+    "positive": {
+     "category": "insects",
+     "filename": "5-233787-A-7.wav",
+     "fold": 5,
+     "src_file": "233787"
+    },
+    "positive_source_quality_reason": null,
+    "score": 0.7559878826141357,
+    "snr_db": 5
+   },
+   {
+    "background": {
+     "category": "rain",
+     "filename": "5-181766-A-10.wav",
+     "fold": 5,
+     "src_file": "181766"
+    },
+    "background_source_quality_reason": null,
+    "decision_guarded_on_mixture_waveform": "uncertain",
+    "decision_reason": "no validated threshold",
+    "mixture_quality_reason": null,
+    "positive": {
+     "category": "insects",
+     "filename": "5-194932-A-7.wav",
+     "fold": 5,
+     "src_file": "194932"
+    },
+    "positive_source_quality_reason": null,
+    "score": 0.6983278393745422,
+    "snr_db": 10
+   },
+   {
+    "background": {
+     "category": "wind",
+     "filename": "5-117773-A-16.wav",
+     "fold": 5,
+     "src_file": "117773"
+    },
+    "background_source_quality_reason": null,
+    "decision_guarded_on_mixture_waveform": "uncertain",
+    "decision_reason": "no validated threshold",
+    "mixture_quality_reason": null,
+    "positive": {
+     "category": "insects",
+     "filename": "5-195517-A-7.wav",
+     "fold": 5,
+     "src_file": "195517"
+    },
+    "positive_source_quality_reason": null,
+    "score": 0.6782262921333313,
+    "snr_db": 10
+   },
+   {
+    "background": {
+     "category": "engine",
+     "filename": "5-209992-A-44.wav",
+     "fold": 5,
+     "src_file": "209992"
+    },
+    "background_source_quality_reason": null,
+    "decision_guarded_on_mixture_waveform": "uncertain",
+    "decision_reason": "no validated threshold",
+    "mixture_quality_reason": null,
+    "positive": {
+     "category": "insects",
+     "filename": "5-195518-A-7.wav",
+     "fold": 5,
+     "src_file": "195518"
+    },
+    "positive_source_quality_reason": "clipped",
+    "score": 0.6548038125038147,
+    "snr_db": 10
+   },
+   {
+    "background": {
+     "category": "chainsaw",
+     "filename": "5-170338-A-41.wav",
+     "fold": 5,
+     "src_file": "170338"
+    },
+    "background_source_quality_reason": null,
+    "decision_guarded_on_mixture_waveform": "uncertain",
+    "decision_reason": "no validated threshold",
+    "mixture_quality_reason": null,
+    "positive": {
+     "category": "insects",
+     "filename": "5-197446-A-7.wav",
+     "fold": 5,
+     "src_file": "197446"
+    },
+    "positive_source_quality_reason": null,
+    "score": 0.2978009581565857,
+    "snr_db": 10
+   },
+   {
+    "background": {
+     "category": "footsteps",
+     "filename": "5-234263-A-25.wav",
+     "fold": 5,
+     "src_file": "234263"
+    },
+    "background_source_quality_reason": null,
+    "decision_guarded_on_mixture_waveform": "uncertain",
+    "decision_reason": "no validated threshold",
+    "mixture_quality_reason": null,
+    "positive": {
+     "category": "insects",
+     "filename": "5-198278-A-7.wav",
+     "fold": 5,
+     "src_file": "198278"
+    },
+    "positive_source_quality_reason": null,
+    "score": 0.4027113616466522,
+    "snr_db": 10
+   },
+   {
+    "background": {
+     "category": "hand_saw",
+     "filename": "5-250258-A-49.wav",
+     "fold": 5,
+     "src_file": "250258"
+    },
+    "background_source_quality_reason": null,
+    "decision_guarded_on_mixture_waveform": "uncertain",
+    "decision_reason": "no validated threshold",
+    "mixture_quality_reason": null,
+    "positive": {
+     "category": "insects",
+     "filename": "5-198278-B-7.wav",
+     "fold": 5,
+     "src_file": "198278"
+    },
+    "positive_source_quality_reason": null,
+    "score": 0.4290480315685272,
+    "snr_db": 10
+   },
+   {
+    "background": {
+     "category": "pouring_water",
+     "filename": "5-205589-A-17.wav",
+     "fold": 5,
+     "src_file": "205589"
+    },
+    "background_source_quality_reason": null,
+    "decision_guarded_on_mixture_waveform": "uncertain",
+    "decision_reason": "no validated threshold",
+    "mixture_quality_reason": null,
+    "positive": {
+     "category": "insects",
+     "filename": "5-198278-C-7.wav",
+     "fold": 5,
+     "src_file": "198278"
+    },
+    "positive_source_quality_reason": null,
+    "score": 0.4035390615463257,
+    "snr_db": 10
+   },
+   {
+    "background": {
+     "category": "thunderstorm",
+     "filename": "5-156999-A-19.wav",
+     "fold": 5,
+     "src_file": "156999"
+    },
+    "background_source_quality_reason": "clipped",
+    "decision_guarded_on_mixture_waveform": "uncertain",
+    "decision_reason": "no validated threshold",
+    "mixture_quality_reason": null,
+    "positive": {
+     "category": "crickets",
+     "filename": "5-204352-A-13.wav",
+     "fold": 5,
+     "src_file": "204352"
+    },
+    "positive_source_quality_reason": null,
+    "score": 0.7867843508720398,
+    "snr_db": 10
+   },
+   {
+    "background": {
+     "category": "rain",
+     "filename": "5-188655-A-10.wav",
+     "fold": 5,
+     "src_file": "188655"
+    },
+    "background_source_quality_reason": null,
+    "decision_guarded_on_mixture_waveform": "uncertain",
+    "decision_reason": "no validated threshold",
+    "mixture_quality_reason": null,
+    "positive": {
+     "category": "crickets",
+     "filename": "5-204352-B-13.wav",
+     "fold": 5,
+     "src_file": "204352"
+    },
+    "positive_source_quality_reason": null,
+    "score": 0.6824646592140198,
+    "snr_db": 10
+   },
+   {
+    "background": {
+     "category": "wind",
+     "filename": "5-157204-A-16.wav",
+     "fold": 5,
+     "src_file": "157204"
+    },
+    "background_source_quality_reason": null,
+    "decision_guarded_on_mixture_waveform": "uncertain",
+    "decision_reason": "no validated threshold",
+    "mixture_quality_reason": null,
+    "positive": {
+     "category": "crickets",
+     "filename": "5-210540-A-13.wav",
+     "fold": 5,
+     "src_file": "210540"
+    },
+    "positive_source_quality_reason": null,
+    "score": 0.766364574432373,
+    "snr_db": 10
+   },
+   {
+    "background": {
+     "category": "engine",
+     "filename": "5-209992-B-44.wav",
+     "fold": 5,
+     "src_file": "209992"
+    },
+    "background_source_quality_reason": null,
+    "decision_guarded_on_mixture_waveform": "uncertain",
+    "decision_reason": "no validated threshold",
+    "mixture_quality_reason": null,
+    "positive": {
+     "category": "crickets",
+     "filename": "5-215172-A-13.wav",
+     "fold": 5,
+     "src_file": "215172"
+    },
+    "positive_source_quality_reason": null,
+    "score": 0.8711205720901489,
+    "snr_db": 10
+   },
+   {
+    "background": {
+     "category": "chainsaw",
+     "filename": "5-170338-B-41.wav",
+     "fold": 5,
+     "src_file": "170338"
+    },
+    "background_source_quality_reason": null,
+    "decision_guarded_on_mixture_waveform": "uncertain",
+    "decision_reason": "no validated threshold",
+    "mixture_quality_reason": null,
+    "positive": {
+     "category": "crickets",
+     "filename": "5-215179-A-13.wav",
+     "fold": 5,
+     "src_file": "215179"
+    },
+    "positive_source_quality_reason": null,
+    "score": 0.4619274437427521,
+    "snr_db": 10
+   },
+   {
+    "background": {
+     "category": "footsteps",
+     "filename": "5-234855-A-25.wav",
+     "fold": 5,
+     "src_file": "234855"
+    },
+    "background_source_quality_reason": null,
+    "decision_guarded_on_mixture_waveform": "uncertain",
+    "decision_reason": "no validated threshold",
+    "mixture_quality_reason": null,
+    "positive": {
+     "category": "crickets",
+     "filename": "5-216213-A-13.wav",
+     "fold": 5,
+     "src_file": "216213"
+    },
+    "positive_source_quality_reason": null,
+    "score": 0.31471681594848633,
+    "snr_db": 10
+   },
+   {
+    "background": {
+     "category": "hand_saw",
+     "filename": "5-253094-A-49.wav",
+     "fold": 5,
+     "src_file": "253094"
+    },
+    "background_source_quality_reason": null,
+    "decision_guarded_on_mixture_waveform": "uncertain",
+    "decision_reason": "no validated threshold",
+    "mixture_quality_reason": null,
+    "positive": {
+     "category": "crickets",
+     "filename": "5-216214-A-13.wav",
+     "fold": 5,
+     "src_file": "216214"
+    },
+    "positive_source_quality_reason": null,
+    "score": 0.3064478635787964,
+    "snr_db": 10
+   },
+   {
+    "background": {
+     "category": "pouring_water",
+     "filename": "5-205589-B-17.wav",
+     "fold": 5,
+     "src_file": "205589"
+    },
+    "background_source_quality_reason": null,
+    "decision_guarded_on_mixture_waveform": "uncertain",
+    "decision_reason": "no validated threshold",
+    "mixture_quality_reason": null,
+    "positive": {
+     "category": "crickets",
+     "filename": "5-216216-A-13.wav",
+     "fold": 5,
+     "src_file": "216216"
+    },
+    "positive_source_quality_reason": null,
+    "score": 0.4957762658596039,
+    "snr_db": 10
+   },
+   {
+    "background": {
+     "category": "thunderstorm",
+     "filename": "5-156999-B-19.wav",
+     "fold": 5,
+     "src_file": "156999"
+    },
+    "background_source_quality_reason": "clipped",
+    "decision_guarded_on_mixture_waveform": "uncertain",
+    "decision_reason": "no validated threshold",
+    "mixture_quality_reason": null,
+    "positive": {
+     "category": "insects",
+     "filename": "5-233787-A-7.wav",
+     "fold": 5,
+     "src_file": "233787"
+    },
+    "positive_source_quality_reason": null,
+    "score": 0.768101155757904,
+    "snr_db": 10
+   }
+  ],
+  "noise_only_controls": {
+   "model_only_unguarded": {
+    "forced_positive_count": 2
+   },
+   "n_noise_only_controls": 16,
+   "operational_guarded": {
+    "background": 0,
+    "insect_sound_present": 0,
+    "quality_abstentions": 2,
+    "uncertain": 16
+   }
+  },
+  "note": "mixtures of held out test clips only; synthetic n is not measured n; a handful of sources cannot show species or noise robustness; mixtures are peak scaled so their model_only block is separate from the guarded counts and from every measured number",
+  "per_snr_db": {
+   "-5": {
+    "model_only": {
+     "forced_positive_rate": 0.4375,
+     "mean_score": 0.41189606103580445
+    },
+    "n_synthetic_mixtures": 16,
+    "n_unique_background_sources": 12,
+    "n_unique_positive_sources": 13,
+    "operational_guarded_on_mixture_waveform": {
+     "background": 0,
+     "insect_sound_present": 0,
+     "quality_abstentions": 0,
+     "uncertain": 16
+    }
+   },
+   "0": {
+    "model_only": {
+     "forced_positive_rate": 0.4375,
+     "mean_score": 0.44793550367467105
+    },
+    "n_synthetic_mixtures": 16,
+    "n_unique_background_sources": 12,
+    "n_unique_positive_sources": 13,
+    "operational_guarded_on_mixture_waveform": {
+     "background": 0,
+     "insect_sound_present": 0,
+     "quality_abstentions": 0,
+     "uncertain": 16
+    }
+   },
+   "10": {
+    "model_only": {
+     "forced_positive_rate": 0.5,
+     "mean_score": 0.563635066151619
+    },
+    "n_synthetic_mixtures": 16,
+    "n_unique_background_sources": 12,
+    "n_unique_positive_sources": 13,
+    "operational_guarded_on_mixture_waveform": {
+     "background": 0,
+     "insect_sound_present": 0,
+     "quality_abstentions": 0,
+     "uncertain": 16
+    }
+   },
+   "5": {
+    "model_only": {
+     "forced_positive_rate": 0.4375,
+     "mean_score": 0.4995562192052603
+    },
+    "n_synthetic_mixtures": 16,
+    "n_unique_background_sources": 12,
+    "n_unique_positive_sources": 13,
+    "operational_guarded_on_mixture_waveform": {
+     "background": 0,
+     "insect_sound_present": 0,
+     "quality_abstentions": 0,
+     "uncertain": 16
+    }
+   }
+  }
+ },
+ "test_clip_predictions": {
+  "label": "COMPUTED",
+  "rows": [
+   {
+    "category": "wind",
+    "clipped_fraction": 0.0,
+    "filename": "5-117773-A-16.wav",
+    "label": 0,
+    "quality_reason": null,
+    "quality_status": "accepted",
+    "score_cnn_seed1": 0.42343422770500183,
+    "score_logistic": 0.3442524908101181,
+    "selected_decision": "uncertain",
+    "selected_reason": "no validated threshold",
+    "src_file": "117773"
+   },
+   {
+    "category": "thunderstorm",
+    "clipped_fraction": 0.007306122448979592,
+    "filename": "5-156999-A-19.wav",
+    "label": 0,
+    "quality_reason": "clipped",
+    "quality_status": "rejected",
+    "score_cnn_seed1": 0.3014373481273651,
+    "score_logistic": 0.01319465547055996,
+    "selected_decision": "uncertain",
+    "selected_reason": "clipped",
+    "src_file": "156999"
+   },
+   {
+    "category": "thunderstorm",
+    "clipped_fraction": 0.13224943310657597,
+    "filename": "5-156999-B-19.wav",
+    "label": 0,
+    "quality_reason": "clipped",
+    "quality_status": "rejected",
+    "score_cnn_seed1": 0.25967368483543396,
+    "score_logistic": 0.31373871202616055,
+    "selected_decision": "uncertain",
+    "selected_reason": "clipped",
+    "src_file": "156999"
+   },
+   {
+    "category": "thunderstorm",
+    "clipped_fraction": 0.08369614512471656,
+    "filename": "5-156999-C-19.wav",
+    "label": 0,
+    "quality_reason": "clipped",
+    "quality_status": "rejected",
+    "score_cnn_seed1": 0.2648152709007263,
+    "score_logistic": 0.021600883708871355,
+    "selected_decision": "uncertain",
+    "selected_reason": "clipped",
+    "src_file": "156999"
+   },
+   {
+    "category": "thunderstorm",
+    "clipped_fraction": 0.060439909297052154,
+    "filename": "5-156999-D-19.wav",
+    "label": 0,
+    "quality_reason": "clipped",
+    "quality_status": "rejected",
+    "score_cnn_seed1": 0.31620410084724426,
+    "score_logistic": 0.7152102206313953,
+    "selected_decision": "uncertain",
+    "selected_reason": "clipped",
+    "src_file": "156999"
+   },
+   {
+    "category": "thunderstorm",
+    "clipped_fraction": 0.04496598639455782,
+    "filename": "5-156999-E-19.wav",
+    "label": 0,
+    "quality_reason": "clipped",
+    "quality_status": "rejected",
+    "score_cnn_seed1": 0.1416463702917099,
+    "score_logistic": 0.0024603731228119846,
+    "selected_decision": "uncertain",
+    "selected_reason": "clipped",
+    "src_file": "156999"
+   },
+   {
+    "category": "wind",
+    "clipped_fraction": 0.0,
+    "filename": "5-157204-A-16.wav",
+    "label": 0,
+    "quality_reason": null,
+    "quality_status": "accepted",
+    "score_cnn_seed1": 0.5024159550666809,
+    "score_logistic": 0.18631956545248507,
+    "selected_decision": "uncertain",
+    "selected_reason": "no validated threshold",
+    "src_file": "157204"
+   },
+   {
+    "category": "wind",
+    "clipped_fraction": 0.0,
+    "filename": "5-157204-B-16.wav",
+    "label": 0,
+    "quality_reason": null,
+    "quality_status": "accepted",
+    "score_cnn_seed1": 0.4906962513923645,
+    "score_logistic": 0.20108221784024666,
+    "selected_decision": "uncertain",
+    "selected_reason": "no validated threshold",
+    "src_file": "157204"
+   },
+   {
+    "category": "chainsaw",
+    "clipped_fraction": 0.0,
+    "filename": "5-170338-A-41.wav",
+    "label": 0,
+    "quality_reason": null,
+    "quality_status": "accepted",
+    "score_cnn_seed1": 0.44248121976852417,
+    "score_logistic": 0.0734369889037889,
+    "selected_decision": "uncertain",
+    "selected_reason": "no validated threshold",
+    "src_file": "170338"
+   },
+   {
+    "category": "chainsaw",
+    "clipped_fraction": 0.0,
+    "filename": "5-170338-B-41.wav",
+    "label": 0,
+    "quality_reason": null,
+    "quality_status": "accepted",
+    "score_cnn_seed1": 0.5839328169822693,
+    "score_logistic": 0.8084922069313268,
+    "selected_decision": "uncertain",
+    "selected_reason": "no validated threshold",
+    "src_file": "170338"
+   },
+   {
+    "category": "chainsaw",
+    "clipped_fraction": 0.0,
+    "filename": "5-171653-A-41.wav",
+    "label": 0,
+    "quality_reason": null,
+    "quality_status": "accepted",
+    "score_cnn_seed1": 0.27668458223342896,
+    "score_logistic": 0.0009159766276037825,
+    "selected_decision": "uncertain",
+    "selected_reason": "no validated threshold",
+    "src_file": "171653"
+   },
+   {
+    "category": "wind",
+    "clipped_fraction": 0.0,
+    "filename": "5-179496-A-16.wav",
+    "label": 0,
+    "quality_reason": null,
+    "quality_status": "accepted",
+    "score_cnn_seed1": 0.5248236060142517,
+    "score_logistic": 0.0028070258807162277,
+    "selected_decision": "uncertain",
+    "selected_reason": "no validated threshold",
+    "src_file": "179496"
+   },
+   {
+    "category": "wind",
+    "clipped_fraction": 0.00030385487528344674,
+    "filename": "5-179496-B-16.wav",
+    "label": 0,
+    "quality_reason": null,
+    "quality_status": "accepted",
+    "score_cnn_seed1": 0.7023344039916992,
+    "score_logistic": 0.09945388799781288,
+    "selected_decision": "uncertain",
+    "selected_reason": "no validated threshold",
+    "src_file": "179496"
+   },
+   {
+    "category": "rain",
+    "clipped_fraction": 0.0,
+    "filename": "5-181766-A-10.wav",
+    "label": 0,
+    "quality_reason": null,
+    "quality_status": "accepted",
+    "score_cnn_seed1": 0.13311706483364105,
+    "score_logistic": 0.3048283343288762,
+    "selected_decision": "uncertain",
+    "selected_reason": "no validated threshold",
+    "src_file": "181766"
+   },
+   {
+    "category": "chainsaw",
+    "clipped_fraction": 0.0,
+    "filename": "5-185579-A-41.wav",
+    "label": 0,
+    "quality_reason": null,
+    "quality_status": "accepted",
+    "score_cnn_seed1": 0.439531534910202,
+    "score_logistic": 0.032699169650511686,
+    "selected_decision": "uncertain",
+    "selected_reason": "no validated threshold",
+    "src_file": "185579"
+   },
+   {
+    "category": "chainsaw",
+    "clipped_fraction": 0.0,
+    "filename": "5-185579-B-41.wav",
+    "label": 0,
+    "quality_reason": null,
+    "quality_status": "accepted",
+    "score_cnn_seed1": 0.5820986032485962,
+    "score_logistic": 0.06918291753840879,
+    "selected_decision": "uncertain",
+    "selected_reason": "no validated threshold",
+    "src_file": "185579"
+   },
+   {
+    "category": "thunderstorm",
+    "clipped_fraction": 0.0,
+    "filename": "5-188495-A-19.wav",
+    "label": 0,
+    "quality_reason": null,
+    "quality_status": "accepted",
+    "score_cnn_seed1": 0.2952203154563904,
+    "score_logistic": 0.30386235204716,
+    "selected_decision": "uncertain",
+    "selected_reason": "no validated threshold",
+    "src_file": "188495"
+   },
+   {
+    "category": "rain",
+    "clipped_fraction": 0.0,
+    "filename": "5-188655-A-10.wav",
+    "label": 0,
+    "quality_reason": null,
+    "quality_status": "accepted",
+    "score_cnn_seed1": 0.19828924536705017,
+    "score_logistic": 0.5311519449850752,
+    "selected_decision": "uncertain",
+    "selected_reason": "no validated threshold",
+    "src_file": "188655"
+   },
+   {
+    "category": "thunderstorm",
+    "clipped_fraction": 0.0,
+    "filename": "5-192191-A-19.wav",
+    "label": 0,
+    "quality_reason": null,
+    "quality_status": "accepted",
+    "score_cnn_seed1": 0.2840489149093628,
+    "score_logistic": 0.3968621710759114,
+    "selected_decision": "uncertain",
+    "selected_reason": "no validated threshold",
+    "src_file": "192191"
+   },
+   {
+    "category": "rain",
+    "clipped_fraction": 0.0,
+    "filename": "5-193339-A-10.wav",
+    "label": 0,
+    "quality_reason": null,
+    "quality_status": "accepted",
+    "score_cnn_seed1": 0.3017594516277313,
+    "score_logistic": 0.8159895703999449,
+    "selected_decision": "uncertain",
+    "selected_reason": "no validated threshold",
+    "src_file": "193339"
+   },
+   {
+    "category": "rain",
+    "clipped_fraction": 0.0,
+    "filename": "5-194892-A-10.wav",
+    "label": 0,
+    "quality_reason": null,
+    "quality_status": "accepted",
+    "score_cnn_seed1": 0.20500580966472626,
+    "score_logistic": 0.5761409764154845,
+    "selected_decision": "uncertain",
+    "selected_reason": "no validated threshold",
+    "src_file": "194892"
+   },
+   {
+    "category": "insects",
+    "clipped_fraction": 0.0,
+    "filename": "5-194932-A-7.wav",
+    "label": 1,
+    "quality_reason": null,
+    "quality_status": "accepted",
+    "score_cnn_seed1": 0.8653658032417297,
+    "score_logistic": 0.09018187019696086,
+    "selected_decision": "uncertain",
+    "selected_reason": "no validated threshold",
+    "src_file": "194932"
+   },
+   {
+    "category": "insects",
+    "clipped_fraction": 0.0,
+    "filename": "5-195517-A-7.wav",
+    "label": 1,
+    "quality_reason": null,
+    "quality_status": "accepted",
+    "score_cnn_seed1": 0.7044413089752197,
+    "score_logistic": 0.9210047354149331,
+    "selected_decision": "uncertain",
+    "selected_reason": "no validated threshold",
+    "src_file": "195517"
+   },
+   {
+    "category": "insects",
+    "clipped_fraction": 0.0017551020408163266,
+    "filename": "5-195518-A-7.wav",
+    "label": 1,
+    "quality_reason": "clipped",
+    "quality_status": "rejected",
+    "score_cnn_seed1": 0.6943093538284302,
+    "score_logistic": 0.9441639859701566,
+    "selected_decision": "uncertain",
+    "selected_reason": "clipped",
+    "src_file": "195518"
+   },
+   {
+    "category": "thunderstorm",
+    "clipped_fraction": 0.0011473922902494331,
+    "filename": "5-195557-A-19.wav",
+    "label": 0,
+    "quality_reason": "clipped",
+    "quality_status": "rejected",
+    "score_cnn_seed1": 0.2813950777053833,
+    "score_logistic": 0.34471363387598347,
+    "selected_decision": "uncertain",
+    "selected_reason": "clipped",
+    "src_file": "195557"
+   },
+   {
+    "category": "rain",
+    "clipped_fraction": 0.0,
+    "filename": "5-195710-A-10.wav",
+    "label": 0,
+    "quality_reason": null,
+    "quality_status": "accepted",
+    "score_cnn_seed1": 0.3242596685886383,
+    "score_logistic": 0.4359749199783982,
+    "selected_decision": "uncertain",
+    "selected_reason": "no validated threshold",
+    "src_file": "195710"
+   },
+   {
+    "category": "insects",
+    "clipped_fraction": 0.0009342403628117914,
+    "filename": "5-197446-A-7.wav",
+    "label": 1,
+    "quality_reason": null,
+    "quality_status": "accepted",
+    "score_cnn_seed1": 0.2891251742839813,
+    "score_logistic": 0.23419729667127284,
+    "selected_decision": "uncertain",
+    "selected_reason": "no validated threshold",
+    "src_file": "197446"
+   },
+   {
+    "category": "insects",
+    "clipped_fraction": 0.0,
+    "filename": "5-198278-A-7.wav",
+    "label": 1,
+    "quality_reason": null,
+    "quality_status": "accepted",
+    "score_cnn_seed1": 0.4097505509853363,
+    "score_logistic": 0.22724639219804432,
+    "selected_decision": "uncertain",
+    "selected_reason": "no validated threshold",
+    "src_file": "198278"
+   },
+   {
+    "category": "insects",
+    "clipped_fraction": 0.0,
+    "filename": "5-198278-B-7.wav",
+    "label": 1,
+    "quality_reason": null,
+    "quality_status": "accepted",
+    "score_cnn_seed1": 0.4974026679992676,
+    "score_logistic": 0.4226288368768212,
+    "selected_decision": "uncertain",
+    "selected_reason": "no validated threshold",
+    "src_file": "198278"
+   },
+   {
+    "category": "insects",
+    "clipped_fraction": 0.0,
+    "filename": "5-198278-C-7.wav",
+    "label": 1,
+    "quality_reason": null,
+    "quality_status": "accepted",
+    "score_cnn_seed1": 0.44516271352767944,
+    "score_logistic": 0.23537294383954424,
+    "selected_decision": "uncertain",
+    "selected_reason": "no validated threshold",
+    "src_file": "198278"
+   },
+   {
+    "category": "rain",
+    "clipped_fraction": 0.0,
+    "filename": "5-198321-A-10.wav",
+    "label": 0,
+    "quality_reason": null,
+    "quality_status": "accepted",
+    "score_cnn_seed1": 0.1228959783911705,
+    "score_logistic": 0.3421546090515489,
+    "selected_decision": "uncertain",
+    "selected_reason": "no validated threshold",
+    "src_file": "198321"
+   },
+   {
+    "category": "rain",
+    "clipped_fraction": 0.0,
+    "filename": "5-202898-A-10.wav",
+    "label": 0,
+    "quality_reason": null,
+    "quality_status": "accepted",
+    "score_cnn_seed1": 0.2098732441663742,
+    "score_logistic": 0.8149758023653699,
+    "selected_decision": "uncertain",
+    "selected_reason": "no validated threshold",
+    "src_file": "202898"
+   },
+   {
+    "category": "rain",
+    "clipped_fraction": 0.0,
+    "filename": "5-203739-A-10.wav",
+    "label": 0,
+    "quality_reason": null,
+    "quality_status": "accepted",
+    "score_cnn_seed1": 0.14483588933944702,
+    "score_logistic": 0.4493213317476645,
+    "selected_decision": "uncertain",
+    "selected_reason": "no validated threshold",
+    "src_file": "203739"
+   },
+   {
+    "category": "crickets",
+    "clipped_fraction": 0.0,
+    "filename": "5-204352-A-13.wav",
+    "label": 1,
+    "quality_reason": null,
+    "quality_status": "accepted",
+    "score_cnn_seed1": 0.8821176290512085,
+    "score_logistic": 0.9892210125929913,
+    "selected_decision": "uncertain",
+    "selected_reason": "no validated threshold",
+    "src_file": "204352"
+   },
+   {
+    "category": "crickets",
+    "clipped_fraction": 0.0,
+    "filename": "5-204352-B-13.wav",
+    "label": 1,
+    "quality_reason": null,
+    "quality_status": "accepted",
+    "score_cnn_seed1": 0.8629583716392517,
+    "score_logistic": 0.986275879496805,
+    "selected_decision": "uncertain",
+    "selected_reason": "no validated threshold",
+    "src_file": "204352"
+   },
+   {
+    "category": "pouring_water",
+    "clipped_fraction": 0.0,
+    "filename": "5-205589-A-17.wav",
+    "label": 0,
+    "quality_reason": null,
+    "quality_status": "accepted",
+    "score_cnn_seed1": 0.2610759437084198,
+    "score_logistic": 0.011620313557203884,
+    "selected_decision": "uncertain",
+    "selected_reason": "no validated threshold",
+    "src_file": "205589"
+   },
+   {
+    "category": "pouring_water",
+    "clipped_fraction": 0.0,
+    "filename": "5-205589-B-17.wav",
+    "label": 0,
+    "quality_reason": null,
+    "quality_status": "accepted",
+    "score_cnn_seed1": 0.2402467578649521,
+    "score_logistic": 0.07180669921152658,
+    "selected_decision": "uncertain",
+    "selected_reason": "no validated threshold",
+    "src_file": "205589"
+   },
+   {
+    "category": "pouring_water",
+    "clipped_fraction": 0.0,
+    "filename": "5-207781-A-17.wav",
+    "label": 0,
+    "quality_reason": null,
+    "quality_status": "accepted",
+    "score_cnn_seed1": 0.19618242979049683,
+    "score_logistic": 0.0022314596734816544,
+    "selected_decision": "uncertain",
+    "selected_reason": "no validated threshold",
+    "src_file": "207781"
+   },
+   {
+    "category": "engine",
+    "clipped_fraction": 0.0,
+    "filename": "5-209992-A-44.wav",
+    "label": 0,
+    "quality_reason": null,
+    "quality_status": "accepted",
+    "score_cnn_seed1": 0.28975173830986023,
+    "score_logistic": 0.012048626927758502,
+    "selected_decision": "uncertain",
+    "selected_reason": "no validated threshold",
+    "src_file": "209992"
+   },
+   {
+    "category": "engine",
+    "clipped_fraction": 4.9886621315192745e-05,
+    "filename": "5-209992-B-44.wav",
+    "label": 0,
+    "quality_reason": null,
+    "quality_status": "accepted",
+    "score_cnn_seed1": 0.27049511671066284,
+    "score_logistic": 0.04197831535261063,
+    "selected_decision": "uncertain",
+    "selected_reason": "no validated threshold",
+    "src_file": "209992"
+   },
+   {
+    "category": "crickets",
+    "clipped_fraction": 0.0,
+    "filename": "5-210540-A-13.wav",
+    "label": 1,
+    "quality_reason": null,
+    "quality_status": "accepted",
+    "score_cnn_seed1": 0.7997371554374695,
+    "score_logistic": 0.9632115456191883,
+    "selected_decision": "uncertain",
+    "selected_reason": "no validated threshold",
+    "src_file": "210540"
+   },
+   {
+    "category": "pouring_water",
+    "clipped_fraction": 0.00022675736961451248,
+    "filename": "5-212730-A-17.wav",
+    "label": 0,
+    "quality_reason": null,
+    "quality_status": "accepted",
+    "score_cnn_seed1": 0.06064394861459732,
+    "score_logistic": 0.02060391933683969,
+    "selected_decision": "uncertain",
+    "selected_reason": "no validated threshold",
+    "src_file": "212730"
+   },
+   {
+    "category": "pouring_water",
+    "clipped_fraction": 0.00031746031746031746,
+    "filename": "5-212734-A-17.wav",
+    "label": 0,
+    "quality_reason": null,
+    "quality_status": "accepted",
+    "score_cnn_seed1": 0.2779923975467682,
+    "score_logistic": 0.04331039367148437,
+    "selected_decision": "uncertain",
+    "selected_reason": "no validated threshold",
+    "src_file": "212734"
+   },
+   {
+    "category": "pouring_water",
+    "clipped_fraction": 0.0006712018140589569,
+    "filename": "5-212736-A-17.wav",
+    "label": 0,
+    "quality_reason": null,
+    "quality_status": "accepted",
+    "score_cnn_seed1": 0.10256727784872055,
+    "score_logistic": 0.016050038599661465,
+    "selected_decision": "uncertain",
+    "selected_reason": "no validated threshold",
+    "src_file": "212736"
+   },
+   {
+    "category": "pouring_water",
+    "clipped_fraction": 0.0,
+    "filename": "5-214362-A-17.wav",
+    "label": 0,
+    "quality_reason": null,
+    "quality_status": "accepted",
+    "score_cnn_seed1": 0.0969083160161972,
+    "score_logistic": 0.011194749207047574,
+    "selected_decision": "uncertain",
+    "selected_reason": "no validated threshold",
+    "src_file": "214362"
+   },
+   {
+    "category": "crickets",
+    "clipped_fraction": 0.0,
+    "filename": "5-215172-A-13.wav",
+    "label": 1,
+    "quality_reason": null,
+    "quality_status": "accepted",
+    "score_cnn_seed1": 0.924727201461792,
+    "score_logistic": 0.9998953678216154,
+    "selected_decision": "uncertain",
+    "selected_reason": "no validated threshold",
+    "src_file": "215172"
+   },
+   {
+    "category": "crickets",
+    "clipped_fraction": 0.0,
+    "filename": "5-215179-A-13.wav",
+    "label": 1,
+    "quality_reason": null,
+    "quality_status": "accepted",
+    "score_cnn_seed1": 0.4233017861843109,
+    "score_logistic": 0.5621698277758966,
+    "selected_decision": "uncertain",
+    "selected_reason": "no validated threshold",
+    "src_file": "215179"
+   },
+   {
+    "category": "pouring_water",
+    "clipped_fraction": 0.0,
+    "filename": "5-215634-A-17.wav",
+    "label": 0,
+    "quality_reason": null,
+    "quality_status": "accepted",
+    "score_cnn_seed1": 0.3695317208766937,
+    "score_logistic": 0.07591431933596955,
+    "selected_decision": "uncertain",
+    "selected_reason": "no validated threshold",
+    "src_file": "215634"
+   },
+   {
+    "category": "crickets",
+    "clipped_fraction": 0.0,
+    "filename": "5-216213-A-13.wav",
+    "label": 1,
+    "quality_reason": null,
+    "quality_status": "accepted",
+    "score_cnn_seed1": 0.6506800651550293,
+    "score_logistic": 0.9798226078721026,
+    "selected_decision": "uncertain",
+    "selected_reason": "no validated threshold",
+    "src_file": "216213"
+   },
+   {
+    "category": "crickets",
+    "clipped_fraction": 0.0,
+    "filename": "5-216214-A-13.wav",
+    "label": 1,
+    "quality_reason": null,
+    "quality_status": "accepted",
+    "score_cnn_seed1": 0.7788839936256409,
+    "score_logistic": 0.975817260229749,
+    "selected_decision": "uncertain",
+    "selected_reason": "no validated threshold",
+    "src_file": "216214"
+   },
+   {
+    "category": "crickets",
+    "clipped_fraction": 0.0,
+    "filename": "5-216216-A-13.wav",
+    "label": 1,
+    "quality_reason": null,
+    "quality_status": "accepted",
+    "score_cnn_seed1": 0.7582585215568542,
+    "score_logistic": 0.9943641323620381,
+    "selected_decision": "uncertain",
+    "selected_reason": "no validated threshold",
+    "src_file": "216216"
+   },
+   {
+    "category": "chainsaw",
+    "clipped_fraction": 0.0,
+    "filename": "5-216370-A-41.wav",
+    "label": 0,
+    "quality_reason": null,
+    "quality_status": "accepted",
+    "score_cnn_seed1": 0.23398080468177795,
+    "score_logistic": 0.03789038254317623,
+    "selected_decision": "uncertain",
+    "selected_reason": "no validated threshold",
+    "src_file": "216370"
+   },
+   {
+    "category": "chainsaw",
+    "clipped_fraction": 0.0,
+    "filename": "5-216370-B-41.wav",
+    "label": 0,
+    "quality_reason": null,
+    "quality_status": "accepted",
+    "score_cnn_seed1": 0.17815010249614716,
+    "score_logistic": 0.24318835518969306,
+    "selected_decision": "uncertain",
+    "selected_reason": "no validated threshold",
+    "src_file": "216370"
+   },
+   {
+    "category": "wind",
+    "clipped_fraction": 0.0,
+    "filename": "5-217186-A-16.wav",
+    "label": 0,
+    "quality_reason": null,
+    "quality_status": "accepted",
+    "score_cnn_seed1": 0.2264997661113739,
+    "score_logistic": 0.03553060172235553,
+    "selected_decision": "uncertain",
+    "selected_reason": "no validated threshold",
+    "src_file": "217186"
+   },
+   {
+    "category": "wind",
+    "clipped_fraction": 0.0,
+    "filename": "5-217186-B-16.wav",
+    "label": 0,
+    "quality_reason": null,
+    "quality_status": "accepted",
+    "score_cnn_seed1": 0.3001687526702881,
+    "score_logistic": 0.18964850579551207,
+    "selected_decision": "uncertain",
+    "selected_reason": "no validated threshold",
+    "src_file": "217186"
+   },
+   {
+    "category": "wind",
+    "clipped_fraction": 0.0,
+    "filename": "5-217186-C-16.wav",
+    "label": 0,
+    "quality_reason": null,
+    "quality_status": "accepted",
+    "score_cnn_seed1": 0.2938601076602936,
+    "score_logistic": 0.3255575786562633,
+    "selected_decision": "uncertain",
+    "selected_reason": "no validated threshold",
+    "src_file": "217186"
+   },
+   {
+    "category": "chainsaw",
+    "clipped_fraction": 0.0,
+    "filename": "5-222524-A-41.wav",
+    "label": 0,
+    "quality_reason": null,
+    "quality_status": "accepted",
+    "score_cnn_seed1": 0.10225475579500198,
+    "score_logistic": 0.02077471585741414,
+    "selected_decision": "uncertain",
+    "selected_reason": "no validated threshold",
+    "src_file": "222524"
+   },
+   {
+    "category": "engine",
+    "clipped_fraction": 0.0,
+    "filename": "5-232272-A-44.wav",
+    "label": 0,
+    "quality_reason": null,
+    "quality_status": "accepted",
+    "score_cnn_seed1": 0.3242650330066681,
+    "score_logistic": 0.3225489461430017,
+    "selected_decision": "uncertain",
+    "selected_reason": "no validated threshold",
+    "src_file": "232272"
+   },
+   {
+    "category": "insects",
+    "clipped_fraction": 0.0,
+    "filename": "5-233787-A-7.wav",
+    "label": 1,
+    "quality_reason": null,
+    "quality_status": "accepted",
+    "score_cnn_seed1": 0.7743445038795471,
+    "score_logistic": 0.6741283707359254,
+    "selected_decision": "uncertain",
+    "selected_reason": "no validated threshold",
+    "src_file": "233787"
+   },
+   {
+    "category": "footsteps",
+    "clipped_fraction": 0.0,
+    "filename": "5-234263-A-25.wav",
+    "label": 0,
+    "quality_reason": null,
+    "quality_status": "accepted",
+    "score_cnn_seed1": 0.1512901335954666,
+    "score_logistic": 0.4840867297218777,
+    "selected_decision": "uncertain",
+    "selected_reason": "no validated threshold",
+    "src_file": "234263"
+   },
+   {
+    "category": "footsteps",
+    "clipped_fraction": 0.0,
+    "filename": "5-234855-A-25.wav",
+    "label": 0,
+    "quality_reason": null,
+    "quality_status": "accepted",
+    "score_cnn_seed1": 0.1458125114440918,
+    "score_logistic": 0.10895924424905784,
+    "selected_decision": "uncertain",
+    "selected_reason": "no validated threshold",
+    "src_file": "234855"
+   },
+   {
+    "category": "engine",
+    "clipped_fraction": 0.0,
+    "filename": "5-235507-A-44.wav",
+    "label": 0,
+    "quality_reason": null,
+    "quality_status": "accepted",
+    "score_cnn_seed1": 0.20721961557865143,
+    "score_logistic": 0.20583826306070002,
+    "selected_decision": "uncertain",
+    "selected_reason": "no validated threshold",
+    "src_file": "235507"
+   },
+   {
+    "category": "engine",
+    "clipped_fraction": 0.0,
+    "filename": "5-240671-A-44.wav",
+    "label": 0,
+    "quality_reason": null,
+    "quality_status": "accepted",
+    "score_cnn_seed1": 0.4333482086658478,
+    "score_logistic": 0.5161750893814107,
+    "selected_decision": "uncertain",
+    "selected_reason": "no validated threshold",
+    "src_file": "240671"
+   },
+   {
+    "category": "footsteps",
+    "clipped_fraction": 0.0,
+    "filename": "5-243025-A-25.wav",
+    "label": 0,
+    "quality_reason": null,
+    "quality_status": "accepted",
+    "score_cnn_seed1": 0.05032907798886299,
+    "score_logistic": 0.05407418011076257,
+    "selected_decision": "uncertain",
+    "selected_reason": "no validated threshold",
+    "src_file": "243025"
+   },
+   {
+    "category": "engine",
+    "clipped_fraction": 0.0,
+    "filename": "5-243773-A-44.wav",
+    "label": 0,
+    "quality_reason": null,
+    "quality_status": "accepted",
+    "score_cnn_seed1": 0.11743617057800293,
+    "score_logistic": 0.12074595801628528,
+    "selected_decision": "uncertain",
+    "selected_reason": "no validated threshold",
+    "src_file": "243773"
+   },
+   {
+    "category": "engine",
+    "clipped_fraction": 0.0,
+    "filename": "5-243773-B-44.wav",
+    "label": 0,
+    "quality_reason": null,
+    "quality_status": "accepted",
+    "score_cnn_seed1": 0.23758968710899353,
+    "score_logistic": 0.12124276465796602,
+    "selected_decision": "uncertain",
+    "selected_reason": "no validated threshold",
+    "src_file": "243773"
+   },
+   {
+    "category": "engine",
+    "clipped_fraction": 0.0,
+    "filename": "5-243783-A-44.wav",
+    "label": 0,
+    "quality_reason": null,
+    "quality_status": "accepted",
+    "score_cnn_seed1": 0.11951255798339844,
+    "score_logistic": 0.1142082875480657,
+    "selected_decision": "uncertain",
+    "selected_reason": "no validated threshold",
+    "src_file": "243783"
+   },
+   {
+    "category": "footsteps",
+    "clipped_fraction": 0.0,
+    "filename": "5-244310-A-25.wav",
+    "label": 0,
+    "quality_reason": null,
+    "quality_status": "accepted",
+    "score_cnn_seed1": 0.16044235229492188,
+    "score_logistic": 0.19597015006928162,
+    "selected_decision": "uncertain",
+    "selected_reason": "no validated threshold",
+    "src_file": "244310"
+   },
+   {
+    "category": "hand_saw",
+    "clipped_fraction": 0.0,
+    "filename": "5-250258-A-49.wav",
+    "label": 0,
+    "quality_reason": null,
+    "quality_status": "accepted",
+    "score_cnn_seed1": 0.036044325679540634,
+    "score_logistic": 0.5842657822426122,
+    "selected_decision": "uncertain",
+    "selected_reason": "no validated threshold",
+    "src_file": "250258"
+   },
+   {
+    "category": "hand_saw",
+    "clipped_fraction": 1.3605442176870749e-05,
+    "filename": "5-253094-A-49.wav",
+    "label": 0,
+    "quality_reason": null,
+    "quality_status": "accepted",
+    "score_cnn_seed1": 0.014611522667109966,
+    "score_logistic": 0.09533823578542365,
+    "selected_decision": "uncertain",
+    "selected_reason": "no validated threshold",
+    "src_file": "253094"
+   },
+   {
+    "category": "hand_saw",
+    "clipped_fraction": 0.0,
+    "filename": "5-253094-B-49.wav",
+    "label": 0,
+    "quality_reason": null,
+    "quality_status": "accepted",
+    "score_cnn_seed1": 0.06988789886236191,
+    "score_logistic": 0.013254697004342317,
+    "selected_decision": "uncertain",
+    "selected_reason": "no validated threshold",
+    "src_file": "253094"
+   },
+   {
+    "category": "hand_saw",
+    "clipped_fraction": 0.0,
+    "filename": "5-253094-C-49.wav",
+    "label": 0,
+    "quality_reason": null,
+    "quality_status": "accepted",
+    "score_cnn_seed1": 0.05413054674863815,
+    "score_logistic": 0.020071828321459997,
+    "selected_decision": "uncertain",
+    "selected_reason": "no validated threshold",
+    "src_file": "253094"
+   },
+   {
+    "category": "hand_saw",
+    "clipped_fraction": 0.0,
+    "filename": "5-253094-D-49.wav",
+    "label": 0,
+    "quality_reason": null,
+    "quality_status": "accepted",
+    "score_cnn_seed1": 0.033615224063396454,
+    "score_logistic": 0.06670529795658668,
+    "selected_decision": "uncertain",
+    "selected_reason": "no validated threshold",
+    "src_file": "253094"
+   },
+   {
+    "category": "hand_saw",
+    "clipped_fraction": 0.0,
+    "filename": "5-253101-A-49.wav",
+    "label": 0,
+    "quality_reason": null,
+    "quality_status": "accepted",
+    "score_cnn_seed1": 0.09158666431903839,
+    "score_logistic": 0.09455911983963532,
+    "selected_decision": "uncertain",
+    "selected_reason": "no validated threshold",
+    "src_file": "253101"
+   },
+   {
+    "category": "hand_saw",
+    "clipped_fraction": 9.523809523809524e-05,
+    "filename": "5-253101-B-49.wav",
+    "label": 0,
+    "quality_reason": null,
+    "quality_status": "accepted",
+    "score_cnn_seed1": 0.07497704029083252,
+    "score_logistic": 0.012736721404289964,
+    "selected_decision": "uncertain",
+    "selected_reason": "no validated threshold",
+    "src_file": "253101"
+   },
+   {
+    "category": "hand_saw",
+    "clipped_fraction": 0.00030839002267573696,
+    "filename": "5-253101-C-49.wav",
+    "label": 0,
+    "quality_reason": null,
+    "quality_status": "accepted",
+    "score_cnn_seed1": 0.05858244374394417,
+    "score_logistic": 0.11065209155803803,
+    "selected_decision": "uncertain",
+    "selected_reason": "no validated threshold",
+    "src_file": "253101"
+   },
+   {
+    "category": "footsteps",
+    "clipped_fraction": 0.0,
+    "filename": "5-263490-A-25.wav",
+    "label": 0,
+    "quality_reason": null,
+    "quality_status": "accepted",
+    "score_cnn_seed1": 0.2324274629354477,
+    "score_logistic": 0.09898439129019727,
+    "selected_decision": "uncertain",
+    "selected_reason": "no validated threshold",
+    "src_file": "263490"
+   },
+   {
+    "category": "footsteps",
+    "clipped_fraction": 0.0,
+    "filename": "5-263491-A-25.wav",
+    "label": 0,
+    "quality_reason": null,
+    "quality_status": "accepted",
+    "score_cnn_seed1": 0.11188755184412003,
+    "score_logistic": 0.030063145320632454,
+    "selected_decision": "uncertain",
+    "selected_reason": "no validated threshold",
+    "src_file": "263491"
+   },
+   {
+    "category": "footsteps",
+    "clipped_fraction": 0.0,
+    "filename": "5-263501-A-25.wav",
+    "label": 0,
+    "quality_reason": null,
+    "quality_status": "accepted",
+    "score_cnn_seed1": 0.08033058047294617,
+    "score_logistic": 0.02734446192284869,
+    "selected_decision": "uncertain",
+    "selected_reason": "no validated threshold",
+    "src_file": "263501"
+   },
+   {
+    "category": "footsteps",
+    "clipped_fraction": 0.0,
+    "filename": "5-51149-A-25.wav",
+    "label": 0,
+    "quality_reason": null,
+    "quality_status": "accepted",
+    "score_cnn_seed1": 0.11776282638311386,
+    "score_logistic": 0.06600021933042852,
+    "selected_decision": "uncertain",
+    "selected_reason": "no validated threshold",
+    "src_file": "51149"
+   }
+  ]
+ },
+ "test_counts_COMPUTED": {
+  "clips_negative": 64,
+  "clips_positive": 16,
+  "label": "COMPUTED",
+  "n_original_test_clips": 80,
+  "n_original_test_sources": 58,
+  "sources_negative": 45,
+  "sources_positive": 13
+ },
+ "test_forced_binary_clip_level": {
+  "cnn_seed1": {
+   "accuracy": 0.875,
+   "confusion_matrix_rows_true_cols_pred": [
+    [
+     59,
+     5
+    ],
+    [
+     5,
+     11
+    ]
+   ],
+   "forced_cutoff": 0.5,
+   "macro_f1": 0.8046875,
+   "n": 80,
+   "per_class": {
+    "background": {
+     "f1": 0.921875,
+     "precision": 0.921875,
+     "recall": 0.921875,
+     "support": 64
+    },
+    "insect_sound_present": {
+     "f1": 0.6875,
+     "precision": 0.6875,
+     "recall": 0.6875,
+     "support": 16
+    }
+   }
+  },
+  "label": "COMPUTED",
+  "logistic": {
+   "accuracy": 0.8375,
+   "confusion_matrix_rows_true_cols_pred": [
+    [
+     56,
+     8
+    ],
+    [
+     5,
+     11
+    ]
+   ],
+   "forced_cutoff": 0.5,
+   "macro_f1": 0.7622857142857142,
+   "n": 80,
+   "per_class": {
+    "background": {
+     "f1": 0.896,
+     "precision": 0.9180327868852459,
+     "recall": 0.875,
+     "support": 64
+    },
+    "insect_sound_present": {
+     "f1": 0.6285714285714286,
+     "precision": 0.5789473684210527,
+     "recall": 0.6875,
+     "support": 16
+    }
+   }
+  },
+  "note": "baseline vs best CNN on test is descriptive only; selection used validation"
+ },
+ "test_operational_selected_clip_level": {
+  "background_call_precision": null,
+  "background_calls": 0,
+  "background_cutoff": 0.1,
+  "label": "COMPUTED",
+  "model": "cnn_seed1",
+  "n": 80,
+  "n_quality_accepted": 73,
+  "n_true_positive": 16,
+  "note": "abstentions (quality and score) are not scored as correct; uncertain_abstentions includes quality_abstentions; no operational accuracy is reported",
+  "positive_call_precision": null,
+  "positive_calls": 0,
+  "positive_recall_over_all_true_positives": 0.0,
+  "quality_abstentions": 7,
+  "quality_guard": "raw clipped recordings abstain exactly as infer does",
+  "threshold": null,
+  "uncertain_abstentions": 80
+ },
+ "test_original_recording_level": {
+  "accepted_clips_per_source": {
+   "117773": 1,
+   "156999": 0,
+   "157204": 2,
+   "170338": 2,
+   "171653": 1,
+   "179496": 2,
+   "181766": 1,
+   "185579": 2,
+   "188495": 1,
+   "188655": 1,
+   "192191": 1,
+   "193339": 1,
+   "194892": 1,
+   "194932": 1,
+   "195517": 1,
+   "195518": 0,
+   "195557": 0,
+   "195710": 1,
+   "197446": 1,
+   "198278": 3,
+   "198321": 1,
+   "202898": 1,
+   "203739": 1,
+   "204352": 2,
+   "205589": 2,
+   "207781": 1,
+   "209992": 2,
+   "210540": 1,
+   "212730": 1,
+   "212734": 1,
+   "212736": 1,
+   "214362": 1,
+   "215172": 1,
+   "215179": 1,
+   "215634": 1,
+   "216213": 1,
+   "216214": 1,
+   "216216": 1,
+   "216370": 2,
+   "217186": 3,
+   "222524": 1,
+   "232272": 1,
+   "233787": 1,
+   "234263": 1,
+   "234855": 1,
+   "235507": 1,
+   "240671": 1,
+   "243025": 1,
+   "243773": 2,
+   "243783": 1,
+   "244310": 1,
+   "250258": 1,
+   "253094": 4,
+   "253101": 3,
+   "263490": 1,
+   "263491": 1,
+   "263501": 1,
+   "51149": 1
+  },
+  "aggregation": "forced: mean score per src_file over all clips (model only); operational: mean over accepted clips, sources with none abstain",
+  "clips_per_source": {
+   "117773": 1,
+   "156999": 5,
+   "157204": 2,
+   "170338": 2,
+   "171653": 1,
+   "179496": 2,
+   "181766": 1,
+   "185579": 2,
+   "188495": 1,
+   "188655": 1,
+   "192191": 1,
+   "193339": 1,
+   "194892": 1,
+   "194932": 1,
+   "195517": 1,
+   "195518": 1,
+   "195557": 1,
+   "195710": 1,
+   "197446": 1,
+   "198278": 3,
+   "198321": 1,
+   "202898": 1,
+   "203739": 1,
+   "204352": 2,
+   "205589": 2,
+   "207781": 1,
+   "209992": 2,
+   "210540": 1,
+   "212730": 1,
+   "212734": 1,
+   "212736": 1,
+   "214362": 1,
+   "215172": 1,
+   "215179": 1,
+   "215634": 1,
+   "216213": 1,
+   "216214": 1,
+   "216216": 1,
+   "216370": 2,
+   "217186": 3,
+   "222524": 1,
+   "232272": 1,
+   "233787": 1,
+   "234263": 1,
+   "234855": 1,
+   "235507": 1,
+   "240671": 1,
+   "243025": 1,
+   "243773": 2,
+   "243783": 1,
+   "244310": 1,
+   "250258": 1,
+   "253094": 4,
+   "253101": 3,
+   "263490": 1,
+   "263491": 1,
+   "263501": 1,
+   "51149": 1
+  },
+  "cnn_seed1": {
+   "forced": {
+    "accuracy": 0.896551724137931,
+    "confusion_matrix_rows_true_cols_pred": [
+     [
+      42,
+      3
+     ],
+     [
+      3,
+      10
+     ]
+    ],
+    "forced_cutoff": 0.5,
+    "macro_f1": 0.8512820512820514,
+    "n": 58,
+    "per_class": {
+     "background": {
+      "f1": 0.9333333333333333,
+      "precision": 0.9333333333333333,
+      "recall": 0.9333333333333333,
+      "support": 45
+     },
+     "insect_sound_present": {
+      "f1": 0.7692307692307693,
+      "precision": 0.7692307692307693,
+      "recall": 0.7692307692307693,
+      "support": 13
+     }
+    }
+   },
+   "operational": {
+    "background_call_precision": null,
+    "background_calls": 0,
+    "background_cutoff": 0.1,
+    "n": 58,
+    "n_quality_accepted": 55,
+    "n_true_positive": 13,
+    "note": "abstentions (quality and score) are not scored as correct; uncertain_abstentions includes quality_abstentions; no operational accuracy is reported",
+    "positive_call_precision": null,
+    "positive_calls": 0,
+    "positive_recall_over_all_true_positives": 0.0,
+    "quality_abstentions": 3,
+    "quality_guard": "raw clipped recordings abstain exactly as infer does",
+    "threshold": null,
+    "uncertain_abstentions": 58
+   }
+  },
+  "label": "COMPUTED",
+  "logistic": {
+   "forced": {
+    "accuracy": 0.8448275862068966,
+    "confusion_matrix_rows_true_cols_pred": [
+     [
+      39,
+      6
+     ],
+     [
+      3,
+      10
+     ]
+    ],
+    "forced_cutoff": 0.5,
+    "macro_f1": 0.7931034482758621,
+    "n": 58,
+    "per_class": {
+     "background": {
+      "f1": 0.896551724137931,
+      "precision": 0.9285714285714286,
+      "recall": 0.8666666666666667,
+      "support": 45
+     },
+     "insect_sound_present": {
+      "f1": 0.6896551724137931,
+      "precision": 0.625,
+      "recall": 0.7692307692307693,
+      "support": 13
+     }
+    }
+   }
+  }
+ },
+ "threshold": null
+}

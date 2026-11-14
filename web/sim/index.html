@@ -1,0 +1,199 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light">
+<title>BiteCount Auto / UIUC field rehearsal (SIMULATION)</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div class="app">
+  <div class="stage" id="stage" role="region" aria-label="3D replay scene. Drag to orbit, scroll or pinch to zoom.">
+    <div class="labels" id="labels" aria-hidden="true"></div>
+    <div class="scene-msg" id="sceneMsg" hidden></div>
+  </div>
+
+  <header class="topbar">
+    <div class="brand">
+      <h1>BiteCount Auto <span class="sep">/</span> UIUC field rehearsal</h1>
+      <span class="badge-sim" title="Everything on this page is a simulation replay">SIMULATION</span>
+    </div>
+    <p class="site" id="siteLabel">Loading site geometry</p>
+    <button type="button" class="btn ghost help-btn" id="helpBtn" aria-haspopup="dialog">Help <kbd>?</kbd></button>
+  </header>
+
+  <section class="mission" id="mission" aria-labelledby="scenTitle">
+    <div class="mission-head">
+      <div>
+        <p class="eyebrow">Scenario</p>
+        <h2 id="scenTitle">Loading replay</h2>
+      </div>
+      <button type="button" class="btn ghost mission-toggle" id="missionToggle" aria-expanded="false" aria-controls="missionBody">Details</button>
+    </div>
+
+    <div class="decision" id="decision" data-decision="none">
+      <div class="group-head"><span>Gate decision, this sample</span><span class="tag">SYNTHETIC</span></div>
+      <p class="decision-word"><svg class="dec-icon" viewBox="0 0 24 24" aria-hidden="true"><use id="decIcon" href="#i-none"/></svg><span id="decWord">Waiting</span></p>
+      <p class="decision-reason" id="decReason">Recorded gate output appears here.</p>
+    </div>
+
+    <div class="mission-body" id="missionBody">
+      <div class="group">
+        <div class="group-head"><span>Uncertainty</span><span class="tag">SYNTHETIC</span></div>
+        <dl class="readout">
+          <div><dt>95% error, health-aware</dt><dd><span class="num" id="err95">--</span></dd></div>
+        </dl>
+        <div class="meter" aria-hidden="true"><span class="meter-fill" id="meterFill"></span><span class="meter-tol" id="meterTol"></span></div>
+        <p class="meter-note"><span id="tolText">Tolerance 5.0 m</span> <span class="tag tag-design">DESIGN</span> <span id="tolState"></span></p>
+        <dl class="readout small">
+          <div><dt>95% error, naive baseline</dt><dd><span class="num" id="naiveErr95">--</span></dd></div>
+          <div><dt>True error, eval only, never a gate input</dt><dd><span class="num" id="trueErr">--</span></dd></div>
+        </dl>
+      </div>
+
+      <div class="group">
+        <div class="group-head"><span>Sensor health</span><span class="tag">SYNTHETIC</span></div>
+        <p class="health-line"><span class="health-state" id="quarState">--</span></p>
+        <p class="health-sub" id="faultState">--</p>
+        <p class="health-sub" id="detectState"></p>
+      </div>
+
+      <div class="group">
+        <div class="group-head"><span>Targets, recorded gate ledger</span><span class="tag">SYNTHETIC</span></div>
+        <ol class="targets" id="targets" aria-label="Targets and recorded decisions"></ol>
+        <p class="health-sub" id="targetCounts"></p>
+      </div>
+
+      <details class="outcome">
+        <summary>Full run outcome, health-aware vs naive</summary>
+        <div id="outcome"></div>
+      </details>
+    </div>
+  </section>
+
+  <aside class="legend" id="legend" aria-label="Legend">
+    <p class="legend-title">Trajectories</p>
+    <ul>
+      <li><span class="sw sw-truth"></span>Truth <small>SYNTHETIC ground truth</small></li>
+      <li><span class="sw sw-est"></span>Health-aware estimate</li>
+      <li><span class="sw sw-est-q"></span>Estimate while a source is quarantined</li>
+      <li><span class="sw sw-naive"></span>Naive baseline <small>dashed</small></li>
+      <li><span class="sw sw-unc"></span>95% error disc</li>
+      <li><span class="sw sw-tol"></span>5.0 m tolerance ring <small>DESIGN</small></li>
+    </ul>
+  </aside>
+
+  <div class="instruments">
+    <div class="compass" title="North arrow rotates with the camera">
+      <svg viewBox="0 0 40 40" class="north" id="north" aria-hidden="true"><path d="M20 4 L27 30 L20 25 L13 30 Z"/><text x="20" y="39" text-anchor="middle">N</text></svg>
+      <div class="scalebar"><span class="bar" id="scaleBar"></span><span class="num" id="scaleText">--</span></div>
+    </div>
+    <p class="coord num" id="coord">--</p>
+  </div>
+
+  <section class="transport" id="transport" aria-label="Replay controls">
+    <div class="row main-row">
+      <button type="button" class="btn primary" id="playBtn" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><use id="playIcon" href="#i-play"/></svg><span id="playText">Play</span></button>
+      <button type="button" class="btn" id="restartBtn" title="Restart (R)"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-restart"/></svg><span>Restart</span></button>
+      <label class="field scen-field">
+        <span class="field-label">Scenario</span>
+        <select id="scenario">
+          <option value="gps_denial">GPS denial</option>
+          <option value="wheel_slip">Wheel slip</option>
+          <option value="imu_drift">IMU drift (propagation perturbation)</option>
+          <option value="combined">GPS denial plus wheel slip</option>
+          <option value="healthy">Healthy run</option>
+        </select>
+      </label>
+      <p class="clock num" id="clock" aria-hidden="true">0.0 s</p>
+      <button type="button" class="btn more-toggle" id="moreToggle" aria-expanded="false" aria-controls="more">Controls</button>
+    </div>
+
+    <div class="timeline">
+      <div class="track" id="track" aria-hidden="true">
+        <div class="runs" id="runs"></div>
+        <div class="fault-band" id="faultBand" hidden><span id="faultBandText">Fault window</span></div>
+        <div class="ticks" id="ticks"></div>
+      </div>
+      <input type="range" id="scrub" min="0" max="1" step="0.1" value="0" aria-label="Replay time">
+    </div>
+    <p class="fault-line" id="faultLine">Loading recorded replay.</p>
+
+    <div class="more" id="more">
+      <label class="field">
+        <span class="field-label">Speed</span>
+        <select id="speed">
+          <option value="1">1x</option>
+          <option value="2">2x</option>
+          <option value="4" selected>4x</option>
+          <option value="8">8x</option>
+          <option value="16">16x</option>
+        </select>
+      </label>
+      <div class="seg" role="group" aria-label="Camera">
+        <button type="button" class="btn seg-btn" data-cam="overhead" aria-pressed="true">Overhead</button>
+        <button type="button" class="btn seg-btn" data-cam="follow" aria-pressed="false">Follow</button>
+        <button type="button" class="btn seg-btn" data-cam="course" aria-pressed="false">Course</button>
+      </div>
+      <fieldset class="layers">
+        <legend>Layers</legend>
+        <label class="chip"><input type="checkbox" data-layer="truth" checked><span>Truth</span></label>
+        <label class="chip"><input type="checkbox" data-layer="naive" checked><span>Naive</span></label>
+        <label class="chip"><input type="checkbox" data-layer="uncertainty" checked><span>Uncertainty</span></label>
+        <label class="chip"><input type="checkbox" data-layer="buildings" checked><span>Buildings</span></label>
+      </fieldset>
+      <p class="semantics">Recorded replay: the Python pocketnav filter and gate ran offline on SYNTHETIC inputs. Choosing a scenario restarts its recording; faults are not injected live.</p>
+    </div>
+  </section>
+
+  <p class="attrib" id="attrib">Map data (c) OpenStreetMap contributors, ODbL.</p>
+
+  <div class="error-card" id="errorCard" role="alert" hidden>
+    <p class="error-title">Replay data could not load</p>
+    <p class="error-text" id="errorText"></p>
+    <button type="button" class="btn primary" id="retryBtn">Retry</button>
+  </div>
+
+  <p class="sr-only" role="status" aria-live="polite" id="live"></p>
+</div>
+
+<dialog class="help" id="help" aria-labelledby="helpTitle">
+  <div class="help-head">
+    <h2 id="helpTitle">About this rehearsal</h2>
+    <button type="button" class="btn ghost" id="helpClose">Close</button>
+  </div>
+  <div class="help-body">
+    <p><strong>What this is.</strong> A SIMULATION replay of a push cart crossing a SYNTHETIC test course placed in the University of Illinois South Farms, near the John Deere Technology Innovation Center in Research Park. The course, the trees on it, every sensor input, and every fault are SYNTHETIC. It is not a surveyed or approved route and does not claim any crop grows there.</p>
+    <p><strong>Replay semantics.</strong> The positions, 95% error, quarantine set, and TREAT / HOLD / STOP decisions were recorded from the actual Python pocketnav filter and gate run offline. This page only plays those recordings back; it never recomputes a decision. Positions are interpolated between recorded samples for smooth motion; every readout holds the last recorded sample. Choosing a scenario restarts its recording. Faults are not injected live.</p>
+    <p><strong>IMU drift.</strong> The replay has no independent IMU stream. The IMU drift scenario adds a drift ramp to the propagation increments.</p>
+    <p><strong>Geography.</strong> Aerial imagery is historical USDA NAIP orthoimagery from USGS The National Map, a geographic reference and not current crop condition. Buildings and roads come from OpenStreetMap; building heights are ASSUMED unless tagged. There is no photogrammetry or survey here.</p>
+    <p><strong>Labels.</strong> SYNTHETIC: generated input or engine output on generated input. DESIGN: an operating setting, such as the 5.0 m tolerance. ASSUMED: estimated geometry. COMPUTED: derived on this page from recorded values.</p>
+    <p><strong>Not shown here.</strong> Physical sensor proof, organizer data validation, or a cart run at UIUC. Nothing on this page is a field measurement.</p>
+    <h3>Controls</h3>
+    <ul class="keys">
+      <li><kbd>Space</kbd> play or pause (outside form fields)</li>
+      <li><kbd>R</kbd> restart the current scenario</li>
+      <li><kbd>?</kbd> this help</li>
+      <li>Drag to orbit, right drag or two fingers to pan, scroll or pinch to zoom.</li>
+    </ul>
+    <p class="help-sources" id="helpSources"></p>
+  </div>
+</dialog>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-play" viewBox="0 0 24 24"><path d="M8 5.5v13l10.5-6.5z" fill="currentColor"/></symbol>
+  <symbol id="i-pause" viewBox="0 0 24 24"><path d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z" fill="currentColor"/></symbol>
+  <symbol id="i-restart" viewBox="0 0 24 24"><path d="M12 5a7 7 0 1 1-6.6 4.7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M4 4v5.5h5.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-treat" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="currentColor"/><path d="M7 12.5l3.2 3.2L17 9" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-hold" viewBox="0 0 24 24"><path d="M12 2.5l10 17.5H2z" fill="currentColor"/><path d="M10 9.5h1.4v6H10zM12.6 9.5H14v6h-1.4z" fill="#fff"/></symbol>
+  <symbol id="i-stop" viewBox="0 0 24 24"><path d="M8 2h8l6 6v8l-6 6H8l-6-6V8z" fill="currentColor"/><path d="M8.5 11h7v2h-7z" fill="#fff"/></symbol>
+  <symbol id="i-none" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/></symbol>
+</svg>
+
+<script src="../map3d/vendor/three.min.js"></script>
+<script src="../map3d/vendor/OrbitControls.js"></script>
+<script type="module" src="sim.js"></script>
+</body>
+</html>

@@ -1,0 +1,38 @@
+[
+  {
+    "checkpoint_id": "checkpoint-1",
+    "file": "marker-1.png",
+    "physical_width_m": 0.2,
+    "mode": "image-anchor-fiducial"
+  },
+  {
+    "checkpoint_id": "checkpoint-2",
+    "file": "marker-2.png",
+    "physical_width_m": 0.2,
+    "mode": "image-anchor-fiducial"
+  },
+  {
+    "checkpoint_id": "checkpoint-3",
+    "file": "marker-3.png",
+    "physical_width_m": 0.2,
+    "mode": "image-anchor-fiducial"
+  },
+  {
+    "checkpoint_id": "checkpoint-4",
+    "file": "marker-4.png",
+    "physical_width_m": 0.2,
+    "mode": "image-anchor-fiducial"
+  },
+  {
+    "checkpoint_id": "checkpoint-5",
+    "file": "marker-5.png",
+    "physical_width_m": 0.2,
+    "mode": "image-anchor-fiducial"
+  },
+  {
+    "checkpoint_id": "checkpoint-6",
+    "file": "marker-6.png",
+    "physical_width_m": 0.2,
+    "mode": "image-anchor-fiducial"
+  }
+]

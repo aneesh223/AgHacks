@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>BiteCount Auto: Dispatch</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="dispatch.css">
+</head>
+<body>
+<header>
+  <h1>BiteCount Auto <span class="sub">Dispatch</span></h1>
+  <div class="badges">
+    <span id="driver-badge" class="badge">DRIVER: SIMULATED</span>
+    <span id="data-badge" class="badge">NO HOTSPOTS</span>
+  </div>
+</header>
+
+<div id="inhibit-banner" class="inhibit-banner hidden">
+  INHIBIT ON (SYNTHETIC manual input): robot motion and activity timer paused.
+  <span id="inhibit-detail"></span>
+</div>
+
+<nav class="tabs">
+  <button data-tab="queue" class="active">Queue</button>
+  <button data-tab="activity">Activity</button>
+  <button data-tab="ledger">Ledger</button>
+</nav>
+
+<main>
+  <section id="tab-queue" class="tab active">
+    <div class="card">
+      <h2>Robot queue</h2>
+      <p class="hint">Hotspots become tasks, highest pest pressure first.
+      One robot, one task at a time. MONITOR zones get no task.</p>
+      <p class="hint">SIMULATED mission plumbing. Dispatch and arrival
+      do not authorize treatment; a separate localization gate must
+      authorize any application.</p>
+      <div class="row">
+        <button id="btn-load-demo">Load demo hotspots</button>
+        <button id="btn-dispatch-next" class="primary">Dispatch next task</button>
+      </div>
+      <div class="row">
+        <label>Demo speed
+          <select id="sim-speed">
+            <option value="1">1x real time</option>
+            <option value="5">5x</option>
+            <option value="10" selected>10x</option>
+            <option value="30">30x</option>
+          </select>
+        </label>
+        <span class="hint">Speeds up the SIMULATED robot only.</span>
+      </div>
+      <div id="robot-line" class="robot-line">Robot at depot (0, 0). Idle.</div>
+    </div>
+    <div id="task-list"></div>
+  </section>
+
+  <section id="tab-activity" class="tab">
+    <div class="card">
+      <h2>Mission status (SIMULATED)</h2>
+      <p class="hint">Software mission plumbing read from /api/state. This
+      is not a localization result and does not authorize treatment.</p>
+      <div id="mission-status"></div>
+    </div>
+    <div class="card">
+      <h2>Inhibit (SYNTHETIC)</h2>
+      <p class="hint">Manual SYNTHETIC inhibit input. No detector runs
+      here; the button posts to /api/safety/inhibit by hand.</p>
+      <div class="row">
+        <button id="btn-inhibit" class="danger">Inject SYNTHETIC inhibit</button>
+        <button id="btn-clear-inhibit">Clear inhibit</button>
+      </div>
+    </div>
+  </section>
+
+  <section id="tab-ledger" class="tab">
+    <div class="card">
+      <h2>Treatment ledger</h2>
+      <p class="hint">Read-only view of /api/ledger, newest first. Every
+      dispatch, arrival, pause, resume, and stop the server logged.
+      Legacy CUT fields are hidden here; the CSV keeps the full
+      record.</p>
+      <div class="row">
+        <a id="btn-csv" href="/api/ledger?format=csv" download>Download CSV</a>
+      </div>
+    </div>
+    <div id="ledger-list"></div>
+  </section>
+</main>
+
+<footer>
+  BiteCount Auto dispatch. SIMULATED mission plumbing: the robot driver
+  is SIMULATED until a live pocketnav process connects. Queue, dispatch,
+  and arrival do not authorize treatment; a separate localization gate
+  is required before any application.
+</footer>
+
+<script src="dispatch.js"></script>
+</body>
+</html>

@@ -1,0 +1,450 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="1910" height="900" viewBox="0 0 1910 900">
+  <defs>
+    <clipPath id="clip0">
+      <rect width="1440" height="900"/>
+    </clipPath>
+    <clipPath id="clip1">
+      <rect width="390" height="844"/>
+    </clipPath>
+  </defs>
+  <g>
+    <rect width="1440" height="900" fill="#14161A"/>
+    <g clip-path="url(#clip0)">
+      <g>
+        <rect width="1440" height="900" fill="#7E7A5A"/>
+        <rect width="1440" height="144" fill="#CBD2D6"/>
+        <g transform="translate(0, 180)">
+          <rect width="160" height="110" fill="#8C8667"/>
+        </g>
+        <g transform="translate(173, 277)">
+          <rect width="160" height="110" fill="#9A8F63"/>
+        </g>
+        <g transform="translate(346, 374)">
+          <rect width="160" height="110" fill="#8C8667"/>
+        </g>
+        <g transform="translate(519, 471)">
+          <rect width="160" height="110" fill="#9A8F63"/>
+        </g>
+        <g transform="translate(692, 568)">
+          <rect width="160" height="110" fill="#8C8667"/>
+        </g>
+        <g transform="translate(865, 665)">
+          <rect width="160" height="110" fill="#9A8F63"/>
+        </g>
+        <g transform="translate(1038, 222)">
+          <rect width="160" height="110" fill="#8C8667"/>
+        </g>
+        <g transform="translate(1211, 319)">
+          <rect width="160" height="110" fill="#9A8F63"/>
+        </g>
+        <g transform="translate(1384, 416)">
+          <rect width="160" height="110" fill="#8C8667"/>
+        </g>
+        <g transform="translate(892.8, 108)">
+          <rect width="14" height="900" fill="#5E5C58"/>
+        </g>
+        <g transform="translate(0, 306)">
+          <rect width="1440" height="12" fill="#5E5C58"/>
+        </g>
+        <g transform="translate(979.2, 180)">
+          <rect width="150" height="90" fill="#B9B3A6"/>
+        </g>
+        <g transform="translate(1008, 432)">
+          <rect width="90" height="70" fill="#B9B3A6"/>
+        </g>
+        <g transform="translate(460.8, 414)">
+          <rect width="374.4" height="288" fill="none" stroke="#F4F1EA" stroke-width="2" stroke-dasharray="8 6"/>
+        </g>
+        <g transform="translate(478.8, 438)">
+          <rect width="338.4" height="4" fill="#FFFDF6"/>
+        </g>
+        <g transform="translate(478.8, 484)">
+          <rect width="338.4" height="4" fill="#FFFDF6"/>
+        </g>
+        <g transform="translate(478.8, 530)">
+          <rect width="338.4" height="4" fill="#FFFDF6"/>
+        </g>
+        <g transform="translate(478.8, 576)">
+          <rect width="338.4" height="4" fill="#FFFDF6"/>
+        </g>
+        <g transform="translate(478.8, 444)">
+          <rect width="324.4" height="4" fill="#E84A27"/>
+        </g>
+        <g transform="translate(478.8, 490)">
+          <rect width="324.4" height="4" fill="#E84A27"/>
+        </g>
+        <g transform="translate(478.8, 536)">
+          <rect width="324.4" height="4" fill="#E84A27"/>
+        </g>
+        <g transform="translate(478.8, 582)">
+          <rect width="324.4" height="4" fill="#E84A27"/>
+        </g>
+        <g transform="translate(484.8, 450)">
+          <rect width="294.4" height="3" fill="#7F95B8"/>
+        </g>
+        <g transform="translate(484.8, 496)">
+          <rect width="294.4" height="3" fill="#7F95B8"/>
+        </g>
+        <g transform="translate(484.8, 542)">
+          <rect width="294.4" height="3" fill="#7F95B8"/>
+        </g>
+        <g transform="translate(484.8, 588)">
+          <rect width="294.4" height="3" fill="#7F95B8"/>
+        </g>
+        <g transform="translate(705.6, 504)">
+          <ellipse cx="32" cy="32" rx="32" ry="32" fill="#D99A1E" stroke="#D99A1E" stroke-width="2"/>
+        </g>
+        <g transform="translate(731.6, 530)">
+          <rect width="14" height="10" rx="2" ry="2" fill="#14161A"/>
+        </g>
+        <g transform="translate(460.8, 394)">
+          <text x="0" y="11" font-family="Inter" font-size="11" fill="#FFFFFF">SYNTHETIC test course. Illustrative, not a surveyed route or planting</text>
+        </g>
+      </g>
+      <g transform="translate(24, 20)">
+        <g transform="translate(0, 10)">
+          <text x="0" y="18" font-family="Inter" font-size="18" font-weight="700" fill="#14161A">BiteCount Auto / UIUC field rehearsal</text>
+        </g>
+        <g transform="translate(385, 9)">
+          <rect width="104" height="26" rx="4" ry="4" fill="#D99A1E"/>
+          <g transform="translate(8, 5)">
+            <text x="0" y="12" font-family="Inter" font-size="12" font-weight="700" fill="#14161A">SIMULATION</text>
+          </g>
+        </g>
+        <g transform="translate(501, 14)">
+          <text x="0" y="12" font-family="Inter" font-size="12" fill="#3A3F47">Research Park venue, origin 40.08891, -88.23933</text>
+        </g>
+        <g transform="translate(829, 0)">
+          <rect width="84" height="44" rx="8" ry="8" fill="#FBFAF7" stroke="#D9D4C8" stroke-width="1"/>
+          <g transform="translate(12, 13)">
+            <text x="0" y="13" font-family="Inter" font-size="13" fill="#14161A">? Help</text>
+          </g>
+        </g>
+      </g>
+      <g transform="translate(24, 84)">
+        <rect width="320" height="420" rx="12" ry="12" fill="#FBFAF7"/>
+        <g transform="translate(18, 18)">
+          <text x="0" y="15" font-family="Inter" font-size="15" font-weight="700" fill="#14161A">GPS denial</text>
+        </g>
+        <g transform="translate(18, 52)">
+          <rect width="284" height="110" rx="8" ry="8" fill="#F4F1EA"/>
+          <g transform="translate(14, 12)">
+            <rect width="78" height="20" rx="4" ry="4" fill="none" stroke="#6B717B" stroke-width="1"/>
+            <g transform="translate(6, 3)">
+              <text x="0" y="10" font-family="Inter" font-size="10" font-weight="700" fill="#6B717B">SYNTHETIC</text>
+            </g>
+          </g>
+          <g transform="translate(14, 36)">
+            <text x="0" y="34" font-family="Inter" font-size="34" font-weight="700" fill="#14161A">HOLD</text>
+          </g>
+          <g transform="translate(14, 86)">
+            <text x="0" y="12" font-family="Inter" font-size="12" fill="#3A3F47">GPS quarantined; wait for GPS recovery</text>
+          </g>
+        </g>
+        <g transform="translate(18, 176)">
+          <g>
+            <rect width="78" height="20" rx="4" ry="4" fill="none" stroke="#6B717B" stroke-width="1"/>
+            <g transform="translate(6, 3)">
+              <text x="0" y="10" font-family="Inter" font-size="10" font-weight="700" fill="#6B717B">SYNTHETIC</text>
+            </g>
+          </g>
+          <g transform="translate(0, 26)">
+            <text x="0" y="13" font-family="Inter" font-size="13" fill="#14161A">95% error  7.4 m   tolerance 5.0 m DESIGN</text>
+          </g>
+          <g transform="translate(0, 50)">
+            <rect width="284" height="8" rx="4" ry="4" fill="#D9D4C8"/>
+          </g>
+          <g transform="translate(0, 64)">
+            <text x="0" y="12" font-family="Inter" font-size="12" fill="#3A3F47">Position error: aware 2.1 m  naive 9.8 m  COMPUTED</text>
+          </g>
+        </g>
+        <g transform="translate(18, 286)">
+          <g>
+            <rect width="78" height="20" rx="4" ry="4" fill="none" stroke="#6B717B" stroke-width="1"/>
+            <g transform="translate(6, 3)">
+              <text x="0" y="10" font-family="Inter" font-size="10" font-weight="700" fill="#6B717B">SYNTHETIC</text>
+            </g>
+          </g>
+          <g transform="translate(0, 26)">
+            <text x="0" y="13" font-family="Inter" font-size="13" font-weight="700" fill="#14161A">Quarantined: GPS</text>
+          </g>
+          <g transform="translate(0, 50)">
+            <text x="0" y="12" font-family="Inter" font-size="12" fill="#3A3F47">Fault window active, 12.0 s left</text>
+          </g>
+        </g>
+        <g transform="translate(18, 380)">
+          <g>
+            <text x="0" y="12" font-family="Inter" font-size="12" fill="#3A3F47">Targets T1 to T6 (SYNTHETIC course)</text>
+          </g>
+        </g>
+      </g>
+      <g transform="translate(1136, 84)">
+        <rect width="280" height="160" rx="12" ry="12" fill="#FBFAF7"/>
+        <g transform="translate(16, 14)">
+          <text x="0" y="12" font-family="Inter" font-size="12" font-weight="700" fill="#14161A">Trajectories</text>
+        </g>
+        <g transform="translate(16, 38)">
+          <text x="0" y="12" font-family="Inter" font-size="12" fill="#3A3F47">___ Truth (SYNTHETIC ground truth)</text>
+        </g>
+        <g transform="translate(16, 62)">
+          <text x="0" y="12" font-family="Inter" font-size="12" fill="#E84A27">___ Health-aware estimate</text>
+        </g>
+        <g transform="translate(16, 86)">
+          <text x="0" y="12" font-family="Inter" font-size="12" fill="#7F95B8">- - Naive baseline</text>
+        </g>
+        <g transform="translate(16, 110)">
+          <text x="0" y="12" font-family="Inter" font-size="12" fill="#3A3F47">( ) err95 disc, dashed ring tolerance</text>
+        </g>
+      </g>
+      <g transform="translate(24, 680)">
+        <g transform="translate(0, 9)">
+          <text x="0" y="16" font-family="Inter" font-size="16" font-weight="700" fill="#FFFFFF">N</text>
+        </g>
+        <g transform="translate(21, 18)">
+          <rect width="100" height="4" fill="#FFFFFF"/>
+        </g>
+        <g transform="translate(133, 12)">
+          <text x="0" y="12" font-family="Inter" font-size="12" fill="#FFFFFF">50 m</text>
+        </g>
+      </g>
+      <g transform="translate(24, 740)">
+        <rect width="1392" height="136" rx="12" ry="12" fill="#FBFAF7"/>
+        <g transform="translate(16, 14)">
+          <g>
+            <rect width="84" height="44" rx="8" ry="8" fill="#14161A"/>
+            <g transform="translate(12, 13)">
+              <text x="0" y="13" font-family="Inter" font-size="13" font-weight="700" fill="#FFFFFF">Play</text>
+            </g>
+          </g>
+          <g transform="translate(92, 0)">
+            <rect width="84" height="44" rx="8" ry="8" fill="#FBFAF7" stroke="#D9D4C8" stroke-width="1"/>
+            <g transform="translate(12, 13)">
+              <text x="0" y="13" font-family="Inter" font-size="13" fill="#14161A">Restart</text>
+            </g>
+          </g>
+          <g transform="translate(184, 0)">
+            <rect width="210" height="44" rx="8" ry="8" fill="#FBFAF7" stroke="#D9D4C8" stroke-width="1"/>
+            <g transform="translate(12, 13)">
+              <text x="0" y="13" font-family="Inter" font-size="13" fill="#14161A">Scenario: GPS denial v</text>
+            </g>
+          </g>
+          <g transform="translate(402, 0)">
+            <rect width="110" height="44" rx="8" ry="8" fill="#FBFAF7" stroke="#D9D4C8" stroke-width="1"/>
+            <g transform="translate(12, 13)">
+              <text x="0" y="13" font-family="Inter" font-size="13" fill="#14161A">Speed 1x v</text>
+            </g>
+          </g>
+          <g transform="translate(520, 0)">
+            <rect width="96" height="44" rx="8" ry="8" fill="#FBFAF7" stroke="#D9D4C8" stroke-width="1"/>
+            <g transform="translate(12, 13)">
+              <text x="0" y="13" font-family="Inter" font-size="13" fill="#14161A">Overhead</text>
+            </g>
+          </g>
+          <g transform="translate(624, 0)">
+            <rect width="84" height="44" rx="8" ry="8" fill="#FBFAF7" stroke="#D9D4C8" stroke-width="1"/>
+            <g transform="translate(12, 13)">
+              <text x="0" y="13" font-family="Inter" font-size="13" fill="#14161A">Follow</text>
+            </g>
+          </g>
+          <g transform="translate(716, 0)">
+            <rect width="84" height="44" rx="8" ry="8" fill="#FBFAF7" stroke="#D9D4C8" stroke-width="1"/>
+            <g transform="translate(12, 13)">
+              <text x="0" y="13" font-family="Inter" font-size="13" fill="#14161A">Course</text>
+            </g>
+          </g>
+          <g transform="translate(808, 0)">
+            <rect width="70" height="44" rx="8" ry="8" fill="#FBFAF7" stroke="#D9D4C8" stroke-width="1"/>
+            <g transform="translate(12, 13)">
+              <text x="0" y="13" font-family="Inter" font-size="13" fill="#14161A">Truth</text>
+            </g>
+          </g>
+          <g transform="translate(886, 0)">
+            <rect width="70" height="44" rx="8" ry="8" fill="#FBFAF7" stroke="#D9D4C8" stroke-width="1"/>
+            <g transform="translate(12, 13)">
+              <text x="0" y="13" font-family="Inter" font-size="13" fill="#14161A">Naive</text>
+            </g>
+          </g>
+          <g transform="translate(964, 0)">
+            <rect width="104" height="44" rx="8" ry="8" fill="#FBFAF7" stroke="#D9D4C8" stroke-width="1"/>
+            <g transform="translate(12, 13)">
+              <text x="0" y="13" font-family="Inter" font-size="13" fill="#14161A">Uncertainty</text>
+            </g>
+          </g>
+          <g transform="translate(1076, 0)">
+            <rect width="96" height="44" rx="8" ry="8" fill="#FBFAF7" stroke="#D9D4C8" stroke-width="1"/>
+            <g transform="translate(12, 13)">
+              <text x="0" y="13" font-family="Inter" font-size="13" fill="#14161A">Buildings</text>
+            </g>
+          </g>
+        </g>
+        <g transform="translate(16, 68)">
+          <rect width="1360" height="30" rx="6" ry="6" fill="#F4F1EA"/>
+          <g transform="translate(420, 0)">
+            <rect width="260" height="30" fill="#D99A1E"/>
+          </g>
+          <g transform="translate(0, 24)">
+            <rect width="1360" height="6" fill="#2F6B3A"/>
+          </g>
+          <g transform="translate(560, 0)">
+            <rect width="3" height="30" fill="#14161A"/>
+          </g>
+        </g>
+        <g transform="translate(16, 108)">
+          <text x="0" y="12" font-family="Inter" font-size="12" fill="#3A3F47">Recorded replay of the Python pocketnav filter and gate on SYNTHETIC inputs. Choosing a scenario restarts its recording; faults are not injected live.</text>
+        </g>
+      </g>
+    </g>
+  </g>
+  <g transform="translate(1520, 0)">
+    <rect width="390" height="844" fill="#14161A"/>
+    <g clip-path="url(#clip1)">
+      <g>
+        <rect width="390" height="844" fill="#7E7A5A"/>
+        <rect width="390" height="135.04" fill="#CBD2D6"/>
+        <g transform="translate(0, 168.8)">
+          <rect width="160" height="110" fill="#8C8667"/>
+        </g>
+        <g transform="translate(173, 265.8)">
+          <rect width="160" height="110" fill="#9A8F63"/>
+        </g>
+        <g transform="translate(346, 362.8)">
+          <rect width="160" height="110" fill="#8C8667"/>
+        </g>
+        <g transform="translate(129, 459.8)">
+          <rect width="160" height="110" fill="#9A8F63"/>
+        </g>
+        <g transform="translate(302, 556.8)">
+          <rect width="160" height="110" fill="#8C8667"/>
+        </g>
+        <g transform="translate(85, 653.8)">
+          <rect width="160" height="110" fill="#9A8F63"/>
+        </g>
+        <g transform="translate(258, 244.4)">
+          <rect width="160" height="110" fill="#8C8667"/>
+        </g>
+        <g transform="translate(41, 341.4)">
+          <rect width="160" height="110" fill="#9A8F63"/>
+        </g>
+        <g transform="translate(214, 438.4)">
+          <rect width="160" height="110" fill="#8C8667"/>
+        </g>
+        <g transform="translate(241.8, 101.28)">
+          <rect width="14" height="844" fill="#5E5C58"/>
+        </g>
+        <g transform="translate(0, 286.96)">
+          <rect width="390" height="12" fill="#5E5C58"/>
+        </g>
+        <g transform="translate(265.2, 168.8)">
+          <rect width="150" height="90" fill="#B9B3A6"/>
+        </g>
+        <g transform="translate(273, 405.12)">
+          <rect width="90" height="70" fill="#B9B3A6"/>
+        </g>
+        <g transform="translate(124.8, 388.24)">
+          <rect width="101.4" height="270.08" fill="none" stroke="#F4F1EA" stroke-width="2" stroke-dasharray="8 6"/>
+        </g>
+        <g transform="translate(142.8, 412.24)">
+          <rect width="65.4" height="4" fill="#FFFDF6"/>
+        </g>
+        <g transform="translate(142.8, 458.24)">
+          <rect width="65.4" height="4" fill="#FFFDF6"/>
+        </g>
+        <g transform="translate(142.8, 504.24)">
+          <rect width="65.4" height="4" fill="#FFFDF6"/>
+        </g>
+        <g transform="translate(142.8, 550.24)">
+          <rect width="65.4" height="4" fill="#FFFDF6"/>
+        </g>
+        <g transform="translate(142.8, 418.24)">
+          <rect width="51.4" height="4" fill="#E84A27"/>
+        </g>
+        <g transform="translate(142.8, 464.24)">
+          <rect width="51.4" height="4" fill="#E84A27"/>
+        </g>
+        <g transform="translate(142.8, 510.24)">
+          <rect width="51.4" height="4" fill="#E84A27"/>
+        </g>
+        <g transform="translate(142.8, 556.24)">
+          <rect width="51.4" height="4" fill="#E84A27"/>
+        </g>
+        <g transform="translate(148.8, 424.24)">
+          <rect width="21.4" height="3" fill="#7F95B8"/>
+        </g>
+        <g transform="translate(148.8, 470.24)">
+          <rect width="21.4" height="3" fill="#7F95B8"/>
+        </g>
+        <g transform="translate(148.8, 516.24)">
+          <rect width="21.4" height="3" fill="#7F95B8"/>
+        </g>
+        <g transform="translate(148.8, 562.24)">
+          <rect width="21.4" height="3" fill="#7F95B8"/>
+        </g>
+        <g transform="translate(191.1, 478.24)">
+          <ellipse cx="32" cy="32" rx="32" ry="32" fill="#D99A1E" stroke="#D99A1E" stroke-width="2"/>
+        </g>
+        <g transform="translate(217.1, 504.24)">
+          <rect width="14" height="10" rx="2" ry="2" fill="#14161A"/>
+        </g>
+        <g transform="translate(124.8, 368.24)">
+          <text x="0" y="11" font-family="Inter" font-size="11" fill="#FFFFFF">SYNTHETIC test course. Illustrative, not a surveyed route or planting</text>
+        </g>
+      </g>
+      <g transform="translate(12, 12)">
+        <g transform="translate(0, 10.5)">
+          <text x="0" y="14" font-family="Inter" font-size="14" font-weight="700" fill="#14161A">BiteCount Auto / UIUC</text>
+        </g>
+        <g transform="translate(173, 8)">
+          <rect width="90" height="24" rx="4" ry="4" fill="#D99A1E"/>
+          <g transform="translate(6, 4.5)">
+            <text x="0" y="11" font-family="Inter" font-size="11" font-weight="700" fill="#14161A">SIMULATION</text>
+          </g>
+        </g>
+      </g>
+      <g transform="translate(12, 60)">
+        <rect width="366" height="56" rx="10" ry="10" fill="#FBFAF7"/>
+        <g transform="translate(12, 13)">
+          <text x="0" y="22" font-family="Inter" font-size="22" font-weight="700" fill="#14161A">HOLD</text>
+        </g>
+        <g transform="translate(73, 20)">
+          <text x="0" y="12" font-family="Inter" font-size="12" fill="#3A3F47">err95 7.4 m  SYNTHETIC</text>
+        </g>
+      </g>
+      <g transform="translate(0, 500)">
+        <rect width="390" height="344" fill="#FBFAF7"/>
+        <g transform="translate(12, 12)">
+          <g>
+            <rect width="72" height="44" rx="8" ry="8" fill="#14161A"/>
+            <g transform="translate(12, 13)">
+              <text x="0" y="13" font-family="Inter" font-size="13" font-weight="700" fill="#FFFFFF">Play</text>
+            </g>
+          </g>
+          <g transform="translate(80, 0)">
+            <rect width="84" height="44" rx="8" ry="8" fill="#FBFAF7" stroke="#D9D4C8" stroke-width="1"/>
+            <g transform="translate(12, 13)">
+              <text x="0" y="13" font-family="Inter" font-size="13" fill="#14161A">Restart</text>
+            </g>
+          </g>
+          <g transform="translate(172, 0)">
+            <rect width="110" height="44" rx="8" ry="8" fill="#FBFAF7" stroke="#D9D4C8" stroke-width="1"/>
+            <g transform="translate(12, 13)">
+              <text x="0" y="13" font-family="Inter" font-size="13" fill="#14161A">Controls ^</text>
+            </g>
+          </g>
+        </g>
+        <g transform="translate(12, 66)">
+          <rect width="366" height="30" rx="6" ry="6" fill="#F4F1EA"/>
+        </g>
+        <g transform="translate(12, 106)">
+          <rect width="366" height="44" rx="8" ry="8" fill="#FBFAF7" stroke="#D9D4C8" stroke-width="1"/>
+          <g transform="translate(12, 13)">
+            <text x="0" y="13" font-family="Inter" font-size="13" fill="#14161A">Scenario: GPS denial v</text>
+          </g>
+        </g>
+        <g transform="translate(12, 160)">
+          <text x="0" y="12" font-family="Inter" font-size="12" fill="#3A3F47">Speed, camera, layers, legend, help</text>
+        </g>
+      </g>
+    </g>
+  </g>
+</svg>

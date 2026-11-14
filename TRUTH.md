@@ -1,0 +1,207 @@
+# TRUTH.md: the verified-facts ledger
+
+## Current team checkpoint and organizer clarification
+
+This section supersedes conflicting historical status below. The
+checkpoint is work in progress, not a release or physical validation.
+Historical measurements remain available with their original provenance.
+
+- Required primary dataset: CitrusFarm for Challenge 1. PROVED from the user-supplied organizer clarification, archived at `docs/evidence/organizer-clarification.png` (SHA256 `1b209d494df19e4c18e16e801c049a63397e7e6b9e619396ad1b9261822cbd63`). ~~CitrusFarm is only a stand-in pending separate organizer logs.~~ Struck: the organizer reply explicitly requires CitrusFarm as primary.
+- Live hardware may be shown in the showcase. PROVED from the same supplied organizer reply. NCSA compute is a possible route for Illinois accounts, but account/GPU access is UNTESTED and has not been used for this work.
+- Event code should be generated/written during the hackathon, per the supplied organizer reply. Import timestamps alone do not establish original authorship; preserve the archive/source provenance and have authors confirm it. No eligibility certification is claimed here.
+- DESIGN primary mobile target: iPhone 16 Pro. User-confirmed current test handset: iPhone 17 Pro Max, with a second reported iPhone 17 Pro available. ~~No iPhone 17 Pro Max is available for testing.~~ Struck: superseded by the user's current test-device confirmation. Exact second-device identity remains to be checked on-device. Apple lists LiDAR on iPhone 17 Pro and Pro Max: `https://support.apple.com/en-us/125090`. An older LiDAR-based automatic cart/anchor assignment is unsuitable for two Pro phones; explicit role selection is pending in this checkpoint.
+- COMPUTED archive import inventory: 285 regular files, 12,455,215 uncompressed bytes, no protected scaffold entries or unsafe members. The supplied archive and protected scaffold were hashed before import; scaffold files remain byte-identical. Source: local setup inventory and `/private/tmp/bitecount-setup-5m0sop7x/protected-before.json`.
+
+### Current localization evidence
+
+- COMPUTED settled PocketNav suite: 140 tests pass with no skips. Root rerun: `/private/tmp/bitecount-setup-5m0sop7x/root-core-final.log`. Converter: 13 tests pass. Supporting frozen evidence and hashes are in `python/pocketnav/results/integrity_followup_summary.json`.
+- COMPUTED strict gate-only diagnostic on exact historical sequence 01 traces/targets: baseline TREAT 0/36, wrong-target rate n/a because none treated, 95 percent interval coverage 0.950497. GPS-outage-60s coverage is 0.899798. DESIGN tolerance remains 5.0 m; DESIGN interval multiplier is 5.15, fitted retrospectively on sequence 01, not independent calibration proof.
+- COMPUTED corrected-converter sequence 01 baseline coverage: 0.952613, TREAT 0/36. This is a separate preprocessing diagnostic, not solely a gate improvement.
+- COMPUTED frozen independent sequence 03 baseline: TREAT 0/36, wrong-target rate n/a, nominal 95 percent interval coverage 0.733917, baseline odometry-disagreement/quarantine onsets 19. Both sequences use MEASURED RTK/odometry plus the documented SYNTHETIC phone-grade GPS/fault components. No independent IMU stream exists. Source: the sanitized evidence packet and `python/pocketnav/CHALLENGE1-EVAL.md`.
+- Practical targeting utility and independent calibration remain unresolved. Conservative refusal is not successful targeting. Slip/drift rows do not establish clean fault-specific detection because similar disagreement onsets occur without the injected fault. No lower tolerance or split change was used to improve a headline result.
+
+### Local software, mobile, and hardware evidence
+
+- COMPUTED module milestones: app core/UI 63 checks, session provenance/duration 23 checks, launcher 14 tests, dispatch core 56 checks, arrival validation 50 checks, dispatch CUT UI 44 checks after quoted-ID injection fix, sidecar cleanup 6 tests, map ingest 34 checks, map XSS/browser regression 25 checks, integration isolation 1 test, and DEMO/SYNTHETIC plumbing replay 29 checks. Source: `/private/tmp/bitecount-setup-5m0sop7x/app-final-review-packet.md`. Subsequent copy/role/audio additions require final reruns before merge.
+- COMPUTED independent mobile milestone: unsigned iOS build passes with UWB linked; native SYNTHETIC UWB checks 50 pass; receiver trust 15 tests pass; receiver self-test 8 records pass. Root independently reran receiver trust/self-test. Source: `mobile-final-verification.md` and `mobile-independent-*.json` in the local evidence directory. New explicit roles and optional audio bench are pending followups, not included in that build proof.
+- COMPUTED firmware compilation: Mega program 5,694 bytes and globals 513 bytes; ESP32-CAM program 1,012,701 bytes and globals 62,632 bytes. Native SYNTHETIC Serial1 check: 4 cases pass. Both compile targets passed independently. No upload, physical UART link, FTDI availability, or sonar accuracy is proved; those remain UNTESTED.
+- DESIGN service ports: app 8000, dispatch 8001, sonar 8002, wingbeat 8003, native receiver 8765, UWB relay 8766. Temporary teammate phone-web HTTPS staging uses DESIGN port 8443. Current staging IP is session-specific, not a permanent deployment address.
+- COMPUTED local dependency consistency and import checks pass. Protected legacy `scripts/check_stack.py` stops at missing hydraulic data; it is not Challenge 1 acceptance evidence. Historical wingbeat held-out assets/demo clips and forecaster raw inputs remain absent.
+
+### New local insect-activity training
+
+- COMPUTED verified ESC corpus: 400 clips from 293 original source recordings, pinned upstream commit `33c8ce9eb2cf0b1c2f8bcf322eb349b6be34dbb6`. Official source-disjoint folds are preserved: train 240 clips, validation 80, test 80. The test contains 16 insect clips from 13 positive sources and 58 total original sources. Sources, checksums, licensing, splits, and settings: `python/pest_audio/models/esc50_local/data_manifest.json` and `frozen.json`.
+- COMPUTED actual local CPU training runtime: 20.622 s. Fresh CNN seeds 0, 1, 2 use float32; logistic arithmetic is float64. Validation selected CNN seed 1. Existing mosquito model weights/features were preserved.
+- COMPUTED forced held-out clip diagnostics: selected CNN accuracy 0.8750, macro F1 0.8046875, insect precision/recall/F1 0.6875; logistic accuracy 0.8375, macro F1 0.7622857. These are binary insect-acoustic-activity versus background diagnostics, not agricultural pest species identification or operational performance. Source: `python/pest_audio/models/esc50_local/results.json`.
+- Critical operating result: no validation threshold met the predeclared DESIGN 90 percent precision plus support policy. Frozen threshold is null. All 80 operational test outputs abstain, with 7 also quality-rejected. The policy was not relaxed after seeing held-out results. This is not a deployable pest detector; Illinois crop-pest species accuracy is UNMEASURED.
+- COMPUTED USDA external diagnostic: 9 predeclared explicitly microphone-recorded examples, 7 scored, 2 rejected, 1 forced model-positive score; all operational outputs uncertain. Positives-only samples cannot establish specificity or species performance. Source: `python/pest_audio/results/usda_external.json` and the pretraining external manifest.
+- COMPUTED checkpoint size: each seed file is 102,936 bytes. SHA256 seed 0 `7e70081b2b7270e98303f9caadf7eb98f35a7962d3ad342cc56f576ddc543d16`; seed 1 `04472920c8009c074203a41f8a7056bc270466fb608fd3cfda56dc1ad074af72`; seed 2 `1e116f2c50e93c3af89e4da07f9c5dce02e4c617e7f7bb75d6ac045d6282c195`. Independent reviewer verified hashes, source grouping, frozen selection, stored metrics, and operational guard parity.
+
+### Acoustic, noise, and simulation boundaries
+
+- COMPUTED/SYNTHETIC local checks: paired acoustic 16, echo calibration 43 after trust fixes, noise probe 9 including installed-model smoke, pest training helpers 26, and future wingbeat validation-only seed selection 3. Source: local audio review logs and `audio-review-final.md`. Physical acoustic ranges, latency, and microphone/speaker behavior remain UNMEASURED.
+- COMPUTED legacy mosquito-model control probe on SYNTHETIC non-biological sounds: 51 clips, 45 scored, 6 invalid-input errors; 39 scored controls would receive a named mosquito label under the existing threshold. Pure 480 Hz tone score is approximately 0.8765 and silence approximately 0.6375. This is a control failure, not species accuracy. Benchmark filtering did not solve it and was not enabled in production. Source: `audio-noise-probe.json` and `python/wingbeat/NOISE-PLAN.md`.
+- PROVED/SOURCE UIUC geographic reference: venue mapped centroid 40.0889119, -88.2393319 from OSM way 138383881; historical USGS/USDA aerial imagery and OSM geometry are bundled with source attribution in `web/sim/assets/provenance.json`. Building heights and road widths are ASSUMED unless source-tagged. The old 40.11038, -88.235456 map frame is DEMO geometry, not the venue coordinate.
+- SYNTHETIC cart course: approximately 103.5 m, DESIGN speed 0.5 m/s, fault window 80 to 140 s, 13 targets, tolerance 5.0 m. It is an illustrative overlay, not a surveyed route, real UIUC citrus planting, or physical validation. Exported filter/gate replays are in `web/sim/assets/replays.json`.
+- COMPUTED on SYNTHETIC replay inputs: healthy interval coverage 0.310, GPS-denial coverage 0.279, drift coverage 0.635; drift has 1 wrong TREAT out of 13 TREATs. GPS-denial/combined scenarios TREAT 9 of 13 targets with 0 wrong out of 9 TREATs. These do not establish 95 percent calibration. First-attempt gate previews and retry/final task outcomes are distinct, and recorded motion continues during HOLD retries. Visual/claim fixes remain in progress at this checkpoint.
+
+The detailed sections below preserve the original build evidence. Where
+their current-status wording conflicts with this checkpoint, this section
+and the supplied organizer clarification take precedence.
+
+Every number with a source, an n, and a date. One line per entry
+where possible. If a number is not here, do not quote it. If you
+measure a new number, add it here in the same PR, with its label,
+source file, n, and date. Stale claims are struck through with a
+reason, never silently deleted.
+
+Sources cite the build docs the repo was ported from
+(`build/FINAL-IDEA.md`, `build/pocketnav/CHALLENGE1-EVAL.md`,
+and friends). When a ported repo path differs, update the source
+citation to the repo path and keep the build path in brackets
+until the port is verified. All dates are Fri Nov 13, 2026
+unless noted.
+
+Labels: PROVED means measured on cited public data, a cited
+paper, a supplier page, or our own run on ground truth. COMPUTED
+means derived from PROVED inputs by code in this repo. DESIGN
+means the team's stated operating choice. SYNTHETIC means
+generated data, never a measurement. ASSUMED means a stated
+assumption with a value and a reason. UNTESTED means specified
+but not yet run on hardware. DEMO means demo hotspot data, never
+a real measurement.
+
+## Scored core: TREAT / HOLD / STOP gate eval (CitrusFarm stand-in)
+
+Source: build/pocketnav/CHALLENGE1-EVAL.md. Organizer data
+replaces this stand-in through the same driver when it arrives.
+Nothing here is a result on organizer data or on phone data.
+
+- Wrong-target rate, baseline, tolerance 5.0 m, n = 36 targets: quarantine 0.028 (1/36), naive fusion 0.472 (17/36), odometry alone n/a (0 treated). COMPUTED.
+- Wrong-target rate, worst fault (60 s GPS outage or multipath): quarantine 0.056 (2/36), naive 0.472 (17/36). COMPUTED.
+- Treat rate: quarantine 1.000 (36/36), naive 1.000 (36/36), odometry alone 0.000 (0/36), in every scenario. COMPUTED.
+- 95 percent interval coverage, target 0.95: quarantine 0.102, naive 0.094, odometry alone 0.000. Coverage n = 10868 held-out steps per run. COMPUTED. This is the honest failure: the interval is miscalibrated by 5x.
+- Mean 95 percent interval width: quarantine 1.21 m, naive 1.39 m, odometry alone 21.36 m. COMPUTED.
+- ATE RMSE, baseline: quarantine 4.17 m, naive 5.28 m, odometry alone 135.11 m. ATE n = 12869 poses. COMPUTED.
+- Detection latency, GPS denial: 2.1 s. COMPUTED.
+- Detection latency, GPS multipath: 1.0 s. COMPUTED.
+- Detection latency, odometry blackout: 0.1 s. COMPUTED.
+- Detection latency, wheel slip: not detected. COMPUTED (honest failure).
+- Detection latency, IMU drift: not detected. COMPUTED (honest failure).
+- Gate TREATed target T11 (t = 530 s) during the 60 s GPS outage with err95 = 4.50 m against the 5.0 m tolerance while the true error was 54.9 m. COMPUTED (honest failure).
+- True error during the 60 s GPS outage grows to 70 m; claimed err95 only reaches 6.3 m by the end of the window. COMPUTED.
+- Mean true error 3.88 m vs mean interval width 1.21 m; median true-error-to-interval ratio 3.45x; interval needs 5.15x inflation to cover 95 percent of true errors (baseline quarantine trace, n = 10868 steps). COMPUTED.
+- Tolerance sensitivity, quarantine wrong-target rate on the same traces: 0.639 (23/36) at 3 m, 0.028 (1/36) at 5 m, 0.000 (0/36) at 8 m. Naive: 0.750 (27/36) at 3 m, 0.472 (17/36) at 5 m, 0.000 (0/36) at 8 m. COMPUTED. The headline metric is very sensitive to the tolerance.
+- Gate TREATs 36/36 in every scenario in the main eval: it almost never refuses, because err95 (mean 1.21 m) is almost always below the tolerance. COMPUTED.
+- Naive wrong targets are the SAME 17 targets in every scenario: naive is bad everywhere, not bad because of the faults. COMPUTED.
+- Baseline quarantine advantage comes from health-aware GPS weighting (0.75 m sigma per fix vs naive 1.0 m), not from quarantine: no quarantine event occurs in baseline (n_skipped_gps = 0, n_coast_steps = 0, all 1286 GPS fixes fused). COMPUTED.
+- GPS multipath: quarantine skips every 8 m-biased fix and treats multipath exactly like an outage (ATE 10.737 m in both scenarios, identical to 3 decimals); naive fuses the biased fixes and one target lands 15.1 m off. COMPUTED.
+- Odometry blackout: quarantine coasts on GPS alone and beats its own baseline (ATE 4.05 m vs 4.17 m), because 1 Hz GPS is more accurate than drifting odometry. COMPUTED.
+- Wheel slip ATE 4.19 m vs baseline 4.17 m; IMU drift ATE 4.18 m: GPS corrects the corruption faster than it accumulates, not the integrity layer detecting the fault. COMPUTED.
+- With SYNTHETIC loop closures kept (quarantine only): baseline ATE 3.97 m (vs 4.17 m without), GPS-outage-60s ATE 6.28 m (vs 10.74 m), coverage 0.117 (vs 0.102), wrong-target rates unchanged. COMPUTED.
+- Gate eval tolerance 5.0 m (DESIGN), taken from the map3d pin radius (radiusM, default 5.0 m). NOTE: FINAL-IDEA.md section 2 specifies a 2.0 m gate tolerance (DESIGN); the eval runs at 5.0 m. The eval number is the one quoted; the 2.0 m value is superseded for the eval until the gate code changes.
+- Filter config: vio_step_sigma_m = 0.103 m (COMPUTED from the calibration segment [0, 200 s): per-step odometry error std 0.082 m on x, 0.103 m on y, n = 1938 moving steps; systematic mean bias 0.020 m on x, 0.004 m on y).
+- Sigma-0.15 diagnostic: coverage only rises to 0.178-0.235, wrong-target rate 0.000. DIAGNOSTIC ONLY, never quote as a result: that sizing uses data the eval scores on and violates the split.
+- Eval driver: 40 runs in 30.6 s. Tests: 26 Challenge 1 tests, 82 total in the suite, all passing. Source: CHALLENGE1-EVAL.md (the pocketnav README says 83 tests; recheck on port).
+- Fault windows start at 500 s so scenarios are directly comparable. Wheel slip: odometry increments scaled by 1.15 (DESIGN). IMU drift: bias ramp 0.0005 m/s per horizontal axis (DESIGN).
+- Gate STOP rules were almost never exercised in the main eval (zero STOPs outside odometry mode). STOP paths are unit-tested, not eval-proven. COMPUTED.
+- HOLD retries are scored in replay: the recorded robot keeps moving during a HOLD wait, while a real robot would wait at the target. Mission-level delay from HOLD waits is not modeled.
+
+## CitrusFarm eval (s15, noise model tuned to measured odometry error)
+
+Source: build/FINAL-IDEA.md section 3, build/DATASETS.md.
+Dataset: CitrusFarm (Teng et al., ISVC 2023, CC BY-SA 4.0),
+sequence 01_13B_Jackal only.
+
+- Sequence 01: 1286.7 s, 1534.0 m path, mean speed 1.19 m/s. MEASURED.
+- Ground truth: GNSS-RTK derived, 10 Hz, 12,869 rows, centimeter-level per the dataset abstract. PROVED.
+- Odometry path 1708.8 m vs GT 1534.0 m (11.4 percent long); endpoint error 212.0 m; per-step increment error mean 0.170 m. COMPUTED from the released files.
+- Baseline ATE RMSE: quarantine 3.053 m vs naive 3.711 m (n = 12869 poses per run). COMPUTED.
+- Quarantine wins in 17 of 18 config-by-scenario cells across three filter configs and six scenarios. COMPUTED.
+- s15 table, ATE RMSE in metres (COMPUTED): baseline 3.053 vs 3.711; gps_denial 4.230 vs 4.714; gps_multipath 4.230 vs 4.203 (naive wins by 0.027 m, effectively a tie); vio_dropout 2.996 vs 3.641; lidar_dropout 3.062 vs 3.711; combined 3.840 vs 4.082.
+- With the as-is 0.01 m sigma the baseline ATE is 17.260 m quarantine vs 18.314 m naive, because the filter trusts drifting odometry and nearly ignores GPS. COMPUTED.
+- VIO dropout beats baseline for quarantine at s15 (2.996 m vs 3.053 m): during the blackout the filter coasts on 1 Hz phone-grade GPS, more accurate than drifting odometry. COMPUTED.
+- What the eval consumes: ground truth MEASURED; odometry increments MEASURED (one fixed 1.34 degree yaw rotation into the GT frame, no drift removal); GPS fixes MEASURED positions plus SYNTHETIC phone-grade noise (sigma 1.0 m horizontal, 2.0 m vertical, seed 7); loop closures SYNTHETIC; LiDAR confidence SYNTHETIC.
+- KITTI odometry sequences 00 and 05, MEASURED ground truth with SYNTHETIC sensor streams, 24 ATE runs: quarantine ATE RMSE 2.584 m (n 4541), 5 of 5 hotspots confirmed, arrival errors 0.55 to 3.02 m; naive confirms 3 of 5, ATE RMSE 49.27 m. COMPUTED. Quote KITTI and CitrusFarm separately, never mixed.
+
+## Wingbeat species classifier
+
+Source: build/wingbeat/README.md, build/FINAL-IDEA.md.
+
+- Ensemble (3-seed, mean softmax) test accuracy 73.90 percent, macro F1 72.58 percent, held-out test split, n = 3452 windows from 771 original recordings, grouped split, no recording in more than one split. COMPUTED.
+- Single model, mean across 3 seeds: test accuracy 71.90 percent +- 0.68 (per-seed 71.52, 72.86, 71.32); macro F1 69.95 percent +- 0.28. Best single seed 72.86 percent. COMPUTED.
+- Chance accuracy for 6 classes is 16.7 percent. COMPUTED.
+- Demo clips through the app endpoint (0.50 confidence threshold): 7 of 12 right, 5 uncertain, 0 wrong. COMPUTED. Source: FINAL-IDEA.md.
+- Demo clips, raw argmax without the threshold: 10 of 12 correct (83 percent); the 2 misses are low-confidence (0.36 and 0.43), both inside the Anopheles/Culex cluster. COMPUTED. Source: wingbeat README. The endpoint number (7/12) is the one to quote; the raw number explains it.
+- Per-class ensemble F1: ae aegypti 0.513 (n 102), an arabiensis 0.740 (n 1313), an funestus ss 0.621 (n 481), an gambiae ss 0.978 (n 157), culex pipiens complex 0.548 (n 612), culex quinquefasciatus 0.955 (n 787). COMPUTED.
+- Training cost: 3 seeds, 12 epochs max, early stopping (patience 4), total runtime 2379 s (about 40 minutes) on a shared 4-core CPU VM. COMPUTED.
+- 2-class pipeline validation (dev partition only, arabiensis vs quinquefasciatus, 3 epochs): 97.72 percent test accuracy on 438 windows. Pipeline proof only; the 6-class model is the deliverable. COMPUTED.
+
+## Jar impulse counter
+
+Source: build/jar/validation.md, build/jar/validation_synth.txt, build/FINAL-IDEA.md.
+
+- Precision 1.000 in every cell (26 cells x 5 seeds = 130 clips, 130 minutes of synthetic audio, SYNTHETIC ground truth). PROVED on synthetic ground truth.
+- False alarms 0.00 per min on all 10 control clips. PROVED on synthetic ground truth.
+- Recall varies by rate and SNR: 1.000 at SNR 6 dB and above for uniform mode; worst cell burst 300/min at 0 dB recall 0.468, count error -180.0/min. PROVED on synthetic ground truth. Quote precision with the recall caveat, never alone.
+- Activity only: the module never claims species ID from a feeding sound (Mankin 2000, USDA) and never claims the phone hears through soil.
+- Runtime: about 3 s per 60 s clip on the build VM (1.5 shared CPUs), counting alone under 1 s per 60 s clip. COMPUTED.
+
+## Forecaster (greenhouse yield, research context, cut from the demo build-out)
+
+Source: build/forecaster/results/baseline_metrics.md. Data: 2nd
+Autonomous Greenhouse Challenge, cherry tomato, Wageningen UR
+Bleiswijk, Dec 2019 to May 2020. Validation: leave-one-team-out
+CV, 6 folds, one greenhouse compartment held out per fold. No
+random row splits. Retrospective numbers, NOT a live deployment
+result.
+
+- Target: weekly harvest yield kg/m2 per compartment, mean 0.6095, std 0.2628, n = 139 rows, 28 features. PROVED.
+- GBM pooled out-of-fold: MAE 0.1637 kg/m2, RMSE 0.2090, R2 0.3675, n = 139. COMPUTED. (Rounded: MAE 0.164.)
+- Ridge pooled: MAE 0.1784, RMSE 0.2336, R2 0.2098, n = 139. COMPUTED.
+- Baseline mean pooled: MAE 0.2049, RMSE 0.2633, R2 -0.0040, n = 139. COMPUTED.
+- Baseline persistence pooled: MAE 0.2664, RMSE 0.3367, R2 -0.6415, n = 139. COMPUTED.
+- Hardest held-out compartment is Automatoes (GBM R2 0.04); generalization varies by compartment. COMPUTED.
+- Pest features do not enter the yield model: no paired pest-plus-yield data exists, so no pest-to-yield link is trained.
+- GBM mean fit time per fold 0.574 s; ridge 0.030 s. COMPUTED.
+
+## Citrus greening economics (the story, citrus only)
+
+Source: USDA Agricultural Research Service, "New Traps Cut Off
+Citrus Greening Pests from Hiding Places". Cited in
+build/FINAL-IDEA.md.
+
+- Citrus greening (HLB), spread by the Asian citrus psyllid, cost Florida $4.4 billion in lost production from 2012 to 2016 and eliminated about 7,900 jobs. PROVED.
+- The disease renders fruit inedible and eventually kills entire orchards, and it has no cure: the fight is detection and targeted treatment.
+
+## Integration and test suites
+
+Source: build/INTEGRATION.md, build/FINAL-IDEA.md, module READMEs.
+
+- Integration end to end: 28 of 28 checks pass on demo data (bridge run, build/integration/e2e-report.json). COMPUTED.
+- App Node unit tests (`node test.mjs`): 28 tests. Dispatch unit tests (`python3 test_dispatch.py`): 56 tests. Map ingest tests (`python3 tests/test_ingest.py`): 32 checks on synthetic media. PocketNav receiver self-test: PASS, 7 records.
+- PocketNav Python suite: 82 tests, all passing (26 Challenge 1 tests). Source: CHALLENGE1-EVAL.md. The pocketnav README says 83; recheck on port.
+
+## Hardware and design numbers
+
+Source: build/FINAL-IDEA.md, build/BUILD-PLAN.md.
+
+- Fleet: iPhone 16 Pro (the brain, the only LiDAR phone) plus base iPhone 17 (the anchor). No iPhone 17 Pro Max. PROVED, confirmed Fri Nov 13, 10:08pm CT. LiDAR is Pro-only (PROVED, Apple tech specs).
+- Sonar HC-SR04: range 2 cm to 400 cm, measuring angle 15 degrees, resolution 0.3 cm. PROVED, datasheet.
+- Mega sonar: pings at 10 Hz, one JSON line per reading over serial. DESIGN. Wiring: TRIG digital 9, ECHO digital 10. Sonar tape gate (Sat 2pm): mean error under 2 cm, std under 1 cm, valid fraction above 0.95 at 0.5, 1, 2, 3 m, or the sonar is cut to a logged dataset and a slide line. DESIGN.
+- ESP32-CAM AP: SSID BiteCountAuto, AP IP 192.168.4.1. DESIGN. Firmware is UNTESTED on hardware (review-only, never compiled, never run).
+- Quarantine in 1.0 s; reintegration after 2.0 s healthy. DESIGN.
+- UWB test pass bar: median error under 0.3 m at 5 m, 30 samples; direction within 15 degrees at 3 m when reported; camera-covered distance within 0.5 m at 3 m. DESIGN.
+- Acoustic test pass bar: median ranging error under 0.5 m at 5 m; homing arrives 2 of 3 trials. DESIGN.
+- Map pin error radius 5.0 m (phone GPS). DESIGN.
+- Prints: whole set finishes in about 3 h 00 min across three printers. ESTIMATED.
+- Demo length 5:00 exactly. DESIGN.
+
+## Struck through (stale claims, kept with reasons, never deleted)
+
+- ~~Wingbeat accuracy 89 to 97 percent.~~ Struck: those figures come from the Wingbeats opto-acoustic dataset (optical sensors, very high signal-to-noise) or from fewer-species subsets, not from 6-class acoustic classification on HumBugDB. Our measured number is 73.9 percent ensemble. Source: wingbeat README.
+- ~~Three iPhones in the fleet.~~ Struck: corrected to two phones, iPhone 16 Pro plus base iPhone 17. No iPhone 17 Pro Max. One LiDAR phone only. Source: FINAL-IDEA.md, confirmed Fri Nov 13, 10:08pm CT.
+- ~~Rootworm story and $3B rootworm economics.~~ Struck: cut in the redirect. The data is citrus (CitrusFarm), the story is citrus greening (USDA ARS $4.4B). Do not quote rootworm numbers on stage. Source: FINAL-IDEA.md, BUILD-PLAN.md.
+- ~~The fusion layer takes nine sources.~~ Struck: the evaluated filter fuses three inputs (odometry increments, GPS fixes, loop closures) and monitors LiDAR health; UWB is a written prototype; acoustic, sonar, barometer, sun, and NFC/QR are specified with Saturday tests. Source: FINAL-IDEA.md red-team cuts.
+- ~~A laptop dashboard shows live health and pose.~~ Struck: there is no laptop dashboard. The receiver prints records to a console and logs JSONL; the health UI lives on the brain phone. The demo projects the receiver console and shows the phone screen. Source: FINAL-IDEA.md red-team cuts.
+- ~~Gate tolerance 2.0 m in the eval.~~ Struck for the eval only: FINAL-IDEA.md section 2 specifies 2.0 m, but the Challenge 1 eval runs at 5.0 m (the pin radius). Quote 5.0 m with eval numbers. Source: CHALLENGE1-EVAL.md.

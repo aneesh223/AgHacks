@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8">
+<title>PocketNav checkpoint markers</title>
+<style>
+  @page { size: letter; margin: 1cm; }
+  body { font-family: sans-serif; }
+  .page { page-break-after: always; text-align: center; }
+  .marker { width: 20cm; height: 20cm; margin: 0 auto; }
+  .marker img { width: 100%; height: 100%; image-rendering: pixelated; }
+  .label { font-size: 20pt; font-weight: bold; margin-top: 0.4cm; }
+  .note { font-size: 10pt; color: #444; }
+  .scalebar { width: 20cm; height: 0.5cm; background: #000;
+               margin: 0.5cm auto 0.1cm auto; }
+  .scalelabel { font-size: 10pt; }
+</style></head>
+<body>
+<p class="note">Print at 100 percent scale (turn OFF "fit to page"). Check the
+black bar below with a ruler: it must measure exactly 20 cm. Matte
+paper, taped flat, no glare. Markers are detected by ARKit image anchors;
+they are ArUco-style fiducials, not decoded ArUco codes.</p>
+<div class="page">
+<div class="marker"><img src="marker-1.png" alt="checkpoint 1"></div>
+<div class="label">CHECKPOINT 1</div>
+<div class="scalebar"></div>
+<div class="scalelabel">This bar must measure 20 cm. If it does not, fix the print scale.</div>
+</div>
+<div class="page">
+<div class="marker"><img src="marker-2.png" alt="checkpoint 2"></div>
+<div class="label">CHECKPOINT 2</div>
+<div class="scalebar"></div>
+<div class="scalelabel">This bar must measure 20 cm. If it does not, fix the print scale.</div>
+</div>
+<div class="page">
+<div class="marker"><img src="marker-3.png" alt="checkpoint 3"></div>
+<div class="label">CHECKPOINT 3</div>
+<div class="scalebar"></div>
+<div class="scalelabel">This bar must measure 20 cm. If it does not, fix the print scale.</div>
+</div>
+<div class="page">
+<div class="marker"><img src="marker-4.png" alt="checkpoint 4"></div>
+<div class="label">CHECKPOINT 4</div>
+<div class="scalebar"></div>
+<div class="scalelabel">This bar must measure 20 cm. If it does not, fix the print scale.</div>
+</div>
+<div class="page">
+<div class="marker"><img src="marker-5.png" alt="checkpoint 5"></div>
+<div class="label">CHECKPOINT 5</div>
+<div class="scalebar"></div>
+<div class="scalelabel">This bar must measure 20 cm. If it does not, fix the print scale.</div>
+</div>
+<div class="page">
+<div class="marker"><img src="marker-6.png" alt="checkpoint 6"></div>
+<div class="label">CHECKPOINT 6</div>
+<div class="scalebar"></div>
+<div class="scalelabel">This bar must measure 20 cm. If it does not, fix the print scale.</div>
+</div>
+
+</body></html>

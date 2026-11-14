@@ -1,0 +1,412 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BiteCount Jar Live: feeding activity counter</title>
+<style>
+  body { font-family: -apple-system, system-ui, sans-serif; margin: 0; padding: 12px; background: #111; color: #eee; }
+  h1 { font-size: 20px; margin: 0 0 4px; }
+  .sub { color: #aaa; font-size: 13px; margin-bottom: 12px; }
+  .row { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 10px; }
+  button { font-size: 16px; padding: 10px 14px; border: none; border-radius: 8px; cursor: pointer; }
+  #startBtn { background: #2ecc71; color: #000; }
+  #stopBtn { background: #e74c3c; color: #fff; }
+  #testBtn { background: #3498db; color: #fff; }
+  button:disabled { opacity: 0.4; cursor: default; }
+  select { font-size: 16px; padding: 8px; border-radius: 8px; }
+  .big { display: flex; gap: 16px; flex-wrap: wrap; margin: 12px 0; }
+  .stat { background: #222; border-radius: 10px; padding: 12px 16px; min-width: 130px; }
+  .stat .label { font-size: 12px; color: #aaa; text-transform: uppercase; }
+  .stat .value { font-size: 32px; font-weight: 700; }
+  .stat .unit { font-size: 13px; color: #aaa; }
+  #status { font-size: 18px; font-weight: 700; padding: 8px 12px; border-radius: 8px; background: #333; display: inline-block; }
+  canvas { width: 100%; background: #000; border-radius: 8px; margin-bottom: 8px; }
+  table { border-collapse: collapse; width: 100%; margin-top: 8px; font-size: 14px; }
+  th, td { border: 1px solid #444; padding: 6px 8px; text-align: left; }
+  th { background: #222; }
+  .note { font-size: 12px; color: #999; margin-top: 8px; }
+  .warn { color: #f39c12; }
+</style>
+</head>
+<body>
+<h1>BiteCount Jar Live</h1>
+<div class="sub">Counts feeding-activity impulses per minute from a grain jar. Activity only. This counter never claims species ID from a crunch (Mankin 2000). It never claims the phone hears through soil.</div>
+
+<div class="row">
+  <button id="startBtn">Start listening</button>
+  <button id="stopBtn" disabled>Stop session</button>
+  <button id="testBtn">Inject 10 test impulses</button>
+  <select id="jarLabel">
+    <option value="infested">Infested jar</option>
+    <option value="control">Control jar</option>
+  </select>
+</div>
+
+<div class="big">
+  <div class="stat"><div class="label">Impulses counted</div><div class="value" id="countVal">0</div></div>
+  <div class="stat"><div class="label">Rate</div><div class="value" id="rateVal">0.0</div><div class="unit">impulses per minute</div></div>
+  <div class="stat"><div class="label">Session time</div><div class="value" id="timeVal">0:00</div></div>
+  <div class="stat"><div class="label">Noise floor</div><div class="value" id="floorVal" style="font-size:20px">--</div><div class="unit">median envelope</div></div>
+</div>
+<div><span id="status">Idle. Press Start listening, then place the phone by the jar.</span></div>
+
+<h3 style="margin:14px 0 4px">Live spectrogram, bandpassed 1.5 to 6 kHz</h3>
+<canvas id="specCanvas" width="900" height="220"></canvas>
+<h3 style="margin:8px 0 4px">Envelope and threshold, last 10 seconds (cyan dots are counted impulses)</h3>
+<canvas id="envCanvas" width="900" height="160"></canvas>
+
+<h3 style="margin:14px 0 4px">Sessions this page load</h3>
+<table>
+  <thead><tr><th>#</th><th>Jar</th><th>Duration</th><th>Impulses</th><th>Per minute</th></tr></thead>
+  <tbody id="sessionBody"></tbody>
+</table>
+<div id="compare" style="margin-top:8px; font-size:15px;"></div>
+
+<div class="note">
+  How it works: the mic signal passes through two bandpass filters (1.5 to 6 kHz), then an envelope detector. The threshold adapts every 10 ms from a rolling 1 second window: median + 8 times the median absolute deviation, with an absolute floor. A 30 ms refractory period keeps one bite from counting twice. This matches the offline Python pipeline in jar_counter.py, except the browser filters are causal biquads while the Python version is zero-phase, so counts may differ by a few percent between the two. That difference is expected and is stated here, not hidden.
+</div>
+<div class="note warn">
+  Recording rules: use Wide Spectrum or measurement mode, never Voice Isolation. Airplane mode on. Same phone position for both jars, 5 cm from the jar wall. Record infested and control in interleaved sessions. See recording_protocol.md.
+</div>
+<div class="note">
+  The test impulse button plays 10 synthetic damped bursts (2 to 4.5 kHz) through the same filter and detector chain. It checks that the page works. It is synthetic test audio, not insect data, and must never be presented as insect data.
+</div>
+
+<script>
+// ---------------------------------------------------------------- worklet
+// Runs on the audio thread: envelope, rolling threshold, peak detection.
+const WORKLET_CODE = `
+class JarProcessor extends AudioWorkletProcessor {
+  constructor() {
+    super();
+    this.sr = sampleRate;
+    this.binSamples = Math.max(1, Math.round(0.01 * sampleRate));
+    this.binMax = 0;
+    this.binCount = 0;
+    this.bins = [];
+    this.winLen = 100;
+    this.envSmooth = 0;
+    this.alpha = 1 - Math.exp(-1 / (0.005 * sampleRate));
+    this.lastPeakBin = -1000;
+    this.binIndex = 0;
+    this.prev = [];
+    this.k = 8.0;
+    this.floor = 0.005;
+    this.port.onmessage = (e) => {
+      if (e.data.k !== undefined) this.k = e.data.k;
+      if (e.data.floor !== undefined) this.floor = e.data.floor;
+    };
+  }
+  medianOf(arr) {
+    const s = arr.slice().sort((a, b) => a - b);
+    return s[Math.floor(s.length / 2)];
+  }
+  onBin(value) {
+    this.bins.push(value);
+    if (this.bins.length > this.winLen) this.bins.shift();
+    const med = this.medianOf(this.bins);
+    const devs = this.bins.map((v) => Math.abs(v - med));
+    const mad = this.medianOf(devs);
+    let thr = med + this.k * mad;
+    if (thr < this.floor) thr = this.floor;
+    this.prev.push(value);
+    if (this.prev.length > 3) this.prev.shift();
+    if (this.prev.length === 3) {
+      const a = this.prev[0], b = this.prev[1], c = this.prev[2];
+      const candBin = this.binIndex - 1;
+      if (b > thr && b >= a && b >= c && (candBin - this.lastPeakBin) >= 3) {
+        this.lastPeakBin = candBin;
+        this.port.postMessage({ type: 'peak', amp: b, bin: candBin });
+      }
+    }
+    this.port.postMessage({ type: 'bin', env: value, thr: thr, med: med });
+    this.binIndex++;
+  }
+  process(inputs) {
+    const ch = inputs[0] && inputs[0][0];
+    if (!ch) return true;
+    for (let i = 0; i < ch.length; i++) {
+      const v = Math.abs(ch[i]);
+      this.envSmooth += this.alpha * (v - this.envSmooth);
+      if (this.envSmooth > this.binMax) this.binMax = this.envSmooth;
+      this.binCount++;
+      if (this.binCount >= this.binSamples) {
+        this.onBin(this.binMax);
+        this.binMax = 0;
+        this.binCount = 0;
+      }
+    }
+    return true;
+  }
+}
+registerProcessor('jar-processor', JarProcessor);
+`;
+
+// ------------------------------------------------------------------- state
+let audioCtx = null;
+let micStream = null;
+let workletNode = null;
+let analyser = null;
+let biquad1 = null, biquad2 = null;
+let running = false;
+let sessionStart = 0;
+let sessionCount = 0;
+let sessionLabel = 'infested';
+let sessions = [];
+let envHist = [];   // {env, thr} last 1000 bins = 10 s
+let peakHist = [];  // {bin, amp} for the trace
+let binCounter = 0;
+let lastMed = null;
+let rafId = null;
+
+const $ = (id) => document.getElementById(id);
+
+// ------------------------------------------------------------- audio setup
+async function startListening() {
+  audioCtx = new (window.AudioContext || window.webkitAudioContext)({ sampleRate: 48000 });
+  await audioCtx.resume();
+  micStream = await navigator.mediaDevices.getUserMedia({
+    audio: {
+      echoCancellation: false,
+      noiseSuppression: false,
+      autoGainControl: false,
+      sampleRate: 48000,
+      channelCount: 1
+    }
+  });
+  const blob = new Blob([WORKLET_CODE], { type: 'application/javascript' });
+  const url = URL.createObjectURL(blob);
+  await audioCtx.audioWorklet.addModule(url);
+
+  const src = audioCtx.createMediaStreamSource(micStream);
+  biquad1 = audioCtx.createBiquadFilter();
+  biquad1.type = 'bandpass';
+  biquad1.frequency.value = 3000;
+  biquad1.Q.value = 0.667;
+  biquad2 = audioCtx.createBiquadFilter();
+  biquad2.type = 'bandpass';
+  biquad2.frequency.value = 3000;
+  biquad2.Q.value = 0.667;
+  workletNode = new AudioWorkletNode(audioCtx, 'jar-processor');
+  analyser = audioCtx.createAnalyser();
+  analyser.fftSize = 2048;
+  analyser.smoothingTimeConstant = 0.0;
+
+  src.connect(biquad1);
+  biquad1.connect(biquad2);
+  biquad2.connect(workletNode);
+  biquad2.connect(analyser);
+
+  workletNode.port.onmessage = (e) => {
+    const d = e.data;
+    if (d.type === 'bin') {
+      binCounter++;
+      envHist.push({ env: d.env, thr: d.thr });
+      if (envHist.length > 1000) envHist.shift();
+      lastMed = d.med;
+    } else if (d.type === 'peak') {
+      // Ignore the first 2 s of a session: the filters and envelope are
+      // still settling and can throw a spurious peak, the live equivalent
+      // of the edge trim in the offline Python pipeline.
+      if (performance.now() - sessionStart < 2000) return;
+      sessionCount++;
+      peakHist.push({ bin: d.bin, amp: d.amp });
+      if (peakHist.length > 200) peakHist.shift();
+      $('countVal').textContent = sessionCount;
+    }
+  };
+
+  running = true;
+  sessionStart = performance.now();
+  sessionCount = 0;
+  sessionLabel = $('jarLabel').value;
+  $('countVal').textContent = '0';
+  $('startBtn').disabled = true;
+  $('stopBtn').disabled = false;
+  $('testBtn').disabled = false;
+  $('status').textContent = 'Listening: ' + sessionLabel + ' jar. Do not talk. Do not touch the box.';
+  drawLoop();
+}
+
+function stopSession() {
+  if (!running) return;
+  running = false;
+  const durS = (performance.now() - sessionStart) / 1000;
+  const perMin = durS > 0 ? 60 * sessionCount / durS : 0;
+  sessions.push({ label: sessionLabel, dur: durS, n: sessionCount, perMin: perMin });
+  renderSessions();
+  $('startBtn').disabled = false;
+  $('stopBtn').disabled = true;
+  $('status').textContent = 'Session saved: ' + sessionLabel + ', ' + sessionCount +
+    ' impulses in ' + fmtTime(durS) + ' = ' + perMin.toFixed(1) + ' per minute.';
+  if (micStream) micStream.getTracks().forEach((t) => t.stop());
+  if (audioCtx) audioCtx.close();
+  audioCtx = null;
+  cancelAnimationFrame(rafId);
+}
+
+function renderSessions() {
+  const body = $('sessionBody');
+  body.innerHTML = '';
+  sessions.forEach((s, i) => {
+    const tr = document.createElement('tr');
+    tr.innerHTML = '<td>' + (i + 1) + '</td><td>' + s.label + '</td><td>' + fmtTime(s.dur) +
+      '</td><td>' + s.n + '</td><td>' + s.perMin.toFixed(1) + '</td>';
+    body.appendChild(tr);
+  });
+  const inf = sessions.filter((s) => s.label === 'infested');
+  const ctl = sessions.filter((s) => s.label === 'control');
+  if (inf.length && ctl.length) {
+    const mi = inf.reduce((a, s) => a + s.perMin, 0) / inf.length;
+    const mc = ctl.reduce((a, s) => a + s.perMin, 0) / ctl.length;
+    $('compare').innerHTML = 'Mean infested: <b>' + mi.toFixed(1) + '/min</b> (n=' + inf.length +
+      ' sessions) vs mean control: <b>' + mc.toFixed(1) + '/min</b> (n=' + ctl.length +
+      ' sessions). Ratio: <b>' + (mc > 0 ? (mi / mc).toFixed(1) + 'x' : 'control is zero') + '</b>.';
+  }
+}
+
+function fmtTime(s) {
+  const m = Math.floor(s / 60), ss = Math.floor(s % 60);
+  return m + ':' + String(ss).padStart(2, '0');
+}
+
+// ------------------------------------------------------- synthetic test tone
+function injectTestImpulses() {
+  if (!audioCtx || !biquad1) {
+    alert('Start listening first, then inject the test impulses.');
+    return;
+  }
+  const sr = audioCtx.sampleRate;
+  const dur = 5.0;
+  const buf = audioCtx.createBuffer(1, Math.floor(dur * sr), sr);
+  const data = buf.getChannelData(0);
+  for (let k = 0; k < 10; k++) {
+    const t0 = 0.5 + k * 0.4;
+    const freq = 2000 + Math.random() * 2500;
+    const tau = 0.005;
+    const amp = 0.25;
+    const n = Math.floor(0.04 * sr);
+    for (let i = 0; i < n; i++) {
+      const t = i / sr;
+      const idx = Math.floor(t0 * sr) + i;
+      if (idx < data.length) {
+        data[idx] += amp * Math.exp(-t / tau) * Math.sin(2 * Math.PI * freq * t);
+      }
+    }
+  }
+  const src = audioCtx.createBufferSource();
+  src.buffer = buf;
+  src.connect(biquad1);
+  src.start();
+  $('status').textContent = 'Test: 10 synthetic impulses injected. Expect the count to rise by about 10. Synthetic test audio, not insect data.';
+}
+
+// ------------------------------------------------------------------ drawing
+const specCanvas = $('specCanvas');
+const specCtx = specCanvas.getContext('2d');
+const envCanvas = $('envCanvas');
+const envCtx = envCanvas.getContext('2d');
+
+function heatColor(v) {
+  // v in 0..1, black -> purple -> orange -> yellow
+  const stops = [[0, 0, 0], [68, 1, 84], [190, 60, 30], [253, 180, 40], [255, 255, 180]];
+  const x = Math.max(0, Math.min(1, v)) * (stops.length - 1);
+  const i = Math.floor(x), f = x - i;
+  const a = stops[i], b = stops[Math.min(i + 1, stops.length - 1)];
+  const r = Math.round(a[0] + f * (b[0] - a[0]));
+  const g = Math.round(a[1] + f * (b[1] - a[1]));
+  const bl = Math.round(a[2] + f * (b[2] - a[2]));
+  return 'rgb(' + r + ',' + g + ',' + bl + ')';
+}
+
+function drawSpectrogram() {
+  if (!analyser) return;
+  const w = specCanvas.width, h = specCanvas.height;
+  const freqData = new Uint8Array(analyser.frequencyBinCount);
+  analyser.getByteFrequencyData(freqData);
+  // Shift existing image left by 2 px and draw a new column at the right.
+  specCtx.drawImage(specCanvas, -2, 0);
+  const sr = audioCtx.sampleRate;
+  const maxBin = Math.floor(8000 / (sr / analyser.fftSize));
+  for (let y = 0; y < h; y++) {
+    const bin = Math.floor((1 - y / h) * maxBin);
+    const v = freqData[bin] / 255;
+    specCtx.fillStyle = heatColor(v);
+    specCtx.fillRect(w - 2, y, 2, 1);
+  }
+}
+
+function drawEnvelope() {
+  const w = envCanvas.width, h = envCanvas.height;
+  envCtx.fillStyle = '#000';
+  envCtx.fillRect(0, 0, w, h);
+  if (envHist.length < 2) return;
+  let maxV = 0.01;
+  for (const p of envHist) { if (p.env > maxV) maxV = p.env; }
+  const xStep = w / 1000;
+  envCtx.strokeStyle = '#fff';
+  envCtx.lineWidth = 1;
+  envCtx.beginPath();
+  envHist.forEach((p, i) => {
+    const x = i * xStep, y = h - (p.env / maxV) * (h - 4) - 2;
+    if (i === 0) envCtx.moveTo(x, y); else envCtx.lineTo(x, y);
+  });
+  envCtx.stroke();
+  envCtx.strokeStyle = '#e74c3c';
+  envCtx.beginPath();
+  envHist.forEach((p, i) => {
+    const x = i * xStep, y = h - (p.thr / maxV) * (h - 4) - 2;
+    if (i === 0) envCtx.moveTo(x, y); else envCtx.lineTo(x, y);
+  });
+  envCtx.stroke();
+  // Peak dots: bin index maps to trace position by recency.
+  const newestBin = binCounter;
+  envCtx.fillStyle = '#00ffff';
+  for (const pk of peakHist) {
+    const ageBins = newestBin - pk.bin;
+    if (ageBins < 0 || ageBins > 1000) continue;
+    const x = (1000 - ageBins) * xStep;
+    const y = h - (pk.amp / maxV) * (h - 4) - 2;
+    envCtx.beginPath();
+    envCtx.arc(x, y, 3, 0, 2 * Math.PI);
+    envCtx.fill();
+  }
+  envCtx.fillStyle = '#aaa';
+  envCtx.font = '11px sans-serif';
+  envCtx.fillText('white = envelope, red = adaptive threshold, scale max = ' + maxV.toFixed(3), 6, 12);
+}
+
+function drawLoop() {
+  if (!running) return;
+  const elapsed = (performance.now() - sessionStart) / 1000;
+  $('timeVal').textContent = fmtTime(elapsed);
+  $('rateVal').textContent = elapsed > 0 ? (60 * sessionCount / elapsed).toFixed(1) : '0.0';
+  if (lastMed !== null) {
+    $('floorVal').textContent = lastMed.toFixed(4);
+    if (lastMed > 0.02) {
+      $('status').textContent = 'Listening: ' + sessionLabel + ' jar. WARNING: room is loud (floor ' +
+        lastMed.toFixed(3) + '). Close the box and keep quiet.';
+    }
+  }
+  const rate = elapsed > 5 ? 60 * sessionCount / elapsed : 0;
+  if (elapsed > 10) {
+    $('status').textContent = rate > 10
+      ? 'ACTIVE: ' + rate.toFixed(1) + ' impulses/min in the ' + sessionLabel + ' jar.'
+      : 'QUIET: ' + rate.toFixed(1) + ' impulses/min in the ' + sessionLabel + ' jar.';
+  }
+  drawSpectrogram();
+  drawEnvelope();
+  rafId = requestAnimationFrame(drawLoop);
+}
+
+$('startBtn').addEventListener('click', () => {
+  startListening().catch((err) => {
+    alert('Could not start audio: ' + err.message + '. Allow microphone access and use Safari or Chrome over https or localhost.');
+  });
+});
+$('stopBtn').addEventListener('click', stopSession);
+$('testBtn').addEventListener('click', injectTestImpulses);
+</script>
+</body>
+</html>

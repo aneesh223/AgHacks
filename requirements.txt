@@ -1,3 +1,7 @@
+# AgHacks requirements. Python 3.11. Install with:
+# python3.11 -m venv .venv && source .venv/bin/activate && pip install -r requirements.txt
+
+# Scaffold (pre-reveal directions: uptime copilot, vision)
 torch
 torchvision
 ultralytics==8.4.212
@@ -9,3 +13,16 @@ streamlit
 plotly
 kaggle
 gdown
+
+# Challenge 1 additions (BiteCount Auto)
+scipy
+librosa
+# Required by python/wingbeat/features.py (librosa res_type kaiser_fast).
+resampy
+soundfile
+pillow
+pillow-heif
+pyserial
+# Required by datasets/citrusfarm/convert_citrusfarm.py (ROS1 bag reader).
+# Its unit tests stub it; real bag conversion needs it.
+rosbags

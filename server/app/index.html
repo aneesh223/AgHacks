@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Ccircle cx='8' cy='8' r='7' fill='%232e9e5b'/%3E%3C/svg%3E">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <title>BiteCount: hear the pests, spray the right thing</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header>
+    <div class="brand-row">
+      <h1>Bite<span>Count</span></h1>
+      <span id="source-badge" class="badge badge-idle">IDLE</span>
+    </div>
+    <p class="tagline">Hear the pests. Spray the right thing, only where it is needed.</p>
+    <p id="source-note" class="source-note">Not listening. Start the mic, a demo, or a file.</p>
+    <p id="backend-note" class="backend-note">Checking for backend...</p>
+  </header>
+
+  <main>
+    <!-- ================= LISTEN ================= -->
+    <section id="view-listen" class="view active">
+      <div class="card">
+        <h2>Live spectrogram</h2>
+        <p>Sound as a picture: time runs left to right, pitch runs bottom to top. Lines mark the wingbeat band (100 to 1000 Hz) and the feeding band (1.5 to 6 kHz).</p>
+        <canvas id="spectrogram"></canvas>
+        <div class="spec-legend">
+          <span>0 Hz</span><span>wingbeat band</span><span>feeding band</span><span>8 kHz</span>
+        </div>
+        <div class="stat-grid">
+          <div class="stat">
+            <div class="stat-label">Feeding impulses <span id="impulse-dot"></span></div>
+            <div id="stat-count" class="stat-value">0</div>
+            <div id="stat-time" class="stat-sub">0 s</div>
+          </div>
+          <div class="stat">
+            <div class="stat-label">Rate</div>
+            <div id="stat-rate" class="stat-value">0.0/min</div>
+            <div id="stat-rate-ci" class="stat-sub">95% interval 0.0 to 0.0/min</div>
+          </div>
+          <div class="stat">
+            <div class="stat-label">Dominant tone</div>
+            <div id="stat-hz" class="stat-value">no tone</div>
+            <div class="stat-sub">Measured live in the wingbeat band</div>
+          </div>
+          <div class="stat">
+            <div class="stat-label">Activity level</div>
+            <div><span id="stat-level" class="level-pill">Clear</span></div>
+            <div class="stat-sub">From the measured rate</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Listen</h2>
+        <p>Mic audio is requested unprocessed (no echo cancellation, no noise suppression, no auto gain). That is the web equivalent of Wide Spectrum mode. Never use Voice Isolation for this app: it distorts the sounds the models need.</p>
+        <div class="btn-row">
+          <button id="btn-start" class="btn">Start mic</button>
+          <button id="btn-stop" class="btn btn-danger" disabled>Stop</button>
+        </div>
+        <label class="field" for="sensitivity">Detector sensitivity: <span id="sensitivity-val">3.0x baseline</span></label>
+        <input id="sensitivity" type="range" min="2" max="5" step="0.1" value="3">
+        <p class="hint">An impulse counts when band energy exceeds this multiple of the rolling median. Lower is more sensitive, higher ignores handling noise.</p>
+      </div>
+
+      <div class="card">
+        <h2>Demo mode</h2>
+        <p>For a noisy room or no insects on hand. The audio is synthesized, but every number on screen is a real measurement of that audio by the live pipeline.</p>
+        <label class="field" for="demo-select">Scenario</label>
+        <select id="demo-select"></select>
+        <p id="demo-detail" class="hint"></p>
+        <button id="btn-demo-start" class="btn btn-secondary">Start demo audio</button>
+      </div>
+
+      <div class="card">
+        <h2>Or play a recording</h2>
+        <p>Drop a real jar or wingbeat recording through the same pipeline. WAV, MP3, or M4A.</p>
+        <button id="btn-file" class="btn btn-secondary">Choose audio file</button>
+        <input id="file-input" type="file" accept="audio/*" style="display:none">
+      </div>
+
+      <div class="card">
+        <h2>Identify and analyze</h2>
+        <p>While listening: identify a wingbeat from a 2 second clip, or send a 10 second clip for a refined jar count. Until the models are connected, these show STUB and report only real in-browser measurements.</p>
+        <div class="btn-row">
+          <button id="btn-wingbeat" class="btn btn-secondary" disabled>Identify wingbeat</button>
+          <button id="btn-clip" class="btn btn-secondary" disabled>Analyze 10 s clip</button>
+        </div>
+        <div id="wingbeat-result" class="hidden" style="margin-top:12px">
+          <span id="wb-source" class="mini-badge">STUB</span>
+          <p id="wb-heading" style="font-weight:700; margin-top:8px;">Experimental mosquito model hypothesis</p>
+          <p id="wb-species" style="font-weight:700; color:var(--ink); font-size:15px;"></p>
+          <p id="wb-conf"></p>
+          <p id="wb-hz"></p>
+          <p id="wb-note"></p>
+          <p id="wb-caveat" class="hint"></p>
+        </div>
+        <div id="jar-result" class="hidden" style="margin-top:12px">
+          <span id="jar-source" class="mini-badge">BROWSER DETECTOR</span>
+          <p id="jar-rate" style="font-weight:700; color:var(--ink); font-size:15px;"></p>
+          <p id="jar-note"></p>
+        </div>
+      </div>
+
+      <div id="session-summary" class="card hidden">
+        <h2>Session summary</h2>
+        <p><strong id="sum-count">0</strong> impulses in <span id="sum-time">0 seconds</span></p>
+        <p>Rate: <strong id="sum-rate"></strong></p>
+        <p><span id="sum-level" class="level-pill">Clear</span></p>
+        <p id="sum-advice"></p>
+        <p id="sum-source" class="hint"></p>
+        <label class="field" for="zone-select">Save this measurement to zone</label>
+        <select id="zone-select"></select>
+        <button id="btn-save-zone" class="btn">Save to zone</button>
+      </div>
+    </section>
+
+    <!-- ================= MAP ================= -->
+    <section id="view-map" class="view">
+      <div class="card">
+        <h2>Orchard mission map</h2>
+        <p>One listening post per zone. Tap a zone for detail. Zones with real measurements say LIVE MEASUREMENT; example zones say DEMO DATA.</p>
+        <div id="zone-grid" class="zone-grid"></div>
+        <p id="map-note" class="hint"></p>
+        <div class="btn-row">
+          <button id="btn-demo-map" class="btn btn-secondary">Load demo map</button>
+          <button id="btn-clear-map" class="btn btn-secondary">Clear map</button>
+        </div>
+        <p class="hint"><a href="map3d/map.html">Open the 3D pest map</a> (BiteCount Auto): hotspots pinned on a 3D render of the surveyed area, with a waypoint for the robot.</p>
+      </div>
+      <div class="card">
+        <h2 id="detail-title">Zone A3</h2>
+        <p id="detail-body"></p>
+        <label class="field" for="detail-sprayed">Last sprayed (optional)</label>
+        <input id="detail-sprayed" type="date">
+        <button id="btn-sprayed" class="btn btn-secondary">Save spray date</button>
+      </div>
+    </section>
+
+    <!-- ================= DECIDE ================= -->
+    <section id="view-decide" class="view">
+      <div id="decide-empty" class="card">
+        <h2>No measurements yet</h2>
+        <p>Listen in at least one zone and save the session, or load the demo map, and the decision card appears here.</p>
+        <button id="btn-goto-listen" class="btn">Go listen</button>
+      </div>
+      <div id="decide-content" class="card hidden">
+        <h2>Decision card</h2>
+        <p id="decide-headline" class="decide-headline"></p>
+        <div id="decide-list"></div>
+        <p id="decide-product" style="margin-top:12px"></p>
+        <p id="decide-savings" class="savings"></p>
+        <p id="decide-formula" class="formula"></p>
+        <p id="forecast-line" class="hint"></p>
+        <p class="hint">Acoustic activity only: this card recommends which trees to inspect. It is not the localization TREAT/HOLD/STOP gate; position approval comes from that separate gate evaluation, not from this card.</p>
+      </div>
+      <div class="card">
+        <h2>Your inputs</h2>
+        <p>These are assumptions you enter, not model outputs. They are shown next to every number they affect.</p>
+        <label class="field" for="input-acres">Acres per zone</label>
+        <input id="input-acres" type="number" min="0" step="0.5">
+        <label class="field" for="input-cost">Spray cost, $ per acre</label>
+        <input id="input-cost" type="number" min="0" step="1">
+        <label class="field" for="input-product">Spray product on hand (optional)</label>
+        <input id="input-product" type="text" placeholder="e.g. product name from your agronomist">
+        <label class="field" for="input-threshold-monitor">Monitor threshold, impulses/min</label>
+        <input id="input-threshold-monitor" type="number" min="0" step="1">
+        <label class="field" for="input-threshold-treat">High-activity threshold, impulses/min</label>
+        <input id="input-threshold-treat" type="number" min="0" step="1">
+        <p class="hint">Defaults (5 and 15) are starting points. Tune them against the jar agent's labeled data.</p>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    Honest limits: feeding sounds count activity only. They cannot name a species (Mankin 2000). The wingbeat output is an experimental mosquito model hypothesis with a model score, not a calibrated probability or a validated crop-pest ID, and only when the wingbeat model is connected. Non-insect background can receive a label; confirm with recordings and scouting. The phone cannot hear through soil. BiteCount Auto, Automation track, Challenge 1 (localization under sensor degradation), Precision and Digital Agriculture Hackathon, Nov 2026.
+  </footer>
+
+  <nav class="tabs">
+    <button id="nav-listen" class="active">Listen</button>
+    <button id="nav-map">Map</button>
+    <button id="nav-decide">Decide</button>
+  </nav>
+
+  <div id="toast"></div>
+
+  <script type="module" src="app.js"></script>
+</body>
+</html>

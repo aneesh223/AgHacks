@@ -1,0 +1,117 @@
+{
+  "hotspot_source": "/home/hatch/workspace/hackathon-digital-ag-2026/build/pocketnav/python/examples/sample_hotspots.json",
+  "hotspot_is_sample": true,
+  "hotspot_schema": "pocketnav-contract",
+  "hotspot_is_demo": false,
+  "hotspot_skipped": [],
+  "hotspot_frame": "local",
+  "hotspot_generated_at": "2026-11-14T02:35:06.799440+00:00",
+  "route_order": [
+    "hs-001",
+    "hs-002",
+    "hs-003",
+    "hs-004",
+    "hs-005"
+  ],
+  "runs": [
+    {
+      "mode": "quarantine",
+      "scenario": "vio_dropout",
+      "sequence": "kitti_00",
+      "degradation_log": [
+        {
+          "window": "vio_dropout",
+          "n_affected": 600,
+          "n_loop_dropped": 3
+        }
+      ],
+      "ate_rmse_m": 2.584,
+      "ate_max_m": 13.01,
+      "ate_n": 4541,
+      "runtime_s": 0.879,
+      "n_hotspots": 5,
+      "n_confirmed": 5,
+      "all_confirmed": true,
+      "filter_stats": {
+        "n_propagations": 3920,
+        "n_gps_updates": 454,
+        "n_loop_updates": 20,
+        "n_coast_steps": 620,
+        "n_skipped_gps": 0,
+        "n_skipped_vio": 620
+      },
+      "health_summary": {
+        "gps": {
+          "state": "healthy",
+          "score": 1.0,
+          "n_quarantines": 0,
+          "quarantined_duration_s": 0.0
+        },
+        "vio": {
+          "state": "healthy",
+          "score": 1.0,
+          "n_quarantines": 1,
+          "quarantined_duration_s": 62.0
+        },
+        "lidar": {
+          "state": "healthy",
+          "score": 1.0,
+          "n_quarantines": 0,
+          "quarantined_duration_s": 0.0
+        }
+      },
+      "per_hotspot": [
+        {
+          "hotspot_id": "hs-001",
+          "priority": 1,
+          "radius_m": 15.0,
+          "status": "confirmed",
+          "arrival_t_s": 54.6,
+          "pose_uncertainty_m": 0.13988411815124835,
+          "reason": "",
+          "error_vs_gt_m": 1.682
+        },
+        {
+          "hotspot_id": "hs-002",
+          "priority": 2,
+          "radius_m": 15.0,
+          "status": "confirmed",
+          "arrival_t_s": 150.9,
+          "pose_uncertainty_m": 0.13477839235450512,
+          "reason": "",
+          "error_vs_gt_m": 1.19
+        },
+        {
+          "hotspot_id": "hs-003",
+          "priority": 2,
+          "radius_m": 15.0,
+          "status": "confirmed",
+          "arrival_t_s": 241.0,
+          "pose_uncertainty_m": 0.6877543849451472,
+          "reason": "",
+          "error_vs_gt_m": 3.021
+        },
+        {
+          "hotspot_id": "hs-004",
+          "priority": 3,
+          "radius_m": 15.0,
+          "status": "confirmed",
+          "arrival_t_s": 328.3,
+          "pose_uncertainty_m": 0.12856916824145667,
+          "reason": "",
+          "error_vs_gt_m": 1.797
+        },
+        {
+          "hotspot_id": "hs-005",
+          "priority": 3,
+          "radius_m": 15.0,
+          "status": "confirmed",
+          "arrival_t_s": 420.9,
+          "pose_uncertainty_m": 0.10827298633740316,
+          "reason": "",
+          "error_vs_gt_m": 0.546
+        }
+      ]
+    }
+  ]
+}

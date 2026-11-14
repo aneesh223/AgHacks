@@ -1,0 +1,41 @@
+{
+ "architecture": "WingbeatCNN(n_classes=2) from python/wingbeat/train.py",
+ "background_cutoff": 0.1,
+ "classes": [
+  "background",
+  "insect_sound_present"
+ ],
+ "feature_spec": {
+  "center": true,
+  "clipped_if_fraction_at_or_above_0.999_exceeds": 0.001,
+  "db": "librosa.power_to_db ref=np.max top_db=80",
+  "fmax": 8000.0,
+  "fmin": 50.0,
+  "hop_length": 512,
+  "max_input_sec": 30.0,
+  "min_input_sample_rate": 16000,
+  "min_input_sec": 1.0,
+  "mono": "channel mean",
+  "n_fft": 512,
+  "n_mels": 64,
+  "pad_mode": "constant",
+  "power": 2.0,
+  "resample": "scipy.signal.resample_poly up/down by gcd",
+  "sample_rate": 16000,
+  "scale": "(db + 80) / 80 clipped to [0, 1]",
+  "segment_rule": "one center segment; inputs of 1 to 5 s zero padded symmetrically",
+  "segment_sec": 5.0,
+  "shape": [
+   64,
+   157
+  ],
+  "silent_peak_below": 0.0001
+ },
+ "model_file": "cnn_seed1.pt",
+ "model_sha256": "04472920c8009c074203a41f8a7056bc270466fb608fd3cfda56dc1ad074af72",
+ "model_type": "cnn",
+ "schema": "bitecount.pest_audio.inference/v1",
+ "scope": "Broad insect acoustic presence vs background screen trained on an ESC-50 subset. Not species ID, not crop pest ID, not pesticide or treatment advice.",
+ "score_kind": "raw model score in [0, 1]; NOT a calibrated probability",
+ "threshold": null
+}
