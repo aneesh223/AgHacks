@@ -504,7 +504,7 @@ class TestRunnerConfirm(Base):
         self.assertEqual(w.mega.motor_state, "HALT")
         self.assertTrue(w.runner.teleop.latched)
         drive = [d for d in w.transport.written[n_written:]
-                 if d.strip() in (b"FWD", b"LEFT", b"RIGHT")]
+                 if d.strip() in (b"FWD", b"BACK", b"LEFT", b"RIGHT")]
         self.assertEqual(drive, [])
         keys.text = "r"
         w.step()

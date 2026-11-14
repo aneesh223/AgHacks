@@ -614,6 +614,7 @@
  ],
  "drive_tokens": [
   "FWD",
+  "BACK",
   "LEFT",
   "RIGHT",
   "HALT"
@@ -664,6 +665,16 @@
    "name": "halt_crlf",
    "line": "HALT\r\n",
    "token": "HALT"
+  },
+  {
+   "name": "back",
+   "line": "BACK\n",
+   "token": "BACK"
+  },
+  {
+   "name": "back_crlf",
+   "line": "BACK\r\n",
+   "token": "BACK"
   }
  ],
  "drive_to_mega_invalid": [
@@ -681,12 +692,23 @@
    "name": "drive_two_tokens",
    "line": "LEFT RIGHT\n",
    "why": "one token per line"
+  },
+  {
+   "name": "back_lowercase",
+   "line": "back\n",
+   "why": "uppercase only"
+  },
+  {
+   "name": "back_trailing_garbage",
+   "line": "BACKX\n",
+   "why": "whole-token match; a prefix of the line is not a match"
   }
  ],
  "drive_reply": {
   "type": "drive",
   "states": [
    "FWD",
+   "BACK",
    "LEFT",
    "RIGHT",
    "HALT"

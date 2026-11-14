@@ -228,7 +228,12 @@ The teleop rehearsal has a SYNTHETIC sound from 4 s through 6 s, then quiet
 background audio. Resume after 7.1 s (DESIGN rehearsal cue): press `r`,
 then press a motion key separately. The decision-only simulation is unchanged.
 
-Keys: `w` forward, `a` left, `d` right, space halt, `r` resume. Press `r`
+Keys: `w` forward, `s` back, `a` left, `d` right, space halt, `r` resume.
+The motion keys send `FWD`, `BACK`, `LEFT`, `RIGHT` and space sends `HALT`;
+the key list is printed when teleop starts and in `run.py --help`. `BACK`
+follows every rule `FWD` does, and changing direction sends the new token at
+once, with no `HALT` in between. Before `BACK` existed `s` was an unmapped key
+and halted; it now reverses. Press `r`
 once SEARCH is healthy before driving. Motion needs terminal repeat events;
 release is inferred after 300 ms without a motion key event. Before the demo,
 set macOS System Settings, Keyboard: Key Repeat fastest and Delay Until Repeat
@@ -284,6 +289,9 @@ and arrival workflow. No extra drive-only runtime mode exists.
 
 Default checks run both groups on fakes, only decision on a real port.
 Real drive checks require explicit `--group drive` or `--group all`.
+The drive group checks `BACK` like `FWD` (reply, deadman, bad line, `HALT`
+wins) and reverses `FWD` to `BACK` and `BACK` to `FWD` with no `HALT` in
+between; `back` and `BACKX` must be bad lines.
 The first failed drive expectation attempts HALT and stops the group;
 remaining checks are reported NOT RUN. The deadman limit is read from
 `serial_vectors.json`. The check uses a DESIGN allowance of 25 ms on each
