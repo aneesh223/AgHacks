@@ -138,3 +138,6 @@ docs/verification/logs/
 # Vercel project link and pulled settings (local only)
 .vercel/
 .env*
+
+# Licensed demo clips for the shoot (owner decision, Sat Nov 14): see docs/demo/clips/NOTICE.md
+!docs/demo/clips/*.wav

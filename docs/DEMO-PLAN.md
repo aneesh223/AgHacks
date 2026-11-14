@@ -238,10 +238,11 @@ UNTESTED (G4). A good GPS fix also resets the drift; watch the GPS tile.
 
 ## 7. The sound source
 
-- Clips (outside git, recorded public playback):
-  `/Users/aritro/Downloads/openrover-ml/demo-clips/cricket.wav` (first choice)
-  and `cicada.wav` (backup), cut from the held-out recordings behind the
-  committed check fixtures.
+- Clips (in the repo, recorded public playback): `docs/demo/clips/cricket.wav`
+  (first choice) and `docs/demo/clips/cicada.wav` (backup), cut from the
+  held-out recordings behind the committed check fixtures; licences and credit
+  lines in `docs/demo/clips/NOTICE.md`. Loop one with
+  `python3 tools/demo/loop_clip.py docs/demo/clips/cricket.wav 60 /private/tmp/cricket_60s.wav`.
 - Bench (COMPUTED, one indoor take each, Mac, USB speaker and microphone,
   Python reference of the app pipeline, not the phone): cricket 0.992 and
   cicada 0.980, 2 of 2 windows each; grasshopper, crow, starling No call.
