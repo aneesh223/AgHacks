@@ -37,8 +37,8 @@ class Keyboard:
     def __exit__(self, *exc):
         try:
             termios.tcsetattr(self.fd, termios.TCSANOW, self.saved)
-        except OSError:
-            pass  # a disconnected terminal cannot be restored
+        except (OSError, termios.error):
+            pass  # a disconnected terminal cannot be restored (termios.error on Linux)
 
 
 class Teleop:
