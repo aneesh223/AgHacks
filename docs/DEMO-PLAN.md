@@ -145,11 +145,13 @@ Exit check, in order:
 ```bash
 (cd python/controller && ../../.venv/bin/python -m unittest discover -s tests -v)
 .venv/bin/python python/controller/contract_check.py
-.venv/bin/python python/controller/contract_check.py --port /dev/cu.usbmodem1101
+.venv/bin/python python/controller/contract_check.py --group drive --port /dev/cu.usbmodem1101
 ```
 
-The SYNTHETIC lines must pass with the new drive vectors; the `--port` line
-must pass at least the drive checks on the real Mega. Then, observed and
+The SYNTHETIC lines must pass with the new drive vectors; the `--group drive`
+line must pass on the real Mega. It commands motion: wheels on blocks and a
+person at the base power switch. Without `--group drive` a real port gets the
+decision checks only. Then, observed and
 filmed: wheels on blocks, HALT stops them 5 of 5; USB pulled, the deadman stops
 them 5 of 5; on grass, the clip fires the trigger and the base stops 5 of 5.
 Any miss fails G7.

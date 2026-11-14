@@ -54,6 +54,32 @@ class TestContractCheck(unittest.TestCase):
         self.assertIn("UNTESTED FAIL scenario:watchdog_trip", text)
         self.assertTrue(all(l.startswith("UNTESTED ") for l in text.strip().splitlines()))
 
+    def _groups(self, argv):
+        seen = []
+        with mock.patch.object(contract_check, "serial_harness", lambda port: object()), \
+             mock.patch.object(contract_check, "fake_harness", lambda: object()), \
+             mock.patch.object(contract_check, "run_check",
+                               lambda h, label, group="all": seen.append((label, group)) or 0):
+            code, out, _ = call(argv)
+        self.assertEqual(code, 0)
+        return seen, out
+
+    def test_real_port_never_sends_drive_tokens_unless_asked(self):
+        # A real port may have a motor driver behind it: the drive group, which
+        # commands motion, must be an explicit choice, never the default.
+        seen, out = self._groups(["--port", "/dev/x"])
+        self.assertEqual(seen, [("UNTESTED", "decision")])
+        self.assertNotIn("can move the base", out)
+        seen, out = self._groups(["--port", "/dev/x", "--group", "drive"])
+        self.assertEqual(seen, [("UNTESTED", "drive")])
+        self.assertIn("can move the base", out)
+        seen, _ = self._groups(["--port", "/dev/x", "--group", "all"])
+        self.assertEqual(seen, [("UNTESTED", "all")])
+
+    def test_fake_default_still_runs_every_group(self):
+        seen, _ = self._groups([])
+        self.assertEqual(seen, [("SYNTHETIC", "all")])
+
 
 if __name__ == "__main__":
     unittest.main()
