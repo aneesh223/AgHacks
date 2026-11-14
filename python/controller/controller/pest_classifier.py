@@ -70,7 +70,9 @@ def validate_labels(labels):
     if not isinstance(cal, dict) or not _num(cal.get("temperature")) or cal["temperature"] <= 0:
         bad("calibration.temperature")
     ab = labels.get("abstain")
-    if not isinstance(ab, dict) or not (ab.get("threshold") is None or _num(ab.get("threshold"))):
+    # The key must exist (explicit null means always abstain): the reference indexes it.
+    if not isinstance(ab, dict) or "threshold" not in ab or not (
+            ab["threshold"] is None or _num(ab["threshold"])):
         bad("abstain.threshold")
     thr = ab.get("threshold")
     if thr is not None and not THRESHOLD_BOUNDS[0] <= thr <= THRESHOLD_BOUNDS[1]:

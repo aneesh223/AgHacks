@@ -1044,9 +1044,13 @@ class TestPestClassifierLogic(unittest.TestCase):
         bad_bands = dict(self.labels, input=dict(self.labels["input"], mel_bands=[{"start": 1}]))
         thr = [dict(self.labels, abstain=dict(self.labels["abstain"], threshold=v))
                for v in (0.0, 0.3, 1.0, 1.5)]  # outside the DESIGN bounds 0.5 to 0.99
+        # A missing threshold key is not an explicit null: the reference indexes it.
+        no_thr_abstain = dict(self.labels["abstain"])
+        no_thr_abstain.pop("threshold")
+        no_thr = dict(self.labels, abstain=no_thr_abstain)
         texts = ["[]", "{}", "null", '{"classes": 3}', "{not json", good[:100],
                  json.dumps(no_cal), json.dumps(bad_cls), json.dumps(bad_thr),
-                 json.dumps(bad_bands)] + [json.dumps(x) for x in thr]
+                 json.dumps(bad_bands), json.dumps(no_thr)] + [json.dumps(x) for x in thr]
         d = tempfile.mkdtemp(prefix="labels-test-")
         self.addCleanup(shutil.rmtree, d, True)
         import builtins
