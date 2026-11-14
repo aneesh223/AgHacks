@@ -33,10 +33,13 @@ so every time it was not sure."
 - Motor base: the owner reports one is in hand (ASSUMED until recorded in
   TRUTH.md). The repo records the rover as CUT
   (`docs/THREE-PHONE-ARCHITECTURE.md` lines 564 to 566 and 617 to 622;
-  `firmware/arduino/README.md` line 24). No code drives motors
-  (`python/controller/run.py` line 29). Section 4 is the gate.
-- Even with motors, the state machine drives only in APPROACH, which needs a
+  `firmware/arduino/README.md` line 24). No code drives motors by itself
+  (`python/controller/run.py` line 29). An opt in, PROPOSED teleop path
+  (`--teleop`, a teammate at the laptop keyboard) is on `main`, SYNTHETIC
+  evidence only, waiting on a sketch and the hardware gate. Section 4 is the gate.
+- Even with motors, the automatic path drives only in APPROACH, which needs a
   bearing; in SEARCH its drive word is "stop" (`state_machine.py` line 294).
+  Teleop drives only in healthy SEARCH, from keys.
   Nothing produces a bearing (`python/controller/README.md` line 108).
 - The live controller cannot leave HOLD against today's Mega sketch. It needs
   a Mega decision reply that agrees with its last command (`state_machine.py`
@@ -81,12 +84,12 @@ so every time it was not sure."
 
 | Beat | What exists today | How to trigger | Evidence | Gap | Honest way to film it now |
 |---|---|---|---|---|---|
-| Move up and down rows | Run tab (uncertainty, go/slow/stop), Sense tab (LiDAR lanes), pose and health to `apps/ios/receiver.py` | Pair, choose Brain, Start capture; push or drive | COMPUTED in simulator; one older-build capture PROVED (TRUTH.md, "OpenRover port assembled on main") | No motor code; drift STOP after 20 m (COMPUTED) | Pushed: "Pushed by hand." Driven only after G7: "Driven by a teammate from the laptop." |
+| Move up and down rows | Run tab (uncertainty, go/slow/stop), Sense tab (LiDAR lanes), pose and health to `apps/ios/receiver.py` | Pair, choose Brain, Start capture; push or drive | COMPUTED in simulator; one older-build capture PROVED (TRUTH.md, "OpenRover port assembled on main") | No automatic motor code (teleop is PROPOSED, UNTESTED on a base); drift STOP after 20 m (COMPUTED) | Pushed: "Pushed by hand." Driven only after G7: "Driven by a teammate from the laptop." |
 | Hear a noise | (a) Laptop mic energy trigger, 1.5 to 6 kHz, in `try_mic.py` and `run.py`. (b) Listen "Record ambient", `pest-sound-m3` | (a) A printed trigger line. (b) Tap Record ambient (10 s) | (a) Indoor bench, USB microphone: fired on 3 kHz tones and on the cricket clip, and also 2 times on the room with nothing played (COMPUTED, one take each). Outdoors UNTESTED. (b) Over-the-air bench on a Mac, Python reference of the app pipeline: cricket 0.992, 2 of 2 windows (COMPUTED); phone mic UNTESTED | Trigger is energy only and fires on room sound. Listen is a manual tap | Quiet set. Caption the trigger "energy in the insect band". Shorten the 10 s capture and say so |
 | Stop | State machine SEARCH to TRIGGERED, drive word stop, Mega token HOLD | Automatic on trigger | `run.py --simulate --seconds 20`: HOLD, SEARCH, TRIGGERED, APPROACH, ARRIVED (SYNTHETIC); `contract_check.py` 65 of 65 on FakeMega (COMPUTED). Live UNTESTED | Live controller stuck in HOLD until F1; nothing physical obeys it until G7 | Plan B: `try_mic.py` line, a person stops the cart. Plan A (after F1): `state=TRIGGERED` line. Driven: the base stops on HALT, only after G7 |
 | Go to the noise | Nothing | None | Not implemented | No bearing, no steering | A person pushes or teleoperates to the speaker: "No direction finding yet." |
 | Identify the culprit | Listen card: up to 3 classes with calibrated probability and an "Experimental" pill, or "No call". Assistant card: app-written result, the caveat "Sound classifier trained on public recordings, not field validated.", guidance, one reviewed next check | Record ambient at the speaker; Stop capture (assistant is blocked while recording, `ListenResultBody.swift` line 19); Explain with assistant | Classifier COMPUTED on public recordings; assistant COMPUTED on a Mac over SYNTHETIC inputs; phone UNMEASURED (TRUTH.md, "OpenRover port assembled on main") | No "how to get rid of it" by rule (Q4) | Film the cards as they are: "Not a pest diagnosis." |
-| Result stored on the laptop | Receiver `<run_id>.jsonl`; controller `controller-*.jsonl`; Listen "Share audio" (`capture.wav`, `capture.json`, `diagnostic.json`) | With B1: automatic `listen_result` event. Without: AirDrop from Share audio | Receiver run file COMPUTED in simulator (TRUTH.md, "OpenRover port assembled on main"); Share and B1 UNTESTED on a phone | B1 in progress | B1: console line and run file. Fallback: AirDrop to the laptop. "Stored on the laptop", never "alert" |
+| Result stored on the laptop | Receiver `<run_id>.jsonl`; controller `controller-*.jsonl`; Listen "Share audio" (`capture.wav`, `capture.json`, `diagnostic.json`) | With B1: automatic `listen_result` event. Without: AirDrop from Share audio | Receiver run file COMPUTED in simulator (TRUTH.md, "OpenRover port assembled on main"); Share and B1 UNTESTED on a phone | B1 merged on `main`, simulator evidence only; on the phone it waits for G1 and G3 | B1: console line and run file. Fallback: AirDrop to the laptop. "Stored on the laptop", never "alert" |
 
 ### B1: the Listen result as an `event` record
 
@@ -97,11 +100,12 @@ the simulator only and merged on Sat Nov 14 on the owner's instruction (pull
 requests 8 and 13); it reaches the phone with the G1 install of `main`. If G1
 fails, B1 is not on the phone and
 shot 10 uses AirDrop. The event is dropped when no run is recording, so Run
-capture must be on when Listen finishes. Exit check: test first, a UI test drives `--classify-file` on a
+capture must be on when Listen finishes. Done on the software side (COMPUTED,
+simulator, one Mac): written test first; a UI test drives `--classify-file` on a
 committed fixture with the real receiver and finds an `event` named
-`listen_result` in the run file; the 44 UI tests, `(cd apps/ios/Logic && swift test)`
-and the receiver trust tests pass; an independent reviewer that did not write
-it signs off; the reviewed PR reaches main with CI green; then the updated
+`listen_result` in the run file; the UI suite (47 of 47), `(cd apps/ios/Logic && swift test)`
+and the receiver trust tests pass; the Codex CLI reviewed it and its two
+findings are fixed; it is on main with CI green. Still to do: the updated
 build is installed as a second install after G1 and passes G3.
 
 ## 4. Motor base gate (top gap)
@@ -156,8 +160,8 @@ Exit check, in order:
 
 The SYNTHETIC lines must pass with the new drive vectors; the `--group drive`
 line must pass on the real Mega. It commands motion: wheels on blocks and a
-person at the base power switch. Without `--group drive` a real port gets the
-decision checks only. Then, observed and
+person at the base power switch. On a real port the default is the decision
+checks only; `--group drive` and `--group all` both command motion. Then, observed and
 filmed: wheels on blocks, HALT stops them 5 of 5; USB pulled, the deadman stops
 them 5 of 5; on grass, the clip fires the trigger and the base stops 5 of 5.
 Any miss fails G7.
@@ -352,7 +356,7 @@ fallback.
 | When | What | Owner | Gate |
 |---|---|---|---|
 | 10:00 to 10:30 | Owner answers Q1 to Q9; rover and B1 decisions into TRUTH.md | Aneesh | |
-| 10:00 to 12:00 | B1 build and review, simulator exit check | Aritro | |
+| done | B1 build, review and merge (simulator evidence only) | Aritro | |
 | 10:00 to 13:00 | Venv bootstrap and import check; G5 on the clip at 1, 2 and 4 m and on silence; then stage and save Plan D (section 11) before travel | Aneesh | |
 | 10:00 to 11:30 | F1 on the Mega, then G6 | Aarush | |
 | 10:30 to 13:30 | Drive sketch, wiring, laptop side, wheels-up tests | Aarush, Ansh, Aneesh | |

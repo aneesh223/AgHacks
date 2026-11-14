@@ -75,7 +75,7 @@ xcrun swiftc apps/ios/PocketNav/LocalAssistantPolicy.swift apps/ios/assistant-ch
 
 `apps/ios/health-checks/gate_check.py` shows what the laptop controller's DEMO
 gate decides for the health records the phone sends; its header gives the
-command. UI tests: `apps/ios/ui-checks/README.md` (47 XCUITests since the Listen result event, simulator only).
+command. UI tests: `apps/ios/ui-checks/README.md` (47 XCUITests since the Listen result event, COMPUTED count, simulator only).
 
 Results on the assembled tree, Sat Nov 14, all COMPUTED on one Mac:
 159 Swift logic tests, 13 pairing tests and 15 receiver trust tests (Python 3.11
