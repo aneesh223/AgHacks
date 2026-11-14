@@ -112,6 +112,7 @@ requirements.txt):
 | Phone and file feed poll bound | 256 KiB and 1000 lines per poll |
 | Warning rate limit | one stderr line per fault kind per 5.0 s |
 | Phone record cap | 64 KiB |
+| JSON nesting | at most 32 arrays or objects deep, checked before parsing (phone, bearing, gate, Mega lines) |
 
 ## Layout
 

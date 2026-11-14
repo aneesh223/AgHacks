@@ -13,6 +13,7 @@ duplicate keys, ASCII only, and the top level must be an object.
 
 import json
 import math
+import re
 from dataclasses import dataclass, field
 
 HOST_TOKENS = ("TREAT", "HOLD", "STOP", "PING")
@@ -100,9 +101,32 @@ def _bounded_int(text):
     return int(text)
 
 
+MAX_DEPTH = 32           # DESIGN: deepest allowed array or object nesting
+# A JSON string (escapes honoured) or one bracket; strings are skipped. An
+# unterminated string runs to the end, which keeps the scan linear (json
+# then rejects the text).
+_BRACKET_OR_STRING = re.compile(r'"(?:[^"\\]|\\.)*"?|[\[\]{}]')
+
+
+def _check_depth(text):
+    """Raise ValueError if brackets outside strings nest deeper than
+    MAX_DEPTH, before json recurses (its own limit differs by version)."""
+    depth = 0
+    for m in _BRACKET_OR_STRING.finditer(text):
+        c = m.group()
+        if c in "[{":
+            depth += 1
+            if depth > MAX_DEPTH:
+                raise ValueError("nesting deeper than %d" % MAX_DEPTH)
+        elif c in "]}":
+            depth -= 1
+
+
 def strict_loads(text):
     """json.loads without NaN, Infinity, overflowed floats, integers over
-    20 digits, or duplicate keys. Raises ValueError."""
+    20 digits, duplicate keys, or nesting deeper than MAX_DEPTH (32,
+    DESIGN). Raises ValueError."""
+    _check_depth(text)
     return json.loads(text, parse_constant=_no_constant, parse_int=_bounded_int,
                       parse_float=_finite_float, object_pairs_hook=_no_dupes)
 

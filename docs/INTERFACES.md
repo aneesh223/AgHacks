@@ -197,7 +197,9 @@ The controller never binds 8765 and binds nothing at all. It tails the
 pose receiver's file `<receiver-dir>/<run_id>.jsonl` (written by
 `apps/ios/receiver.py`) for the run id it is told is the Brain phone.
 There is no role field in the records. Reads are bounded; a record over
-64 KiB (DESIGN) or one that fails to parse counts as missing; the
+64 KiB (DESIGN), one nested deeper than 32 arrays or objects (DESIGN,
+checked before parsing so every Python version agrees), or one that
+fails to parse counts as missing; the
 `run_id` must match; the path is confined to the receiver dir and
 symlinks are refused.
 

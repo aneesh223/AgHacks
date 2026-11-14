@@ -313,5 +313,57 @@ class TestLatePhoneDataIsStale(unittest.TestCase):
         self.assertAlmostEqual(clock.now() - feed.pose.rx, 0.0)
 
 
+def nested(depth):
+    return "[" * depth + "]" * depth
+
+
+class TestNestingDepth(unittest.TestCase):
+    """Review item C: deep nesting is rejected by an explicit depth limit
+    (32, DESIGN), the same on every Python version."""
+
+    def setUp(self):
+        self.dir = tempfile.mkdtemp(prefix="controller-review-test-")
+        self.addCleanup(shutil.rmtree, self.dir, True)
+
+    def test_strict_loads_depth_limit(self):
+        from controller import protocol
+        self.assertEqual(protocol.strict_loads('{"a":%s}' % nested(31)),
+                         {"a": json.loads(nested(31))})
+        for depth in (32, 33, 32000):
+            with self.assertRaises(ValueError, msg=depth):
+                protocol.strict_loads('{"a":%s}' % nested(depth))
+
+    def test_brackets_inside_strings_do_not_count(self):
+        from controller import protocol
+        text = json.dumps({"s": "[" * 100 + '\\"{' * 50, "t": "\\"})
+        self.assertEqual(protocol.strict_loads(text)["t"], "\\")
+
+    def test_deep_pose_and_gate_rejected(self):
+        from controller.clock import FakeClock
+        from helpers import RUN_ID, gate, pose
+        clock = FakeClock(0.0)
+        path = os.path.join(self.dir, RUN_ID + ".jsonl")
+        open(path, "w").close()
+        feed = PhoneFileFeed(clock, self.dir, RUN_ID)
+        gpath = os.path.join(self.dir, "gate.jsonl")
+        open(gpath, "w").close()
+        os.chmod(gpath, 0o600)
+        gfeed = JsonlFileFeed(clock, gpath, validate_gate)
+        for k, depth in enumerate((33, 32000)):
+            with open(path, "a") as f:
+                f.write(json.dumps(pose(2 * k + 1, 1.0 + k)) + "\n")
+                f.write(json.dumps(pose(2 * k + 2, 1.5 + k))[:-1]
+                        + ',"x":%s}\n' % nested(depth))
+            with open(gpath, "a") as f:
+                f.write(json.dumps(gate("TREAT", 1.0 + k)) + "\n")
+                f.write(json.dumps(gate("TREAT", 1.5 + k))[:-1]
+                        + ',"x":%s}\n' % nested(depth))
+            clock.advance(0.1)
+            feed.poll()
+            gfeed.poll()
+            self.assertIsNone(feed.pose, depth)
+            self.assertIsNone(gfeed.latest, depth)
+
+
 if __name__ == "__main__":
     unittest.main()
