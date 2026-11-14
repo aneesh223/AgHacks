@@ -189,6 +189,18 @@ A gate decision computed live from the phone's heuristic `sigma_m`
 eval number. Eval numbers come only from the frozen CitrusFarm replay
 recorded in TRUTH.md.
 
+What the DEMO gate decides in practice: it calls `err95_m(sigma_m)`
+with multiplier 1.0, so err95 = 2.4477 x sigma_m and TREAT holds up to
+sigma_m 2.043 m (COMPUTED, 5.0 / 2.4477). The phone already recommends
+`stop` from sigma_m 0.50 m (DESIGN, `HealthMonitor.slowBelowSigmaM`),
+and `stop` means HOLD here, so every health record that passes the
+state machine gives TREAT. Only GPS quarantined (HOLD) or two or more
+sources quarantined (STOP) change the answer: the live DEMO gate
+carries no position uncertainty information. For contrast, the frozen
+evaluation applies the DESIGN interval multiplier 5.15, under which
+TREAT would hold only up to sigma_m 0.397 m (COMPUTED). The multiplier
+here is the team's decision and is not changed by the controller.
+
 ## 3. Phone feed, bearing feed, audio trigger
 
 ### Phone feed

@@ -42,7 +42,13 @@ controller refuses them otherwise); `target_id` is not checked (DEMO).
 Nothing here has run against the real Mega, phone, or microphone; those
 results are UNTESTED. Every simulated run is SYNTHETIC. A gate decision
 from `--demo-gate` (phone heuristic `sigma_m`) is DEMO, never an eval
-number.
+number. It carries no position uncertainty information: with
+multiplier 1.0 it says TREAT up to sigma_m 2.043 m (COMPUTED), but the
+phone recommends `stop` (HOLD here) from 0.50 m (DESIGN), so every
+health record that passes gives TREAT unless GPS is quarantined (HOLD)
+or two or more sources are (STOP). The frozen evaluation's multiplier
+5.15 (DESIGN) would allow TREAT only up to 0.397 m (COMPUTED). See
+docs/INTERFACES.md section 2.
 
 ## Commands (from the repo root)
 
