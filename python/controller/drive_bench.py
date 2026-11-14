@@ -120,10 +120,16 @@ class Bench:
         except Exception as e:
             self._stop("serial", e)
             return False
-        if keys and self.clock.now() - key_rx > POLL_GAP_S + 1e-9:
-            keys = self._discard("the serial read stalled over 150 ms (DESIGN)")
+        if self.clock.now() - key_rx > POLL_GAP_S + 1e-9:
+            # The serial read itself stalled after the key read: same rule as a stalled loop.
+            if keys:
+                keys = self._discard("the serial read stalled over 150 ms (DESIGN)")
+            else:
+                self.teleop.key_t = None   # a held motion must not outlive the stall
         now = self.clock.now()
         was_booting = self.boot_deadline is not None
+        if was_booting:
+            keys = " "   # nothing typed before the boot wait ends may arm, on its last tick too
         boot_reply = False
         for m in msgs:
             self._quiet_since, self._quiet_reported = now, False
@@ -215,6 +221,7 @@ class Bench:
         try:
             self._halt()
         except Exception as e:
+            self.fault = True
             print("%s error: could not send the final HALT: %r" % (LABEL, e),
                   file=sys.stderr, flush=True)
             self.out("%s bench ended WITHOUT a confirmed HALT write; only the Mega deadman can "

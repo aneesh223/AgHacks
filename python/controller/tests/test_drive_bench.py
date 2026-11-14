@@ -332,6 +332,51 @@ class TestBenchSafetyReview(BenchCase):
         self.assertTrue(self.bench.fault)
 
 
+class TestBenchThirdReview(BenchCase):
+    """Codex CLI review of the hardened version (Sat Nov 14). All SYNTHETIC."""
+
+    def test_a_slow_serial_poll_halts_a_held_motion_even_with_no_new_keys(self):
+        self.arm()
+        self.step("w")
+        self.assertEqual(self.mega.motor_state, "FWD")
+        real = self.link.poll
+
+        def slow():
+            self.clock.advance(.2)   # SYNTHETIC: over the 150 ms bound, inside the 0.3 s key life
+            return real()
+        self.link.poll = slow
+        start = len(self.transport.written)
+        self.keys.text = ""
+        self.clock.advance(.02)
+        with redirect_stderr(io.StringIO()):
+            self.bench.tick()
+        sent = b"".join(self.transport.written[start:])
+        self.assertNotIn(b"FWD\n", sent)
+        self.assertIn(b"HALT\n", sent)
+
+    def test_an_arm_key_on_the_tick_that_ends_the_boot_wait_does_not_arm(self):
+        self.assertTrue(self.step("r"))      # this first tick reads the boot reply
+        self.assertTrue(self.bench.teleop.latched)
+        self.step("w")
+        self.assertEqual(self.mega.motor_state, "HALT")
+        self.assertNotIn(b"FWD\n", self.written())
+        self.step("r")
+        self.step("w")
+        self.assertEqual(self.mega.motor_state, "FWD")
+
+    def test_a_failed_final_halt_is_a_fault(self):
+        self.arm()
+        self.step("w")
+
+        def broken(data):
+            raise OSError("write failed")
+        self.transport.write = broken
+        with redirect_stderr(io.StringIO()):
+            self.bench.close()
+        self.assertTrue(self.bench.fault)
+        self.assertIn("WITHOUT", self.lines[-1])
+
+
 class ScriptedKeys:
     """Keys by clock time; an entry may be an exception class to raise."""
 
@@ -395,6 +440,16 @@ class TestBenchRun(unittest.TestCase):
         code, _, _ = self.run_bench([(.1, .2, "r"), (.2, 1., "w"), (1., 9., "q")])
         self.assertEqual(code, 0)
         self.assertEqual(self.mega.motor_state, "HALT")
+
+    def test_interrupt_with_a_dead_port_exits_nonzero(self):
+        def die():
+            def broken(data):
+                raise OSError("SYNTHETIC write failed")
+            self.transport.write = broken
+            raise KeyboardInterrupt("SYNTHETIC")
+        code, out, err = self.run_bench([(.1, .2, "r"), (.2, 1., "w"), (1., 9., die)])
+        self.assertEqual(code, 1)
+        self.assertIn("could not send the final HALT", err)
 
     def test_signal_handlers_are_installed_for_the_run_and_restored_after(self):
         import signal
