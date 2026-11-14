@@ -367,7 +367,7 @@ select {
   .more { display: none; }
   .transport.open .more { display: flex; }
   .semantics { flex-basis: 100%; }
-  .instruments { right: var(--gap); bottom: calc(var(--sheet-h, 220px) + 60px); }
+  .instruments { right: var(--gap); bottom: calc(var(--sheet-h, 220px) + 76px); }
   .compass { padding: 5px 8px; gap: 8px; }
   .north { width: 26px; height: 26px; }
   .coord { display: none; }

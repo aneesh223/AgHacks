@@ -314,10 +314,10 @@ function renderAttribution() {
   const bits = [];
   const im = state.site && state.site.imagery;
   if (state.imageryOk === false || (state.site && !im)) bits.push('<b>Aerial imagery unavailable:</b> OSM land use shown instead.');
-  else if (im && state.imageryOk) bits.push('Imagery: USDA NAIP via USGS The National Map, historical (2019), not current condition.');
+  else if (im && state.imageryOk) bits.push('Imagery: USDA NAIP 2019 via USGS, historical.');
   const osm = state.site && state.site.provenance.osm;
   bits.push(osm && osm.attribution ? `Map data ${esc(osm.attribution)}.` : 'Map data (c) OpenStreetMap contributors, ODbL.');
-  if (state.site) bits.push('Heights, Armory form and all facades ASSUMED (Armory after public photos). Tree positions OSM or SYNTHETIC; trees, turf, sky and summer light SYNTHETIC, matched to the aerial.');
+  if (state.site) bits.push('Heights, facades, Armory form ASSUMED. Trees (OSM or aerial placed), turf, summer light SYNTHETIC.');
   ui.attrib.innerHTML = bits.join(' ');
 }
 
