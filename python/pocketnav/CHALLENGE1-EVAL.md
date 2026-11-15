@@ -164,6 +164,139 @@ Public input URLs and SHA256 checksums are in the summary
 (`downloads`). Commands to reproduce: `README.md`, "Challenge 1
 scored-core eval".
 
+## Pre-registration: held-out sequences 02, 04, 05, 06, 07 (Sat Nov 14, 2026)
+
+Written before any conversion or eval of these sequences. Purpose:
+more held-out evidence for the frozen evaluator, not a new method.
+Sequence 01 is tuning only and excluded; sequence 03 stays reported
+separately (row 5 above) and is not pooled here.
+
+Inputs (`data/citrusfarm/`, raw gt.csv plus odom bag; base bags
+ignored). Duration is gt.csv last minus first timestamp (COMPUTED):
+
+| seq | raw files | duration |
+|---|---|---|
+| 02 | `02_13B_Jackal/gt.csv`, `odom_2023-07-18-14-51-21.bag` | 444.6 s |
+| 04 | `04_13D_Jackal/gt.csv`, `odom_2023-07-18-14-25-34.bag` | 769.3 s |
+| 05 | `05_13D_Jackal/gt.csv`, `odom_2023-07-16-17-05-13.bag` | 759.2 s |
+| 06 | `06_14B_Jackal/gt.csv`, `odom_2023-07-18-14-29-35.bag` | 302.3 s |
+| 07 | `07_14B_Jackal/gt.csv`, `odom_2023-07-16-18-31-20.bag` | 1013.7 s |
+
+Frozen settings, unchanged from sequence 03: tolerance 5.0 m
+(DESIGN), interval multiplier 5.15 (DESIGN), calibration [0, 200 s)
+(DESIGN), 36 targets every 30 s from 200 s to 1250 s (DESIGN),
+fault windows 500 to 510, 530 or 560 s (DESIGN), scenario seed
+2000 + 10 x index (DESIGN), converter seed 7 (DESIGN). Source hashes
+are `source_freeze` (frozen_utc 2026-11-14T05:17:53Z) and are
+rechecked before the first run. Sequence 03 was reconverted to
+`/private/tmp/c1-prereg-conv03/` and all six output hashes,
+including conversion_summary.json, match `organizer_csv_03`.
+
+Feasibility (read from code, no eval run): `validate_schedule`
+needs the run to reach 1250 + 2 x 10 = 1270 s (DESIGN) and every
+fault window to end inside it, else it raises ValueError before any
+scenario runs and writes no result files. Every duration above is
+under 1270 s, so all five are expected to fail; 02 and 06 also end
+before 510 s. They are still run once each and recorded as found.
+The driver labels these inputs "lineage unknown" (no alias for 02
+to 07); stream labels still come from conversion_summary.json.
+
+Commands per sequence NN with tag T (13B, 13D, 14B) and odom bag B:
+
+```
+cd datasets/citrusfarm && ../../.venv/bin/python convert_citrusfarm.py --gt ../../data/citrusfarm/NN_T_Jackal/gt.csv --odom ../../data/citrusfarm/NN_T_Jackal/B --out organizer_csv_NN --sequence citrusfarm_NN_T_Jackal
+cd python/pocketnav && OUT=/private/tmp/c1-seqNN-$(date +%s) && mkdir -p $OUT && ../../.venv/bin/python run_challenge1.py --organizer-dir ../../datasets/citrusfarm/organizer_csv_NN --sequence citrusfarm_NN --output-dir $OUT > $OUT/run.log 2>&1; echo $? > $OUT/exit_code
+```
+
+Correction, Sat Nov 14 22:55 Central (review finding on pull request 20;
+the block above is left as it was pre-registered): pasted into one shell as
+written, the first line leaves the shell in `datasets/citrusfarm`, so the
+second line's `cd python/pocketnav` fails. From the repo root, the same two
+commands with each in its own subshell, as the convention in `AGENTS.md`
+does it:
+
+```
+(cd datasets/citrusfarm && ../../.venv/bin/python convert_citrusfarm.py --gt ../../data/citrusfarm/NN_T_Jackal/gt.csv --odom ../../data/citrusfarm/NN_T_Jackal/B --out organizer_csv_NN --sequence citrusfarm_NN_T_Jackal)
+(cd python/pocketnav && OUT=/private/tmp/c1-seqNN-$(date +%s) && mkdir -p $OUT && ../../.venv/bin/python run_challenge1.py --organizer-dir ../../datasets/citrusfarm/organizer_csv_NN --sequence citrusfarm_NN --output-dir $OUT > $OUT/run.log 2>&1; echo $? > $OUT/exit_code)
+```
+
+The commands, their arguments and the recorded results are unchanged.
+
+Rules: one read per sequence; no reruns with different settings;
+a sequence that cannot be converted or run with frozen code is
+recorded as a failure (with its error text) and nothing is patched.
+Committed copies go to `results/citrusfarm_heldout_02_07/seqNN/`:
+run.log, exit_code, conversion_summary.json, and, if the run
+succeeds, challenge1.json and challenge1.md (decisions.jsonl is
+skipped: its rows are already in challenge1.json).
+
+Metrics per sequence, main runs only (no loops, no sigma
+diagnostic): treat count and wrong-target rate for quarantine,
+naive and odometry modes (n/a when nothing treated, never 0); 95
+percent coverage with n steps; ATE RMSE per mode for baseline and
+each fault; detection latency per fault, listing undetected faults;
+quarantine onsets with no injected fault. Pooled over sequences that
+ran: treat and wrong counts summed, wrong-target rate = sum wrong /
+sum treated; coverage = sum covered steps / sum steps (per sequence
+also listed); ATE = sqrt(sum n_i x rmse_i^2 / sum n_i); latency per
+sequence plus the count of sequences detecting each fault; unexplained
+onsets summed. Failed sequences are counted and excluded from pools.
+
+## Results: held-out sequences 02, 04, 05, 06, 07 (Sat Nov 14, 2026)
+
+Run once each, exactly as pre-registered above (commit 88f57ba,
+before any run). Source hashes (24 files plus the converter) matched
+`source_freeze` before the first run and after the last (0
+mismatches, COMPUTED). Outputs: `results/citrusfarm_heldout_02_07/`.
+
+All five converted (exit 0) and all five evals failed in
+`validate_schedule` (exit 1) before any scenario ran, so no metric
+exists for any of them. Nothing was patched and nothing was rerun.
+
+| seq | conversion | eval | error (verbatim) |
+|---|---|---|---|
+| 02 | exit 0, 4447 rows | exit 1 | scenario gps_outage_10s fault window ends at 510.0 s but the sequence ends at 444.6 s |
+| 04 | exit 0, 7694 rows | exit 1 | sequence ends at 769.3 s; the target schedule plus HOLD budget needs 1270.0 s |
+| 05 | exit 0, 7593 rows | exit 1 | sequence ends at 759.2 s; the target schedule plus HOLD budget needs 1270.0 s |
+| 06 | exit 0, 3024 rows | exit 1 | scenario gps_outage_10s fault window ends at 510.0 s but the sequence ends at 302.3 s |
+| 07 | exit 0, 10139 rows | exit 1 | sequence ends at 1013.7 s; the target schedule plus HOLD budget needs 1270.0 s |
+
+Per sequence and pooled over the five, every pre-registered metric
+(treat count, wrong-target rate, coverage, ATE RMSE, detection
+latency, onsets with no injected fault) is UNMEASURED: 5 of 5 failed,
+0 entered the pool. The frozen schedule (targets to 1250 s plus a
+20 s HOLD budget, faults at 500 to 560 s, DESIGN) only fits
+sequences of at least 1270 s; of the seven public sequences only 01
+(1286.7 s, tuning) and 03 (1707.7 s) are that long (COMPUTED from
+gt.csv). Sequence 03 therefore remains the only independent
+held-out evaluation. Evidence from 02 to 07 would need a new,
+separately pre-registered schedule, which is a protocol change for
+the module owner and is not made here.
+
+Deviations from the plan, files only: `run.log` and the conversion
+log are committed as `run_log.txt` and `conversion_log.txt` because
+`.gitignore` excludes `*.log` (contents unchanged), and
+`conversion_exit_code` and `conversion_log.txt` are extra provenance
+files not listed in the plan. "Unseen run" in the captions means a
+different recording of the same CitrusFarm site, not an unseen farm.
+The GPS denial latency is a staleness detection (fixes stopped
+arriving). Raw and converted input hashes:
+`results/citrusfarm_heldout_02_07/inputs_sha256.json`.
+
+Candidate captions for a 15 second shot. None of them rests on
+02 to 07; each cites a sequence 03 number (COMPUTED, quarantine
+mode, SYNTHETIC faults, `integrity_followup_summary.json`,
+`heldout03`), and none claims a right-tree treatment, because 0 of
+36 targets were treated:
+
+1. "On an unseen run the gate treated 0 of 36 targets at a 5 m
+   tolerance: it refuses rather than guesses."
+2. "When a simulated GPS cut stopped the fixes, the robot flagged GPS
+   as stale in 2.0 seconds on an unseen run."
+3. "Its 95 percent position bound held for 73 percent of 15,078
+   steps on an unseen run, short of the 95 percent target, and we
+   say so."
+
 # HISTORICAL record (pre-patch results and patch notes)
 
 Everything below this heading is retained history. Stale claims
