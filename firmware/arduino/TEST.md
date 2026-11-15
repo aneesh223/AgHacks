@@ -190,14 +190,17 @@ Record table (fill in from what a person saw; leave blank if not run):
 | 10 drive group | | | | |
 | 11 on the floor | | | | |
 
-Known limit for step 10 (COMPUTED, UNTESTED): the drive group expects
-the deadman reply between 475 and 525 ms after it sends `FWD`. A
-sonar ping with no echo (open space, or no sensor wired) blocks the
-loop for up to 30 ms, which can push that reply past 525 ms and fail
-`drive:deadman_halts` by a few tens of milliseconds. If that is the
-only failure, point the sonar at a wall under 1 m away (a short
-echo, a short block) and run the group again before suspecting the
-sketch.
+Timing note for step 10 (COMPUTED, UNTESTED on hardware): the drive
+group expects the deadman reply between 475 and 550 ms (DESIGN) after
+it sends `BACK` or `FWD`. A sonar ping with no echo (open space, or no
+sensor wired) blocks the loop for up to 30 ms, so the sketch can read
+the token that late and its reply can come up to about 31 ms after
+500 ms, plus the USB delay (UNMEASURED). The sketch starts no ping in
+the 40 ms (DESIGN) before a deadman or watchdog limit, so a ping does
+not add a second delay. If `drive:deadman_halts` or
+`drive:back_deadman_halts` is the only failure, point the sonar at a
+wall under 1 m away (a short echo, a short block), run the group
+again, and report both results.
 
 ## Failure modes, causes, and fixes
 

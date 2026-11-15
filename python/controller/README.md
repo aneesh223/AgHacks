@@ -294,11 +294,13 @@ wins) and reverses `FWD` to `BACK` and `BACK` to `FWD` with no `HALT` in
 between; `back` and `BACKX` must be bad lines.
 The first failed drive expectation attempts HALT and stops the group;
 remaining checks are reported NOT RUN. The deadman limit is read from
-`serial_vectors.json`. The check uses a DESIGN allowance of 25 ms on each
-side of the limit, timed from the motion send rather than its reply: no
-deadman reply before 475 ms, HALT/deadman by 525 ms (DESIGN at the current
-500 ms limit). Small reply delays fit; a device 20 percent late fails
-(SYNTHETIC regression). None of this establishes physical motor behavior.
+`serial_vectors.json`. The check uses a DESIGN allowance of 25 ms before
+the limit and 50 ms after it, timed from the motion send rather than its
+reply: no deadman reply before 475 ms, HALT/deadman by 550 ms (DESIGN at the
+current 500 ms limit). The late side covers the sketch reading the token up
+to one sonar ping with no echo late (30 ms DESIGN timeout) plus reply delay;
+a device 12 percent late fails (SYNTHETIC regression). None of this
+establishes physical motor behavior.
 
 ## DESIGN values
 

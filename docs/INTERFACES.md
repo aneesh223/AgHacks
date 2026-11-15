@@ -134,10 +134,13 @@ explicit drive or all group. On the first failed drive expectation it attempts
 HALT, stops, and reports remaining checks NOT RUN. Both FakeMega and the
 checker read `drive_limits.deadman_ms` from the shared vectors. The timed
 window starts when the motion token is sent (BACK first, then FWD): no deadman
-reply before the limit minus 25 ms,
-HALT/deadman by the limit plus 25 ms (DESIGN latency/poll allowance each side).
-At the current limit this is 475 to 525 ms (DESIGN); a 600 ms device fails
-(SYNTHETIC, 20 percent late). Serial timing remains UNTESTED on hardware.
+reply before the limit minus 25 ms (DESIGN poll allowance),
+HALT/deadman by the limit plus 50 ms (DESIGN). The late side was 25 ms until
+Sat Nov 14: the sketch reads a token up to one sonar ping with no echo late
+(30 ms DESIGN `pulseIn` timeout) and counts its deadman from that read, so 25 ms
+failed 13 of 80 SYNTHETIC host trials of the real sketch (COMPUTED, one Mac).
+At the current limit the window is 475 to 550 ms (DESIGN); a 560 ms device
+fails (SYNTHETIC, 12 percent late). Serial timing remains UNTESTED on hardware.
 
 The drive group checks `BACK` like `FWD`: its reply from HALT (the valid
 vectors are sent in file order and `BACK` follows `HALT`), `BACK` to `FWD` and

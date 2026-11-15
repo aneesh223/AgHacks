@@ -253,12 +253,16 @@ def run_drive(h, vectors):
         h.send(token + "\n")
         expect(prefix + "deadman_setup", token, "cmd")
         limit_ms = vectors["drive_limits"]["deadman_ms"]
-        allowance_ms = 25  # DESIGN each side: reply latency plus poll quantization
-        h.wait(max(0., limit_ms - allowance_ms - (h.clock.now() - drive_t) * 1000.),
+        early_ms = 25  # DESIGN: poll quantization before the limit
+        # DESIGN: the sketch reads the token up to one sonar ping with no echo
+        # late (30 ms pulseIn timeout) and counts from that read; the rest is
+        # reply latency.
+        late_ms = 50
+        h.wait(max(0., limit_ms - early_ms - (h.clock.now() - drive_t) * 1000.),
                keepalive="PING\nHOLD\n", every_ms=100)  # DESIGN keepalive interval
         record(prefix + "deadman_not_early", not h.pending_drive)
         expect(prefix + "deadman_halts", "HALT", "deadman",
-               max(0., limit_ms + allowance_ms - (h.clock.now() - drive_t) * 1000.))
+               max(0., limit_ms + late_ms - (h.clock.now() - drive_t) * 1000.))
 
     try:
         h.reset()
