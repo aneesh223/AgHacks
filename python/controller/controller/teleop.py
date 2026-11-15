@@ -6,6 +6,8 @@ import sys
 import termios
 import tty
 
+MOTION_KEYS = {"w": "FWD", "s": "BACK", "a": "LEFT", "d": "RIGHT"}  # PROPOSED key map
+
 
 class Keyboard:
     """POSIX terminal only; no thread, no blocking read, preserves Ctrl-C."""
@@ -76,8 +78,8 @@ class Teleop:
                 self.action, self.key_t = "HALT", None
             else:
                 for key in keys:
-                    if key in "wad" and not self.latched:
-                        self.action = {"w": "FWD", "a": "LEFT", "d": "RIGHT"}[key]
+                    if key in MOTION_KEYS and not self.latched:
+                        self.action = MOTION_KEYS[key]
                         self.key_t = key_rx
                     else:
                         self.action, self.key_t = "HALT", None

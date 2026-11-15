@@ -31,6 +31,8 @@ from controller.paths import DEFAULT_LOG_DIR, DEFAULT_RECEIVER_DIR  # noqa: E402
 
 DRIVE_WARNING = ("WARNING: --enable-drive is on, but NO MOTOR BASE EXISTS. Drive "
                  "commands are only printed and logged (UNTESTED).")
+# The --teleop key legend; the key map itself is controller.teleop.MOTION_KEYS.
+TELEOP_KEYS = "w forward, s back, a left, d right, space halt, r resume"
 
 
 def interrupt_handler(signum, frame):
@@ -79,7 +81,7 @@ def parse_args(argv):
     p.add_argument("--enable-drive", action="store_true",
                    help="print drive commands; serial drive requires --teleop")
     p.add_argument("--teleop", action="store_true",
-                   help="PROPOSED keyboard drive; UNTESTED on hardware")
+                   help="PROPOSED keyboard drive (%s); UNTESTED on hardware" % TELEOP_KEYS)
     p.add_argument("--confirm-classifier", action="store_true",
                    help="PROPOSED: confirm each audio trigger with pest-sound-m3 "
                         "(needs coremltools; --simulate uses a SYNTHETIC fake)")
@@ -320,6 +322,8 @@ def main(argv=None):
             return 2
         print("UNTESTED: PROPOSED teleop can move the base; a person must stay "
               "within reach of the base power switch.", file=sys.stderr, flush=True)
+        print("teleop keys: %s. Press r in healthy SEARCH first, then a motion key."
+              % TELEOP_KEYS, file=sys.stderr, flush=True)
     elif args.enable_drive:
         print(DRIVE_WARNING, file=sys.stderr, flush=True)
     os.makedirs(args.log_dir, exist_ok=True)
