@@ -6,7 +6,8 @@
 // Run every native check from the repo root:
 //   bash firmware/arduino/tests/run_native_checks.sh
 // or this one by hand (add -DCHECK_LEFT_INVERT=1 or -DCHECK_RIGHT_INVERT=1
-// to build the sketch with that invert flag set):
+// to build the sketch with that invert flag set; without them the flags are
+// whatever the sketch's config block says, and the expected pins follow):
 //   c++ -std=c++11 -o /private/tmp/drive_contract_check firmware/arduino/tests/drive_contract_check.cpp && /private/tmp/drive_contract_check
 // Exit 0 means every check passed. No hardware: a PASS says nothing about a
 // real board, a real motor driver, or real timing.
@@ -171,7 +172,11 @@ HardwareSerial Serial1;
 void measureOnce(unsigned long nowMs);
 void printHeartbeat(unsigned long nowMs);
 
-#include "../mega_sonar/mega_sonar.ino"
+// run_native_checks.sh also builds this against an edited copy of the sketch.
+#ifndef CHECK_SKETCH
+#define CHECK_SKETCH "../mega_sonar/mega_sonar.ino"
+#endif
+#include CHECK_SKETCH
 
 // Harness --------------------------------------------------------------------
 
@@ -246,15 +251,17 @@ static void expectReplies(const std::string& name, const std::string& expected) 
   check(name, got == expected, "  expected: " + show(expected) + "  got:      " + show(got));
 }
 
-// The pin pattern the wiring table promises for one drive state.
+// The pin pattern the wiring table promises for one drive state. The invert
+// flags are the sketch's own (or this build's override of them), so a sketch
+// with a flag set to true for a side that ran backward still has to pass.
 static bool pinsAre(const char* state) {
   int left = 0, right = 0, pwm = 0;  // 1 forward, -1 reverse, 0 off
   if (!strcmp(state, "FWD")) { left = 1; right = 1; pwm = DRIVE; }
   if (!strcmp(state, "BACK")) { left = -1; right = -1; pwm = DRIVE; }
   if (!strcmp(state, "LEFT")) { left = -1; right = 1; pwm = TURN; }   // spin in place
   if (!strcmp(state, "RIGHT")) { left = 1; right = -1; pwm = TURN; }  // spin in place
-  if (CHECK_LEFT_INVERT) left = -left;
-  if (CHECK_RIGHT_INVERT) right = -right;
+  if (LEFT_INVERT) left = -left;
+  if (RIGHT_INVERT) right = -right;
   for (int i = 0; i < 6; i++) if (modeOf[MOTOR_PINS[i]] != OUTPUT) return false;
   return levelOf[IN1] == (left > 0) && levelOf[IN2] == (left < 0) && levelOf[IN3] == (right > 0) &&
          levelOf[IN4] == (right < 0) && pwmOf[ENA] == pwm && pwmOf[ENB] == pwm;
@@ -336,7 +343,7 @@ struct BadLine {
 
 int main() {
   for (int i = 0; i < PIN_COUNT; i++) modeOf[i] = -1;
-  printf("drive_contract_check: LEFT_INVERT=%d RIGHT_INVERT=%d\n", CHECK_LEFT_INVERT, CHECK_RIGHT_INVERT);
+  printf("drive_contract_check: LEFT_INVERT=%d RIGHT_INVERT=%d\n", (int)LEFT_INVERT, (int)RIGHT_INVERT);
 
   // Boot -----------------------------------------------------------------------
   // A laptop tool that was still sending when the board restarted: one BACK

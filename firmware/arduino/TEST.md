@@ -138,9 +138,11 @@ from the code. Read "Safety notes" in README.md first.
 
 Before the battery goes on:
 
-1. Native checks, from the repo root. Expect four GREEN lines and
-   `ALL GREEN: 4 native builds`:
+1. Native checks, from the repo root. Expect five GREEN lines and
+   `ALL GREEN: 5 native builds`:
    `bash firmware/arduino/tests/run_native_checks.sh`
+   They stay GREEN after `LEFT_INVERT` or `RIGHT_INVERT` is set to true
+   in the sketch (step 6): the expected pins follow the flags.
 2. Motor battery disconnected. Wheels off the ground, base on
    blocks. Wire the driver per the table in README.md. Join the
    grounds. Remove the ENA and ENB jumpers.

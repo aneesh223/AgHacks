@@ -69,8 +69,9 @@ sides, and stops them by itself when the laptop goes quiet. See
   oversize line) from each of `FWD`, `BACK`, `LEFT` and `RIGHT` and
   looks at the pins, not only at the reply.
 - `tests/run_native_checks.sh`: builds and runs both checks, the drive
-  check three times (default, left side inverted, right side
-  inverted). Run from the repo root:
+  check four times (the sketch as it is, left side inverted, right
+  side inverted, and a copy of the sketch with both invert flags set
+  to true in its config block). Run from the repo root:
   `bash firmware/arduino/tests/run_native_checks.sh`
 - `tests/run_host_contract.sh` and the files it uses (`host_mega.cpp`,
   `build_host_mega.sh`, `ino_prototypes.py`, `host_mega_pty.py`): the
@@ -169,7 +170,9 @@ lines. Edit only there.
 
 If you change a pin or a duty, change the wiring table above and the
 expected map at the top of `tests/drive_contract_check.cpp` in the
-same commit; the native check fails until the three agree.
+same commit; the native check fails until the three agree. The invert
+flags need no such edit: the check reads them from the sketch, so it
+stays GREEN when you set one to true for a side that ran backward.
 
 ### What each token does
 

@@ -150,7 +150,7 @@ jobs:
         run: (cd python/push && ../../.venv/bin/python uwb/token_relay.py --selftest)
       - name: Arduino Serial1 mirror check (native C++)
         run: c++ -std=c++11 -o "${RUNNER_TEMP:-/tmp}/serial1_mirror_check" firmware/arduino/tests/serial1_mirror_check.cpp && "${RUNNER_TEMP:-/tmp}/serial1_mirror_check"
-      - name: Arduino drive contract check (native C++, default and both invert builds)
+      - name: Arduino drive contract check (native C++, default, both invert builds, flags set in the sketch)
         run: bash firmware/arduino/tests/run_native_checks.sh
       - name: Codeindex
         run: .venv/bin/python tools/codeindex/test_codeindex.py
