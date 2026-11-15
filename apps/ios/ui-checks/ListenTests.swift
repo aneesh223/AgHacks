@@ -98,12 +98,15 @@ final class ListenTests: QACase {
         XCTAssertLessThanOrEqual(note.frame.maxY, explain.frame.minY, "laptop note reads above Explain")
         XCTAssertTrue(scrollTo(explain))
         XCTAssertFalse(explain.isEnabled, "Explain disabled while recording")
+        let after = app.staticTexts["Available after the capture stops."]
+        XCTAssertTrue(after.exists, "the note under a disabled Explain says when, not an order")
         explain.tap()
         XCTAssertFalse(app.navigationBars["Local assistant"].waitForExistence(timeout: 2), "disabled Explain must not push")
         print("QA_LISTEN_REC_WHILE_CAPTURE ambient=\(app.buttons["Record ambient"].isEnabled) chirp=\(app.buttons["Capture chirp"].isEnabled)")
         shot("listen-confident-while-recording")
         stopCapture()
         XCTAssertTrue(waitFor(explain, "enabled == true", 3), "Explain re-enabled after stop")
+        XCTAssertFalse(after.exists, "note gone once the capture stopped")
         explain.tap()
         let bar = app.navigationBars["Local assistant"]
         XCTAssertTrue(bar.waitForExistence(timeout: 5), "assistant pushed")

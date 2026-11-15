@@ -1,4 +1,5 @@
 // Tools tab: laptop link, local assistant, log, then folded this phone, diagnostics, rehearsal faults, about.
+import RoverLogic
 import SwiftUI
 
 struct ToolsPage: View {
@@ -46,9 +47,8 @@ struct ToolsPage: View {
             .accessibilityIdentifier("openAssistant")
             .disabled(controller.isRecording)
             if controller.isRecording {
-                Text("Stop capture first.")
+                Text(AssistantWords.availableAfterCapture)
                     .font(CKFont.qualifier).foregroundStyle(CKColor.textSecondary)
-                    .accessibilityLabel("Stop capture to load the assistant.")
             }
         }
     }

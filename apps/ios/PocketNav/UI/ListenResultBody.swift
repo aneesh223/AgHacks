@@ -1,4 +1,5 @@
 // New for OpenRover: the Listen result states, confident ranking and the designed "No call".
+import RoverLogic
 import SwiftUI
 
 struct ListenResultBody: View {
@@ -26,9 +27,9 @@ struct ListenResultBody: View {
                 .accessibilityIdentifier("explainWithAssistant")
                 .disabled(assistantBlocked)
             if assistantBlocked {
-                Text("Stop capture first.")
+                // It says when, it gives no order: stopping before "Sent to laptop" loses the result.
+                Text(AssistantWords.availableAfterCapture)
                     .font(CKFont.qualifier).foregroundStyle(CKColor.textSecondary)
-                    .accessibilityLabel("Stop capture to load the assistant.")
             }
         }
     }

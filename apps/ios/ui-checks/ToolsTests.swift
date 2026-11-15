@@ -94,9 +94,12 @@ final class ToolsTests: QACase {
         let open = app.buttons["Open assistant"]
         scrollTo(open)
         XCTAssertFalse(open.isEnabled, "Open assistant disabled while recording")
+        let after = app.staticTexts["Available after the capture stops."]
+        XCTAssertTrue(after.exists, "the note under a disabled Open assistant says when, not an order")
         XCTAssertTrue(app.buttons["Share log"].exists, "Share log while recording")
         shot("tools-recording-locked")
         stopCapture()
+        XCTAssertFalse(after.exists, "note gone once the capture stopped")
         scrollTo(host)
         XCTAssertTrue(host.isEnabled && port.isEnabled, "fields unlock after stop")
     }
