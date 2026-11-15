@@ -63,7 +63,7 @@ service in its own terminal; keep existing root-owned services if already
 running rather than starting duplicates.
 
 ```sh
-.venv/bin/python apps/ios/receiver.py --port 8765
+(cd apps/ios && ../../.venv/bin/python receiver.py --port 8765)
 ```
 
 ```sh

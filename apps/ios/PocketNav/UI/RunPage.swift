@@ -110,6 +110,16 @@ enum RunWords {
         }
     }
 
+    /// The capture's ARKit feed stopped, in words; nil while frames arrive. Shown instead of the
+    /// tracking problem, whose state is only the last one ARKit reported.
+    static func captureProblem(_ problem: HealthMonitor.ARFeedProblem?) -> String? {
+        switch problem {
+        case .interrupted: return "Capture interrupted. No position updates."
+        case .stalled: return "Camera frames stopped. No position updates."
+        case nil: return nil
+        }
+    }
+
     static func sourceState(_ status: SourceStatus) -> ORSourceState {
         if status.detail == "no data yet" { return .noData }
         switch status.state {
@@ -205,7 +215,8 @@ private struct RunLiveSections: View {
     private var heroCard: some View {
         let sigma = ORHeroReadout.sigmaText(health.sigmaM)
         let spokenSigma = String(format: "%.2f", health.sigmaM)
-        let problem = RunWords.trackingProblem(state: ar.trackingStateText, reason: ar.trackingReasonText)
+        let problem = RunWords.captureProblem(health.arFeedProblem)
+            ?? RunWords.trackingProblem(state: ar.trackingStateText, reason: ar.trackingReasonText)
         return CKCard {
             // SIMULATED leads the card while any rehearsal fault is forced: the state is rehearsed.
             if !health.simulatedDead.isEmpty { ORSimTag() }
