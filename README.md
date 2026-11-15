@@ -20,9 +20,12 @@ The app's visual styling and its obstacle-lane (Sense) tab with haptics reuse
 a teammate's pre-event project, OpenCane by Aritro Bhattacharjee
 (`aritroBh/OpenCane` at commit `fe86e10`, committed October 4, 2026), adapted
 and edited here. The Challenge 1 localization filter, the TREAT / HOLD / STOP
-gate, the CitrusFarm evaluation, the laptop controller, the sound classifier,
-the laptop receiver and the firmware were built at the event. We disclose this
-reuse and make no eligibility claim.
+gate, the CitrusFarm evaluation, the laptop controller, the laptop receiver
+and the firmware were built at the event. The sound classifier was trained at
+the event from public pretrained weights (EfficientAT), and the on-device
+assistant is a pretrained Qwen model with no project fine tune; both are third
+party starting points, not our pre-event work. We disclose this reuse and make
+no eligibility claim.
 
 Reused files, each with its source named in its header:
 
