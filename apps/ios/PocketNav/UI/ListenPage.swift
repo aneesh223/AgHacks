@@ -63,12 +63,7 @@ struct ListenPage: View {
     }
 
     /// `bench.status` only when something went wrong; routine progress words stay off the page.
-    private var problem: String? {
-        let routine = ["Idle", "Saved.", "Saving", "Discarded", "Recording", "Requesting", "Stopped"]
-        let status = bench.status
-        if status.hasPrefix("Stopped. No audio") { return status }
-        return routine.contains(where: status.hasPrefix) ? nil : status
-    }
+    private var problem: String? { AudioBenchPolicy.problemText(status: bench.status) }
 
     private func resultCard(_ result: ORAudioResult) -> some View {
         CKCard {

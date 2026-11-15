@@ -68,9 +68,14 @@ every tab in dark, light and the largest text size.
 
 ## Pair the phone with the laptop
 
-1. On the laptop: `python3 apps/ios/receiver.py`. It prints a QR code and the
-   link `openrover://pair?host=<host>&port=<port>`. On a phone hotspot pass
-   `--advertise-host <address the phone can reach>`; `--no-qr` hides the code.
+1. On the laptop, in a real terminal window: `(cd apps/ios && python3 receiver.py)`.
+   Run files then land in `apps/ios/pocketnav-runs`, the laptop controller's
+   default `--receiver-dir`. It prints a QR code and the link
+   `openrover://pair?host=<host>&port=<port>`; a pipe or an agent's shell prints
+   the link only. On a phone hotspot pass `--advertise-host <address the phone
+   can reach>`; `--no-qr` hides the code. If it stops with `OSError: [Errno 48]
+   Address already in use`, another receiver holds the port: stop it, or pass
+   `--port <free port>` and pair the phone again with the new code.
 2. On the phone: Tools, "Scan laptop code", or scan with the Camera app. Confirm
    on the sheet. The address and port persist across launches.
 3. Start capture on Run. The pill reads "Laptop connected" and the receiver
@@ -95,11 +100,17 @@ xcrun swiftc apps/ios/PocketNav/LocalAssistantPolicy.swift apps/ios/assistant-ch
   -o /private/tmp/policy-check && /private/tmp/policy-check
 (cd python/slm && python3 -m unittest test_scorer test_observation test_build_eval test_invariants \
   test_guard test_pipeline test_composed test_fixtures_current)
+xcrun swiftc apps/ios/PocketNav/AudioBenchPolicy.swift apps/ios/audio-checks/main.swift \
+  -o /private/tmp/audio-check && /private/tmp/audio-check          # audio policy, including routeChangeStop
 ```
+
+The "56 sound model tests" below are the model card's Python tests
+(`python/pest_audio/multiclass/README.md`, "Commands"); they need the separate
+ML venv under `OPENROVER_ML_DIR` (torch and torchaudio), not the root `.venv`.
 
 `apps/ios/health-checks/gate_check.py` shows what the laptop controller's DEMO
 gate decides for the health records the phone sends; its header gives the
-command. UI tests: `apps/ios/ui-checks/README.md` (47 XCUITests since the Listen result event, COMPUTED count, simulator only).
+command. UI tests: `apps/ios/ui-checks/README.md` (48 test functions in the functional suite after pull request 30, static count, excluding the skipped TourTests and ExploreTests; simulator only).
 
 Results on the assembled tree, Sat Nov 14, all COMPUTED on one Mac:
 159 Swift logic tests, 13 pairing tests and 15 receiver trust tests (Python 3.11
@@ -114,6 +125,11 @@ merged (COMPUTED on one Mac; details in the top section of `TRUTH.md`): 164 Swif
 logic tests, 29 pairing and receiver tests, 275 controller tests and 117 contract
 checks, and the UI suite at 47 of 47 with the real receiver.
 
+Current `main` after pull requests 29 and 30 (COMPUTED on one Mac): 167 Swift
+logic tests, 29 pairing and receiver tests (13 plus 16), 351 controller tests
+(345 with 1 skipped when `coremltools` is absent, as in CI), 117 contract
+checks; the UI suite has 48 test functions (static count, not rerun).
+
 ## What is verified and what is not
 
 Verified in the simulator or on the Mac (COMPUTED, not hardware):
@@ -126,6 +142,14 @@ Verified in the simulator or on the Mac (COMPUTED, not hardware):
 - The health stream: before any source reports, GPS, VIO and LiDAR are streamed
   as quarantined with an uncertainty of 10 m (DESIGN placeholder), and the
   controller's DEMO gate answers STOP or HOLD on every such record.
+- The health stream when the camera feed stops (SYNTHETIC inputs in
+  `apps/ios/health-checks/main.swift`): VIO and LiDAR are quarantined once no
+  ARKit frame sample arrived for more than 1.0 s (DESIGN; samples normally
+  arrive every 0.1 s, DESIGN) and at once when the AR session is interrupted or
+  fails. Guidance is then STOP, the gate answers STOP, and both come back only
+  after 2.0 s (DESIGN) of good frames. The health tick runs at 1 Hz (DESIGN),
+  so GO can outlast the last frame by up to 2.0 s (COMPUTED from the two
+  constants). Run shows "Capture interrupted" or "Camera frames stopped".
 
 Observed once on the phone, on a build from before the minimal pass and the
 later fixes (PROVED for that build only): a 21.7 s capture with scene depth on,
@@ -136,10 +160,18 @@ ground rejection at the real mount height, haptic feel, the microphone path,
 the sound classifier on a real capture, the assistant model on the phone,
 camera scanning of the laptop code, UWB ranging, two phones together, battery
 and heat, and the `listen_result` event reaching the laptop from the phone.
+UNTESTED on the phone: VIO and LiDAR expiry on a real stalled, interrupted or failed AR session,
+and the Run status line for it (`HealthMonitor.tick`, `arSessionInterrupted`).
 UNTESTED on the phone: the screen stays awake (Auto-Lock off) while a Run capture records and the
 earlier setting returns when it stops (`ScreenAwake` in RoverLogic, applied in `DemoController`).
 UNTESTED on the phone: the audio bench keeps recording through a route notification whose route is
 unchanged, and still stops with `route_changed` when the route differs (`AudioBenchPolicy.routeChangeStop`).
+UNTESTED on the phone: the laptop link (`StreamLink` in RoverLogic, `StreamClient`). It reads connected
+only after the WebSocket handshake, drops records until then (session_start is sent again on every
+connect, same seq), ignores callbacks from an old socket, retries after 1 s then every 2 s (DESIGN),
+pings every 2 s with a 5 s deadline (DESIGN), and rechecks when the app becomes active. Simulator,
+COMPUTED: first record seq 0 at Start with the receiver up; connected about 2.3 s after a late
+receiver came up; the gap noticed about 1 s after the receiver was killed; one run file continued.
 
 ## Sound classifier (Listen)
 
