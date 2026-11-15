@@ -258,7 +258,7 @@ Listen said. The description states "Listen named cricket in N of M takes".
 | Item | Role and notes | Charge or bring |
 |---|---|---|
 | iPhone 17 Pro Max | Brain on the rover, portrait, clamp (the printed mount fits the 16 Pro size). Auto-Lock off, unlocked | 100 percent, power bank |
-| iPhone 16 Pro (Aneesh's, bundle `com.pocketnav.demo.aneesh`) | Second phone: B-camera at S, AirDrop fallback target; Anchor only after the UWB check | 100 percent |
+| iPhone 16 Pro (Aneesh's, bundle `com.pocketnav.demo.aneesh`; signed build of `be2d16e` installed Sat 17:20 and run through the phone test: capture streamed to the laptop and Listen results reached it, PROVED once, TRUTH.md; that build predates pull requests 33, 34 and 36 and the phone has no assistant model) | Second phone: B-camera at S, AirDrop fallback target; Anchor only after the UWB check | 100 percent |
 | MacBook, carried beside or riding on the rover | Receiver, controller (mode (a)) or bench tool (mode (b)), `try_mic.py` in Plan B, run logs | 100 percent, charger |
 | USB cable Mega to laptop | Long enough for the carrier to walk beside the rover (length ASSUMED, Q2) | spare cable |
 | Mega 2560, HC-SR04, dual H bridge, motor base | Reviewed sketch from `hardware/rover-drive`; ESP32-CAM out | motor battery charged |
