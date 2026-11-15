@@ -166,6 +166,12 @@ UNTESTED on the phone: the screen stays awake (Auto-Lock off) while a Run captur
 earlier setting returns when it stops (`ScreenAwake` in RoverLogic, applied in `DemoController`).
 UNTESTED on the phone: the audio bench keeps recording through a route notification whose route is
 unchanged, and still stops with `route_changed` when the route differs (`AudioBenchPolicy.routeChangeStop`).
+UNTESTED on the phone: the laptop link (`StreamLink` in RoverLogic, `StreamClient`). It reads connected
+only after the WebSocket handshake, drops records until then (session_start is sent again on every
+connect, same seq), ignores callbacks from an old socket, retries after 1 s then every 2 s (DESIGN),
+pings every 2 s with a 5 s deadline (DESIGN), and rechecks when the app becomes active. Simulator,
+COMPUTED: first record seq 0 at Start with the receiver up; connected about 2.3 s after a late
+receiver came up; the gap noticed about 1 s after the receiver was killed; one run file continued.
 
 ## Sound classifier (Listen)
 

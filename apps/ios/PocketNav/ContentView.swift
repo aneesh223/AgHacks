@@ -55,6 +55,7 @@ struct ContentView: View {
     @State private var offeredSerial = 0
     @State private var keyboardUp = false
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.scenePhase) private var scenePhase
 
     private var title: String {
         switch router.tab {
@@ -98,6 +99,8 @@ struct ContentView: View {
         .sensoryFeedback(.start, trigger: controller.isRecording) { _, recording in recording }
         .sensoryFeedback(.stop, trigger: controller.isRecording) { _, recording in !recording }
         .task { await handleLaunchArguments() }
+        // Back in the foreground during a capture: check the laptop link at once.
+        .onChange(of: scenePhase) { _, phase in if phase == .active { controller.appBecameActive() } }
         // Every finished Listen classification is offered to the laptop once, from the shell, so it
         // goes out whichever tab is showing.
         .onAppear { offerListenResult() }
