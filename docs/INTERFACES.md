@@ -73,7 +73,9 @@ with the same deadman and reply format as the other drive tokens. A motion
 token replaces the one before it: `FWD` to `BACK` and `BACK` to `FWD` need no
 `HALT` in between, and each accepted token restarts the deadman.
 
-Motors boot off (`HALT`). No valid drive token for 500 ms halts them.
+Motors boot off (`HALT`), and the Mega discards every host byte that arrived
+before its boot replies, so a line sent to a board that is still starting
+cannot move it. No valid drive token for 500 ms halts them.
 Any malformed line halts motors while preserving the existing decision
 bad-line behavior. Discard an oversize line through LF; halt immediately
 when overflow is known. `HALT` takes effect immediately and remains halted

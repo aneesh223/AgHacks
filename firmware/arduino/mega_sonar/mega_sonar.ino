@@ -28,8 +28,9 @@
  *   Decision tokens do not feed the deadman; drive tokens do not feed the
  *   watchdog. Any other line halts the motors and gets a drive reply and a
  *   decision reply, both cause bad_line; the decision state does not change.
- *   Boot: motors off, state HOLD, one decision reply and one drive reply,
- *   cause boot. Replies go to USB Serial only.
+ *   Boot: motors off, state HOLD, host bytes that arrived before then are
+ *   discarded, then one decision reply and one drive reply, cause boot.
+ *   Replies go to USB Serial only.
  *
  * Timing (COMPUTED from this code and the AVR core, UNTESTED on hardware):
  *   pulseIn blocks the loop for up to 30 ms when no echo returns (open
@@ -315,6 +316,12 @@ void setup() {
   Serial1.begin(115200);  // TX1 pin 18 to ESP32-CAM, through the divider
   // Give the serial link a moment to settle before the first line.
   delay(500);
+  // Host bytes that arrived before now were sent to a board that had not
+  // booted (a laptop tool still sending through a restart): they are stale.
+  // Drop them, so no line sent before the boot replies can move the motors.
+  while (Serial.available() > 0) {
+    Serial.read();
+  }
   // Contract boot replies: decision HOLD, then drive HALT, both cause boot.
   // The laptop controller stays in HOLD until it sees the decision reply.
   unsigned long now = millis();

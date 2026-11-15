@@ -231,7 +231,9 @@ a reported state only.
    deadman counts from when a drive token is read: the motors stop at
    most about 0.55 s after the last drive token arrives.
 8. Motors are forced off as the first statement of `setup()`, before
-   any delay. Before `setup()` runs (reset, the bootloader, a laptop
+   any delay, and `setup()` throws away every host byte that arrived
+   before its boot replies, so a line sent while the board was
+   starting cannot move the motors. Before `setup()` runs (reset, the bootloader, a laptop
    opening the port, which resets the Mega) the Mega pins are
    floating inputs (PROVED, ATmega2560 datasheet: I/O pins are
    tri-stated during reset). What the driver does with floating

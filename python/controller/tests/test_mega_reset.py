@@ -9,9 +9,30 @@ import tempfile
 import unittest
 from contextlib import redirect_stderr
 
-from controller.fakes import SimWorld
+from controller.clock import FakeClock
+from controller.fakes import FakeMega, SimWorld
 from controller.teleop import Teleop
 from test_teleop import Keys
+
+
+class TestFakeMegaRestart(unittest.TestCase):
+    """The sketch drops every host byte that arrived before its boot replies (setup() in
+    mega_sonar.ino, native check "boot: a BACK sent before the boot replies"). FakeMega has no
+    setup window; the part it can show is a line cut in two by the restart."""
+
+    def test_half_a_line_from_before_a_restart_is_not_completed_after_it(self):
+        mega = FakeMega(FakeClock())
+        mega.receive(b"FW")      # half a token, then the board restarts
+        mega._boot()
+        mega.receive(b"D\n")     # the rest of it: not FWD any more
+        self.assertEqual(mega.motor_state, "HALT")
+
+    def test_an_oversize_line_from_before_a_restart_is_forgotten(self):
+        mega = FakeMega(FakeClock())
+        mega.receive(b"X" * 20)  # inside an oversize line, then the board restarts
+        mega._boot()
+        mega.receive(b"FWD\n")
+        self.assertEqual(mega.motor_state, "FWD")
 
 
 class TestMegaRestartWhileDriving(unittest.TestCase):

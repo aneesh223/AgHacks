@@ -54,6 +54,7 @@ static bool sawOtherCall = false;     // first Arduino call that is not a motor 
 static bool motorsOffFirst = false;
 static bool sawDelay = false;
 static bool motorsOffAtFirstDelay = false;
+static void (*delayHook)() = nullptr;  // runs once inside the next delay
 
 static bool isMotorPin(int pin) {
   for (int i = 0; i < 6; i++) if (MOTOR_PINS[i] == pin) return true;
@@ -116,6 +117,11 @@ void delay(unsigned long ms) {  // a real delay moves millis()
     motorsOffAtFirstDelay = motorsAllOff();
   }
   fakeMillis += ms;
+  if (delayHook) {
+    void (*hook)() = delayHook;
+    delayHook = nullptr;
+    hook();
+  }
 }
 void delayMicroseconds(unsigned int) {}
 unsigned long millis() { return fakeMillis; }
@@ -319,6 +325,10 @@ static void haltDuringPing() {  // a 30 ms ping during which the host sends HALT
   hookFired = true;
 }
 
+static void backDuringSetup() {  // a host that is still sending while the board boots
+  send("BACK\n");
+}
+
 struct BadLine {
   const char* name;
   std::string line;
@@ -329,6 +339,9 @@ int main() {
   printf("drive_contract_check: LEFT_INVERT=%d RIGHT_INVERT=%d\n", CHECK_LEFT_INVERT, CHECK_RIGHT_INVERT);
 
   // Boot -----------------------------------------------------------------------
+  // A laptop tool that was still sending when the board restarted: one BACK
+  // reaches the receive buffer while setup() waits for the link to settle.
+  delayHook = backDuringSetup;
   setup();
   check("boot: motor pins are outputs and off before any other Arduino call", motorsOffFirst, pinText());
   check("boot: motor pins are off before the first delay", sawDelay && motorsOffAtFirstDelay, pinText());
@@ -342,8 +355,12 @@ int main() {
     Serial.out.clear();
     Serial1.out.clear();
   }
+  check("boot: the host bytes that arrived during setup were discarded unread", Serial.available() == 0);
   pass();
   expectReplies("boot: no further reply on the first loop pass", "");
+  expectPins("boot: a BACK sent before the boot replies does not move the motors", "HALT");
+  advance(600);
+  expectQuiet("boot: and nothing comes of it later, no reply and no motion", "HALT");
 
   // Drive tokens ----------------------------------------------------------------
   const char* tokens[5] = {"FWD", "BACK", "LEFT", "RIGHT", "HALT"};
