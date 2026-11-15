@@ -1,0 +1,68 @@
+{
+ "label": "COMPUTED; rule pre-registered in the ROBUSTNESS.md m5 addendum",
+ "rules": {
+  "1_clean_selective_accuracy": {
+   "candidate": 0.9577,
+   "needs_at_least": 0.9488,
+   "pass": true
+  },
+  "1_clean_coverage": {
+   "candidate": 0.777,
+   "needs_at_least": 0.7362,
+   "pass": true
+  },
+  "1_clean_macro_f1": {
+   "candidate": 0.7812,
+   "needs_at_least": 0.759,
+   "pass": true
+  },
+  "2_probe_animal_names": {
+   "candidate": 8,
+   "m3": 10,
+   "pass": true
+  },
+  "2_suite_non_animal_names": {
+   "candidate": 178,
+   "at_most": 160,
+   "pass": false
+  },
+  "3_cicada_paired_gain": {
+   "m3": 0.5031,
+   "candidate": 0.6095,
+   "difference": 0.1064,
+   "interval_95": [
+    0.0805,
+    0.1323
+   ],
+   "recordings": 247,
+   "windows": 2415,
+   "lower_bound_must_exceed": 0.0,
+   "pass": true
+  },
+  "3_cricket_paired_gain": {
+   "m3": 0.8683,
+   "candidate": 0.8584,
+   "difference": -0.0099,
+   "interval_95": [
+    -0.0264,
+    0.0063
+   ],
+   "recordings": 119,
+   "windows": 1215,
+   "lower_bound_must_exceed": -0.03,
+   "pass": true
+  },
+  "4_never_name_unchanged": {
+   "candidate": [
+    "deer",
+    "wild_boar"
+   ],
+   "pass": true
+  },
+  "5_handoff_checks": {
+   "pass": null,
+   "note": "set after export and checks"
+  }
+ },
+ "decision": "reject: m3 stays"
+}

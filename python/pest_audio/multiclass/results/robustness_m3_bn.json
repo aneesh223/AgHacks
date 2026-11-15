@@ -1,0 +1,118 @@
+{
+ "label": "SYNTHETIC channel simulation on the M3 test split, scored with the frozen app rule; COMPUTED on a Mac; not a phone or field result",
+ "model": "m3",
+ "temperature": 1.1622013111067055,
+ "threshold": 0.69,
+ "never_name": [
+  "deer",
+  "wild_boar"
+ ],
+ "noise_files": {
+  "wind": 8,
+  "engine_traffic": 32,
+  "babble": 160,
+  "footsteps": 8
+ },
+ "conditions": {
+  "B+N20": {
+   "cricket": {
+    "n_windows": 405,
+    "correct": 0.8889,
+    "wrong": 0.0198,
+    "no_call": 0.0914
+   },
+   "cicada": {
+    "n_windows": 805,
+    "correct": 0.5652,
+    "wrong": 0.0286,
+    "no_call": 0.4062
+   },
+   "all_named_classes": {
+    "n_windows": 3816,
+    "correct": 0.6436,
+    "wrong": 0.0419,
+    "no_call": 0.3145
+   },
+   "non_animal": {
+    "n_windows": 883,
+    "named_as_animal": 0.0091,
+    "named_as_animal_count": 8,
+    "as": {
+     "blackbird": 1,
+     "crow": 1,
+     "livestock": 1,
+     "dog": 3,
+     "cicada": 1,
+     "katydid": 1
+    }
+   }
+  },
+  "B+N10": {
+   "cricket": {
+    "n_windows": 405,
+    "correct": 0.8593,
+    "wrong": 0.0247,
+    "no_call": 0.116
+   },
+   "cicada": {
+    "n_windows": 805,
+    "correct": 0.5081,
+    "wrong": 0.036,
+    "no_call": 0.4559
+   },
+   "all_named_classes": {
+    "n_windows": 3816,
+    "correct": 0.6085,
+    "wrong": 0.0435,
+    "no_call": 0.348
+   },
+   "non_animal": {
+    "n_windows": 883,
+    "named_as_animal": 0.0068,
+    "named_as_animal_count": 6,
+    "as": {
+     "crow": 2,
+     "raccoon": 1,
+     "livestock": 1,
+     "dog": 1,
+     "flying_insect": 1
+    }
+   }
+  },
+  "B+N5": {
+   "cricket": {
+    "n_windows": 405,
+    "correct": 0.8568,
+    "wrong": 0.0173,
+    "no_call": 0.1259
+   },
+   "cicada": {
+    "n_windows": 805,
+    "correct": 0.436,
+    "wrong": 0.0373,
+    "no_call": 0.5267
+   },
+   "all_named_classes": {
+    "n_windows": 3816,
+    "correct": 0.5744,
+    "wrong": 0.0432,
+    "no_call": 0.3823
+   },
+   "non_animal": {
+    "n_windows": 883,
+    "named_as_animal": 0.0125,
+    "named_as_animal_count": 11,
+    "as": {
+     "crow": 2,
+     "raccoon": 1,
+     "livestock": 1,
+     "frog": 1,
+     "katydid": 1,
+     "blackbird": 1,
+     "flying_insect": 3,
+     "cicada": 1
+    }
+   }
+  }
+ }
+}

@@ -134,7 +134,11 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--name', default='m3')
     ap.add_argument('--stage', default='m3')
+    ap.add_argument('--only', default='', help='comma separated condition names (default: all 16)')
+    ap.add_argument('--out', default=None, help='results file name (default robustness_<name>.json)')
     args = ap.parse_args()
+    only = set(filter(None, args.only.split(',')))
+    saved = {}
     torch.set_num_threads(4)
     run = paths.runs_dir() / args.name
     ck = torch.load(run / 'best.pt', map_location='cpu')
@@ -159,8 +163,11 @@ def main():
            'model': args.name, 'temperature': T, 'threshold': thr, 'never_name': cal['never_name'],
            'noise_files': {k: len(p.rows) for k, p in noise.pools.items()}, 'conditions': {}}
     for ci, (name, cond) in enumerate(conditions()):
+        if only and name not in only:
+            continue  # the condition index ci still seeds the noise, so draws match a full run
         mix = make_mix(cond, test, noise, h, ci) if cond else None
-        lg, ws, y, _ = ea.app_logits(net, front, device, test, classes, mix=mix)
+        lg, ws, y, ids = ea.app_logits(net, front, device, test, classes, mix=mix)
+        sid_w = np.asarray(ids)[ws]
         p = ev.softmax(lg / T)
         yw, pred = y[ws], p.argmax(1)
         named = named_mask(p, thr, never)
@@ -174,9 +181,12 @@ def main():
                              'named_as_animal_count': int(animal.sum()),
                              'as': dict(Counter(classes[k] for k in pred[animal]))}
         res['conditions'][name] = out
+        saved[name] = {'y': yw, 'named': named, 'pred': pred, 'source': np.asarray(sid_w)}
         print(name, {k: (v['correct'] if 'correct' in (v or {}) else v.get('named_as_animal')) for k, v in out.items()},
               flush=True)
-    (HERE / f'results/robustness_{args.name}.json').write_text(json.dumps(res, indent=1) + '\n')
+    (HERE / 'results' / (args.out or f'robustness_{args.name}.json')).write_text(json.dumps(res, indent=1) + '\n')
+    np.savez(run / f"robust_windows_{args.out or args.name}.npz", classes=np.array(classes),
+             **{f'{k}__{f}': v[f] for k, v in saved.items() for f in v})
 
 
 if __name__ == '__main__':
