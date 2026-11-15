@@ -66,7 +66,8 @@ Start now; none of this waits on the software track.
 - [ ] A "what to do about it" line. The plan has none: the assistant never gives treatment advice. The only form that keeps the rules is a fixed, human-written, cited caption labelled DEMO that leaves the treatment decision to a licensed person.
 - [ ] Video length: the plan cuts 2:30 with marked trims to the required 2:00.
 - [ ] The Sun 13:00 5-minute talk and QA have no item, owner or time: name an owner and an exit check (a timed run-through that plays the 2:00 video), since `docs/DEMO-SCRIPT.md` is superseded.
-- [ ] The planned stop distance, the accepted Sunday start time and the organizer's answer on pre-event code: see `docs/DEMO-PLAN.md` section 14, questions 9 to 11.
+- [ ] The planned stop distance and the accepted Sunday start time: see `docs/DEMO-PLAN.md` section 14, questions 9 and 10.
+- [x] Pre-event code (question 11): decided Sat Nov 14 18:30 by Aneesh (TRUTH.md): keep the OpenCane-derived code and disclose it with the statement in `README.md` ("Reused pre-event work") and `docs/DEMO-PLAN.md` section 12; no removal or rewrite. No organizer answer is recorded in writing. Still open: Aneesh checks the disclosure is pasted into the iKompete description (S7, GATE 4).
 
 ## Active parallel wave
 
