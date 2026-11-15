@@ -87,7 +87,7 @@ uploaded; check IO0 first.
 pullup at reset and may be driven by the boot ROM before the sketch runs,
 which a pulldown cannot hold (UNTESTED); GPIO13 is expected to stay low
 (ASSUMED). Put an LED with a 1 kOhm resistor (DESIGN) from each gate net to
-GND, or a scope probe. Press reset 5 times, then close and open the serial
+GND, or a scope probe (prefer the scope: an LED can miss a pulse of a few ms). Press reset 5 times, then close and open the serial
 port 5 times (opening the port can reset the board through the programmer's
 DTR and RTS lines, ASSUMED).
 
