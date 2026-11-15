@@ -93,6 +93,7 @@ static void motorWrite(int pin, int val) {
 static unsigned long fakeMillis = 0;
 static unsigned long fakePulseUs = 0;
 static int pulseCalls = 0;
+static unsigned long lastPulseTimeoutUs = 0;  // the timeout the sketch gave its last pulseIn
 static void (*pulseHook)() = nullptr;  // runs once inside the next pulseIn
 static unsigned long pulseBlockMs = 0;  // when set, every pulseIn takes this long
 static unsigned long txMicrosPerByte = 0;  // when set, every printed byte moves the fake clock
@@ -126,8 +127,9 @@ void delay(unsigned long ms) {  // a real delay moves millis()
 }
 void delayMicroseconds(unsigned int) {}
 unsigned long millis() { return fakeMillis; }
-unsigned long pulseIn(int, int, unsigned long) {
+unsigned long pulseIn(int, int, unsigned long timeoutUs) {
   pulseCalls++;
+  lastPulseTimeoutUs = timeoutUs;
   fakeMillis += pulseBlockMs;
   if (pulseHook) {
     void (*hook)() = pulseHook;
@@ -814,6 +816,13 @@ int main() {
     loop();
   }
   check("ping block: a sonar ping ran", hookFired);
+  {
+    // Every latency figure in the sketch header and the 40 ms ping guard rest
+    // on a ping never blocking loop() for longer than this (DESIGN).
+    char detail[80];
+    snprintf(detail, sizeof detail, "  pulseIn got a timeout of %lu us\n", lastPulseTimeoutUs);
+    check("ping block: the sketch gives pulseIn a 30000 us timeout", lastPulseTimeoutUs == 30000, detail);
+  }
   expectDrive("ping block: a HALT sent during a 30 ms ping is applied before that loop pass ends", "HALT", "cmd");
 
   // A ping with no echo blocks the loop for 30 ms (DESIGN pulseIn timeout). A
