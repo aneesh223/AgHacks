@@ -651,7 +651,8 @@ class TestBackOperatorText(unittest.TestCase):
     def test_docs_name_the_token_and_the_key(self):
         interfaces = (REPO / "docs" / "INTERFACES.md").read_text(encoding="utf-8")
         readme = (REPO / "python" / "controller" / "README.md").read_text(encoding="utf-8")
-        plan = (REPO / "docs" / "DEMO-PLAN.md").read_text(encoding="utf-8")
+        # The plan is prose: where a line wraps is not part of what it says.
+        plan = " ".join((REPO / "docs" / "DEMO-PLAN.md").read_text(encoding="utf-8").split())
         for token in VECTORS["drive_tokens"]:
             self.assertIn("`%s`" % token, interfaces)
         self.assertIn('{"type":"drive","t_ms":1250,"state":"BACK","cause":"cmd"}', interfaces)
