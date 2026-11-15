@@ -50,6 +50,7 @@ mutant direction_pins_on -e 's|^#if !ROVER_ESP32  // the ESP32-CAM has no direct
 mutant back_allowed -e 's|      i = DRIVE_HALT;  // no reverse on a low side MOSFET: refuse, reply HALT cmd|      ;|'
 mutant halt_by_digitalwrite -e 's|^  analogWrite(LEFT_PWM_PIN, 0);$|  digitalWrite(LEFT_PWM_PIN, LOW);|'
 mutant full_duty -e 's/^const int DRIVE_PWM = 150; /const int DRIVE_PWM = 255; /'
+mutant heartbeat_1hz_on_esp32 -e 's/^const unsigned long HEARTBEAT_INTERVAL_MS = 250;/const unsigned long HEARTBEAT_INTERVAL_MS = 1000;/'
 
 echo "$killed killed, $survived survived or not applied"
 [ "$survived" -eq 0 ] && echo "GREEN: every mutant killed" || echo "RED: a mutant survived"

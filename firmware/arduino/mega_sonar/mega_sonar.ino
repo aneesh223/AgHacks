@@ -78,7 +78,8 @@
  *   and may be driven by the boot ROM, which a pulldown cannot hold (UNTESTED):
  *   check both gates for a pulse at reset on the bench before the motors are
  *   powered (../../esp32cam/BENCH-MOSFET.md, step 4). Serial is UART0 at 115200
- *   through the programmer board. Heartbeat lines still go to Serial.
+ *   through the programmer board. Heartbeat lines go to Serial every 250 ms
+ *   (DESIGN); the Mega build keeps 1 Hz.
  *
  * Numbers and labels:
  *   Range 2 cm to 400 cm: PROVED, HC-SR04 datasheet.
@@ -152,7 +153,14 @@ const int ECHO_PIN = 10;
 #endif
 
 const unsigned long MEASURE_INTERVAL_MS = 100;   // 10 Hz, DESIGN
+#if ROVER_ESP32
+// 4 Hz, DESIGN (owner decision Sat Nov 14 22:55): with no sonar this is the
+// board's only unprompted line, so it is sent well inside the laptop tools'
+// 1.0 s and 2.0 s silence limits.
+const unsigned long HEARTBEAT_INTERVAL_MS = 250;
+#else
 const unsigned long HEARTBEAT_INTERVAL_MS = 1000; // 1 Hz, DESIGN
+#endif
 const unsigned long PULSE_TIMEOUT_US = 30000;     // DESIGN, see header
 const float MIN_CM = 2.0;    // PROVED, datasheet minimum range
 const float MAX_CM = 400.0;  // PROVED, datasheet maximum range

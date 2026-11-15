@@ -13,7 +13,7 @@ Firmware facts used below (DESIGN, from the sketch): left gate GPIO13, right
 gate GPIO14. `FWD` drives both gates at DRIVE_PWM 150 of 255. `LEFT` drives the
 right gate only at TURN_PWM 140 (pivot on the left wheel); `RIGHT` drives the
 left gate only. `BACK` is refused: reply `drive` `HALT` `cmd`, nothing moves.
-Gates are driven LOW before `Serial.begin`. No sonar. Heartbeat 1 Hz. Deadman
+Gates are driven LOW before `Serial.begin`. No sonar. Heartbeat every 250 ms. Deadman
 500 ms, watchdog 1000 ms (DESIGN, `docs/INTERFACES.md`).
 
 ## 1. Wiring
@@ -77,7 +77,7 @@ Expect, in order:
 {"type":"decision","t_ms":N,"state":"HOLD","cause":"boot"}
 {"type":"drive","t_ms":N,"state":"HALT","cause":"boot"}
 ```
-then a `heartbeat` line about once a second. Measure both gates to GND: 0 V.
+then a `heartbeat` line about 4 times a second (every 250 ms, DESIGN). Measure both gates to GND: 0 V.
 
 PASS: both boot lines, heartbeats, both gates below about 0.1 V (DESIGN).
 If no boot reply: the board is in download mode or the sketch is not

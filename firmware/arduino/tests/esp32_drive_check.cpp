@@ -133,6 +133,7 @@ static void check(const std::string& name, bool ok, const std::string& detail = 
 
 // Replies printed since the last call, heartbeat lines removed and counted.
 static int heartbeats = 0;
+static std::vector<unsigned long> heartbeatTimes;  // t_ms of each heartbeat line
 static std::string takeReplies() {
   std::string replies;
   size_t pos = 0;
@@ -141,7 +142,12 @@ static std::string takeReplies() {
     size_t len = end == std::string::npos ? Serial.out.size() - pos : end + 2 - pos;
     std::string line = Serial.out.substr(pos, len);
     pos += len;
-    if (line.compare(0, 19, "{\"type\":\"heartbeat\"") == 0) heartbeats++; else replies += line;
+    if (line.compare(0, 19, "{\"type\":\"heartbeat\"") == 0) {
+      heartbeats++;
+      heartbeatTimes.push_back(strtoul(line.c_str() + 27, nullptr, 10));
+    } else {
+      replies += line;
+    }
   }
   Serial.out.clear();
   return replies;
@@ -228,11 +234,18 @@ int main() {
   check("oversize line: gates off before its LF", gatesAre(0, 0));
   send("\n"); pass(); takeReplies();
 
-  // Heartbeat on Serial at 1 Hz; nothing else of the Mega's telemetry.
+  // Heartbeat on Serial every 250 ms (DESIGN, owner decision Sat Nov 14 22:55);
+  // nothing else of the Mega's telemetry. The Mega build stays at 1 Hz
+  // (drive_contract_check.cpp).
   heartbeats = 0;
+  heartbeatTimes.clear();
   advance(3000);
   takeReplies();
-  check("heartbeat lines on Serial at 1 Hz (3 in 3 s)", heartbeats == 3);
+  check("heartbeat lines on Serial every 250 ms (12 in 3 s)", heartbeats == 12,
+        "got " + std::to_string(heartbeats));
+  bool evenly = heartbeatTimes.size() >= 2;
+  for (size_t i = 1; i < heartbeatTimes.size(); i++) evenly = evenly && heartbeatTimes[i] - heartbeatTimes[i - 1] == 250;
+  check("heartbeat gap exactly 250 ms on a quiet link", evenly);
   check("no sonar ping (pulseIn never called)", pulseCalls == 0);
   check("nothing printed on Serial1", Serial1.out.empty());
   check("no sonar line on Serial", Serial.out.find("\"sonar\"") == std::string::npos);

@@ -189,7 +189,9 @@ Existing lines (unchanged):
 {"type":"heartbeat","t_ms":2000,"uptime_s":2,"readings":20,"valid_readings":19}
 ```
 
-Sonar at 10 Hz (DESIGN), heartbeat at 1 Hz (DESIGN). A valid sonar
+Sonar at 10 Hz (DESIGN). The heartbeat is at least 1 Hz (DESIGN): the Mega
+build sends it at 1 Hz, and the ESP32-CAM build, which sends no sonar, sends it
+every 250 ms (DESIGN; owner decision Sat Nov 14, `TRUTH.md`). A valid sonar
 reading has a finite non-negative `distance_cm`; `valid:false` has
 `null`.
 
