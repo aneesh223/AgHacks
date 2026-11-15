@@ -15,6 +15,7 @@
 
 import ARKit
 import CoreLocation
+import RoverLogic
 import SwiftUI
 
 struct RunPage: View {
@@ -54,19 +55,34 @@ struct RunPage: View {
 
 // MARK: - Shared wording
 
+extension CKStatusPill.Tone {
+    /// The pill tone for a RoverLogic status tone: good is green, caution amber, neutral grey.
+    init(_ tone: StatusTone) {
+        switch tone {
+        case .good: self = .trusted
+        case .caution: self = .warning
+        case .neutral: self = .neutral
+        }
+    }
+}
+
+extension LaptopLinkStatus {
+    /// The row of the shared laptop table for the app's stream state. Run and Tools both read it.
+    init(host: String, recording: Bool, stream: StreamClient.ConnectionState) {
+        self.init(host: host, recording: recording, link: Link(rawValue: stream.rawValue) ?? .disconnected)
+    }
+}
+
 /// Word and tone mappings used by Run (spec section 4.7 for UWB).
 enum RunWords {
-    /// GPS readiness pill; nil fix means searching.
-    static func gpsPill(fix: CLLocation?, status: CLAuthorizationStatus) -> CKStatusPill {
+    /// Idle GPS pill. Location runs only during a capture, so the idle screen measures nothing:
+    /// the pill says idle (or off without permission), never a search and never the last fix.
+    /// The live accuracy is the GPS tile while recording.
+    static func gpsPill(status: CLAuthorizationStatus) -> CKStatusPill {
         if status == .denied || status == .restricted {
             return CKStatusPill(text: "GPS off", tone: .neutral, spoken: "GPS off, location permission denied")
         }
-        guard let accuracy = fix?.horizontalAccuracy, accuracy >= 0 else {
-            return CKStatusPill(text: "GPS searching", tone: .neutral)
-        }
-        return CKStatusPill(text: "GPS ±\(Int(accuracy.rounded())) m",
-                            tone: accuracy <= 5 ? .trusted : .warning,
-                            spoken: "GPS plus or minus \(Int(accuracy.rounded())) meters")
+        return CKStatusPill(text: "GPS idle", tone: .neutral)
     }
 
     static func gpsValue(_ fix: CLLocation?) -> String? {
@@ -74,24 +90,14 @@ enum RunWords {
         return String(format: "±%.1f m", accuracy)
     }
 
-    /// UWB pill, or nil when it would only say idle, stopped or unsupported (nothing to act on).
+    /// UWB pill, only once a peer phone has answered: waiting for a first distance, ranging,
+    /// paused or lost (`UWBStatus.showsOnRun`). Before that there is nothing to act on from Run;
+    /// Tools > Diagnostics and the Sense No LiDAR card say No relay and what to do.
     static func uwbPill(_ state: String) -> CKStatusPill? {
-        switch state {
-        case "ranging":
-            return CKStatusPill(text: "UWB ranging", tone: .trusted, updatesFrequently: true)
-        case "posting token", "waiting for peer token", "session running, waiting for distance",
-             "resumed, waiting for distance":
-            return CKStatusPill(text: "UWB waiting", tone: .warning, updatesFrequently: true)
-        case "suspended":
-            return CKStatusPill(text: "UWB paused", tone: .warning, updatesFrequently: true)
-        case "no relay host", "relay unreachable":
-            return CKStatusPill(text: "UWB no relay", tone: .warning, updatesFrequently: true)
-        case "idle", "stopped", "unsupported: no UWB ranging":
-            return nil
-        default:
-            // Peer ended, peer lost or session invalidated: the operator may need to restart ranging.
-            return CKStatusPill(text: "UWB lost", tone: .warning, updatesFrequently: true)
-        }
+        let status = UWBStatus(state: state)
+        guard status.showsOnRun else { return nil }
+        return CKStatusPill(text: "UWB " + status.word.lowercased(), tone: CKStatusPill.Tone(status.tone),
+                            updatesFrequently: true)
     }
 
     /// The tracking problem in words plus what to do; nil while tracking is normal or not started.
@@ -132,12 +138,12 @@ enum RunWords {
 
 // MARK: - Pills
 
-/// GPS accuracy as a pill; observes the location manager so a new fix redraws it.
+/// The idle GPS pill; observes the location manager so a permission change redraws it.
 private struct RunGPSPill: View {
     @ObservedObject var location: LocationManager
 
     var body: some View {
-        RunWords.gpsPill(fix: location.lastFix, status: location.authorizationStatus)
+        RunWords.gpsPill(status: location.authorizationStatus)
     }
 }
 
@@ -162,25 +168,13 @@ private struct RunLaptopPill: View {
         .accessibilityIdentifier("laptopPill")
     }
 
+    /// Words, spoken label and tone from `LaptopLinkStatus` (RoverLogic), the table the Tools
+    /// Laptop card reads too.
     private var pill: CKStatusPill {
-        if serverHost.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
-            return CKStatusPill(text: "Local log", tone: .neutral, systemImage: "laptopcomputer",
-                                spoken: "Local log only, no laptop set")
-        }
-        guard recording else {
-            return CKStatusPill(text: "Laptop set", tone: .neutral, systemImage: "laptopcomputer")
-        }
-        switch stream.state {
-        case .connected:
-            return CKStatusPill(text: "Laptop connected", tone: .trusted, systemImage: "laptopcomputer",
-                                updatesFrequently: true)
-        case .connecting:
-            return CKStatusPill(text: "Laptop connecting", tone: .warning, systemImage: "laptopcomputer",
-                                updatesFrequently: true)
-        case .disconnected:
-            return CKStatusPill(text: "Laptop off", tone: .neutral, systemImage: "laptopcomputer",
-                                updatesFrequently: true)
-        }
+        let status = LaptopLinkStatus(host: serverHost, recording: recording, stream: stream.state)
+        return CKStatusPill(text: status.runText, tone: CKStatusPill.Tone(status.tone),
+                            systemImage: "laptopcomputer", spoken: status.spoken,
+                            updatesFrequently: status != .localLog && status != .set)
     }
 }
 
@@ -221,15 +215,13 @@ private struct RunLiveSections: View {
             // SIMULATED leads the card while any rehearsal fault is forced: the state is rehearsed.
             if !health.simulatedDead.isEmpty { ORSimTag() }
             if waitingForPosition {
-                ORHeroReadout(caption: "Uncertainty", value: "--",
+                ORHeroReadout(caption: QuantityName.positionUncertainty, value: "--",
                               qualifier: "Waiting for sensors",
                               guidance: ORGuidance(recommendation: health.recommendation),
-                              spokenLabel: "Position uncertainty",
                               spokenValue: "no data yet, waiting for sensors")
             } else {
-                ORHeroReadout(caption: "Uncertainty", value: sigma, unit: "m",
+                ORHeroReadout(caption: QuantityName.positionUncertainty, value: sigma, unit: "m",
                               guidance: ORGuidance(recommendation: health.recommendation),
-                              spokenLabel: "Position uncertainty",
                               spokenValue: "\(spokenSigma) meters, one sigma, computed heuristic")
             }
             if let problem {

@@ -70,7 +70,7 @@ struct ORLaneTile: View {
 
     private var laneText: some View {
         Text(value.lane)
-            .font(.caption.weight(.semibold))
+            .font(CKFont.tileName)
             .foregroundStyle(value.level == .noData ? CKColor.textSecondary : CKColor.ink.opacity(0.85)) // 0.7 measured 4.0:1 on the red fill; 0.85 is 5.35:1
             .lineLimit(1)
             .minimumScaleFactor(0.8)
@@ -83,9 +83,12 @@ struct ORLaneTile: View {
             .minimumScaleFactor(0.5)
     }
 
-    private var wordText: some View {
+    /// The level word. The three across tile draws it in `tileWord`, the size of the state word
+    /// on Run's source tiles; the full-width row keeps the small word, which fits beside the lane
+    /// name at the largest text sizes.
+    private func wordText(_ font: Font) -> some View {
         Text(value.level.word)
-            .font(.caption2.weight(.bold))
+            .font(font)
             .lineLimit(1)
             .minimumScaleFactor(0.7)
     }
@@ -94,7 +97,7 @@ struct ORLaneTile: View {
         VStack(spacing: 2) {
             laneText
             distanceText
-            wordText
+            wordText(CKFont.tileWord)
         }
         .padding(.horizontal, CKSpacing.xs)
         .padding(.vertical, CKSpacing.md)
@@ -111,7 +114,7 @@ struct ORLaneTile: View {
             Spacer(minLength: CKSpacing.sm)
             VStack(alignment: .trailing, spacing: 2) {
                 distanceText
-                wordText
+                wordText(.caption2.weight(.bold))
             }
         }
         .padding(.horizontal, CKSpacing.lg)

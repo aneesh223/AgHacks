@@ -168,6 +168,15 @@ enum CKFont {
     // OpenRover additions (spec section 2.3).
     /// The unit ("m", "s") beside a hero number; drawn in `textSecondary`.
     static let heroUnit    = Font.system(.title3, design: .rounded).weight(.semibold)
+    /// The name above a hero number ("Position uncertainty"); the face of `heroUnit`, drawn in
+    /// `textPrimary` so the name of the number reads from a metre away.
+    static let heroCaption = Font.system(.title3, design: .rounded).weight(.semibold)
+    /// The name on a three across tile (GPS, VIO, LiDAR, Left, Center, Right): one size on Run and
+    /// Sense.
+    static let tileName    = Font.subheadline.weight(.semibold)
+    /// The state word on a three across tile (OK, WEAK, UNUSED, NO DATA, CLEAR, FAR, NEAR, STOP):
+    /// one size on Run and Sense.
+    static let tileWord    = Font.system(.headline, design: .rounded).weight(.bold)
     /// Right-hand values in `ORStatRow`, record counts, scores.
     static let stat        = Font.system(.body, design: .rounded).weight(.semibold).monospacedDigit()
     /// The honesty line under a number. Named so a reviewer can grep every qualifier.

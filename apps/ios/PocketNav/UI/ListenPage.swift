@@ -1,4 +1,5 @@
 // Listen tab: record ambient sound or a chirp probe and read the classifier result.
+import RoverLogic
 import SwiftUI
 
 struct ListenPage: View {
@@ -15,7 +16,10 @@ struct ListenPage: View {
         ORPage {
                 if bench.active {
                     recordingCard
-                    CKBigButton(title: "Stop recording", systemImage: "stop.fill", role: .destructive,
+                    // Neutral, and never the word recording: a red button and that word mean the
+                    // Run capture (the capture bar), which this button does not stop.
+                    CKBigButton(title: ListenWords.stopTitle(chirp: bench.chirpMode), systemImage: "stop.fill",
+                                role: .secondary,
                                 hint: "Ends this recording and saves what was captured") { bench.stop() }
                 } else if bench.analyzing {
                     analyzingCard
@@ -67,13 +71,9 @@ struct ListenPage: View {
 
     private func resultCard(_ result: ORAudioResult) -> some View {
         CKCard {
-            ListenResultBody(result: result, assistantBlocked: controller.isRecording) {
+            ListenResultBody(result: result, assistantBlocked: controller.isRecording,
+                             laptopNote: bench.laptopNote) {
                 openAssistant()
-            }
-            if let note = bench.laptopNote {
-                Text(note)
-                    .font(CKFont.qualifier).foregroundStyle(CKColor.textSecondary)
-                    .accessibilityIdentifier("listenLaptopNote")
             }
         }
         .accessibilityLabel("Result")

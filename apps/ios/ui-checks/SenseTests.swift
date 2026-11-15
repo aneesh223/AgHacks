@@ -30,9 +30,13 @@ final class SenseTests: QACase {
     }
 
     private func assertFixture(recording: Bool) {
-        let hero = app.descendants(matching: .any)["Nearest obstacle"]
+        // The hero element and the name drawn inside it carry the same label; the element comes first.
+        let hero = app.descendants(matching: .any)["Nearest obstacle"].firstMatch
         XCTAssertTrue(hero.waitForExistence(timeout: 5), "Nearest hero")
         XCTAssertEqual(hero.value as? String, "1.1 meters, center lane, simulated")
+        XCTAssertTrue(app.staticTexts["Nearest obstacle"].exists, "hero name in full")
+        XCTAssertFalse(app.staticTexts["Nearest"].exists, "no one word hero name")
+        XCTAssertTrue(app.staticTexts["Obstacle near. Slow down."].exists, "the instruction names its reason")
         for (lane, expect) in [("Left", "far, 2.4 meters"), ("Center", "near, 1.1 meters"), ("Right", "no data")] {
             let tile = app.descendants(matching: .any)["\(lane) lane"]
             XCTAssertTrue(tile.exists, "\(lane) tile")
@@ -75,6 +79,15 @@ final class SenseTests: QACase {
         assertFixture(recording: true)
         XCTAssertTrue(stopButton.isHittable)
         shot("sense-lanes-recording")
+        // One size per role on both tabs: the state word and the tile name (17 pt, DESIGN bound).
+        let senseWord = app.staticTexts["NO DATA"].frame.height, senseName = app.staticTexts["Right"].frame.height
+        selectTab("Run")
+        let runWord = app.staticTexts["NO DATA"].firstMatch.frame.height, runName = app.staticTexts["GPS"].frame.height
+        selectTab("Sense")
+        print("QA_TILE_TEXT sense word=\(senseWord) name=\(senseName) run word=\(runWord) name=\(runName)")
+        XCTAssertLessThan(abs(senseWord - runWord), 1, "NO DATA is one size on Sense and Run")
+        XCTAssertLessThan(abs(senseName - runName), 1, "tile names are one size on Sense and Run")
+        XCTAssertGreaterThanOrEqual(senseName, 17, "tile name readable")
         stopCapture()
     }
 

@@ -35,6 +35,12 @@ final class ListenTests: QACase {
             XCTAssertFalse(app.staticTexts.matching(NSPredicate(format: "label == %@", score)).firstMatch.exists,
                            "score \(score) not printed")
         }
+        // The result is the largest text on the page (30 pt, DESIGN bound) and larger than a button label.
+        let top = app.staticTexts["Insect activity"].frame.height
+        let button = app.buttons["Record ambient"].staticTexts["Record ambient"].frame.height
+        print("QA_LISTEN_TOP class=\(top) button=\(button)")
+        XCTAssertGreaterThanOrEqual(top, 30, "top class name is the tab's verdict")
+        XCTAssertGreaterThan(top, button, "top class name larger than a button label")
         XCTAssertTrue(explain.isEnabled, "Explain enabled when idle")
         scrollTo(explain)
         shot("listen-confident")
@@ -48,6 +54,7 @@ final class ListenTests: QACase {
                        "no ranked rows when the model abstained")
         let texts = app.otherElements["Result"].staticTexts.allElementsBoundByIndex.map(\.label)
         print("QA_ABSTAIN_TEXTS \(texts)")
+        XCTAssertGreaterThanOrEqual(app.staticTexts["No call"].frame.height, 30, "No call carries the weight of a named class")
         XCTAssertTrue(explain.isEnabled)
         shot("listen-abstained")
     }
@@ -84,14 +91,22 @@ final class ListenTests: QACase {
     func testExplainDisabledWhileRecordingAndPushWhenIdle() {
         launch(["--initial-tab", "listen", "--simulated-audio", "confident", "--auto-start-capture"])
         XCTAssertTrue(stopButton.waitForExistence(timeout: 8), "auto start capture")
+        // The line the operator waits for sits under the result, above the capture bar, unscrolled.
+        let note = app.descendants(matching: .any)["listenLaptopNote"]
+        XCTAssertTrue(note.waitForExistence(timeout: 5), "laptop note on the result card")
+        XCTAssertTrue(fullyVisible(note), "laptop note visible without scrolling: \(note.frame)")
+        XCTAssertLessThanOrEqual(note.frame.maxY, explain.frame.minY, "laptop note reads above Explain")
         XCTAssertTrue(scrollTo(explain))
         XCTAssertFalse(explain.isEnabled, "Explain disabled while recording")
+        let after = app.staticTexts["Available after the capture stops."]
+        XCTAssertTrue(after.exists, "the note under a disabled Explain says when, not an order")
         explain.tap()
         XCTAssertFalse(app.navigationBars["Local assistant"].waitForExistence(timeout: 2), "disabled Explain must not push")
         print("QA_LISTEN_REC_WHILE_CAPTURE ambient=\(app.buttons["Record ambient"].isEnabled) chirp=\(app.buttons["Capture chirp"].isEnabled)")
         shot("listen-confident-while-recording")
         stopCapture()
         XCTAssertTrue(waitFor(explain, "enabled == true", 3), "Explain re-enabled after stop")
+        XCTAssertFalse(after.exists, "note gone once the capture stopped")
         explain.tap()
         let bar = app.navigationBars["Local assistant"]
         XCTAssertTrue(bar.waitForExistence(timeout: 5), "assistant pushed")

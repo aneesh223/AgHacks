@@ -18,6 +18,10 @@ final class ToolsTests: QACase {
     func testEveryRowOpens() {
         launch(["--initial-tab", "tools"])
         shot("tools-top")
+        // Blank address: Tools says the same about the laptop as the Run pill.
+        let laptop = app.otherElements["Laptop"].descendants(matching: .any)
+        XCTAssertTrue(laptop["Local log only, no laptop set"].exists, "Laptop card reads LOCAL LOG with no address")
+        XCTAssertFalse(laptop["Laptop off"].exists, "no OFF without an address")
         XCTAssertTrue(app.buttons["Open assistant"].exists, "Open assistant")
         for (i, title) in Self.rows.enumerated() {
             open(title)
@@ -94,9 +98,12 @@ final class ToolsTests: QACase {
         let open = app.buttons["Open assistant"]
         scrollTo(open)
         XCTAssertFalse(open.isEnabled, "Open assistant disabled while recording")
+        let after = app.staticTexts["Available after the capture stops."]
+        XCTAssertTrue(after.exists, "the note under a disabled Open assistant says when, not an order")
         XCTAssertTrue(app.buttons["Share log"].exists, "Share log while recording")
         shot("tools-recording-locked")
         stopCapture()
+        XCTAssertFalse(after.exists, "note gone once the capture stopped")
         scrollTo(host)
         XCTAssertTrue(host.isEnabled && port.isEnabled, "fields unlock after stop")
     }
@@ -115,7 +122,7 @@ final class ToolsTests: QACase {
         print("QA_FAULT \(source) sources=\(sources)")
         XCTAssertTrue(sources.contains("\(source) ") && sources.contains("simulated"), "Run shows \(source) simulated: \(sources)")
         XCTAssertTrue(app.staticTexts["SIMULATED"].exists, "SIMULATED tag on the tile")
-        let hero = app.descendants(matching: .any)["Position uncertainty"]
+        let hero = app.descendants(matching: .any)["Position uncertainty"].firstMatch
         let badge = app.descendants(matching: .any).matching(NSPredicate(format: "label BEGINSWITH 'Source guidance:'")).firstMatch
         print("QA_FAULT \(source) hero=\(hero.value as? String ?? "") badge=\(badge.label)")
         XCTAssertEqual(badge.label, "Source guidance: stop", "guidance stays STOP")

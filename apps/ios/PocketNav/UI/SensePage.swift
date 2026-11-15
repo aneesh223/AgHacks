@@ -88,15 +88,17 @@ private struct SenseContent: View {
                     if depth.isSimulated { ORSimTag() }
                 }
             }
-            ORHeroReadout(caption: "Nearest", value: hero.value, unit: hero.unit,
-                          spokenLabel: "Nearest obstacle",
+            ORHeroReadout(caption: QuantityName.nearestObstacle, value: hero.value, unit: hero.unit,
                           spokenValue: hero.spoken + (depth.isSimulated ? ", simulated" : ""))
-            if let line = problemLine {
-                Text(line)
+            if depth.readiness != .off {
+                // One fixed slot whenever the lanes are shown: an empty line keeps its row, so the
+                // tiles do not move when the instruction appears or goes.
+                Text(problemLine ?? " ")
                     .font(CKFont.instruction)
                     .foregroundStyle(CKColor.textPrimary)
                     .fixedSize(horizontal: false, vertical: true)
                     .accessibilityAddTraits(.updatesFrequently)
+                    .accessibilityHidden(problemLine == nil)
             }
             if depth.readiness == .off {
                 CKBigButton(title: "Go to Run", systemImage: "cart", role: .secondary,
@@ -138,33 +140,10 @@ private struct SenseContent: View {
         return (reading.displayNumber ?? "--", "m", "\(reading.spokenDistance), \(lane.name) lane")
     }
 
-    /// One short line, only when there is something to do (MINIMAL-PASS.md 3.4). Not ready: what
-    /// to do about it. Ready: slow down or stop; nothing when the number and tiles say it all.
+    /// One short line under the number: the reason, then what to do (`SenseInstruction` in
+    /// RoverLogic, MINIMAL-PASS.md section 6). Nil when the number and the tiles say it all.
     private var problemLine: String? {
-        switch depth.readiness {
-        case .off, .unsupported: return nil
-        case .warmingUp, .timedOut: return "Move the cart slowly."
-        case .stale: return "Hold steady."
-        case .interrupted: return "Resumes on its own."
-        case .ready: break
-        }
-        switch depth.advisory {
-        case .obstacleAhead(_, _, let level):
-            switch level {
-            case .near: return "Slow down."
-            case .urgent: return "Stop the cart."
-            default: return nil
-            }
-        case .pathBlocked(let d):
-            return TileLevel.level(distance: d, hasData: true) == .urgent
-                ? "Path blocked. Stop the cart." : "Path blocked. Slow down."
-        case .noDepth(.untrusted):
-            return "Turn slower."
-        case .noDepth(.trackingLimited):
-            return "Tracking limited. Hold steady."
-        case .pathClear, .noDepth:
-            return nil
-        }
+        SenseInstruction.line(readiness: depth.readiness, advisory: depth.advisory)
     }
 
     // MARK: Camera

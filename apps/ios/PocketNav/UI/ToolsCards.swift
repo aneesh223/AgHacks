@@ -101,7 +101,10 @@ struct ToolsLaptopCard: View {
     @State private var scanned: URL?
 
     var body: some View {
-        CKCard(title: "Laptop", systemImage: "laptopcomputer", caption: "Start receiver.py first.") {
+        // The caption says when the link opens; it goes while a capture runs, so no instruction
+        // sits under a CONNECTED pill.
+        CKCard(title: "Laptop", systemImage: "laptopcomputer",
+               caption: controller.isRecording ? nil : "Start receiver.py, then Start capture.") {
             CKBigButton(title: "Scan laptop code", systemImage: "qrcode.viewfinder", role: .secondary,
                         hint: "Optional. Opens the camera to read the code receiver.py shows on the laptop") { scanning = true }
                 .disabled(controller.isRecording)
@@ -117,7 +120,7 @@ struct ToolsLaptopCard: View {
         } accessory: {
             HStack(spacing: CKSpacing.sm) {
                 if controller.isRecording { CKStatusPill.locked }
-                CKStatusPill(text: connection.word, tone: connection.tone, spoken: connection.spoken,
+                CKStatusPill(text: link.toolsWord, tone: CKStatusPill.Tone(link.tone), spoken: link.spoken,
                              updatesFrequently: true)
             }
         }
@@ -133,12 +136,10 @@ struct ToolsLaptopCard: View {
         }
     }
 
-    private var connection: (word: String, tone: CKStatusPill.Tone, spoken: String) {
-        switch stream.state {
-        case .connected: ("Connected", .trusted, "Laptop connected")
-        case .connecting: ("Connecting", .warning, "Laptop connecting")
-        case .disconnected: ("Off", .neutral, "Laptop off")
-        }
+    /// The same table as the Run laptop pill (`LaptopLinkStatus` in RoverLogic), so both tabs say
+    /// the same thing: LOCAL LOG, SET, CONNECTING, CONNECTED or OFF (the card is titled Laptop).
+    private var link: LaptopLinkStatus {
+        LaptopLinkStatus(host: controller.serverHost, recording: controller.isRecording, stream: stream.state)
     }
 
     private func field(_ title: String, _ which: ToolsField, placeholder: String, text: Binding<String>, label: String,
