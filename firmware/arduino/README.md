@@ -54,7 +54,8 @@ sides, and stops them by itself when the laptop goes quiet. See
 ## Files
 
 - `mega_sonar/mega_sonar.ino`: the Arduino sketch. Trigger, echo,
-  distance, one JSON line per reading at 10 Hz, 1 Hz heartbeat, each
+  distance, one JSON line per reading at 10 Hz, 1 Hz heartbeat (Mega build; the
+  ESP32-CAM build every 250 ms, DESIGN), each
   line on USB Serial and Serial1. Host protocol on USB Serial:
   decision tokens with a watchdog, drive tokens with a deadman, motor
   outputs, replies on USB only.
@@ -384,7 +385,8 @@ down even if the HTTP server still answers.
 - Speed of sound 343 m/s at 20 C: PROVED, physics.
 - Mega 2560: 54 digital I/O, 16 analog inputs, 4 UARTs, 16 MHz,
   5V logic: PROVED, Arduino Mega 2560 specs.
-- Reading rate 10 Hz, heartbeat 1 Hz, serial 115200 baud, HTTP
+- Reading rate 10 Hz, heartbeat 1 Hz (Mega build; the ESP32-CAM build every
+  250 ms, DESIGN), serial 115200 baud, HTTP
   port 8002, history 100 readings: DESIGN.
 - Watchdog 1000 ms, deadman 500 ms, host line cap 16 bytes, drive
   duty 150 of 255, turn duty 140 of 255, motor pins 5, 22, 23, 6, 24,

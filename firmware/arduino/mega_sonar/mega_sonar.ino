@@ -490,7 +490,8 @@ void measureOnce(unsigned long nowMs) {
 }
 #endif
 
-// 1 Hz heartbeat so the bridge can tell a live board from a dead link.
+// Heartbeat (Mega 1 Hz, ESP32-CAM every 250 ms, DESIGN) so the bridge can tell
+// a live board from a dead link.
 void printHeartbeat(unsigned long nowMs) {
   printHeartbeatTo(Serial, nowMs);
 #if !ROVER_ESP32
