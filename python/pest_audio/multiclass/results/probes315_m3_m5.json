@@ -1,0 +1,111 @@
+{
+ "label": "COMPUTED; the independent verifier probes_new.py family (seed 4747) rerun unchanged through m3 and m5 PyTorch pipelines",
+ "m3": {
+  "totals": {
+   "n": 315,
+   "named_any": 233,
+   "named_animal": 10
+  },
+  "named_animal_rows": [
+   [
+    "ui_052_hi_flowers_hit_repeated_1s",
+    "dog",
+    0.9894
+   ],
+   [
+    "ui_077_ConfettiSoundEffect",
+    "grasshopper",
+    0.9563
+   ],
+   [
+    "amnoise_3_6248-10750_m36",
+    "katydid",
+    0.9968
+   ],
+   [
+    "amnoise_7_3931-7565_m43",
+    "katydid",
+    0.9126
+   ],
+   [
+    "amnoise_10_4206-8120_m55",
+    "katydid",
+    0.7597
+   ],
+   [
+    "amnoise_11_6384-12145_m7",
+    "katydid",
+    0.9173
+   ],
+   [
+    "amnoise_15_6477-12822_m65",
+    "katydid",
+    0.9909
+   ],
+   [
+    "amnoise_16_4959-9378_m57",
+    "katydid",
+    0.8751
+   ],
+   [
+    "amnoise_17_7759-10344_m35",
+    "katydid",
+    0.9494
+   ],
+   [
+    "amnoise_19_6353-10074_m33",
+    "katydid",
+    0.9926
+   ]
+  ]
+ },
+ "m5": {
+  "totals": {
+   "n": 315,
+   "named_any": 245,
+   "named_animal": 8
+  },
+  "named_animal_rows": [
+   [
+    "ui_052_hi_flowers_hit_repeated_1s",
+    "dog",
+    0.7828
+   ],
+   [
+    "ui_077_ConfettiSoundEffect",
+    "grasshopper",
+    0.9529
+   ],
+   [
+    "amnoise_0_4427-8484_m27",
+    "cricket",
+    0.814
+   ],
+   [
+    "amnoise_2_4374-6766_m49",
+    "cricket",
+    0.8139
+   ],
+   [
+    "amnoise_11_6384-12145_m7",
+    "cicada",
+    0.8687
+   ],
+   [
+    "amnoise_15_6477-12822_m65",
+    "katydid",
+    0.9991
+   ],
+   [
+    "amnoise_16_4959-9378_m57",
+    "katydid",
+    0.838
+   ],
+   [
+    "amnoise_19_6353-10074_m33",
+    "katydid",
+    0.8005
+   ]
+  ]
+ }
+}

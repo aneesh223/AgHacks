@@ -269,3 +269,36 @@ m3. **Time box (Eastern clock on this laptop):** training starts by 19:05 and is
 to end near 19:50; if it has not finished by 20:20 the run stops and the best checkpoint by
 validation macro F1 so far is evaluated instead (stated in the report). Decision reported
 by 21:30 Eastern (20:30 Central).
+
+### m5 results and decision (Sat Nov 14, 19:46 Eastern)
+
+m5 trained 16 epochs at about 155 s per epoch on this Mac (best epoch 11 by validation
+macro F1 0.7729). Rules refit on validation only: temperature 1.190, threshold 0.68,
+never-name deer and wild boar. One test read, suite and probes (COMPUTED;
+`results/m5_eval.json`, `results/robustness_m5.json`, `results/probes315_m3_m5.json`,
+`results/acceptance_m5.json`).
+
+| rule | m5 | needed | result |
+|---|---|---|---|
+| 1 clean accuracy when answering | 0.9577 [0.9464, 0.9677] | at least 0.9488 | pass |
+| 1 clean coverage | 0.7770 [0.7564, 0.7970] | at least 0.7362 | pass |
+| 1 clean macro F1 | 0.7812 [0.7451, 0.8022] | at least 0.7590 | pass |
+| 2 animal names on the 315-probe family | 8 | at most m3's 10 | pass |
+| 2 animal names on non-animal inputs, 16 suite conditions | 178 | at most 160 (m3 139) | **fail** |
+| 3 cicada, band limit plus 20, 10, 5 dB pooled, paired over 247 recordings | 0.6095 versus 0.5031, difference plus 0.1064 [plus 0.0805, plus 0.1323] | lower bound above 0 | pass |
+| 3 cricket, same conditions, paired over 119 recordings | 0.8584 versus 0.8683, difference minus 0.0099 [minus 0.0264, plus 0.0063] | lower bound above minus 0.03 | pass |
+| 4 never-name set | deer, wild boar | unchanged | pass |
+| 5 hand-off checks | not run (the candidate already failed rule 2) | all green | not run |
+
+Brackets: 95 percent bootstrap over recordings (seed 31). Suite non-animal names per
+condition for m5: clean 9, B 7, L 3, R 6, N 15, 18, 13, 15, B plus N 12, 16, 14, 11, full 10,
+14, 8, 7 (COMPUTED). m5 minus m3 is plus 39 names out of 14,128 non-animal window
+conditions; a rough Poisson 95 percent interval for the difference is about plus 4 to plus
+74 (COMPUTED from the two counts), so this increase is probably real, mostly under additive
+noise without the band limit.
+
+**Decision: m5 rejected, m3 stays.** m5 replicates the cicada gain through the speaker band
+limit (clearly outside the interval) and is non-inferior on cricket and on the clean test
+split, but it names an animal on non-animal inputs more often under noise, beyond the
+pre-registered 160. The rule is not changed after the fact. No export; the bundled model
+remains `pest-sound-m3`.
