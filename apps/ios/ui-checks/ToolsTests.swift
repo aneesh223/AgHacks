@@ -115,7 +115,7 @@ final class ToolsTests: QACase {
         print("QA_FAULT \(source) sources=\(sources)")
         XCTAssertTrue(sources.contains("\(source) ") && sources.contains("simulated"), "Run shows \(source) simulated: \(sources)")
         XCTAssertTrue(app.staticTexts["SIMULATED"].exists, "SIMULATED tag on the tile")
-        let hero = app.descendants(matching: .any)["Position uncertainty"]
+        let hero = app.descendants(matching: .any)["Position uncertainty"].firstMatch
         let badge = app.descendants(matching: .any).matching(NSPredicate(format: "label BEGINSWITH 'Source guidance:'")).firstMatch
         print("QA_FAULT \(source) hero=\(hero.value as? String ?? "") badge=\(badge.label)")
         XCTAssertEqual(badge.label, "Source guidance: stop", "guidance stays STOP")

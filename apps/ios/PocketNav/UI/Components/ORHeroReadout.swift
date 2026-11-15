@@ -31,9 +31,9 @@ enum ORGuidance: String, CaseIterable {
     }
 }
 
-/// Caption word / number with unit / qualifier, and an optional `ORGuidanceBadge` beside it.
+/// Name / number with unit / qualifier, and an optional `ORGuidanceBadge` beside it.
 struct ORHeroReadout: View {
-    /// "Position", "Nearest", "Recording".
+    /// The name of the number in full: "Position uncertainty", "Nearest obstacle", "Listening".
     let caption: String
     /// The formatted number, or "--" when there is no data.
     let value: String
@@ -70,8 +70,9 @@ struct ORHeroReadout: View {
     private var readout: some View {
         VStack(alignment: .leading, spacing: CKSpacing.xs) {
             Text(caption)
-                .font(CKFont.label)
-                .foregroundStyle(CKColor.textSecondary)
+                .font(CKFont.heroCaption)
+                .foregroundStyle(CKColor.textPrimary)
+                .fixedSize(horizontal: false, vertical: true)
             HStack(alignment: .firstTextBaseline, spacing: CKSpacing.xs) {
                 Text(value)
                     .font(CKFont.hero(min(heroSize, 80)))
@@ -134,13 +135,12 @@ struct ORGuidanceBadge: View {
 #Preview("Hero readout") {
     VStack(spacing: CKSpacing.xl) {
         CKCard {
-            ORHeroReadout(caption: "Uncertainty", value: ORHeroReadout.sigmaText(0.12), unit: "m",
+            ORHeroReadout(caption: "Position uncertainty", value: ORHeroReadout.sigmaText(0.12), unit: "m",
                           guidance: .go,
-                          spokenLabel: "Position uncertainty",
                           spokenValue: "0.12 meters, one sigma, heuristic")
         }
         CKCard {
-            ORHeroReadout(caption: "Nearest", value: "--", unit: "m", qualifier: "Waiting for sensors")
+            ORHeroReadout(caption: "Nearest obstacle", value: "--", unit: "m", qualifier: "Waiting for sensors")
         }
         HStack { ForEach(ORGuidance.allCases, id: \.self) { ORGuidanceBadge(guidance: $0) } }
     }

@@ -403,3 +403,16 @@ scores are not probabilities or calibrated, trained on public data and not field
 not a pest diagnosis or treatment decision; Listen uses only the built-in microphone and
 speaker, at low volume; DESIGN pairing is iPhone 16 Pro as Brain and iPhone 17 as Anchor;
 anything marked SIMULATED is not real sensor data.
+
+## 6. Clarity pass (Sat Nov 14 evening)
+
+Status: DESIGN. The owner asked that Run, Sense, Listen and Tools be easy to see and that one
+quantity read the same way on every tab. The phone rides in portrait on a small rover and is read
+from about 1 m (DESIGN, the shoot plan; not measured). Each row changes one earlier decision in
+this file; where a row and an earlier section or `OPENROVER-DESIGN-SPEC.md` disagree, the row
+wins. Sizes are DESIGN values at the default text size. Nothing here changes what a number means,
+a threshold, or any honesty mark. Legibility outdoors is UNTESTED.
+
+| Item | Earlier decision | Now |
+|---|---|---|
+| C1 | 3.3 shortened the Run hero caption to `Uncertainty`; 3.4 kept `Nearest` | The two big numbers are named in full: `Position uncertainty` on Run and `Nearest obstacle` on Sense (`QuantityName` in RoverLogic). The name shown is the name VoiceOver speaks. It is 20 pt semibold rounded (DESIGN) in primary text, on one line above the number. Number, unit, rounding and badge are unchanged. |

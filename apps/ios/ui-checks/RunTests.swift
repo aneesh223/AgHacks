@@ -50,6 +50,11 @@ final class RunTests: QACase {
         XCTAssertTrue(hero.waitForExistence(timeout: 5), "hero element")
         let badge = element("label BEGINSWITH %@", "Source guidance:")
         XCTAssertTrue(badge.exists, "guidance badge")
+        // The number is named in full, on one line (under 30 pt, DESIGN bound).
+        let name = app.staticTexts["Position uncertainty"]
+        XCTAssertTrue(name.exists, "hero name in full")
+        XCTAssertFalse(app.staticTexts["Uncertainty"].exists, "no one word hero name")
+        XCTAssertLessThan(name.frame.height, 30, "hero name on one line: \(name.frame)")
         shot("run-recording")
         for i in 0..<6 {
             let v = hero.value as? String ?? ""

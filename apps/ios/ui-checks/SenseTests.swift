@@ -30,9 +30,12 @@ final class SenseTests: QACase {
     }
 
     private func assertFixture(recording: Bool) {
-        let hero = app.descendants(matching: .any)["Nearest obstacle"]
+        // The hero element and the name drawn inside it carry the same label; the element comes first.
+        let hero = app.descendants(matching: .any)["Nearest obstacle"].firstMatch
         XCTAssertTrue(hero.waitForExistence(timeout: 5), "Nearest hero")
         XCTAssertEqual(hero.value as? String, "1.1 meters, center lane, simulated")
+        XCTAssertTrue(app.staticTexts["Nearest obstacle"].exists, "hero name in full")
+        XCTAssertFalse(app.staticTexts["Nearest"].exists, "no one word hero name")
         for (lane, expect) in [("Left", "far, 2.4 meters"), ("Center", "near, 1.1 meters"), ("Right", "no data")] {
             let tile = app.descendants(matching: .any)["\(lane) lane"]
             XCTAssertTrue(tile.exists, "\(lane) tile")

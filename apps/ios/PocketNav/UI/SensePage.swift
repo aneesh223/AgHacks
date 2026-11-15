@@ -88,8 +88,7 @@ private struct SenseContent: View {
                     if depth.isSimulated { ORSimTag() }
                 }
             }
-            ORHeroReadout(caption: "Nearest", value: hero.value, unit: hero.unit,
-                          spokenLabel: "Nearest obstacle",
+            ORHeroReadout(caption: QuantityName.nearestObstacle, value: hero.value, unit: hero.unit,
                           spokenValue: hero.spoken + (depth.isSimulated ? ", simulated" : ""))
             if let line = problemLine {
                 Text(line)

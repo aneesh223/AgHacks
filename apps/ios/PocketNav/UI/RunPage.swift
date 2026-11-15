@@ -15,6 +15,7 @@
 
 import ARKit
 import CoreLocation
+import RoverLogic
 import SwiftUI
 
 struct RunPage: View {
@@ -221,15 +222,13 @@ private struct RunLiveSections: View {
             // SIMULATED leads the card while any rehearsal fault is forced: the state is rehearsed.
             if !health.simulatedDead.isEmpty { ORSimTag() }
             if waitingForPosition {
-                ORHeroReadout(caption: "Uncertainty", value: "--",
+                ORHeroReadout(caption: QuantityName.positionUncertainty, value: "--",
                               qualifier: "Waiting for sensors",
                               guidance: ORGuidance(recommendation: health.recommendation),
-                              spokenLabel: "Position uncertainty",
                               spokenValue: "no data yet, waiting for sensors")
             } else {
-                ORHeroReadout(caption: "Uncertainty", value: sigma, unit: "m",
+                ORHeroReadout(caption: QuantityName.positionUncertainty, value: sigma, unit: "m",
                               guidance: ORGuidance(recommendation: health.recommendation),
-                              spokenLabel: "Position uncertainty",
                               spokenValue: "\(spokenSigma) meters, one sigma, computed heuristic")
             }
             if let problem {
