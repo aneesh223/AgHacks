@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Build and run every native check of the Mega sketch: the Serial1 mirror
-# check, then the drive contract check four times (the sketch as it is, left
-# side inverted, right side inverted, and a copy of the sketch with both
+# check, then the drive contract check five times (the sketch as it is, left
+# side inverted, right side inverted, the MOSFET variant, and a copy of the sketch with both
 # invert flags set to true in its config block). Needs a C++11 compiler, sed
 # and grep and nothing else: no board, no network. Run from anywhere:
 #   bash firmware/arduino/tests/run_native_checks.sh
@@ -26,6 +26,9 @@ run serial1_mirror_check serial1_mirror_check.cpp || status=1
 run drive_contract_check drive_contract_check.cpp || status=1
 run drive_contract_check_left_invert drive_contract_check.cpp -DCHECK_LEFT_INVERT=1 || status=1
 run drive_contract_check_right_invert drive_contract_check.cpp -DCHECK_RIGHT_INVERT=1 || status=1
+# Forward only low side MOSFET variant (LOWSIDE_MOSFET true): gates on pins 5
+# and 6, no direction pin ever high, BACK refused.
+run drive_contract_check_mosfet drive_contract_check.cpp -DCHECK_MOSFET=1 || status=1
 # The documented fix for a side that runs backward is to set LEFT_INVERT or
 # RIGHT_INVERT to true in the sketch's config block and upload again. Do that
 # to a copy of the sketch: the check has to stay GREEN for it.
@@ -41,7 +44,7 @@ else
   status=1
 fi
 if [ "$status" -eq 0 ]; then
-  echo "ALL GREEN: 5 native builds"
+  echo "ALL GREEN: 6 native builds"
 else
   echo "RED: at least one native build failed"
 fi

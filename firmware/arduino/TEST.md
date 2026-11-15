@@ -138,8 +138,8 @@ from the code. Read "Safety notes" in README.md first.
 
 Before the battery goes on:
 
-1. Native checks, from the repo root. Expect five GREEN lines and
-   `ALL GREEN: 5 native builds`:
+1. Native checks, from the repo root. Expect six GREEN lines and
+   `ALL GREEN: 6 native builds`:
    `bash firmware/arduino/tests/run_native_checks.sh`
    They stay GREEN after `LEFT_INVERT` or `RIGHT_INVERT` is set to true
    in the sketch (step 6): the expected pins follow the flags.
@@ -173,7 +173,9 @@ battery switch:
    block (or swap that motor's two wires), upload, repeat steps 3 and
    4, and only then restore motor power. Never upload, change a flag
    or rewire with motor power on.
-7. `BACK`: both sides reverse, then the deadman stop.
+7. `BACK`: both sides reverse, then the deadman stop. MOSFET variant
+   (`LOWSIDE_MOSFET` true, UNTESTED): `BACK` must do nothing but stop
+   and reply `HALT`; `LEFT` turns the right wheel only, `RIGHT` the left only.
 8. `LEFT`: left side reverse, right side forward (spin in place),
    then the deadman stop. `RIGHT`: the mirror.
 9. Keep the wheels turning by sending `FWD` again and again, then

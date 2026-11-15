@@ -278,7 +278,9 @@ switch (all UNTESTED on hardware until someone does it and records it):
    no board involved).
 2. `drive_bench.py --port DEVICE`: `r`, then each key in turn. Each wheel must
    turn the way the key says; if a side runs backward, flip its invert flag in
-   the sketch's config block and upload again.
+   the sketch's config block and upload again. On the MOSFET low side variant
+   (`LOWSIDE_MOSFET` true) there is no reverse: `s` (`BACK`) only stops, `a`
+   and `d` pivot on one wheel, and the invert flags do nothing.
 3. Hold `w` and release: the wheels stop. Hold `w` and press space: they stop
    and stay stopped until `r`.
 4. Hold `w` and pull the USB cable: the wheels stop, within about 0.5 s by the

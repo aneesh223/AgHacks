@@ -5,7 +5,8 @@
 // unchanged.
 // Run every native check from the repo root:
 //   bash firmware/arduino/tests/run_native_checks.sh
-// or this one by hand (add -DCHECK_LEFT_INVERT=1 or -DCHECK_RIGHT_INVERT=1
+// or this one by hand (add -DCHECK_MOSFET=1 for the low side MOSFET variant,
+// -DCHECK_LEFT_INVERT=1 or -DCHECK_RIGHT_INVERT=1
 // to build the sketch with that invert flag set; without them the flags are
 // whatever the sketch's config block says, and the expected pins follow):
 //   c++ -std=c++11 -o /private/tmp/drive_contract_check firmware/arduino/tests/drive_contract_check.cpp && /private/tmp/drive_contract_check
@@ -35,6 +36,15 @@ static const int MOTOR_PINS[6] = {ENA, IN1, IN2, ENB, IN3, IN4};
 #endif
 #ifndef CHECK_RIGHT_INVERT
 #define CHECK_RIGHT_INVERT 0
+#endif
+#ifndef CHECK_MOSFET
+#define CHECK_MOSFET 0
+#endif
+#if CHECK_MOSFET
+// Forward only low side MOSFET variant: gates on pins 5 and 6, no direction
+// pins, BACK refused. The invert flags are meaningless there and ignored.
+#define LOWSIDE_MOSFET_OVERRIDE
+const bool LOWSIDE_MOSFET = true;
 #endif
 #if CHECK_LEFT_INVERT || CHECK_RIGHT_INVERT
 #define MOTOR_INVERT_OVERRIDE
@@ -276,7 +286,21 @@ static void expectReplies(const std::string& name, const std::string& expected) 
 // The pin pattern the wiring table promises for one drive state. The invert
 // flags are the sketch's own (or this build's override of them), so a sketch
 // with a flag set to true for a side that ran backward still has to pass.
+// MOSFET variant: BACK is refused, so it is HALT on the pins and in the reply.
+static const char* eff(const char* state) { return CHECK_MOSFET && !strcmp(state, "BACK") ? "HALT" : state; }
+
+static bool pinsAreMosfet(const char* state) {
+  int l = 0, r = 0;  // duty on the left and right gate
+  if (!strcmp(state, "FWD")) { l = DRIVE; r = DRIVE; }
+  if (!strcmp(state, "LEFT")) { r = TURN; }   // pivot on the left wheel
+  if (!strcmp(state, "RIGHT")) { l = TURN; }  // pivot on the right wheel
+  for (int i = 0; i < 6; i++) if (modeOf[MOTOR_PINS[i]] != OUTPUT) return false;
+  return levelOf[IN1] == 0 && levelOf[IN2] == 0 && levelOf[IN3] == 0 && levelOf[IN4] == 0 && pwmOf[ENA] == l &&
+         pwmOf[ENB] == r;
+}
+
 static bool pinsAre(const char* state) {
+  if (CHECK_MOSFET) return pinsAreMosfet(eff(state));
   int left = 0, right = 0, pwm = 0;  // 1 forward, -1 reverse, 0 off
   if (!strcmp(state, "FWD")) { left = 1; right = 1; pwm = DRIVE; }
   if (!strcmp(state, "BACK")) { left = -1; right = -1; pwm = DRIVE; }
@@ -303,12 +327,14 @@ static void expectPins(const std::string& name, const char* state) {
 }
 
 static void expectDrive(const std::string& name, const char* state, const char* cause) {
+  state = eff(state);
   std::string got = takeReplies(), expected = drive(state, cause);
   check(name, got == expected && pinsAre(state),
         "  expected: " + show(expected) + "  got:      " + show(got) + pinText());
 }
 
 static void expectQuiet(const std::string& name, const char* state) {
+  state = eff(state);
   std::string got = takeReplies();
   check(name, got.empty() && pinsAre(state),
         "  expected: no reply and the " + std::string(state) + " pattern\n  got:      " + show(got) + pinText());
@@ -365,7 +391,8 @@ struct BadLine {
 
 int main() {
   for (int i = 0; i < PIN_COUNT; i++) modeOf[i] = -1;
-  printf("drive_contract_check: LEFT_INVERT=%d RIGHT_INVERT=%d\n", (int)LEFT_INVERT, (int)RIGHT_INVERT);
+  printf("drive_contract_check: LEFT_INVERT=%d RIGHT_INVERT=%d MOSFET=%d\n", (int)LEFT_INVERT, (int)RIGHT_INVERT,
+         (int)LOWSIDE_MOSFET);
 
   // Boot -----------------------------------------------------------------------
   // A laptop tool that was still sending when the board restarted: one BACK
@@ -448,8 +475,10 @@ int main() {
   // that way. The sketch has one generic test for this; these checks keep it
   // generic.
   {
+    // BACK is refused in the MOSFET build: it is HALT already, no deadman to trip.
     const char* motion[4] = {"FWD", "BACK", "LEFT", "RIGHT"};
     for (int i = 0; i < 4; i++) {
+      if (CHECK_MOSFET && i == 1) continue;
       const char* m = motion[i];
       std::string name = m, line = name + "\n";
       quiesce();
@@ -1034,6 +1063,47 @@ int main() {
     takeReplies();
     check("heartbeat: HALT sent as the heartbeat starts acts before the Serial1 heartbeat output",
           serial1HeartbeatStarted && motorsOffAtSerial1Heartbeat);
+  }
+
+  // MOSFET variant ---------------------------------------------------------------------------
+  if (CHECK_MOSFET) {
+    // BACK must never put PWM on a gate, from rest or from any motion state.
+    const char* from[4] = {"HALT", "FWD", "LEFT", "RIGHT"};
+    for (int i = 0; i < 4; i++) {
+      quiesce();
+      if (strcmp(from[i], "HALT")) {
+        send(std::string(from[i]) + "\n");
+        pass();
+        takeReplies();
+        advance(50);
+      }
+      size_t mark = pinLog.size();
+      send("BACK\n");
+      pass();
+      bool noPwm = true;
+      for (size_t k = mark; k < pinLog.size(); k++) {
+        if (isEnablePin(pinLog[k].pin) && pinLog[k].val != 0) noPwm = false;
+      }
+      expectDrive(std::string("mosfet: BACK from ") + from[i] + " is refused: HALT pins, HALT reply cmd", "BACK", "cmd");
+      check(std::string("mosfet: BACK from ") + from[i] + " never writes PWM to a gate", noPwm && pwmOf[ENA] == 0 &&
+            pwmOf[ENB] == 0, pinText());
+    }
+    // Each token's exact gate pattern: left gate pin 5, right gate pin 6.
+    const char* all[5] = {"FWD", "BACK", "LEFT", "RIGHT", "HALT"};
+    for (int i = 0; i < 5; i++) {
+      quiesce();
+      send(std::string(all[i]) + "\n");
+      pass();
+      takeReplies();
+      check(std::string("mosfet: ") + all[i] + " pin pattern", pinsAre(all[i]), pinText());
+    }
+    quiesce();
+    // No direction pin was written high at any point in the whole run.
+    bool dirHigh = false;
+    for (size_t k = 0; k < pinLog.size(); k++) {
+      if (!isEnablePin(pinLog[k].pin) && pinLog[k].val != 0) dirHigh = true;
+    }
+    check("mosfet: direction pins 22 to 25 were never written high in the whole run", !dirHigh);
   }
 
   // Whole run -----------------------------------------------------------------------------

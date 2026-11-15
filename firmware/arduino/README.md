@@ -156,6 +156,29 @@ Pins 5 and 6 are PWM outputs on timers 3 and 4 of the Mega (PROVED,
 Arduino AVR core `pins_arduino.h` for the Mega), so they do not touch
 the timer behind `millis()`. Sonar stays on TRIG 9 and ECHO 10.
 
+### MOSFET low side variant (UNTESTED on hardware)
+
+Use this only if the rover has one N channel low side MOSFET per motor
+instead of an H bridge (see the Rover bench handoff section of TRUTH.md).
+Set `const bool LOWSIDE_MOSFET = true;` in the config block and upload.
+Default is `false` (the H bridge), so nothing changes unless you flip it.
+
+- Left gate to Mega pin 5, right gate to pin 6, each through a series
+  resistor (100 to 220 ohm, DESIGN), with a 10 k (DESIGN) gate to source
+  pulldown on each. Pins 22 to 25 stay OUTPUT LOW and are not wired.
+- A flyback diode across each motor, stripe (cathode) to motor positive.
+- Common ground: battery negative, MOSFET sources and Mega GND joined.
+- A logic level MOSFET is needed: the gate gets 5 V from the Mega.
+- Forward only. `FWD` runs both motors at `DRIVE_PWM`; `LEFT` runs the
+  right motor only at `TURN_PWM` (pivot on the left wheel); `RIGHT` runs the
+  left motor only. `BACK` is refused: the pins go to `HALT` and the reply
+  is `{"state":"HALT","cause":"cmd"}`, so the reply stays well formed. The
+  `s` key (`BACK`) therefore does nothing but stop.
+- `LEFT_INVERT` and `RIGHT_INVERT` are ignored in this mode.
+- Deadman, watchdog, boot and bad line behavior are unchanged. The host
+  `contract_check.py` drive group expects `BACK` to reply `BACK`, so its
+  `BACK` checks fail on this variant by design.
+
 ### The config block
 
 All of the wiring above sits in one block at the top of

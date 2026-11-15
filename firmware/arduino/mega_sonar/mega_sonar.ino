@@ -98,6 +98,17 @@ const int RIGHT_IN4_PIN = 25;  // IN4
 const bool LEFT_INVERT = false;   // true if the left side runs backward on FWD
 const bool RIGHT_INVERT = false;  // true if the right side runs backward on FWD
 #endif
+#ifndef LOWSIDE_MOSFET_OVERRIDE  // set only by ../tests/drive_contract_check.cpp
+// true for the forward only low side MOSFET variant: one N channel MOSFET gate
+// per motor, PWM only, no direction pins, no reverse. Left gate is
+// LEFT_PWM_PIN (5), right gate is RIGHT_PWM_PIN (6); pins 22 to 25 are kept
+// OUTPUT LOW and never driven high. FWD is both gates at DRIVE_PWM, LEFT is
+// the right gate only at TURN_PWM (pivot on the left wheel), RIGHT is the
+// left gate only. BACK is refused: the pins HALT and the reply says state
+// HALT, cause cmd (a well formed drive reply, never a motion state). The
+// invert flags above are meaningless in this mode and are ignored.
+const bool LOWSIDE_MOSFET = false;
+#endif
 const int DRIVE_PWM = 150;     // FWD and BACK duty, out of 255
 const int TURN_PWM = 140;      // LEFT and RIGHT duty, out of 255 (spin in place)
 // ================================================================================
@@ -135,6 +146,8 @@ const char *const DRIVE_NAMES[] = {"FWD", "BACK", "LEFT", "RIGHT", "HALT"};
 const int8_t DRIVE_LEFT_SIDE[] = {1, -1, -1, 1, 0};
 const int8_t DRIVE_RIGHT_SIDE[] = {1, -1, 1, -1, 0};
 const uint8_t DRIVE_COUNT = 5;
+const uint8_t DRIVE_FWD = 0;
+const uint8_t DRIVE_BACK = 1;
 const uint8_t DRIVE_LEFT = 2;
 const uint8_t DRIVE_RIGHT = 3;
 const uint8_t DRIVE_HALT = 4;
@@ -158,17 +171,27 @@ void setDrive(uint8_t state) {
   }
   analogWrite(LEFT_PWM_PIN, 0);
   analogWrite(RIGHT_PWM_PIN, 0);
-  int8_t left = LEFT_INVERT ? -DRIVE_LEFT_SIDE[state] : DRIVE_LEFT_SIDE[state];
-  int8_t right = RIGHT_INVERT ? -DRIVE_RIGHT_SIDE[state] : DRIVE_RIGHT_SIDE[state];
-  digitalWrite(LEFT_IN1_PIN, left > 0 ? HIGH : LOW);
-  digitalWrite(LEFT_IN2_PIN, left < 0 ? HIGH : LOW);
-  digitalWrite(RIGHT_IN3_PIN, right > 0 ? HIGH : LOW);
-  digitalWrite(RIGHT_IN4_PIN, right < 0 ? HIGH : LOW);
+  // MOSFET variant: no reverse, so the direction pins stay LOW in every state.
+  // The side signs are 0 (off) or 1 (forward) and the invert flags are ignored.
+  int8_t left = DRIVE_LEFT_SIDE[state];
+  int8_t right = DRIVE_RIGHT_SIDE[state];
+  if (LOWSIDE_MOSFET) {
+    left = (state == DRIVE_FWD || state == DRIVE_RIGHT) ? 1 : 0;
+    right = (state == DRIVE_FWD || state == DRIVE_LEFT) ? 1 : 0;
+  } else {
+    left = LEFT_INVERT ? -left : left;
+    right = RIGHT_INVERT ? -right : right;
+  }
+  digitalWrite(LEFT_IN1_PIN, !LOWSIDE_MOSFET && left > 0 ? HIGH : LOW);
+  digitalWrite(LEFT_IN2_PIN, !LOWSIDE_MOSFET && left < 0 ? HIGH : LOW);
+  digitalWrite(RIGHT_IN3_PIN, !LOWSIDE_MOSFET && right > 0 ? HIGH : LOW);
+  digitalWrite(RIGHT_IN4_PIN, !LOWSIDE_MOSFET && right < 0 ? HIGH : LOW);
   driveState = state;
   if (state != DRIVE_HALT) {
     int pwm = (state == DRIVE_LEFT || state == DRIVE_RIGHT) ? TURN_PWM : DRIVE_PWM;
-    analogWrite(LEFT_PWM_PIN, pwm);
-    analogWrite(RIGHT_PWM_PIN, pwm);
+    // H bridge: both enables up. MOSFET: only the gates whose side is on.
+    analogWrite(LEFT_PWM_PIN, LOWSIDE_MOSFET && left == 0 ? 0 : pwm);
+    analogWrite(RIGHT_PWM_PIN, LOWSIDE_MOSFET && right == 0 ? 0 : pwm);
   }
 }
 
@@ -220,6 +243,9 @@ void hostLineDone(unsigned long nowMs) {
   }
   uint8_t i = matchHostLine(DRIVE_NAMES, DRIVE_COUNT, len);
   if (i < DRIVE_COUNT) {
+    if (LOWSIDE_MOSFET && i == DRIVE_BACK) {
+      i = DRIVE_HALT;  // no reverse on a low side MOSFET: refuse, reply HALT cmd
+    }
     setDrive(i);
     lastDriveMs = nowMs;
     printDrive(nowMs, "cmd");
