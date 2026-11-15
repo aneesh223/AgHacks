@@ -55,4 +55,18 @@ check(AudioBenchPolicy.emptyStopStatus(reason: "some_new_code").contains("some_n
 check(!["route_changed", "app_inactive", "audio_interrupted", "audio_services_reset", "capture_timeout", "x"]
     .map { AudioBenchPolicy.emptyStopStatus(reason: $0) }.joined().unicodeScalars
     .contains { $0.value == 0x2013 || $0.value == 0x2014 }, "no dashes in operator text")
+// What Listen shows of the status. Codex review: the page hid every status that began with
+// "Stopped" except the old no samples line, so the new reason lines were never displayed.
+for routine in ["Idle", "Saved.", "Saving", "Discarded unsaved audio samples.", "Recording ambient. DESIGN cap 10 s.",
+                "Requesting microphone", "Stopped"] {
+    check(AudioBenchPolicy.problemText(status: routine) == nil, "routine status stays off the page: \(routine)")
+}
+check(AudioBenchPolicy.problemText(status: emptyDefault) == emptyDefault, "the plain no samples line is shown")
+for reason in ["route_changed", "app_inactive", "audio_interrupted", "audio_services_reset", "capture_timeout", "new_code"] {
+    let text = AudioBenchPolicy.emptyStopStatus(reason: reason)
+    check(AudioBenchPolicy.problemText(status: text) == text, "the \(reason) line is shown on the page")
+}
+check(AudioBenchPolicy.problemText(status: "Error: x") == "Error: x", "errors are shown")
+check(AudioBenchPolicy.problemText(status: "Saved, INVALID: route_changed") != nil, "an invalid save is shown")
+check(AudioBenchPolicy.problemText(status: "Microphone denied. Enable in Settings to record.") != nil, "a denied microphone is shown")
 print("COMPUTED SYNTHETIC audio policy checks pass: \(checks)")

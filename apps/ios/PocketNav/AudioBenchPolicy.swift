@@ -29,6 +29,14 @@ enum AudioBenchPolicy {
         }
         return "Stopped: \(why). No audio samples saved. Tap Record again."
     }
+    /// What the Listen page shows of the bench status: nothing for routine progress words, the
+    /// status itself when something went wrong. A recording that ended before its first sample is
+    /// a problem whatever its reason, so both forms of `emptyStopStatus` are shown.
+    static func problemText(status: String) -> String? {
+        if status.hasPrefix("Stopped. No audio") || status.hasPrefix("Stopped: ") { return status }
+        let routine = ["Idle", "Saved.", "Saving", "Discarded", "Recording", "Requesting", "Stopped"]
+        return routine.contains(where: status.hasPrefix) ? nil : status
+    }
     static func supportsChirp(rate: Double) -> Bool {
         rate.isFinite && rate >= 22_000 * 2 / 0.95 && rate <= 192_000
     }
