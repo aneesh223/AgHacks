@@ -146,7 +146,7 @@ down what happened.
 | 2 | Meter: no bridges, gate net to GND values, grounds tied | | |
 | 3 | Parts: MOSFET logic level, diodes, stall current | | |
 | 4 | Boot lines, heartbeat, gates below 0.1 V | | |
-| 4b | No gate pulse in 5 resets and 5 port opens | | |
+| 4b | No gate pulse on the scope (both gates) in 5 resets and 5 port opens | | |
 | 5.1 | Bench connects, wheels still | | |
 | 5.1b | No wheel motion at reset with the battery on | | |
 | 5.2 | FWD, LEFT, RIGHT turn the right wheels | | |
