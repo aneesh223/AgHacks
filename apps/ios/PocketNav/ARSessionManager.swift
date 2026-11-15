@@ -89,6 +89,8 @@ final class ARSessionManager: NSObject, ObservableObject, ARSessionDelegate {
     var onCheckpoint: ((CheckpointDetection) -> Void)?
     /// Emitted for session events: interruptions, errors, jump rejects.
     var onEvent: ((String, String) -> Void)?
+    /// Emitted when the session is interrupted or fails; ARKit delivers no frames after either.
+    var onSessionInterrupted: (() -> Void)?
 
     // MARK: Session
 
@@ -344,12 +346,14 @@ final class ARSessionManager: NSObject, ObservableObject, ARSessionDelegate {
 
     func session(_ session: ARSession, didFailWithError error: Error) {
         DispatchQueue.main.async { self.statusMessage = "Session error: \(error.localizedDescription)" }
+        DispatchQueue.main.async { self.onSessionInterrupted?() }
         emitEvent("session_error", error.localizedDescription)
     }
 
     func sessionWasInterrupted(_ session: ARSession) {
         DispatchQueue.main.async { self.statusMessage = "Session interrupted" }
         DispatchQueue.main.async { self.depthLanes.sessionInterrupted() }
+        DispatchQueue.main.async { self.onSessionInterrupted?() }
         emitEvent("session_interrupted", "ARKit session interrupted (call, alert, or app switch).")
     }
 
