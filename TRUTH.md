@@ -10,6 +10,25 @@
 - DESIGN flyback orientation: one diode across each motor, with its stripe (cathode) at motor supply positive and its anode at the corresponding drain node. During PWM on-time the diode is reverse biased. At turn-off the drain rises above the supply and inductive current recirculates through the diode and motor in the original direction until it decays.
 - UNTESTED MOSFET prototype: circuit assembly, gate drive, motion, and deadman behavior. Confirm the physical G/D/S pinout, on-resistance at the available 3.3 V gate drive, combined gate charge, resistor values, motor rated voltage and stall current, and diode/supply ratings before applying motor power. Use 9 V only if compatible with the motors and supply current requirements. First powered checks are on blocks with the wheels clear and the motor power switch in reach. The ESP32 PWM concept has not superseded the Mega baseline by a verified team decision.
 
+## Team status, Sat Nov 14 23:30 Central (read this first)
+
+Written by Claude from Aneesh's session so everyone has one place to start. It points at records; where it disagrees with a dated entry below or with a pull request, that entry wins.
+
+- **Build on the lawn phone.** The second phone (reported iPhone 16 Pro) has `main` at `ef70040` (PROVED once, entries below). `main` is now `8450893`; nothing under `apps/`, `python/` or `firmware/` changed between the two (COMPUTED, `git diff --stat ef70040 8450893 -- apps python firmware` is empty), so the phone still matches `main` for app and controller code.
+- **Freeze.** The Sat 22:00 feature freeze holds for app and controller code. Owner decision (Aneesh, Sat 22:25): one exception, the rover firmware, because the board changed after the freeze. The rover stays CUT until gate G7 passes on blocks; otherwise the shoot is pushed by hand.
+- **Board change** (hardware owners' report, relayed by Aneesh Sat 22:15; ASSUMED until a second person records it): the rover is driven by the ESP32-CAM only, the Mega is not used, with four N channel MOSFETs, two in parallel per motor, low side, forward only. This supersedes the Mega baseline in the Rover bench handoff section above, which is kept as history.
+- **Firmware for that board: pull request 45, branch `hardware/esp32-drive`, not merged, UNTESTED on a board.** Nothing has been uploaded and no drive token has been sent. Its own `TRUTH.md` entries (on that branch, not on `main` yet) carry the details and the COMPUTED check counts. Gates: left GPIO13, right GPIO14. Two non-author reviews so far found no defect in the firmware code; the review of the newest commit was still running at 23:25.
+- **Owner decision (Aneesh, Sat 22:55):** the ESP32-CAM build sends its heartbeat every 250 ms (DESIGN); the Mega stays at 1 Hz. `docs/INTERFACES.md` changes on that branch to "at least 1 Hz". Correction: the reason first given, that the bench tool would disarm on a 1 Hz heartbeat, was disproved by the review (the tool sends HALT every 0.1 s and gets a reply to each; SYNTHETIC simulation, 0 disarms). The change is kept for margin.
+- **Pull request 40** (Mega drive firmware, including its low side MOSFET mode on Mega pins 5 and 6) does not fit the new board. Pull request 45 builds on it.
+- **Before first power, for Aarush and Ansh** (`firmware/esp32cam/BENCH-MOSFET.md` on branch `hardware/esp32-drive`):
+  1. Rewire to the schematic: both left gates to GPIO13, both right gates to GPIO14. The bench note has gates on IO14, IO0, IO13 and IO12; the IO0 wire has to move, because IO0 is the flash-mode pin (ASSUMED from the boot strapping rules, UNTESTED). Record which MOSFETs are left and which are right.
+  2. With power off, check for solder bridges and the gate pulldowns with a meter.
+  3. Record the MOSFET part and whether it is fully on at a 3.3 V gate, and the diode part and its rating.
+  4. Then upload, check the boot lines with motor power off, check both gates for a pulse at reset with a scope (GPIO14 may pulse during boot, UNTESTED), then G7 on blocks.
+- **Laptop line for the shoot:** the bench microphone tool with `--confirm-classifier`, started before the clip starts; the live controller held for the whole run against a live phone (entries below, pull request 41).
+- **Open pull requests and what each waits on:** 45, its last review and then the bench. 43, the submission draft and a held-out position error table: an independent review and the pocketnav owner's sign-off. 20, held-out CitrusFarm 02 and 04 to 07: the pocketnav owner's sign-off. 42, app screen wording: PROPOSED to stay unmerged until after the submission, because merging it would put `main` ahead of the lawn phone build. 38, the m5 sound model record: m3 stays.
+- **Still open for the submission** (due Sun 12:00 Central, DESIGN): one 2:00 cut, the project title, and the iKompete text, drafted in `docs/SUBMISSION.md` on pull request 43.
+
 ## Demo video plan and owner statements (Sat Nov 14, 2026)
 
 Plan: `docs/DEMO-PLAN.md`, PROPOSED until the team accepts it. Phone results here are labelled per bullet; nothing in this section is a field result, a treatment authorization or a validated accuracy claim.
