@@ -36,6 +36,7 @@ final class SenseTests: QACase {
         XCTAssertEqual(hero.value as? String, "1.1 meters, center lane, simulated")
         XCTAssertTrue(app.staticTexts["Nearest obstacle"].exists, "hero name in full")
         XCTAssertFalse(app.staticTexts["Nearest"].exists, "no one word hero name")
+        XCTAssertTrue(app.staticTexts["Obstacle near. Slow down."].exists, "the instruction names its reason")
         for (lane, expect) in [("Left", "far, 2.4 meters"), ("Center", "near, 1.1 meters"), ("Right", "no data")] {
             let tile = app.descendants(matching: .any)["\(lane) lane"]
             XCTAssertTrue(tile.exists, "\(lane) tile")
