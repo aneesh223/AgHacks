@@ -13,6 +13,18 @@ trap 'rm -rf "$out"' EXIT
 killed=0
 survived=0
 
+# Baseline first: the unchanged sketch must build and pass, or every mutant
+# below would count as killed (a broken compiler or check would read GREEN).
+if ! c++ -std=c++11 -o "$out/baseline" "$here/esp32_drive_check.cpp" 2>/dev/null; then
+  echo "RED: the unchanged sketch does not build against esp32_drive_check.cpp"
+  exit 1
+fi
+if ! "$out/baseline" > /dev/null; then
+  echo "RED: the unchanged sketch fails esp32_drive_check.cpp"
+  exit 1
+fi
+echo "baseline: the unchanged sketch builds and passes"
+
 mutant() {  # mutant NAME SED_EXPRESSION...
   local name="$1"
   shift

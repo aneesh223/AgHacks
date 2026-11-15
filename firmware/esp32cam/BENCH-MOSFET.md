@@ -29,10 +29,12 @@ e4 = IO13, f14 = IO12. IO13 and IO14 are fine.
   both left motor gates to GPIO13, both right motor gates to GPIO14. Each gate
   has its own small series resistor (about 100 to 220 Ohm, DESIGN; write down
   the value used) and its own 10 kOhm pulldown from gate to source, on the
-  MOSFET side of the resistor. A pulldown on the ESP32 side forms a divider
-  with the series resistor: with 1 kOhm it leaves about 3.0 V at the gate
-  (COMPUTED), which is marginal at 3.3 V. All grounds tied: ESP32 GND, every
-  MOSFET source, motor battery negative.
+  MOSFET side of the resistor, so the gate stays low if the ESP32 wire comes
+  off. That gate side pulldown and the series resistor form a divider: with
+  100 to 220 Ohm the gate sees about 3.27 to 3.23 V from a 3.3 V pin, but a
+  1 kOhm series resistor would leave about 3.0 V, marginal at 3.3 V
+  (COMPUTED), which is why the resistor stays small. All grounds tied: ESP32
+  GND, every MOSFET source, motor battery negative.
 - Write down which two MOSFETs drive the left motor and which two the right.
   The pairing is not recorded anywhere yet.
 - The firmware drives only GPIO13 and GPIO14. If four separate gate pins are
@@ -86,12 +88,14 @@ uploaded; check IO0 first.
 4b. Reset pulse check, motor battery switch still OFF. GPIO14 has a weak
 pullup at reset and may be driven by the boot ROM before the sketch runs,
 which a pulldown cannot hold (UNTESTED); GPIO13 is expected to stay low
-(ASSUMED). Put an LED with a 1 kOhm resistor (DESIGN) from each gate net to
-GND, or a scope probe (prefer the scope: an LED can miss a pulse of a few ms). Press reset 5 times, then close and open the serial
-port 5 times (opening the port can reset the board through the programmer's
-DTR and RTS lines, ASSUMED).
+(ASSUMED). Use a scope on both gate nets (two channels, or one gate at a
+time), triggered on a rising edge at about 1 V (DESIGN). An LED is not
+enough for a PASS: it can miss a pulse of a few ms and it loads the gate net;
+if one is used for a first look, remove it before the powered checks. Press
+reset 5 times, then close and open the serial port 5 times (opening the port
+can reset the board through the programmer's DTR and RTS lines, ASSUMED).
 
-PASS: no flash and no pulse on either gate in all 10 resets. Any pulse: stop,
+PASS: the scope shows no pulse on either gate in all 10 resets. Any pulse: stop,
 battery stays off, write down which gate; moving that gate to a pin that is
 held low at reset is a wiring and firmware change for the team (one option to
 discuss is GPIO12, whose pulldown holds it at its required boot level,
