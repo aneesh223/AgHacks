@@ -307,6 +307,29 @@ every live line starts with UNTESTED. Grant the terminal microphone permission.
 The firmware branch is written by Aritro's agents tonight on the owner's
 order; the hardware owners review and flash it.
 
+Update Sat Nov 14, 19:40 Central (PROPOSED by Aneesh; each line needs the
+team's yes before it is a decision). Owner statement (Aneesh, Sat Nov 14 about
+16:00 Central; ASSUMED until Aritro confirms it in TRUTH.md): Aritro is not on
+site for the rest of the event and helps remotely. Aneesh, Aarush and Ansh are
+on the lawn on Sunday (ASSUMED).
+
+| Was Aritro's, on site | PROPOSED now |
+|---|---|
+| The Brain during takes, and gate G4 on the lawn | Aneesh, on the second phone (reported iPhone 16 Pro). Its signed install and first phone test are recorded in pull request 28, not merged yet. The assistant model is not on that phone, so shot 9 comes from an indoor take on the iPhone 17 Pro Max or from Plan D |
+| D7, Sun 08:00, driven or pushed | Aneesh decides on site from the bench result and records it in TRUTH.md |
+| The edit, captions, voiceover | Unchanged: Aritro, remote |
+| Indoor shots 2, 8, 9 and 10 | Unchanged if the iPhone 17 Pro Max is where Aritro is; record where each phone is |
+
+Footage hand-off (DESIGN): one shared folder, proven tonight with one real
+clip from the second phone that Aritro can open. On Sunday the lawn takes
+reach the editor only through that folder, so takes stop at 09:30 (DESIGN,
+15 min earlier than the table in section 10), the upload runs 09:30 to 09:45
+(DESIGN), and the cut and GATE 4 keep their 09:45 to 10:30 slot.
+
+Open, to be recorded in TRUTH.md: whether the organizers accept a remote
+teammate at the 13:00 showcase; who presents the citrus story in the talk;
+where the iPhone 17 Pro Max is.
+
 ## 10. Schedule and gates, Sat evening to Sun 13:00
 
 All times DESIGN, Central. The Saturday lawn shoot did not happen. Sunrise
