@@ -2,7 +2,8 @@
 
 Run from the repo root (local macOS check, not in CI; needs a C++
 compiler and pyserial, and arduino-cli with the arduino:avr core for the
-one test that compares the prototype fallback against it):
+two tests that need it: the prototype fallback compared against it, and the
+compile size that firmware/arduino/README.md quotes):
 
     .venv/bin/python -m unittest firmware/arduino/tests/test_host_mega.py -v
 
@@ -341,6 +342,31 @@ class HostMegaTest(unittest.TestCase):
         self.assertEqual(src.first(2.0, bool), b"pulse 0\r")
         # No echo: pulseIn waits out the timeout the fixture passes, 30000 us.
         self.assertGreaterEqual(time.monotonic() - sent, 0.030)
+
+
+class ReadmeCompileSizeTest(unittest.TestCase):
+    """firmware/arduino/README.md quotes the size of the AVR build (COMPUTED). The number went
+    stale twice on Sat Nov 14, each time the sketch changed."""
+
+    @unittest.skipUnless(shutil.which("arduino-cli"), "needs arduino-cli with the arduino:avr core")
+    def test_readme_quotes_the_size_arduino_cli_reports(self):
+        cores = subprocess.run(["arduino-cli", "core", "list"], capture_output=True, text=True)
+        if not re.search(r"arduino:avr\s+1\.8\.8\b", cores.stdout):
+            self.skipTest("the README figure is for arduino:avr 1.8.8")
+        with tempfile.TemporaryDirectory(prefix="host-mega-size-") as out:
+            done = subprocess.run(
+                ["arduino-cli", "compile", "--fqbn", "arduino:avr:mega", "--build-path", out,
+                 MEGA_SKETCH], capture_output=True, text=True)
+        self.assertEqual(done.returncode, 0, done.stderr)
+        flash = re.search(r"Sketch uses (\d+) bytes \((\d+)%\) of program storage space\. "
+                          r"Maximum is (\d+) bytes", done.stdout)
+        ram = re.search(r"Global variables use (\d+) bytes \((\d+)%\)", done.stdout)
+        self.assertTrue(flash and ram, done.stdout)
+        want = "%s bytes of flash (%s percent of %s) and %s bytes of RAM (%s percent of 8192)" % (
+            flash.group(1), flash.group(2), flash.group(3), ram.group(1), ram.group(2))
+        with open(os.path.join(HERE, "..", "README.md"), encoding="utf-8") as f:
+            readme = " ".join(f.read().split())
+        self.assertTrue(want in readme, "firmware/arduino/README.md (Upload) should quote: " + want)
 
 
 if __name__ == "__main__":

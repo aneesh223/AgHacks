@@ -281,7 +281,7 @@ arduino-cli upload -p PORT --fqbn arduino:avr:mega firmware/arduino/mega_sonar
 `PORT` is the device that `board list` prints for the Mega, for
 example `/dev/cu.usbmodem1101`. Upload only to a board that `board
 list` identifies. The compile result on the build machine (COMPUTED,
-arduino:avr 1.8.8): 7606 bytes of flash (2 percent of 253952) and 697
+arduino:avr 1.8.8): 7738 bytes of flash (3 percent of 253952) and 697
 bytes of RAM (8 percent of 8192). A compile is not a hardware result.
 Then follow "Rover drive bench test" in TEST.md.
 
