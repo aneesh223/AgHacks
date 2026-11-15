@@ -225,7 +225,14 @@ node web/showcase/test.mjs
 (cd web/sim && node test.mjs)
 .venv/bin/python web/sim/test_replays.py
 c++ -std=c++11 -o /tmp/bitecount-serial1-check firmware/arduino/tests/serial1_mirror_check.cpp && /tmp/bitecount-serial1-check
+bash firmware/arduino/tests/run_native_checks.sh
+bash firmware/arduino/tests/run_host_contract.sh
 ```
+
+The last line builds the Mega sketch for this computer, puts it behind a
+pseudo terminal and runs `contract_check.py --port` against it in real
+time (needs pyserial). It is SYNTHETIC evidence about the sketch logic,
+not a hardware result; see `firmware/arduino/TEST.md`.
 
 CPU ML unit checks (separate CI job, with CPU PyTorch, numpy, scipy,
 soundfile, librosa, resampy, scikit-learn, and ffmpeg):
@@ -266,6 +273,7 @@ Local only (not in CI):
 (cd python/jar && ../../.venv/bin/python jar_counter.py validate)
 (cd server/dispatch && ../../.venv/bin/python test_dispatch_ui.py)
 (cd web/map3d && node tests/test_map_xss.mjs)
+.venv/bin/python -m unittest firmware/arduino/tests/test_host_mega.py
 ```
 
 The browser checks need local Chrome; the map check also needs the

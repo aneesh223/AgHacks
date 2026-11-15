@@ -236,11 +236,15 @@ hardware number. It runs the real `mega_sonar/mega_sonar.ino` source
 on the MacBook, in real time, behind a pseudo terminal, so
 `python/controller/contract_check.py --port` and the laptop
 controller can talk to the sketch logic before a board is flashed.
-Local macOS check only; it is not in CI.
+`run_host_contract.sh` is also a CI step; it has only been run on
+macOS, so its Linux behaviour (the pseudo terminal open detection and
+the real time windows on a shared runner) is UNTESTED.
 
-Needs: `arduino-cli` with the `arduino:avr` core (it adds the
-function prototypes to the .ino, nothing is uploaded), a C++
-compiler, and the repo `.venv` with pyserial.
+Needs: a C++ compiler and the repo `.venv` with pyserial. With
+`arduino-cli` and the `arduino:avr` core installed, it adds the
+function prototypes to the .ino (nothing is uploaded); without it
+`ino_prototypes.py` does the same job. `test_host_mega.py` checks that
+both give the same text for this sketch.
 
 Run from the repo root:
 
@@ -253,9 +257,7 @@ bridge, runs `contract_check.py --port <pty> --group all`, prints
 every check and then one line starting `host contract: GREEN` or
 `host contract: RED` with the summary counts, and stops everything.
 Exit status 0 means every check passed, 1 means a check failed, 2
-means the build, the bridge or the port failed. Until the sketch
-reads the host and prints decision and drive replies, RED is the
-correct result.
+means the build, the bridge or the port failed.
 
 Other ways to use it:
 
@@ -264,6 +266,8 @@ Other ways to use it:
 bash firmware/arduino/tests/run_host_contract.sh /path/to/mega_sonar
 # one group only, keep the build and the logs
 GROUP=decision KEEP=1 bash firmware/arduino/tests/run_host_contract.sh
+# closest to the board: every ping blocks for its 30 ms timeout (no echo)
+HOST_MEGA_PULSE_BLOCK=1 HOST_MEGA_DISTANCE_CM=0 bash firmware/arduino/tests/run_host_contract.sh
 # the harness's own checks, under 30 s (DESIGN limit)
 .venv/bin/python -m unittest firmware/arduino/tests/test_host_mega.py -v
 # by hand: build, start the bridge, then open the printed device
@@ -283,6 +287,7 @@ Settings, all environment variables read by the host binary:
 
 Pieces, all in `firmware/arduino/tests/`: `host_mega.cpp` (Arduino
 stubs, then the real sketch, then `main`), `build_host_mega.sh`,
+`ino_prototypes.py` (the prototypes when `arduino-cli` is missing),
 `host_mega_pty.py` (the pseudo terminal bridge; its header explains
 how it stands in for the reset a real Mega does when the port opens,
 and where that stand in differs), `run_host_contract.sh`,

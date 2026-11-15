@@ -53,11 +53,12 @@ if [ "${1:-}" = "--device" ]; then
   what="stand in command: $*"
 else
   sketch=${1:-$here/../mega_sonar}
-  bash "$here/build_host_mega.sh" "$tmp/build" "$sketch" > "$tmp/build.log" 2>&1 || {
+  PYTHON="$py" bash "$here/build_host_mega.sh" "$tmp/build" "$sketch" > "$tmp/build.log" 2>&1 || {
     cat "$tmp/build.log" >&2
     echo "error: the host build of $sketch failed" >&2
     exit 2
   }
+  grep 'arduino-cli not found' "$tmp/build.log" | sed 's/^/host contract: /'
   device=("$tmp/build/host_mega")
   what="host build of $sketch"
 fi

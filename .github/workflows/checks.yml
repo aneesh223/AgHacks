@@ -102,7 +102,7 @@ jobs:
         run: |
           sudo apt-get update && sudo apt-get install -y ffmpeg
           python -m venv .venv
-          .venv/bin/python -m pip install numpy scipy pillow soundfile
+          .venv/bin/python -m pip install numpy scipy pillow soundfile pyserial
       # Four PocketNav tests read KITTI 04 poses. This is a fixture for unit
       # checks, not a real-data eval. Checksum verified, never committed
       # (python/pocketnav/data/ is gitignored); no fallback skip.
@@ -150,6 +150,8 @@ jobs:
         run: (cd python/push && ../../.venv/bin/python uwb/token_relay.py --selftest)
       - name: Arduino Serial1 mirror check (native C++)
         run: c++ -std=c++11 -o "${RUNNER_TEMP:-/tmp}/serial1_mirror_check" firmware/arduino/tests/serial1_mirror_check.cpp && "${RUNNER_TEMP:-/tmp}/serial1_mirror_check"
+      - name: Arduino drive contract check (native C++, default and both invert builds)
+        run: bash firmware/arduino/tests/run_native_checks.sh
       - name: Codeindex
         run: .venv/bin/python tools/codeindex/test_codeindex.py
       - name: Map ingest (SYNTHETIC jar audio, m4a via ffmpeg)
@@ -168,6 +170,12 @@ jobs:
         run: (cd apps/ios && ../../.venv/bin/python -m unittest test_receiver_trust -v)
       - name: Laptop controller (SYNTHETIC fakes, no hardware)
         run: (cd python/controller && ../../.venv/bin/python -m unittest discover -s tests -v)
+      # The real Mega sketch, built for the runner (no arduino-cli needed),
+      # behind a pseudo terminal, against contract_check.py --group all with
+      # pyserial. It runs in real time on the runner's clock: SYNTHETIC
+      # evidence about the sketch logic, never a hardware result.
+      - name: Mega sketch against the serial contract (host build, pseudo terminal)
+        run: bash firmware/arduino/tests/run_host_contract.sh
       - name: CitrusFarm converter (rosbags stubbed)
         run: (cd datasets/citrusfarm && ../../.venv/bin/python -m unittest test_convert_citrusfarm -v)
       - name: Integration plumbing runner (DEMO hotspots, SYNTHETIC poses)

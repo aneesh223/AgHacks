@@ -1,7 +1,8 @@
 """Checks for the host harness: host_mega.cpp behind host_mega_pty.py.
 
-Run from the repo root (local macOS check, not in CI; needs arduino-cli
-with the arduino:avr core, a C++ compiler and pyserial):
+Run from the repo root (local macOS check, not in CI; needs a C++
+compiler and pyserial, and arduino-cli with the arduino:avr core for the
+one test that compares the prototype fallback against it):
 
     .venv/bin/python -m unittest firmware/arduino/tests/test_host_mega.py -v
 
@@ -31,6 +32,8 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.abspath(os.path.join(HERE, "..", "..", ".."))
 BUILD = os.path.join(HERE, "build_host_mega.sh")
 BRIDGE = os.path.join(HERE, "host_mega_pty.py")
+PROTOTYPES = os.path.join(HERE, "ino_prototypes.py")
+MEGA_SKETCH = os.path.join(HERE, "..", "mega_sonar")
 PROBE_SKETCH = os.path.join(HERE, "host_api_probe")
 
 sys.path.insert(0, os.path.join(REPO, "python", "controller"))
@@ -92,10 +95,10 @@ class HostMegaTest(unittest.TestCase):
         cls.probe = cls.build("probe", PROBE_SKETCH)
 
     @classmethod
-    def build(cls, name, sketch=None):
+    def build(cls, name, sketch=None, env=None):
         out = os.path.join(cls.tmp, name)
         cmd = ["bash", BUILD, out] + ([sketch] if sketch else [])
-        done = subprocess.run(cmd, capture_output=True, text=True)
+        done = subprocess.run(cmd, capture_output=True, text=True, env=env)
         if done.returncode != 0:
             raise AssertionError("build failed: %s\n%s%s" % (cmd, done.stdout, done.stderr))
         return os.path.join(out, "host_mega")
@@ -139,6 +142,39 @@ class HostMegaTest(unittest.TestCase):
             self.assertEqual(sorted(e), ["op", "pin", "t_ms", "value"])
             self.assertIsInstance(e["t_ms"], int)
         return [(e["op"], e["pin"], e["value"]) for e in events]
+
+    # The build without arduino-cli (the Linux CI runner has none) ------------
+    @staticmethod
+    def env_without_arduino_cli():
+        dirs = [d for d in os.environ.get("PATH", "").split(os.pathsep)
+                if d and not os.path.exists(os.path.join(d, "arduino-cli"))]
+        return dict(os.environ, PATH=os.pathsep.join(dirs), PYTHON=sys.executable)
+
+    def test_build_without_arduino_cli_runs_the_sketch(self):
+        env = self.env_without_arduino_cli()
+        self.assertIsNone(shutil.which("arduino-cli", path=env["PATH"]))
+        binary = self.build("mega-no-cli", env=env)
+        proc = subprocess.Popen([binary], stdin=subprocess.PIPE, stdout=subprocess.PIPE)
+        for last in (proc.stdout.close, proc.stdin.close, proc.wait, proc.kill):
+            self.addCleanup(last)  # cleanups run in reverse: kill first
+        os.set_blocking(proc.stdout.fileno(), False)
+        src = LineSource(lambda: proc.stdout.read(4096) or b"")
+        lines = src.lines(3.0, lambda got: len(got) >= 2)
+        boot = [parse_mega_line(x + b"\n") for x in lines[:2]]
+        self.assertEqual([(m.type, m.state, m.cause) for m in boot],
+                         [("decision", "HOLD", "boot"), ("drive", "HALT", "boot")])
+
+    @unittest.skipUnless(shutil.which("arduino-cli"),
+                         "needs arduino-cli: it is the reference this compares against")
+    def test_fallback_prototypes_match_arduino_cli(self):
+        for sketch in (MEGA_SKETCH, PROBE_SKETCH):
+            with self.subTest(sketch=os.path.basename(sketch)):
+                want = subprocess.run(
+                    ["arduino-cli", "compile", "--fqbn", "arduino:avr:mega", "--preprocess",
+                     sketch], capture_output=True, check=True).stdout
+                got = subprocess.run([sys.executable, PROTOTYPES, sketch],
+                                     capture_output=True, check=True).stdout
+                self.assertEqual(got.decode(), want.decode())
 
     # The bridge -------------------------------------------------------------
     def test_bridge_prints_a_device_path_first(self):
