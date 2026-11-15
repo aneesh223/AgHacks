@@ -64,7 +64,10 @@ sides, and stops them by itself when the laptop goes quiet. See
   `c++ -std=c++11 -o /private/tmp/serial1_mirror_check firmware/arduino/tests/serial1_mirror_check.cpp && /private/tmp/serial1_mirror_check`
 - `tests/drive_contract_check.cpp`: native check of the host protocol
   and the motor pins against the real sketch, with a fake clock, a
-  fillable receive buffer and a log of every motor pin write.
+  fillable receive buffer and a log of every motor pin write. It runs
+  every stop (deadman, `HALT`, a bad line, the 16th byte of an
+  oversize line) from each of `FWD`, `BACK`, `LEFT` and `RIGHT` and
+  looks at the pins, not only at the reply.
 - `tests/run_native_checks.sh`: builds and runs both checks, the drive
   check three times (default, left side inverted, right side
   inverted). Run from the repo root:

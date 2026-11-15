@@ -271,7 +271,10 @@ switch (all UNTESTED on hardware until someone does it and records it):
 
 1. `.venv/bin/python python/controller/contract_check.py --port DEVICE --group drive`
    must pass on the real board: it proves the sketch answers drive tokens and
-   has the deadman.
+   has the deadman. It sees replies only, never pins, and it times the deadman
+   for `FWD` and `BACK`; the stops from `LEFT` and `RIGHT` are checked at pin
+   level by the native check (`firmware/arduino/tests/run_native_checks.sh`,
+   no board involved).
 2. `drive_bench.py --port DEVICE`: `r`, then each key in turn. Each wheel must
    turn the way the key says; if a side runs backward, flip its invert flag in
    the sketch's config block and upload again.

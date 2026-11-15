@@ -413,6 +413,81 @@ int main() {
   advance(1500);
   expectQuiet("deadman: trips once, then stays halted and silent", "HALT");
 
+  // Every stop from every motion state, at pin level. The deadman, a HALT
+  // token, a bad line and the 16th byte of an oversize line must each leave
+  // all six pins inactive whichever way the base was moving, and it must stay
+  // that way. The sketch has one generic test for this; these checks keep it
+  // generic.
+  {
+    const char* motion[4] = {"FWD", "BACK", "LEFT", "RIGHT"};
+    for (int i = 0; i < 4; i++) {
+      const char* m = motion[i];
+      std::string name = m, line = name + "\n";
+      quiesce();
+      send(line);
+      pass();
+      expectDrive("stop: " + name + " accepted", m, "cmd");
+      advance(499);
+      expectQuiet("stop: still " + name + " and silent 499 ms after the token", m);
+      advance(1);
+      expectDrive("stop: the deadman halts " + name + " at 500 ms", "HALT", "deadman");
+      advance(700);
+      expectQuiet("stop: " + name + " stays halted and silent after the deadman", "HALT");
+
+      send(line);
+      pass();
+      takeReplies();
+      advance(50);
+      send("HALT\n");
+      pass();
+      expectDrive("stop: a HALT token halts " + name, "HALT", "cmd");
+      advance(700);
+      expectQuiet("stop: " + name + " stays halted and silent after HALT", "HALT");
+
+      send(line);
+      pass();
+      takeReplies();
+      advance(50);
+      send("?\n");
+      pass();
+      {
+        std::string got = takeReplies(), badLine = drive("HALT", "bad_line") + decision("HOLD", "bad_line");
+        check("stop: a bad line halts " + name, got == badLine && pinsAre("HALT"),
+              "  expected: " + show(badLine) + "  got:      " + show(got) + pinText());
+      }
+      advance(700);
+      expectQuiet("stop: " + name + " stays halted and silent after a bad line", "HALT");
+
+      send(line);
+      pass();
+      takeReplies();
+      advance(50);
+      send(std::string(16, 'X'));
+      pass();
+      expectQuiet("stop: the 16th byte of an oversize line halts " + name, "HALT");
+      advance(700);
+      expectQuiet("stop: " + name + " stays halted and silent inside the oversize line", "HALT");
+      send("\n");
+      pass();
+      expectReplies("stop: the LF after " + name + " ends the oversize line as one bad line",
+                    drive("HALT", "bad_line") + decision("HOLD", "bad_line"));
+    }
+    // STOP is a gate decision: it must not feed the drive deadman either.
+    quiesce();
+    send("FWD\n");
+    pass();
+    takeReplies();
+    advance(400);
+    send("STOP\n");
+    pass();
+    expectReplies("stop: STOP 400 ms after FWD replies cmd", decision("STOP", "cmd"));
+    advance(99);
+    expectQuiet("stop: that STOP did not feed the deadman, still FWD at 499 ms", "FWD");
+    advance(1);
+    expectDrive("stop: and the deadman halts FWD at 500 ms", "HALT", "deadman");
+    quiesce();
+  }
+
   send("FWD\n");
   pass();
   takeReplies();
