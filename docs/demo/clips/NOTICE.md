@@ -40,4 +40,9 @@ python3 tools/demo/loop_clip.py docs/demo/clips/cricket.wav 60 /private/tmp/cric
 afplay /private/tmp/cricket_60s.wav
 ```
 
+A 60 s request gives 65.5 s for cricket and 63.0 s for cicada (whole repeats,
+COMPUTED). `afplay` plays from the laptop, which also hosts the trigger
+microphone; for the shoot, AirDrop the looped file to the speaker phone and keep
+a copy outside `/private/tmp`, which a reboot empties.
+
 Or put the clip on a phone and set the player to repeat one track.

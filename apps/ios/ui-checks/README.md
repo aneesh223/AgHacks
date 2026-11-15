@@ -41,8 +41,10 @@ xcodebuild test -project apps/ios/ui-checks/NativeQA.xcodeproj -scheme NativeQA 
 mkdir -p /private/tmp/or-shots && xcrun xcresulttool export attachments --path /private/tmp/or-result-1.xcresult --output-path /private/tmp/or-shots
 ```
 
-`sync_sources.sh` leaves `apps/ios/PocketNav.xcodeproj/project.pbxproj` modified; do not commit
-it. Use a fresh result bundle path per run.
+At head `sync_sources.sh` changes nothing (the committed project is already synced, COMPUTED by
+the docs QA run); commit its output only after adding or removing a Swift file or a bundled model.
+It needs the Ruby `xcodeproj` gem, and the first `xcodebuild` on a new derived data path fetches two
+GitHub packages, so build on a network. Use a fresh result bundle path per run.
 
 End to end pairing: start the receiver first, then pass its pairing URL to the test runner.
 

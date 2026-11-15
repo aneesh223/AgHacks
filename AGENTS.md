@@ -69,7 +69,7 @@ supersede older schedule and done-at-noon wording.
 
 | Path | Owns |
 |---|---|
-| `apps/ios/` | Canonical iOS path. PocketNav Xcode project, display name OpenRover (UWB Swift sources are linked into the target), `receiver.py` (pose receiver) plus `test_receiver_trust.py`, `pairing_qr.py` plus `test_pairing_qr.py` (laptop pairing code), `Logic/` (RoverLogic Swift package: lane math, readiness, cues, pairing link), `Models/` (bundled Core ML packages), `uwb/`, `acoustic/` Swift, and the macOS-only checks `health-checks/`, `assistant-checks/`, `pest-sound-checks/`, `pairing-checks/`, `ui-checks/`. Start with `docs/verification/OPENROVER-PORT.md`. |
+| `apps/ios/` | Canonical iOS path. PocketNav Xcode project, display name OpenRover (UWB Swift sources are linked into the target), `receiver.py` (pose receiver) plus `test_receiver_trust.py`, `pairing_qr.py` plus `test_pairing_qr.py` (laptop pairing code), `Logic/` (RoverLogic Swift package: lane math, readiness, cues, pairing link), `Models/` (bundled Core ML packages), `uwb/`, `acoustic/` Swift, and the macOS-only checks `health-checks/`, `assistant-checks/`, `audio-checks/`, `pest-sound-checks/`, `pairing-checks/`, `ui-checks/`. Start with `docs/verification/OPENROVER-PORT.md`. |
 | `firmware/arduino/mega_sonar/mega_sonar.ino` | Canonical Mega sonar sketch. `firmware/arduino/bridge.py` is the Mac USB bridge. |
 | `firmware/esp32cam/esp32cam/esp32cam.ino` | ESP32-CAM sketch: Wi-Fi AP, MJPEG, sonar API. |
 | `python/pocketnav/` | Package `pocketnav/`: `fusion` (filter), `health` (quarantine), `gate` (TREAT/HOLD/STOP), `faults`, `challenge1` (scored eval), `organizer` (CSV loader), `navigation`. Drivers: `run_challenge1.py`, `run.py`, `run_nav.py`. |
@@ -172,8 +172,8 @@ bash tools/codeindex/build_index.sh .
 .venv/bin/python tools/codeindex/query.py callers decide_gate
 ```
 
-The supplied `.codeindex/index.json` came from the build VM; rebuild
-it before use.
+A fresh clone has no `.codeindex/`; the build command above creates
+`.codeindex/index.json`. Rebuild it before use.
 
 ## Setup
 
@@ -227,11 +227,14 @@ node web/showcase/test.mjs
 c++ -std=c++11 -o /tmp/bitecount-serial1-check firmware/arduino/tests/serial1_mirror_check.cpp && /tmp/bitecount-serial1-check
 bash firmware/arduino/tests/run_native_checks.sh
 bash firmware/arduino/tests/run_host_contract.sh
+(cd apps/ios && ../../.venv/bin/python -m unittest test_pairing_qr -v)
+(cd python/slm && ../../.venv/bin/python -m unittest test_scorer test_observation test_build_eval test_invariants test_guard test_pipeline test_composed test_fixtures_current)
+.venv/bin/python tools/web/test_build_static.py
 ```
 
-The last line builds the Mega sketch for this computer, puts it behind a
-pseudo terminal and runs `contract_check.py --port` against it in real
-time (needs pyserial). It is SYNTHETIC evidence about the sketch logic,
+`run_host_contract.sh` builds the Mega sketch for this computer, puts it
+behind a pseudo terminal and runs `contract_check.py --port` against it in
+real time (needs pyserial). It is SYNTHETIC evidence about the sketch logic,
 not a hardware result; see `firmware/arduino/TEST.md`.
 
 CPU ML unit checks (separate CI job, with CPU PyTorch, numpy, scipy,
@@ -256,7 +259,9 @@ checks 1309620 bytes and SHA256
 `a969190799bb3fc4a15f5f0675b1ee6b7067292599b3269bdafc1e5ba883b9e1`,
 and extracts only `dataset/poses/` members into that directory (see
 the "Fetch KITTI pose fixture" step in
-`.github/workflows/checks.yml`). Locally, run the same step. Missing
+`.github/workflows/checks.yml`). Locally, copy the Python between
+`.venv/bin/python - <<'EOF'` and `EOF` in that step and run it from the
+repo root; it needs network. Missing
 poses fail the tests; they are never skipped to get a green run.
 
 The map ingest check generates its own SYNTHETIC jar audio with
@@ -274,6 +279,7 @@ Local only (not in CI):
 (cd server/dispatch && ../../.venv/bin/python test_dispatch_ui.py)
 (cd web/map3d && node tests/test_map_xss.mjs)
 .venv/bin/python -m unittest firmware/arduino/tests/test_host_mega.py
+python3 tools/demo/test_loop_clip.py
 ```
 
 The browser checks need local Chrome; the map check also needs the
@@ -437,7 +443,9 @@ Aarush and Ansh own embedded and hardware (changed 2026-11-14).
 Use the newest team table in TRUTH.md.
 
 DESIGN primary target: iPhone 16 Pro. Current user test handset: iPhone 17
-Pro Max; second reported handset: iPhone 17 Pro, identity to verify. Select
+Pro Max; second reported handset: an iPhone 17 Pro here, an iPhone 16 Pro in the
+owner's Sat Nov 14 statement (TRUTH.md top section); gate G0 in
+`docs/DEMO-PLAN.md` settles it. Select
 Brain for the cart and Anchor for the fixed phone explicitly, with runtime
 capability checks; do not infer roles from LiDAR. The role fix has passed
 independent native and build review. The signed app is installed and launched

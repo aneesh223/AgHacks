@@ -197,6 +197,8 @@ final class DemoController: ObservableObject {
             note: (health.simulatedDead.isEmpty ? "" : Self.faultsMessage(health.simulatedDead) + " ")
                 + "ARKit is Apple's VIO. Team contribution is the fusion layer, health monitor, and evaluation harness. Phone accuracy, useful depth range and calibration are UNMEASURED for this run. Phone results do not establish robot accuracy or treatment authorization."
         )
+        // Sent first by every socket that opens (same seq), so the laptop's file opens with it.
+        stream.setBootstrap(startRecord)
         emit(startRecord)
         if !health.simulatedDead.isEmpty {
             handleEvent(name: "rehearsal_faults", message: Self.faultsMessage(health.simulatedDead))
@@ -381,6 +383,13 @@ final class DemoController: ObservableObject {
         logger.append(record)
         stream.send(record, completion: delivered)
         return true
+    }
+
+    /// The app became active: while recording, the laptop link reconnects now if it was waiting to
+    /// retry, or checks a connected socket is still alive.
+    func appBecameActive() {
+        guard isRecording else { return }
+        stream.appBecameActive()
     }
 
     private func handleEvent(name: String, message: String) {

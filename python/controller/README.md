@@ -298,7 +298,9 @@ Keyboard rehearsal on SYNTHETIC devices (paced for human input):
 
 The teleop rehearsal has a SYNTHETIC sound from 4 s through 6 s, then quiet
 background audio. Resume after 7.1 s (DESIGN rehearsal cue): press `r`,
-then press a motion key separately. The decision-only simulation is unchanged.
+then press a motion key separately. The printed `t=` is simulation time and
+can lag the wall clock (about 1.1 s by t=9 in one run, COMPUTED); press `r`
+after the printed time passes 7.1 s, and again if it prints `resume refused`. The decision-only simulation is unchanged.
 
 Keys: `w` forward, `s` back, `a` left, `d` right, space halt, `r` resume.
 The motion keys send `FWD`, `BACK`, `LEFT`, `RIGHT` and space sends `HALT`;
