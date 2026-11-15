@@ -27,7 +27,7 @@ class TestDriveDevice(unittest.TestCase):
 
     def test_boot_tokens_and_gate_independence(self):
         self.assertEqual(getattr(self.mega, "motor_state", None), "HALT")
-        for token in ("FWD", "LEFT", "RIGHT", "HALT"):
+        for token in ("FWD", "BACK", "LEFT", "RIGHT", "HALT"):
             self.assertEqual(protocol.parse_host_line((token + "\r\n").encode()), token)
             self.mega.receive((token + "\n").encode("ascii"))
             self.assertEqual(self.mega.motor_state, token)
@@ -577,7 +577,7 @@ class TestTeleopRunner(unittest.TestCase):
         for enabled in (False, True):
             w = SimWorld(self.tmp.name, enable_drive=enabled, sound_at=4., bearing_at=5.)
             w.run_until(10.)
-            self.assertTrue(all(x not in (b"FWD\n", b"LEFT\n", b"RIGHT\n", b"HALT\n")
+            self.assertTrue(all(x not in (b"FWD\n", b"BACK\n", b"LEFT\n", b"RIGHT\n", b"HALT\n")
                                 for x in w.transport.written))
 
     def test_drive_write_failure_attempts_halt_and_latches(self):
@@ -810,6 +810,51 @@ class TestDriveContract(unittest.TestCase):
                     results = contract.run_drive(h, contract_check.load_vectors())
                     self.assertEqual(all(r.ok for r in results), deadman == .5, results)
 
+    def test_deadman_window_allows_one_blocked_ping_and_rejects_a_slow_board(self):
+        # The real sketch reads a motion token up to one sonar ping with no echo
+        # late (30 ms DESIGN pulseIn timeout) and counts its deadman from that
+        # read, so its HALT/deadman can reach the laptop 500 + 30 ms plus the
+        # reply delay after the send. That board passes; a later one fails.
+        from controller import contract
+        from collections import deque
+        for read_late, reply_late, deadman, ok in (
+                (.03, 0., .5, True),     # SYNTHETIC: token read one blocked ping late
+                (.03, .01, .5, True),    # SYNTHETIC: and a 10 ms reply delay, 540 ms
+                (.03, 0., .53, False),   # SYNTHETIC: 560 ms after the send
+                (0., 0., .56, False)):   # SYNTHETIC: a deadman 12 percent late
+            with self.subTest(read_late=read_late, reply_late=reply_late, deadman=deadman):
+                c = FakeClock()
+                class Device(FakeMega):
+                    def _drive_deadman(self, now):
+                        if (self.motor_state != "HALT" and self.last_drive is not None
+                                and now - self.last_drive >= deadman - 1e-9):
+                            self.motor_state = "HALT"
+                            self._drive_reply("deadman")
+                class Laggy(FakeTransport):
+                    def __init__(self, peer):
+                        super().__init__(peer)
+                        self.to_peer, self.to_host = deque(), deque()
+                    def deliver(self):
+                        while self.to_peer and self.to_peer[0][0] <= c.now() + 1e-9:
+                            self.peer.receive(self.to_peer.popleft()[1])
+                    def write(self, data):
+                        self.written.append(bytes(data))
+                        self.to_peer.append((c.now() + read_late, bytes(data)))
+                        self.deliver()
+                    def read(self):
+                        self.deliver()
+                        data = super().read()
+                        if data:
+                            self.to_host.append((c.now() + reply_late, data))
+                        out = b""
+                        while self.to_host and self.to_host[0][0] <= c.now() + 1e-9:
+                            out += self.to_host.popleft()[1]
+                        return out
+                h = contract.Harness(lambda: Laggy(Device(c)), c, c.advance)
+                results = contract.run_drive(h, contract_check.load_vectors())
+                failed = [r.name for r in results if r.ok is False]
+                self.assertEqual(failed, [] if ok else ["drive:back_deadman_halts"])
+
     def test_fake_and_contract_read_json_deadman_limit(self):
         from controller import contract, fakes
         vectors = contract_check.load_vectors()
@@ -865,7 +910,7 @@ class TestDriveContract(unittest.TestCase):
 
     def test_drive_vectors_and_status_validation(self):
         vectors = contract_check.load_vectors()
-        self.assertEqual(vectors.get("drive_tokens"), ["FWD", "LEFT", "RIGHT", "HALT"])
+        self.assertEqual(vectors.get("drive_tokens"), ["FWD", "BACK", "LEFT", "RIGHT", "HALT"])
         for case in vectors["drive_to_mega_valid"]:
             self.assertEqual(protocol.parse_host_line(case["line"].encode()), case["token"])
         for state, cause in (("HALT", "boot"), ("LEFT", "cmd"), ("HALT", "deadman")):

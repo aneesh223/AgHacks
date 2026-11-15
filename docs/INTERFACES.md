@@ -24,6 +24,17 @@ SYNTHETIC fake Mega today and against the real Mega with `--port`.
   same port at the same time.
 - Opening the port resets the Mega (DTR). The laptop waits up to 3 s
   (DESIGN) for the boot reply before it sends anything that matters.
+- A Mega that resets while the port stays open (reset button, a brownout
+  when the motors start) does not come back by itself while the laptop
+  keeps writing: the stock Mega 2560 bootloader (arduino:avr 1.8.8,
+  `stk500v2`; ASSUMED to be on the Elegoo board) waits about 1 s (source
+  comment, UNMEASURED) for a first byte, and once it has one it starts the
+  sketch only after 9.0 s without any byte (COMPUTED from the shipped
+  bootloader by two reviewers, UNTESTED on hardware). So when the Mega has
+  sent lines and then none for 2.0 s (`run.py`, the stale limit) or 1.0 s
+  (`drive_bench.py`), both DESIGN, the laptop closes and reopens the port,
+  which resets the board, and sends nothing for the boot wait above. It
+  repeats that once per boot wait for as long as the Mega stays silent.
 
 ### Laptop to Mega: fixed tokens, one per line
 
@@ -60,13 +71,22 @@ A motor base is reported in hand; nothing here has run on it. All values
 in this subsection are DESIGN. Firmware implementation remains with its
 owner. The laptop path and FakeMega checks are SYNTHETIC evidence only.
 
-`FWD`, `LEFT`, `RIGHT`, `HALT` are additional host tokens with the same
+`FWD`, `BACK`, `LEFT`, `RIGHT`, `HALT` are additional host tokens with the same
 ASCII grammar and length cap above. They operate only the motors. Gate
 tokens retain their meanings: `STOP` is a gate decision, not motor HALT.
 Gate tokens and `PING` neither change motors nor refresh the drive deadman;
 drive tokens do not refresh the decision watchdog.
 
-Motors boot off (`HALT`). No valid drive token for 500 ms halts them.
+Meaning (DESIGN, UNTESTED on a base): `FWD` both sides forward, `BACK` both
+sides reverse, `LEFT` spins in place (left side reverse, right side forward),
+`RIGHT` is the mirror, `HALT` stops both sides. `BACK` was added Sat Nov 14
+with the same deadman and reply format as the other drive tokens. A motion
+token replaces the one before it: `FWD` to `BACK` and `BACK` to `FWD` need no
+`HALT` in between, and each accepted token restarts the deadman.
+
+Motors boot off (`HALT`), and the Mega discards every host byte that arrived
+before its boot replies, so a line sent to a board that is still starting
+cannot move it. No valid drive token for 500 ms halts them.
 Any malformed line halts motors while preserving the existing decision
 bad-line behavior. Discard an oversize line through LF; halt immediately
 when overflow is known. `HALT` takes effect immediately and remains halted
@@ -79,9 +99,10 @@ The laptop repeats its current drive token every 100 ms, sends changes
 immediately on the control tick, and treats a motion key as released after
 300 ms without another motion-key event. It sends motion only with
 `--teleop --enable-drive`, healthy SEARCH (no HOLD reason), and a fresh
-operator key. `w` forward, `a` left, `d` right, space halt, `r` resume.
+operator key. `w` forward, `s` back, `a` left, `d` right, space halt, `r` resume.
 Startup and every trigger, non-SEARCH state or component fault latch drive
-off. Resume requires 1.0 s (DESIGN) without above-ratio frames meeting the
+off. So does a Mega boot reply in the middle of a run (the board restarted):
+the laptop sends `HALT` and waits for `r`. Resume requires 1.0 s (DESIGN) without above-ratio frames meeting the
 trigger's configured persistence, fresh inputs,
 and the controller already out of HOLD. Press `r` to abandon the sound target
 and request SEARCH, then send a motion key in a later keyboard batch; `rw`
@@ -103,6 +124,7 @@ To make the drive contract independently observable, the PROPOSED reply is:
 
 ```json
 {"type":"drive","t_ms":0,"state":"HALT","cause":"boot"}
+{"type":"drive","t_ms":1250,"state":"BACK","cause":"cmd"}
 ```
 
 Reply at boot, each accepted drive token, a deadman halt, and each malformed
@@ -125,10 +147,20 @@ The real-port checker defaults to the decision group; motion requires an
 explicit drive or all group. On the first failed drive expectation it attempts
 HALT, stops, and reports remaining checks NOT RUN. Both FakeMega and the
 checker read `drive_limits.deadman_ms` from the shared vectors. The timed
-window starts when FWD is sent: no deadman reply before the limit minus 25 ms,
-HALT/deadman by the limit plus 25 ms (DESIGN latency/poll allowance each side).
-At the current limit this is 475 to 525 ms (DESIGN); a 600 ms device fails
-(SYNTHETIC, 20 percent late). Serial timing remains UNTESTED on hardware.
+window starts when the motion token is sent (BACK first, then FWD): no deadman
+reply before the limit minus 25 ms (DESIGN poll allowance),
+HALT/deadman by the limit plus 50 ms (DESIGN). The late side was 25 ms until
+Sat Nov 14: the sketch reads a token up to one sonar ping with no echo late
+(30 ms DESIGN `pulseIn` timeout) and counts its deadman from that read, so 25 ms
+failed 13 of 80 SYNTHETIC host trials of the real sketch (COMPUTED, one Mac).
+At the current limit the window is 475 to 550 ms (DESIGN); a 560 ms device
+fails (SYNTHETIC, 12 percent late). Serial timing remains UNTESTED on hardware.
+
+The drive group checks `BACK` like `FWD`: its reply from HALT (the valid
+vectors are sent in file order and `BACK` follows `HALT`), `BACK` to `FWD` and
+`FWD` to `BACK` with no `HALT` in between, the deadman timed from a `BACK`
+send, `back` and `BACKX` as bad lines, a bad line while reversing, and `HALT`
+straight after `BACK` followed by 600 ms (DESIGN) with no further drive reply.
 
 ### Mega state and watchdog (DESIGN)
 

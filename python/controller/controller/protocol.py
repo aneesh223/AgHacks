@@ -17,7 +17,7 @@ import re
 from dataclasses import dataclass, field
 
 HOST_TOKENS = ("TREAT", "HOLD", "STOP", "PING")
-DRIVE_TOKENS = ("FWD", "LEFT", "RIGHT", "HALT")
+DRIVE_TOKENS = ("FWD", "BACK", "LEFT", "RIGHT", "HALT")
 DRIVE_CAUSES = ("boot", "cmd", "deadman", "bad_line")
 DECISIONS = ("TREAT", "HOLD", "STOP")
 CAUSES = ("boot", "cmd", "watchdog", "bad_line")

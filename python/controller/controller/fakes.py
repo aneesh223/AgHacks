@@ -77,6 +77,9 @@ class FakeMega:
         self.state = "HOLD"
         self.motor_state = "HALT"
         self.last_drive = None
+        # Host bytes from before the boot replies are discarded (the sketch's setup()).
+        self._buf = bytearray()
+        self._discarding = False
         self._reply("boot")
         self._drive_reply("boot")
 

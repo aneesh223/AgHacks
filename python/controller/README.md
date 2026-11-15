@@ -34,7 +34,14 @@ backlog goes stale and HOLDs; see docs/INTERFACES.md section 3.
 Any component error in a tick (feed, audio, trigger, serial read or
 write) is counted, printed once per 5 s (DESIGN), and forces HOLD; the
 loop keeps running and a failed serial port is reopened at most once per
-1.0 s (DESIGN). SIGTERM and SIGHUP send HOLD before exit.
+1.0 s (DESIGN). A Mega that has sent lines and then goes silent for 2.0 s
+(DESIGN, the stale limit) with the port still open gets the same reopen, with
+one warning line: a Mega that reset in the middle of a run is otherwise held in
+its bootloader by the controller's own `PING` and never runs its sketch again
+(docs/INTERFACES.md section 1, Link). The reopen resets the board and the
+3 s boot wait keeps the laptop silent. SYNTHETIC tests only
+(`tests/test_mega_reset.py`, a model of the stock bootloader); UNTESTED on
+hardware. SIGTERM and SIGHUP send HOLD before exit.
 
 Security: the bearing and gate files are unauthenticated input. They
 must be owned by you and not writable by group or others (the
@@ -218,8 +225,8 @@ machine.
 .venv/bin/python python/controller/drive_bench.py --port DEVICE
 ```
 
-- Keys: `r` arm, then `w` forward, `a` left, `d` right (`s` back once the
-  contract has `BACK`), space halt (arm again with `r`), `q` quit. Hold a key
+- Keys: `r` arm, then `w` forward, `s` back, `a` left, `d` right, space halt
+  (arm again with `r`), `q` quit. Hold a key
   to keep moving: the terminal's key repeat feeds it. With a long repeat delay
   the motion pauses once, about 0.3 s after the key goes down, until the repeat
   starts (ASSUMED 0.45 s delay: 0.30 s run, 0.16 s halt, then continuous); set
@@ -233,6 +240,16 @@ machine.
   (a boot reply mid run), 1.0 s without any line from the Mega, any keyboard or
   serial fault, `q`, Ctrl-C and the terminal closing. A sound, a stale phone
   feed or a controller HOLD do NOT stop it in this tool.
+- When a Mega that has sent lines goes silent for 1.0 s the bench also closes
+  and reopens the port and sends nothing for the 3.0 s boot wait (both
+  DESIGN). A Mega that reset in the
+  middle of a run (reset button, a brownout when the motors start) is otherwise
+  held in its bootloader by the tokens the bench keeps sending, `HALT`
+  included, and never prints a boot reply; the reopen resets it (ASSUMED stock
+  Mega 2560 bootloader; SYNTHETIC tests and one pseudo terminal run, UNTESTED on
+  hardware). Arm again with `r` after the boot reply. If the port cannot be
+  reopened the run ends as a serial fault. Pressing the reset button while a
+  tool is running does not bring the Mega back any sooner than that.
 - If the program is killed outright or the laptop dies, nothing here can send
   `HALT`: only the Mega's own 500 ms deadman stops the motors, and it exists
   only if the drive sketch is the one on the board. Check it before the base
@@ -255,15 +272,24 @@ switch (all UNTESTED on hardware until someone does it and records it):
 
 1. `.venv/bin/python python/controller/contract_check.py --port DEVICE --group drive`
    must pass on the real board: it proves the sketch answers drive tokens and
-   has the deadman.
+   has the deadman. It sees replies only, never pins, and it times the deadman
+   for `FWD` and `BACK`; the stops from `LEFT` and `RIGHT` are checked at pin
+   level by the native check (`firmware/arduino/tests/run_native_checks.sh`,
+   no board involved).
 2. `drive_bench.py --port DEVICE`: `r`, then each key in turn. Each wheel must
    turn the way the key says; if a side runs backward, flip its invert flag in
-   the sketch's config block and upload again.
+   the sketch's config block and upload again. On the MOSFET low side variant
+   (`LOWSIDE_MOSFET` true) there is no reverse: `s` (`BACK`) only stops, `a`
+   and `d` pivot on one wheel, and the invert flags do nothing.
 3. Hold `w` and release: the wheels stop. Hold `w` and press space: they stop
    and stay stopped until `r`.
-4. Hold `w` and pull the USB cable: the wheels stop within about 0.5 s (the
-   deadman). Plug it back: the bench says the Mega restarted or went silent and
-   is disarmed.
+4. Hold `w` and pull the USB cable: the wheels stop, within about 0.5 s by the
+   deadman if the Mega has its own power; if it is fed only by USB the pull
+   removes its power instead and this step does not show the deadman (firmware
+   README safety note 9). Step 5 shows it on any power arrangement. The bench
+   either ends with a serial fault or says the Mega went
+   silent, is disarmed and tries to reopen the port; plug the cable back and
+   start the bench again if it ended.
 5. Hold `w` and, from a second terminal, `kill -9` the bench: the wheels stop
    within about 0.5 s. Only then put the base on the ground.
 
@@ -302,7 +328,12 @@ then press a motion key separately. The printed `t=` is simulation time and
 can lag the wall clock (about 1.1 s by t=9 in one run, COMPUTED); press `r`
 after the printed time passes 7.1 s, and again if it prints `resume refused`. The decision-only simulation is unchanged.
 
-Keys: `w` forward, `a` left, `d` right, space halt, `r` resume. Press `r`
+Keys: `w` forward, `s` back, `a` left, `d` right, space halt, `r` resume.
+The motion keys send `FWD`, `BACK`, `LEFT`, `RIGHT` and space sends `HALT`;
+the key list is printed when teleop starts and in `run.py --help`. `BACK`
+follows every rule `FWD` does, and changing direction sends the new token at
+once, with no `HALT` in between. Before `BACK` existed `s` was an unmapped key
+and halted; it now reverses. Press `r`
 once SEARCH is healthy before driving. Motion needs terminal repeat events;
 release is inferred after 300 ms without a motion key event. Before the demo,
 set macOS System Settings, Keyboard: Key Repeat fastest and Delay Until Repeat
@@ -320,7 +351,10 @@ No drive token is sent without `--teleop`.
 The original NO MOTOR BASE warning is retained for legacy `--enable-drive`.
 
 Sound triggers and all non-SEARCH states or component errors halt and latch
-out motion. Resume needs 1.0 s (DESIGN) without above-ratio frames meeting
+out motion. A Mega boot reply in the middle of a run (the board restarted, for
+example a brownout when the motors start) does the same and prints `the Mega
+restarted` once: a held key does not move the base again until `r`
+(SYNTHETIC test `test_mega_reset.py`, UNTESTED on hardware). Resume needs 1.0 s (DESIGN) without above-ratio frames meeting
 the trigger's configured persistence, and fresh
 inputs, after leaving HOLD. Then `r` abandons the sound target and requests
 SEARCH; a motion key in a later keyboard batch can drive. `rw` only resumes
@@ -358,13 +392,18 @@ and arrival workflow. No extra drive-only runtime mode exists.
 
 Default checks run both groups on fakes, only decision on a real port.
 Real drive checks require explicit `--group drive` or `--group all`.
+The drive group checks `BACK` like `FWD` (reply, deadman, bad line, `HALT`
+wins) and reverses `FWD` to `BACK` and `BACK` to `FWD` with no `HALT` in
+between; `back` and `BACKX` must be bad lines.
 The first failed drive expectation attempts HALT and stops the group;
 remaining checks are reported NOT RUN. The deadman limit is read from
-`serial_vectors.json`. The check uses a DESIGN allowance of 25 ms on each
-side of the limit, timed from the motion send rather than its reply: no
-deadman reply before 475 ms, HALT/deadman by 525 ms (DESIGN at the current
-500 ms limit). Small reply delays fit; a device 20 percent late fails
-(SYNTHETIC regression). None of this establishes physical motor behavior.
+`serial_vectors.json`. The check uses a DESIGN allowance of 25 ms before
+the limit and 50 ms after it, timed from the motion send rather than its
+reply: no deadman reply before 475 ms, HALT/deadman by 550 ms (DESIGN at the
+current 500 ms limit). The late side covers the sketch reading the token up
+to one sonar ping with no echo late (30 ms DESIGN timeout) plus reply delay;
+a device 12 percent late fails (SYNTHETIC regression). None of this
+establishes physical motor behavior.
 
 ## DESIGN values
 

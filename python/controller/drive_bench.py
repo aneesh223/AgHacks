@@ -8,14 +8,16 @@ run.py --teleop for the drive that stops on a sound.
 
 What stops the base from this side (all DESIGN): space, releasing the key (0.3 s), a loop
 stall over 150 ms, a paste of keys, 10 s armed without a motion key, a Mega restart, 1.0 s
-without any line from the Mega, any keyboard or serial fault, q and Ctrl-C. If this program is
+without any line from the Mega (the port is then opened again, which resets the Mega: a Mega
+that reset by itself is otherwise held in its bootloader by the tokens this program keeps
+sending), any keyboard or serial fault, q and Ctrl-C. If this program is
 killed or the laptop dies, only the Mega's own 500 ms deadman stops the motors, and that
 exists only if the drive sketch is the one on the board: check it first (README, first power
 on). Close every other program that reads the port (the Arduino Serial Monitor, bridge.py).
 
 First power on: wheels off the ground and a hand on the battery switch.
-Keys: r arm, then w forward, a left, d right (s back when the contract has BACK), space halt
-(arm again with r), q quit. Hold a key to keep moving; the terminal's key repeat keeps it fed.
+Keys: r arm, then w forward, s back, a left, d right, space halt (arm again with r), q quit.
+Hold a key to keep moving; the terminal's key repeat keeps it fed.
 """
 
 import argparse
@@ -49,10 +51,11 @@ def key_legend():
 class Bench:
     """One tick: read keys, read the Mega, send at most one drive token, report changes."""
 
-    def __init__(self, clock, link, keyboard, out=None, wall=None):
+    def __init__(self, clock, link, keyboard, out=None, wall=None, reopen=None):
         self.clock = clock
         self.link = link
         self.keyboard = keyboard
+        self.reopen = reopen             # opens the port again; None in most SYNTHETIC tests
         self.out = out if out is not None else (lambda line: print(line, flush=True))
         self.wall = wall if wall is not None else time.time
         self.teleop = Teleop(clock)
@@ -67,6 +70,7 @@ class Bench:
         self.sonar_cm = None
         self._quiet_since = now          # last line of any kind from the Mega (or boot end)
         self._quiet_reported = False
+        self._reopened = False           # the port was reopened and no line has come since
         self._idle_since = now
         self._want = None
         self._want_since = now
@@ -88,6 +92,24 @@ class Bench:
         except Exception as e:
             print("%s error: could not send HALT: %r (only the Mega deadman can stop the "
                   "motors now)" % (LABEL, e), file=sys.stderr, flush=True)
+
+    def _reopen(self, now):
+        """Close the port and open it again. On a real Mega that is a reset (the DTR line,
+        ASSUMED), and the boot wait that follows keeps this program silent, so the bootloader
+        can start the sketch. False when the port could not be opened: the run ends."""
+        try:
+            self.link.transport.close()
+        except Exception:
+            pass
+        self.link.reset_reader()         # drop any partial line from the old port
+        try:
+            self.link.transport = self.reopen()
+        except Exception as e:
+            self._stop("serial", e)
+            return False
+        self.boot_deadline = now + BOOT_WAIT_S
+        self._reopened = True
+        return True
 
     def _discard(self, why):
         print("%s warning: keys discarded, %s; arm again with r" % (LABEL, why),
@@ -134,7 +156,7 @@ class Bench:
         boot_reply = False     # the decision boot reply: the first line a full sketch prints
         any_boot = False       # either boot reply; a drive only sketch prints just the drive one
         for m in msgs:
-            self._quiet_since, self._quiet_reported = now, False
+            self._quiet_since, self._quiet_reported, self._reopened = now, False, False
             if m.type == "drive":
                 self.mega_state, self.mega_cause, self.mega_rx = m.state, m.cause, now
             elif m.type == "sonar":
@@ -145,7 +167,10 @@ class Bench:
                 any_boot = True
         if was_booting and (boot_reply or now >= self.boot_deadline - 1e-9):
             self.boot_deadline = None
-            self._quiet_since = max(self._quiet_since, now)
+            if not self._reopened:
+                # After a reopen that brought no line the silence goes on: the port is opened
+                # again below, before anything is written.
+                self._quiet_since = max(self._quiet_since, now)
         elif any_boot and not was_booting:
             # A reset mid run (a brownout when the motors start, a pulled and replaced cable).
             # Disarm on either boot reply. Say so only if that changes anything: the drive boot
@@ -157,10 +182,23 @@ class Bench:
         booting = self.boot_deadline is not None
         if not booting and now - self._quiet_since >= SILENT_S - 1e-9:
             keys = " "
+            # Only a Mega that has sent a line before can have reset in the middle of the run.
+            can_reopen = self.reopen is not None and self.link.last_rx is not None
             if not self._quiet_reported:
                 self._quiet_reported = True
-                self.out("%s bench: no line from the Mega for %.1f s: disarmed. Wrong port, a "
-                         "pulled cable, or another program reading the port?" % (LABEL, SILENT_S))
+                self.out("%s bench: no line from the Mega for %.1f s: disarmed. The Mega reset "
+                         "(this program's own bytes then hold it in its bootloader), a wrong "
+                         "port, a pulled cable, or another program reading the port? %s" % (
+                             LABEL, SILENT_S,
+                             "Now reopening the port, which resets the Mega; arm again with r "
+                             "after its boot reply." if can_reopen else
+                             "Quit and start this program again."))
+            if can_reopen:
+                # A Mega that reset is held in its bootloader by the tokens sent here, HALT
+                # included. Reset it and stay silent for the boot wait.
+                if not self._reopen(now):
+                    return False
+                booting = True
         if quit_now:
             keys = " "
         token = self.teleop.update(_CLEAR, keys, failed=booting, key_rx=key_rx)
@@ -251,7 +289,8 @@ def _run(args, keyboard):
     old = run_cli.install_signal_handlers(teleop=True)
     try:
         link = serial_link.MegaLink(transport, clock, args.log_dir, source="USB", port=args.port)
-        bench = Bench(clock, link, keyboard)
+        bench = Bench(clock, link, keyboard,
+                      reopen=lambda: serial_link.SerialTransport(args.port))
         print("%s MANUAL DRIVE BENCH (PROPOSED) on %s. No sound stop and no phone check here. "
               "First power on: wheels off the ground. Keep a hand on the battery switch."
               % (LABEL, args.port), file=sys.stderr, flush=True)

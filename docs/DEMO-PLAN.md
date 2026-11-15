@@ -130,7 +130,9 @@ rover CUT and the cart is pushed and captioned as pushed.
    flags on the branch, then repeat).
 3. HALT (space) stops them 5 of 5.
 4. Key release stops them 5 of 5.
-5. USB pulled while driving: the deadman stops them 5 of 5.
+5. USB pulled while driving: they stop 5 of 5 (by the deadman if the Mega has
+   its own power, by loss of power if it is fed only by USB: firmware README
+   safety note 9).
 6. Ctrl-C stops them 5 of 5.
 7. On the ground, mode (b): forward, turn, back, halt at walking pace or less.
 8. Mode (a) arms: SEARCH, `r`, keys drive.
@@ -209,7 +211,8 @@ camera's path; detection on this build is UNTESTED (G4).
 - Cones or flags on grass. At least 5 m from paths and roads; avoid canopy.
 - Speaker at S about 0.5 m up; the second phone on a tripod at S.
 - The USB cable and the laptop move with the rover: the laptop carrier walks
-  on the side away from the cones and never ahead of the rover.
+  on the side away from the cones and never ahead of or behind the rover
+  (`s` drives it backward).
 
 ## 7. The sound source
 
@@ -450,7 +453,7 @@ clip credit and "classifier for non-commercial demo use only".
 | Firmware not reviewed or not on the board in time | D4 and D7; Plan B at Sun 08:00 |
 | Base runs away or does not stop | Blocks first, deadman, battery switch in reach, low speed; any miss in G7 keeps the rover CUT |
 | Motor turns the wrong way | G7 step 2, invert flags, repeat |
-| USB cable pulled or snagged while driving | The deadman halts (G7 step 5); carrier walks beside, cable slack on the far side |
+| USB cable pulled or snagged while driving | The deadman halts, or a Mega fed only by USB loses power (G7 step 5); carrier walks beside, cable slack on the far side |
 | Mode (a) will not arm (phone word stop, stale pose, mic silent, no Mega reply) | Fresh capture, wait for records; else Plan A minus |
 | Drift STOP mid-take (20 m healthy, 10 m degraded, COMPUTED) | Short course, M1 and M2, fresh capture per take; never caption it as the sound stop |
 | Spurious trigger halts the base (3 of 3 quiet indoor runs fired, COMPUTED) | Silent set, wind cover, 20 s quiet check, take log; resume and retake |
