@@ -217,10 +217,13 @@ a reported state only.
    arrives, plus about 6 ms for each reply that has to print ahead of
    it in the same read. With no ping in progress it is under 1 ms.
    The deadman and the watchdog are checked at the same two points
-   and before every line, so each acts at most about 45 ms after its
-   limit. The deadman counts from when a drive token is read: the
-   motors stop at most about 0.58 s after the last drive token
-   arrives.
+   and before every line, and no ping starts within 40 ms (DESIGN)
+   before one of their limits, so a ping never makes them late: each
+   acts at most about 13 ms after its limit (up to two reply prints
+   ahead of it). The ping that was held back runs right after the
+   limit, so one sonar reading can be up to 40 ms late per limit. The
+   deadman counts from when a drive token is read: the motors stop at
+   most about 0.55 s after the last drive token arrives.
 8. Motors are forced off as the first statement of `setup()`, before
    any delay. Before `setup()` runs (reset, the bootloader, a laptop
    opening the port, which resets the Mega) the Mega pins are
@@ -325,9 +328,10 @@ down even if the HTTP server still answers.
   duty 150 of 255, turn duty 140 of 255, motor pins 5, 22, 23, 6, 24,
   25: DESIGN, UNTESTED on hardware.
 - Command latency at most about 31 ms plus about 6 ms for each reply
-  printed ahead of it, watchdog and deadman at most about 45 ms after
-  their limits, motors stopped at most about 0.58 s after the last
-  drive token: COMPUTED from the code, UNTESTED on hardware.
+  printed ahead of it, watchdog and deadman at most about 13 ms after
+  their limits, motors stopped at most about 0.55 s after the last
+  drive token: COMPUTED from the code, UNTESTED on hardware. No ping
+  within 40 ms before a watchdog or deadman limit: DESIGN.
 - Everything the module measures on Saturday gets its number
   from TEST.md, never from the datasheet.
 

@@ -39,11 +39,14 @@
  *   LF of a token reaching the Mega to the motor pins changing is about
  *   31 ms (one timed out ping plus the sonar print), plus about 6 ms for
  *   each reply that has to print ahead of it in the same read. With no ping
- *   in progress it is one loop pass, under 1 ms. The watchdog and the
- *   deadman act at most about 45 ms after their limits (one ping, one sonar
- *   print, up to two reply prints). The deadman counts from when a drive
- *   token is read, so the motors stop at most about 0.58 s after the last
- *   drive token arrives.
+ *   in progress it is one loop pass, under 1 ms. No ping starts within
+ *   40 ms (DESIGN) before a watchdog or deadman limit, so a ping never makes
+ *   either timer late: they act at most about 13 ms after their limits (up
+ *   to two reply prints ahead of them; with nothing printing, one loop
+ *   pass). The held back ping runs right after the limit, so one sonar
+ *   reading can be up to 40 ms late per limit. The deadman counts from when
+ *   a drive token is read, so the motors stop at most about 0.55 s after
+ *   the last drive token arrives.
  *
  * Sonar wiring (see README.md for the ASCII diagram):
  *   HC-SR04 VCC  -> Mega 5V
@@ -115,6 +118,9 @@ const unsigned long WATCHDOG_MS = 1000;  // no decision token or PING: fall to H
 const unsigned long DEADMAN_MS = 500;    // no drive token while moving: HALT
 const uint8_t HOST_LINE_MAX = 16;        // bytes in one host line, LF included
 const uint8_t HOST_READ_MAX = 64;        // bytes read per call, one full AVR receive buffer
+// No ping starts this close to a watchdog or deadman limit: longer than one
+// ping with no echo (30 ms) plus its two sonar line prints.
+const unsigned long PING_GUARD_MS = 40;
 
 const char *const DECISION_NAMES[] = {"TREAT", "HOLD", "STOP"};
 const uint8_t DECISION_COUNT = 3;
@@ -278,6 +284,19 @@ void serviceHost() {
   }
 }
 
+// True when the watchdog or the deadman would run out during a ping that
+// starts now and gets no echo. loop() holds the ping back until the limit has
+// been acted on, so neither timer is late because of a ping. A limit is only
+// this close when the host has gone quiet, and each one clears itself (the
+// watchdog disarms, the deadman halts), so a ping waits at most
+// PING_GUARD_MS per limit.
+bool hostLimitSoon(unsigned long now) {
+  if (watchdogArmed && now - lastValidMs + PING_GUARD_MS >= WATCHDOG_MS) {
+    return true;
+  }
+  return driveState != DRIVE_HALT && now - lastDriveMs + PING_GUARD_MS >= DEADMAN_MS;
+}
+
 void setup() {
   // Motors off before anything else and before any delay: latch every motor
   // pin low, then make it an output, so no motor pin is ever driven high here.
@@ -307,7 +326,7 @@ void loop() {
   serviceHost();
   unsigned long now = millis();
 
-  if (now - lastMeasureMs >= MEASURE_INTERVAL_MS) {
+  if (now - lastMeasureMs >= MEASURE_INTERVAL_MS && !hostLimitSoon(now)) {
     lastMeasureMs = now;
     measureOnce(now);
     serviceHost();  // the ping can block for 30 ms: read the host again now

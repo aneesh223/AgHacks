@@ -92,6 +92,7 @@ static unsigned long fakeMillis = 0;
 static unsigned long fakePulseUs = 0;
 static int pulseCalls = 0;
 static void (*pulseHook)() = nullptr;  // runs once inside the next pulseIn
+static unsigned long pulseBlockMs = 0;  // when set, every pulseIn takes this long
 static unsigned long txMicrosPerByte = 0;  // when set, every printed byte moves the fake clock
 static unsigned long txMicros = 0;
 
@@ -120,6 +121,7 @@ void delayMicroseconds(unsigned int) {}
 unsigned long millis() { return fakeMillis; }
 unsigned long pulseIn(int, int, unsigned long) {
   pulseCalls++;
+  fakeMillis += pulseBlockMs;
   if (pulseHook) {
     void (*hook)() = pulseHook;
     pulseHook = nullptr;
@@ -714,6 +716,78 @@ int main() {
   }
   check("ping block: a sonar ping ran", hookFired);
   expectDrive("ping block: a HALT sent during a 30 ms ping is applied before that loop pass ends", "HALT", "cmd");
+
+  // A ping with no echo blocks the loop for 30 ms (DESIGN pulseIn timeout). A
+  // ping that starts just before a timer limit would make that timer act late,
+  // so it has to wait for the limit. Here every ping blocks 30 ms and one is
+  // due 10 ms before the limit.
+  {
+    const char* names[2] = {"deadman", "watchdog"};
+    const char* tokens2[2] = {"FWD\n", "TREAT\n"};
+    const unsigned long limits[2] = {500, 1000};
+    for (int k = 0; k < 2; k++) {
+      quiesce();
+      int before = pulseCalls;
+      for (int i = 0; i < 200 && pulseCalls == before; i++) {  // stop just after a ping
+        fakeMillis++;
+        loop();
+      }
+      advance(10);  // pings are now due 90, 190, ... ms from here: one 10 ms before the limit
+      takeReplies();
+      pulseBlockMs = 30;
+      send(tokens2[k]);
+      pass();
+      unsigned long t0 = fakeMillis;
+      std::string accepted = takeReplies();
+      std::string got;
+      int pingsAtToken = pulseCalls;
+      int pingsBeforeTrip = 0;  // pings before the loop pass in which the timer acted
+      for (int i = 0; i < 1200 && got.empty(); i++) {
+        pingsBeforeTrip = pulseCalls;
+        fakeMillis++;
+        loop();
+        got = takeReplies();
+      }
+      std::string expected = k == 0 ? reply("drive", t0 + limits[k], "HALT", "deadman")
+                                    : reply("decision", t0 + limits[k], "HOLD", "watchdog");
+      // Pings due 90, 190, ... ms after the token ran; only the last one waited.
+      int ran = pingsBeforeTrip - pingsAtToken, wanted = k == 0 ? 4 : 9;
+      char count[80];
+      snprintf(count, sizeof count, "  %d pings ran before the limit, expected %d\n", ran, wanted);
+      check(std::string("ping guard: the ") + names[k] + " acts at its limit when a blocking ping is due just before it",
+            got == expected && ran == wanted,
+            "  accepted: " + show(accepted) + "  expected: " + show(expected) + "  got:      " + show(got) + count);
+      for (int i = 0; i < 3; i++) {
+        fakeMillis++;
+        loop();
+      }
+      pulseBlockMs = 0;
+      check(std::string("ping guard: the held back ping is not lost, it runs once within 3 ms of the ") + names[k],
+            pulseCalls == pingsBeforeTrip + 1);
+      takeReplies();
+    }
+  }
+  // The guard only moves a ping near a limit: with tokens flowing every ping
+  // still blocks 30 ms and none is skipped.
+  quiesce();
+  {
+    int s0 = sonarLines;
+    pulseBlockMs = 30;
+    unsigned long start = fakeMillis;
+    while (fakeMillis - start < 1000) {
+      send("FWD\nPING\n");
+      for (int i = 0; i < 50; i++) {
+        fakeMillis++;
+        loop();
+      }
+    }
+    pulseBlockMs = 0;
+    takeReplies();
+    char detail[80];
+    snprintf(detail, sizeof detail, "  %d sonar lines\n", sonarLines - s0);
+    check("ping guard: 9 or 10 sonar lines in 1000 ms of blocking pings while tokens flow",
+          sonarLines - s0 >= 9 && sonarLines - s0 <= 10, detail);
+  }
 
   // Replies take time to print (a full transmit buffer blocks the sketch), so the
   // timers must be checked before every line, not once per read. 87 us per byte
