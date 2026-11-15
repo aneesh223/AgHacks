@@ -98,6 +98,10 @@ static void (*pulseHook)() = nullptr;  // runs once inside the next pulseIn
 static unsigned long pulseBlockMs = 0;  // when set, every pulseIn takes this long
 static unsigned long txMicrosPerByte = 0;  // when set, every printed byte moves the fake clock
 static unsigned long txMicros = 0;
+static unsigned long readLateMs = 0;  // one-shot: the next host byte read finds the clock this much later
+static bool hbHookArmed = false;      // one-shot: HALT reaches the host input as the first heartbeat byte is written
+static bool serial1HeartbeatStarted = false;
+static bool motorsOffAtSerial1Heartbeat = false;
 
 void pinMode(int pin, int mode) {
   if (!isMotorPin(pin)) noteOtherCall();
@@ -152,14 +156,29 @@ class Print {
 class HardwareSerial : public Print {
  public:
   long baud = 0;
+  int id = 0;
   std::string out;  // bytes the sketch printed
   std::string rx;   // bytes the host sent, read from rxPos
   size_t rxPos = 0;
   void begin(long b) { noteOtherCall(); baud = b; }
   int available() { return (int)(rx.size() - rxPos); }
-  int read() { return rxPos < rx.size() ? (unsigned char)rx[rxPos++] : -1; }
+  int read() {
+    if (readLateMs) {
+      fakeMillis += readLateMs;
+      readLateMs = 0;
+    }
+    return rxPos < rx.size() ? (unsigned char)rx[rxPos++] : -1;
+  }
   size_t write(uint8_t c) override {
     out.push_back((char)c);
+    bool heartbeatStart = out.size() >= 19 && out.compare(out.size() - 19, 19, "{\"type\":\"heartbeat\"") == 0;
+    if (id == 0 && hbHookArmed && heartbeatStart) {
+      rx += "HALT\n";  // the host sends HALT as the heartbeat starts printing
+    }
+    if (id == 1 && hbHookArmed && heartbeatStart && !serial1HeartbeatStarted) {
+      serial1HeartbeatStarted = true;
+      motorsOffAtSerial1Heartbeat = motorsAllOff();
+    }
     txMicros += txMicrosPerByte;
     fakeMillis += txMicros / 1000;
     txMicros %= 1000;
@@ -169,6 +188,7 @@ class HardwareSerial : public Print {
 
 HardwareSerial Serial;
 HardwareSerial Serial1;
+static struct Serial1Id { Serial1Id() { Serial1.id = 1; } } serial1Id;
 
 // Arduino adds prototypes for .ino files; a native build needs them.
 void measureOnce(unsigned long nowMs);
@@ -968,6 +988,52 @@ int main() {
     snprintf(detail, sizeof detail, "  %d sonar and %d heartbeat lines\n", sonarLines - s0, heartbeatLines - h0);
     check("telemetry: 10 sonar lines and 1 heartbeat line in 1000 ms while tokens flow",
           sonarLines - s0 == 10 && heartbeatLines - h0 == 1, detail);
+  }
+
+  // The watchdog reply blocks across the deadman deadline: the deadman still trips,
+  // and a pending FWD in the same read cannot renew it first (COMPUTED order).
+  quiesce();
+  send("TREAT\n");
+  pass();
+  takeReplies();
+  {
+    unsigned long t0 = fakeMillis;  // watchdog due at t0 + 1000
+    advance(502);
+    send("FWD\n");
+    pass();                          // deadman due at t0 + 1002
+    takeReplies();
+    advance(1000 - 503 - 3);         // now t0 + 996, nothing due yet
+    send("FWD\n");
+    readLateMs = 5;                  // the loop is slow: the LF is seen at t0 + 1001, watchdog due
+    txMicrosPerByte = 87;            // the watchdog reply then takes about 6 ms to print
+    pass();
+    txMicrosPerByte = 0;
+    std::string got = takeReplies();
+    check("watchdog print crossing the deadman deadline: the deadman reply still appears",
+          got.find("\"cause\":\"watchdog\"") != std::string::npos &&
+              got.find("\"state\":\"HALT\",\"cause\":\"deadman\"") != std::string::npos,
+          "  got: " + show(got));
+  }
+
+  // HALT arrives while the heartbeat prints: it acts between the two heartbeat outputs.
+  quiesce();
+  send("FWD\n");
+  pass();
+  takeReplies();
+  {
+    unsigned long target = lastHeartbeatMs + HEARTBEAT_INTERVAL_MS;
+    hbHookArmed = true;
+    while (fakeMillis < target - 1) {
+      fakeMillis++;
+      if (fakeMillis % 100 == 0) Serial.rx += "FWD\n";
+      loop();
+    }
+    fakeMillis++;
+    loop();
+    hbHookArmed = false;
+    takeReplies();
+    check("heartbeat: HALT sent as the heartbeat starts acts before the Serial1 heartbeat output",
+          serial1HeartbeatStarted && motorsOffAtSerial1Heartbeat);
   }
 
   // Whole run -----------------------------------------------------------------------------

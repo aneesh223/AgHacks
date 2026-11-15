@@ -149,6 +149,8 @@ supply. An L293D shield is different and needs a code change.
 | OUT1, OUT2 | | | Left motor or motors. |
 | OUT3, OUT4 | | | Right motor or motors. |
 | Motor supply terminal | | | Motor battery positive, through the battery switch. Never from the Mega 5V pin. |
+| ENA, ENB pulldowns | GND | | Required before motor power: a 10 k (DESIGN) resistor from ENA to GND and another from ENB to GND (see safety note 8). Fit them with the battery disconnected. |
+| Driver logic supply | | | OPEN ITEM for the hardware owner, UNTESTED. The module is not identified (ASSUMED L298N style), so how its logic is powered is undecided. Before the first power on, read the module's own markings and record: the regulator jumper (often labelled 5V-EN) and whether it must be fitted or removed, the highest battery voltage the module's regulator accepts, and whether its 5V terminal is then an input or an output. Never join a regulator output to the Mega 5V pin or to another supply. This jumper is not the ENA or ENB jumper; the ENA and ENB jumpers stay removed. |
 
 Pins 5 and 6 are PWM outputs on timers 3 and 4 of the Mega (PROVED,
 Arduino AVR core `pins_arduino.h` for the Mega), so they do not touch
@@ -164,7 +166,7 @@ lines. Edit only there.
 |---|---|---|
 | `LEFT_PWM_PIN`, `LEFT_IN1_PIN`, `LEFT_IN2_PIN` | 5, 22, 23 | Left side enable and direction pins. |
 | `RIGHT_PWM_PIN`, `RIGHT_IN3_PIN`, `RIGHT_IN4_PIN` | 6, 24, 25 | Right side enable and direction pins. |
-| `LEFT_INVERT`, `RIGHT_INVERT` | false, false | Set true for a side that runs backward on `FWD`, then upload again. Swapping that motor's two wires does the same. |
+| `LEFT_INVERT`, `RIGHT_INVERT` | false, false | Set true for a side that runs backward on `FWD`, then, with the motor battery disconnected, upload again. Swapping that motor's two wires does the same. |
 | `DRIVE_PWM` | 150 of 255 | Duty for `FWD` and `BACK`. |
 | `TURN_PWM` | 140 of 255 | Duty for `LEFT` and `RIGHT`. |
 
@@ -212,6 +214,8 @@ a reported state only.
    the stop of last resort.
 3. Upload this sketch before the motor battery is connected for the
    first time. An older sketch leaves the six motor pins as inputs.
+   Motor power stays off for every upload, every invert flag change
+   and every rewiring: an upload resets the Mega (note 8).
 4. Deadman: 500 ms (DESIGN). A moving base that gets no drive token
    for 500 ms halts by itself and replies `HALT` with cause
    `deadman`. The laptop repeats its drive token every 100 ms
@@ -227,7 +231,10 @@ a reported state only.
    the host at the top of every loop pass and again right after each
    ping, so a token acts at most about 31 ms after its last byte
    arrives, plus about 6 ms for each reply that has to print ahead of
-   it in the same read. With no ping in progress it is under 1 ms.
+   it in the same read. With no ping in progress the heartbeat can still print first: the
+   sketch reads the host between its two outputs, so a HALT waits for
+   at most one heartbeat line, about 9.5 ms on the wire (COMPUTED from
+   a 109 byte line at 115200 baud; pin latency UNMEASURED).
    The deadman and the watchdog are checked at the same two points
    and before every line, and no ping starts within 40 ms (DESIGN)
    before one of their limits, so a ping never makes them late: each
@@ -244,8 +251,12 @@ a reported state only.
    floating inputs (PROVED, ATmega2560 datasheet: I/O pins are
    tri-stated during reset). What the driver does with floating
    inputs is UNTESTED. A 10 k (DESIGN) pulldown resistor from ENA to
-   GND and from ENB to GND is the usual way to hold a driver off
-   through that window; it is UNTESTED here too. The window is about
+   GND and from ENB to GND is REQUIRED before the motor battery is
+   connected, and checked with a meter (each enable pin reads near
+   0 V with the Mega unpowered and the driver's own jumpers removed).
+   Without them the enables float whenever the Mega resets or loses
+   power, and the software deadman cannot act in that window. The
+   effect of the pulldowns is UNTESTED here. The window is about
    1.5 s after a port open (COMPUTED estimate: about 1 s of bootloader
    by its source comment plus the 500 ms (DESIGN) in `setup()`,
    UNMEASURED). It
@@ -259,7 +270,7 @@ a reported state only.
    been quiet for 2.0 s and 1.0 s (DESIGN); any other program that
    keeps writing holds the board in its bootloader, pins floating,
    for as long as it writes. If a wheel twitches in any of these
-   windows, fit the pulldowns before the wheels touch the ground.
+   windows, stop and recheck the pulldowns; they are not optional.
 9. If the Mega is powered only by USB, pulling the cable removes its
    power and the pins float again (same note as 8). If it is powered
    from the battery, pulling the cable leaves the deadman running
@@ -282,7 +293,7 @@ arduino-cli upload -p PORT --fqbn arduino:avr:mega firmware/arduino/mega_sonar
 `PORT` is the device that `board list` prints for the Mega, for
 example `/dev/cu.usbmodem1101`. Upload only to a board that `board
 list` identifies. The compile result on the build machine (COMPUTED,
-arduino:avr 1.8.8): 7738 bytes of flash (3 percent of 253952) and 697
+arduino:avr 1.8.8): 7734 bytes of flash (3 percent of 253952) and 697
 bytes of RAM (8 percent of 8192). A compile is not a hardware result.
 Then follow "Rover drive bench test" in TEST.md.
 

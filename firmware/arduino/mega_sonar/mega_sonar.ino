@@ -40,7 +40,9 @@
  *   LF of a token reaching the Mega to the motor pins changing is about
  *   31 ms (one timed out ping plus the sonar print), plus about 6 ms for
  *   each reply that has to print ahead of it in the same read. With no ping
- *   in progress it is one loop pass, under 1 ms. No ping starts within
+ *   in progress it is one loop pass plus at most one heartbeat line (the host
+ *   is read between the two heartbeat outputs, about 9.5 ms on the wire,
+ *   COMPUTED). No ping starts within
  *   40 ms (DESIGN) before a watchdog or deadman limit, so a ping never makes
  *   either timer late: they act at most about 13 ms after their limits (up
  *   to two reply prints ahead of them; with nothing printing, one loop
@@ -237,14 +239,18 @@ void hostLineDone(unsigned long nowMs) {
   }
 }
 
-// Watchdog, then deadman, as FakeMega orders them. millis() differences are
-// unsigned, so rollover is safe.
+// Watchdog, then deadman, as FakeMega orders them. A watchdog reply can block
+// for several ms, so the deadman is checked against a fresh millis() taken
+// after it: a stale time would miss a deadline the print ran past, and the
+// FWD waiting behind it would then renew the deadman. millis() differences
+// are unsigned, so rollover is safe.
 void hostTimers() {
   unsigned long now = millis();
   if (watchdogArmed && now - lastValidMs >= WATCHDOG_MS) {
     watchdogArmed = false;
     decisionState = DECISION_HOLD;
     printDecision(now, "watchdog");
+    now = millis();
   }
   if (driveState != DRIVE_HALT && now - lastDriveMs >= DEADMAN_MS) {
     setDrive(DRIVE_HALT);
@@ -402,5 +408,6 @@ void measureOnce(unsigned long nowMs) {
 // 1 Hz heartbeat so the bridge can tell a live board from a dead link.
 void printHeartbeat(unsigned long nowMs) {
   printHeartbeatTo(Serial, nowMs);
+  serviceHost();  // a HALT that arrived during the first output acts before the second
   printHeartbeatTo(Serial1, nowMs);
 }

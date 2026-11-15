@@ -145,7 +145,11 @@ Before the battery goes on:
    in the sketch (step 6): the expected pins follow the flags.
 2. Motor battery disconnected. Wheels off the ground, base on
    blocks. Wire the driver per the table in README.md. Join the
-   grounds. Remove the ENA and ENB jumpers.
+   grounds. Remove the ENA and ENB jumpers. Fit the 10 k ENA and ENB
+   pulldowns to GND and check them with a meter; they are required
+   before any motor power. Settle the driver logic supply open item
+   in README.md (regulator jumper, battery voltage limit, 5V
+   terminal input or output) before step 6.
 3. Upload, from the repo root:
    `arduino-cli board list`
    `arduino-cli compile --fqbn arduino:avr:mega firmware/arduino/mega_sonar`
@@ -164,13 +168,19 @@ battery switch:
 6. Type `FWD` and press Enter once. Both sides must turn forward and
    stop by themselves after about half a second (deadman, 500 ms
    DESIGN), with a `HALT` reply, cause `deadman`. If a side turns
-   backward, set `LEFT_INVERT` or `RIGHT_INVERT` to true in the config
-   block and upload again.
+   backward, switch the motor battery off and disconnect it first,
+   then set `LEFT_INVERT` or `RIGHT_INVERT` to true in the config
+   block (or swap that motor's two wires), upload, repeat steps 3 and
+   4, and only then restore motor power. Never upload, change a flag
+   or rewire with motor power on.
 7. `BACK`: both sides reverse, then the deadman stop.
 8. `LEFT`: left side reverse, right side forward (spin in place),
    then the deadman stop. `RIGHT`: the mirror.
 9. Keep the wheels turning by sending `FWD` again and again, then
-   send `HALT`: the wheels must stop at once. Start them again and
+   send `HALT`: both enables must go low at once (meter or scope on
+   ENA and ENB, UNMEASURED). A real wheel coasts after the enable
+   drops, so check separately how far it keeps turning; HALT is not
+   an active brake. Start them again and
    send `fwd` (lowercase): the wheels must stop and two `bad_line`
    replies must appear.
 10. Drive group against the board (it commands motion; wheels off the
@@ -218,8 +228,8 @@ again, and report both results.
 | Bridge HTTP works but readings are stale | The Mega stopped sending; check the heartbeat age in /api/sonar | Reset the Mega, check the USB cable |
 | A token gets two `bad_line` replies | Serial Monitor line ending is not Newline, or the token is lowercase or has a space | Set the line ending to Newline, type the token in capitals |
 | Reply says `FWD` but no wheel turns | Battery switch off, ENA or ENB jumper wiring, grounds not joined, or a different driver board | Check the switch, the wiring table in README.md, and the joined grounds |
-| One side runs backward on `FWD` | That motor is wired the other way round | Set `LEFT_INVERT` or `RIGHT_INVERT` to true and upload again, or swap that motor's two wires |
-| Wheels twitch when the laptop opens the port | The Mega resets on port open and its pins float until `setup()` runs | Add the pulldown resistors in README.md safety note 8 |
+| One side runs backward on `FWD` | That motor is wired the other way round | With the motor battery off and disconnected, set `LEFT_INVERT` or `RIGHT_INVERT` to true and upload again, or swap that motor's two wires; restore power only after the boot checks |
+| Wheels twitch when the laptop opens the port | The Mega resets on port open and its pins float until `setup()` runs | The ENA and ENB pulldowns in README.md safety note 8 are required; power down and check that they are fitted |
 | The Mega worked, then sends no lines while a laptop tool is still running | The Mega reset (reset button, a brownout when the motors start) and the bytes the tool keeps sending hold its bootloader, so the sketch does not start and the motor pins float (README.md safety note 8; COMPUTED from the bootloader, UNTESTED) | `run.py` and `drive_bench.py` reopen the port by themselves after 2.0 s and 1.0 s (DESIGN) and print that they do. With any other tool, or if that does not help: battery switch off, quit the tool, start it again. Pressing reset while a tool keeps sending does not help. If it happens whenever the motors start, the Mega supply is sagging: fix the power, do not drive |
 | Motors run at full speed whatever the duty | ENA or ENB jumper still fitted | Remove both jumpers so pins 5 and 6 set the speed |
 
