@@ -66,6 +66,13 @@ extension CKStatusPill.Tone {
     }
 }
 
+extension LaptopLinkStatus {
+    /// The row of the shared laptop table for the app's stream state. Run and Tools both read it.
+    init(host: String, recording: Bool, stream: StreamClient.ConnectionState) {
+        self.init(host: host, recording: recording, link: Link(rawValue: stream.rawValue) ?? .disconnected)
+    }
+}
+
 /// Word and tone mappings used by Run (spec section 4.7 for UWB).
 enum RunWords {
     /// GPS readiness pill; nil fix means searching.
@@ -164,25 +171,13 @@ private struct RunLaptopPill: View {
         .accessibilityIdentifier("laptopPill")
     }
 
+    /// Words, spoken label and tone from `LaptopLinkStatus` (RoverLogic), the table the Tools
+    /// Laptop card reads too.
     private var pill: CKStatusPill {
-        if serverHost.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
-            return CKStatusPill(text: "Local log", tone: .neutral, systemImage: "laptopcomputer",
-                                spoken: "Local log only, no laptop set")
-        }
-        guard recording else {
-            return CKStatusPill(text: "Laptop set", tone: .neutral, systemImage: "laptopcomputer")
-        }
-        switch stream.state {
-        case .connected:
-            return CKStatusPill(text: "Laptop connected", tone: .trusted, systemImage: "laptopcomputer",
-                                updatesFrequently: true)
-        case .connecting:
-            return CKStatusPill(text: "Laptop connecting", tone: .warning, systemImage: "laptopcomputer",
-                                updatesFrequently: true)
-        case .disconnected:
-            return CKStatusPill(text: "Laptop off", tone: .neutral, systemImage: "laptopcomputer",
-                                updatesFrequently: true)
-        }
+        let status = LaptopLinkStatus(host: serverHost, recording: recording, stream: stream.state)
+        return CKStatusPill(text: status.runText, tone: CKStatusPill.Tone(status.tone),
+                            systemImage: "laptopcomputer", spoken: status.spoken,
+                            updatesFrequently: status != .localLog && status != .set)
     }
 }
 

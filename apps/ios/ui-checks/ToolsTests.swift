@@ -18,6 +18,10 @@ final class ToolsTests: QACase {
     func testEveryRowOpens() {
         launch(["--initial-tab", "tools"])
         shot("tools-top")
+        // Blank address: Tools says the same about the laptop as the Run pill.
+        let laptop = app.otherElements["Laptop"].descendants(matching: .any)
+        XCTAssertTrue(laptop["Local log only, no laptop set"].exists, "Laptop card reads LOCAL LOG with no address")
+        XCTAssertFalse(laptop["Laptop off"].exists, "no OFF without an address")
         XCTAssertTrue(app.buttons["Open assistant"].exists, "Open assistant")
         for (i, title) in Self.rows.enumerated() {
             open(title)

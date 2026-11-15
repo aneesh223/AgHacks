@@ -71,6 +71,8 @@ final class PairingTests: QACase {
         let relaunched = laptop()
         XCTAssertEqual(relaunched.0, "10.1.2.3", "host survives relaunch")
         XCTAssertEqual(relaunched.1, "8799", "port survives relaunch")
+        XCTAssertTrue(app.otherElements["Laptop"].descendants(matching: .any)["Laptop set"].exists,
+                      "Tools reads SET right after pairing, as the Run pill does")
         selectTab("Run")
         let pill = app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Laptop'")).firstMatch
         XCTAssertTrue(pill.exists, "Run laptop pill shows a set laptop: \(pill.label)")
