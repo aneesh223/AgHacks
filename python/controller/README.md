@@ -280,8 +280,11 @@ switch (all UNTESTED on hardware until someone does it and records it):
    the sketch's config block and upload again.
 3. Hold `w` and release: the wheels stop. Hold `w` and press space: they stop
    and stay stopped until `r`.
-4. Hold `w` and pull the USB cable: the wheels stop within about 0.5 s (the
-   deadman). The bench either ends with a serial fault or says the Mega went
+4. Hold `w` and pull the USB cable: the wheels stop, within about 0.5 s by the
+   deadman if the Mega has its own power; if it is fed only by USB the pull
+   removes its power instead and this step does not show the deadman (firmware
+   README safety note 9). Step 5 shows it on any power arrangement. The bench
+   either ends with a serial fault or says the Mega went
    silent, is disarmed and tries to reopen the port; plug the cable back and
    start the bench again if it ended.
 5. Hold `w` and, from a second terminal, `kill -9` the bench: the wheels stop
