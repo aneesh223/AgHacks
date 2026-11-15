@@ -27,9 +27,12 @@ e4 = IO13, f14 = IO12. IO13 and IO14 are fine.
   (ASSUMED from ESP32 boot strapping, UNTESTED). That wire must move.
 - Preferred wiring (matches the hardware team's schematic and the firmware):
   both left motor gates to GPIO13, both right motor gates to GPIO14. Each gate
-  has its own series resistor (value not recorded: write it down) and its own
-  10 kOhm pulldown to ground. All grounds tied: ESP32 GND, every MOSFET source,
-  motor battery negative.
+  has its own small series resistor (about 100 to 220 Ohm, DESIGN; write down
+  the value used) and its own 10 kOhm pulldown from gate to source, on the
+  MOSFET side of the resistor. A pulldown on the ESP32 side forms a divider
+  with the series resistor: with 1 kOhm it leaves about 3.0 V at the gate
+  (COMPUTED), which is marginal at 3.3 V. All grounds tied: ESP32 GND, every
+  MOSFET source, motor battery negative.
 - Write down which two MOSFETs drive the left motor and which two the right.
   The pairing is not recorded anywhere yet.
 - The firmware drives only GPIO13 and GPIO14. If four separate gate pins are
@@ -40,14 +43,16 @@ e4 = IO13, f14 = IO12. IO13 and IO14 are fine.
 PASS: no wire on IO0 or IO12; left gates on IO13, right gates on IO14; series
 resistor value, pulldowns and left/right pairing written down.
 
-## 2. Continuity, all power off
+## 2. Meter checks, all power off
 
-Multimeter on continuity, everything unplugged.
-- No neighbouring pads on the ESP32-CAM header bridged, especially around
-  IO12, IO13, IO14, IO15, IO2, IO0.
-- Each gate pin (IO13, IO14) to GND reads about the pulldown value
-  (10 kOhm DESIGN; two pulldowns in parallel on one pin read about 5 kOhm,
-  COMPUTED). Ground tie: ESP32 GND to battery negative beeps.
+Everything unplugged.
+- Continuity mode: no neighbouring pads on the ESP32-CAM header bridged,
+  especially around IO12, IO13, IO14, IO15, IO2, IO0. ESP32 GND to battery
+  negative beeps (grounds tied).
+- Resistance (ohms) mode, with the ESP32-CAM unplugged from the breadboard
+  (in circuit its own pulls change the reading, ASSUMED): each gate net to
+  GND reads about the pulldown value (10 kOhm DESIGN; two pulldowns in
+  parallel on one net read about 5 kOhm, COMPUTED).
 
 PASS: no bridge; each gate to GND near its expected value; grounds tied.
 
@@ -78,6 +83,20 @@ PASS: both boot lines, heartbeats, both gates below about 0.1 V (DESIGN).
 If no boot reply: the board is in download mode or the sketch is not
 uploaded; check IO0 first.
 
+4b. Reset pulse check, motor battery switch still OFF. GPIO14 has a weak
+pullup at reset and may be driven by the boot ROM before the sketch runs,
+which a pulldown cannot hold (UNTESTED); GPIO13 is expected to stay low
+(ASSUMED). Put an LED with a 1 kOhm resistor (DESIGN) from each gate net to
+GND, or a scope probe. Press reset 5 times, then close and open the serial
+port 5 times (opening the port can reset the board through the programmer's
+DTR and RTS lines, ASSUMED).
+
+PASS: no flash and no pulse on either gate in all 10 resets. Any pulse: stop,
+battery stays off, write down which gate; moving that gate to a pin that is
+held low at reset is a wiring and firmware change for the team (one option to
+discuss is GPIO12, whose pulldown holds it at its required boot level,
+ASSUMED).
+
 ## 5. Wheels on blocks, motor switch within reach of a person
 
 G7 steps 1 to 6 (`docs/DEMO-PLAN.md` section 4), adapted to this board.
@@ -85,28 +104,29 @@ Close the serial monitor first: one program owns the port.
 `.venv/bin/python python/controller/drive_bench.py --port <port>`. Keys:
 `r` arm, `w` FWD, `a` LEFT, `d` RIGHT, `s` sends BACK, space HALT, `q` quit.
 
-Known conflict, not fixed (Sat Nov 14): `drive_bench.py` disarms after 1.0 s
-with no line of any kind from the board (`SILENT_S`, DESIGN). The Mega sends
-sonar at 10 Hz; this board sends only the 1 Hz heartbeat the contract fixes
-(`docs/INTERFACES.md`, DESIGN), right at that limit, so the tool may disarm
-and reopen the port while idle (UNTESTED). A disarm stops nothing that is
-not already stopped, but if it happens, run steps 2 to 7 from miniterm
-instead (type `FWD`, `LEFT`, `RIGHT`, `HALT`, `BACK`, each with Enter, and
-watch the replies) and write that down. Opening the port may also reset the
-board through the programmer's DTR and RTS lines (ASSUMED): wait for the
-boot replies before sending anything.
+Opening the port may reset the board (ASSUMED): wait for the boot replies
+before arming. The bench tool sends HALT every 0.1 s (DESIGN) even while
+disarmed, and each gets a drive reply, so the line stays busy without sonar.
 1. Battery on. Bench connects; wheels stay still.
+1b. Reset with the battery on: press reset once, then quit and restart the
+   bench tool once. PASS: no wheel moves at either reset (step 4b passed
+   first).
 2. `w`: both wheels forward. `a`: only the right wheel turns. `d`: only the
    left wheel turns. A wrong wheel means the pairing is swapped: battery off,
    fix the wiring, repeat.
-3. `s` (BACK): reply `drive` `HALT` `cmd`, nothing moves.
+3. `s` (BACK): reply `drive` `HALT` `cmd`, nothing moves. Holding `s` for
+   0.5 s or more prints "has not confirmed BACK" (the reply is HALT): that
+   warning is expected and counts as a PASS.
 4. Space (HALT) while driving stops both wheels 5 of 5.
 5. Key release stops them 5 of 5. Ctrl-C stops them 5 of 5.
-6. Deadman: laptop goes quiet while driving (stop the tool, or pull the USB).
-   Wheels stop within about 0.55 s (DESIGN: the 500 ms deadman in the sketch
-   plus the 50 ms tolerance in `docs/INTERFACES.md`). Pulling USB on a USB powered ESP32 tests
-   loss of power, not the deadman; also send one `FWD` from miniterm and
-   confirm `drive` `HALT` `deadman` about 0.5 s later (DESIGN).
+6. Deadman, the primary test: quit the bench tool, open miniterm
+   (`.venv/bin/python -m serial.tools.miniterm <port> 115200`), wait for the
+   boot replies, type `FWD` and Enter once, then nothing. PASS: the wheels
+   start, then stop with one `drive` `HALT` `deadman` line within about 0.55 s
+   (DESIGN: the 500 ms deadman in the sketch plus the 50 ms tolerance in
+   `docs/INTERFACES.md`), 5 of 5. Quitting the bench tool with `q` or Ctrl-C
+   sends HALT, and pulling the USB cuts the board's power, so neither tests
+   the deadman.
 7. Watchdog: in miniterm type `HOLD` and Enter, then send nothing for 1000 ms.
    PASS: one `decision` `HOLD` `watchdog` line. (The bench tool sends only
    drive tokens, so it never arms the watchdog.)
@@ -119,13 +139,15 @@ down what happened.
 | Step | Check | Result | Observed |
 |---|---|---|---|
 | 1 | Wiring: IO0 and IO12 free, gates on IO13/IO14, values and pairing recorded | | |
-| 2 | Continuity: no bridges, gate to GND values, grounds tied | | |
+| 2 | Meter: no bridges, gate net to GND values, grounds tied | | |
 | 3 | Parts: MOSFET logic level, diodes, stall current | | |
 | 4 | Boot lines, heartbeat, gates below 0.1 V | | |
+| 4b | No gate pulse in 5 resets and 5 port opens | | |
 | 5.1 | Bench connects, wheels still | | |
+| 5.1b | No wheel motion at reset with the battery on | | |
 | 5.2 | FWD, LEFT, RIGHT turn the right wheels | | |
 | 5.3 | BACK replies HALT, no motion | | |
 | 5.4 | HALT 5 of 5 | | |
 | 5.5 | Key release 5 of 5, Ctrl-C 5 of 5 | | |
-| 5.6 | Deadman stop within about 0.55 s | | |
+| 5.6 | Deadman (single FWD in miniterm) stop within about 0.55 s, 5 of 5 | | |
 | 5.7 | Watchdog reply after 1000 ms | | |

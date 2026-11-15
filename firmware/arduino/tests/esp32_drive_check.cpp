@@ -39,6 +39,13 @@ static int serial1Begins = 0;
 static int pulseCalls = 0;
 static int gateWritesBeforeOutput = 0;  // a write to a gate that was not yet an output
 static bool inSetup = true;
+// Which peripheral owns each pin, as in the ESP32 Arduino core 3.x: pinMode puts a
+// pin on the GPIO bus, analogWrite detaches it and attaches LEDC, and digitalWrite
+// on a pin that is not on the GPIO bus does nothing (esp32-hal-gpio.c, core 3.3.12).
+enum { BUS_NONE = 0, BUS_GPIO = 1, BUS_LEDC = 2 };
+static int busOf[PIN_COUNT];
+static int ignoredGateWrites = 0;        // digitalWrite on a gate the core would ignore
+static bool gpioLowBeforeLedc[PIN_COUNT]; // pinMode OUTPUT then digitalWrite LOW before the first analogWrite
 static int gateHighDuringBoot = 0;       // a nonzero write to a gate before setup() returned
 
 static bool isGate(int pin) { return pin == LEFT_GATE || pin == RIGHT_GATE; }
@@ -52,16 +59,22 @@ static bool gatesOutputLow() {
 
 static unsigned long fakeMillis = 0;
 
-void pinMode(int pin, int mode) { touch(pin); modeOf[pin] = mode; }
+void pinMode(int pin, int mode) { touch(pin); modeOf[pin] = mode; busOf[pin] = BUS_GPIO; }
 void digitalWrite(int pin, int val) {
   touch(pin);
   if (isGate(pin) && modeOf[pin] != OUTPUT) gateWritesBeforeOutput++;
+  if (busOf[pin] != BUS_GPIO) {  // the real core ignores it
+    if (isGate(pin)) ignoredGateWrites++;
+    return;
+  }
   if (isGate(pin) && inSetup && val) gateHighDuringBoot++;
+  if (isGate(pin) && modeOf[pin] == OUTPUT && !val) gpioLowBeforeLedc[pin] = true;
   dutyOf[pin] = val ? 255 : 0;
 }
 void analogWrite(int pin, int val) {  // the ESP32 core attaches the pin as an output
   touch(pin);
   modeOf[pin] = OUTPUT;
+  busOf[pin] = BUS_LEDC;
   if (isGate(pin) && inSetup && val) gateHighDuringBoot++;
   dutyOf[pin] = val;
 }
@@ -156,6 +169,8 @@ int main() {
   check("boot: no gate is ever driven high during setup()", gateHighDuringBoot == 0);
   check("boot: both gates are OUTPUT and LOW before Serial.begin", beginSeen && gatesLowAtBegin);
   check("boot: no gate write before the gate is an output", gateWritesBeforeOutput == 0);
+  check("boot: each gate is made an OUTPUT and written LOW on the GPIO bus before LEDC takes it",
+        gpioLowBeforeLedc[LEFT_GATE] && gpioLowBeforeLedc[RIGHT_GATE]);
   check("boot: Serial at 115200 (UART0)", Serial.baud == 115200);
   check("boot: Serial1 is never started", serial1Begins == 0);
   expectReplies("boot replies: decision HOLD then drive HALT, cause boot",
@@ -195,8 +210,7 @@ int main() {
   unsigned long t1 = fakeMillis;
   expectReplies("TREAT reply", reply("decision", t1, "TREAT", "cmd"));
   advance(999);
-  takeReplies();
-  check("watchdog: no reply before 1000 ms", true);
+  expectReplies("watchdog: no reply before 1000 ms", "");
   advance(1);
   expectReplies("watchdog: HOLD at 1000 ms", reply("decision", t1 + 1000, "HOLD", "watchdog"));
   send("PING\n"); pass();
@@ -226,6 +240,7 @@ int main() {
   bool onlyGates = true;
   for (int p : touchedPins) if (!isGate(p)) { onlyGates = false; printf("  touched pin %d\n", p); }
   check("no pin call on any pin but GPIO13 and GPIO14 (none on 22 to 25, 9 or 10)", onlyGates);
+  check("no digitalWrite on a gate after LEDC took it (the core would ignore it)", ignoredGateWrites == 0);
 
   printf("%s: %d checks, %d failed (ESP32-CAM board block, native, no hardware)\n",
          failures ? "RED" : "GREEN", checks, failures);

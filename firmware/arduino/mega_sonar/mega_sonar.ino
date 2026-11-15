@@ -71,10 +71,14 @@
  *   N channel MOSFET gates, forward only (LOWSIDE_MOSFET forced on). Gate
  *   pins: left GPIO13, right GPIO14, in the ESP32 gate pin block below. No
  *   sonar ping, no Serial1 mirror, and no pin call on 22 to 25, 9 or 10 (on
- *   this board they are camera or flash nets). Both gates are made outputs
- *   and driven LOW first in setup(), before Serial.begin; the 10 kOhm gate
- *   pulldowns hold them until then. Serial is UART0 at 115200 through the
- *   programmer board. Heartbeat lines still go to Serial.
+ *   this chip they are camera or flash nets, or do not exist). Both gates are
+ *   made outputs and driven LOW first in setup(), before Serial.begin. Before
+ *   that, from reset until setup(), the 10 kOhm gate pulldowns are expected to
+ *   hold GPIO13 low (ASSUMED); GPIO14 is a JTAG pin with a weak pullup at reset
+ *   and may be driven by the boot ROM, which a pulldown cannot hold (UNTESTED):
+ *   check both gates for a pulse at reset on the bench before the motors are
+ *   powered (../../esp32cam/BENCH-MOSFET.md, step 4). Serial is UART0 at 115200
+ *   through the programmer board. Heartbeat lines still go to Serial.
  *
  * Numbers and labels:
  *   Range 2 cm to 400 cm: PROVED, HC-SR04 datasheet.
