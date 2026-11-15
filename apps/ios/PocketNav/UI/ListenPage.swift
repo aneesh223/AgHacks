@@ -67,13 +67,9 @@ struct ListenPage: View {
 
     private func resultCard(_ result: ORAudioResult) -> some View {
         CKCard {
-            ListenResultBody(result: result, assistantBlocked: controller.isRecording) {
+            ListenResultBody(result: result, assistantBlocked: controller.isRecording,
+                             laptopNote: bench.laptopNote) {
                 openAssistant()
-            }
-            if let note = bench.laptopNote {
-                Text(note)
-                    .font(CKFont.qualifier).foregroundStyle(CKColor.textSecondary)
-                    .accessibilityIdentifier("listenLaptopNote")
             }
         }
         .accessibilityLabel("Result")

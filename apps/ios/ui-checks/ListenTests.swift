@@ -91,6 +91,11 @@ final class ListenTests: QACase {
     func testExplainDisabledWhileRecordingAndPushWhenIdle() {
         launch(["--initial-tab", "listen", "--simulated-audio", "confident", "--auto-start-capture"])
         XCTAssertTrue(stopButton.waitForExistence(timeout: 8), "auto start capture")
+        // The line the operator waits for sits under the result, above the capture bar, unscrolled.
+        let note = app.descendants(matching: .any)["listenLaptopNote"]
+        XCTAssertTrue(note.waitForExistence(timeout: 5), "laptop note on the result card")
+        XCTAssertTrue(fullyVisible(note), "laptop note visible without scrolling: \(note.frame)")
+        XCTAssertLessThanOrEqual(note.frame.maxY, explain.frame.minY, "laptop note reads above Explain")
         XCTAssertTrue(scrollTo(explain))
         XCTAssertFalse(explain.isEnabled, "Explain disabled while recording")
         explain.tap()

@@ -5,11 +5,21 @@ struct ListenResultBody: View {
     let result: ORAudioResult
     /// True while the cart capture is recording; the assistant stays disabled then.
     let assistantBlocked: Bool
+    /// Whether this one result reached the laptop ("Sending to laptop", "Sent to laptop",
+    /// "Not sent: laptop not connected"); nil draws no line.
+    var laptopNote: String? = nil
     let explain: () -> Void
 
     var body: some View {
         VStack(alignment: .leading, spacing: CKSpacing.md) {
             if result.isConfident { confident } else { noCall }
+            if let laptopNote {
+                // Directly under the result: during a capture this is the line the operator waits
+                // for, and under the button it sat behind the capture bar.
+                Text(laptopNote)
+                    .font(CKFont.qualifier).foregroundStyle(CKColor.textSecondary)
+                    .accessibilityIdentifier("listenLaptopNote")
+            }
             CKBigButton(title: "Explain with assistant", systemImage: "text.bubble",
                         role: result.isConfident ? .primary : .secondary,
                         hint: "Opens the local assistant with this observation", action: explain)
