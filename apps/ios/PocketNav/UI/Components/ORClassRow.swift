@@ -40,7 +40,8 @@ struct ORClassRow: View {
     /// meter width, spoken as a whole percent. For the old binary diagnostic (`note` set) it is a
     /// raw score, spoken "%.2f" with the note.
     let score: Double
-    /// The top row of a confident result is set in `CKFont.button`.
+    /// The top row of a confident result is set in `CKFont.tile`, the size of GO, SLOW, STOP on
+    /// Run and of the lane distance on Sense: the result is the largest text on Listen.
     var prominent: Bool = false
     /// Muted meter and an extra note line (abstained raw score: "raw, not a call").
     var note: String? = nil
@@ -49,7 +50,7 @@ struct ORClassRow: View {
     var body: some View {
         VStack(alignment: .leading, spacing: CKSpacing.sm) {
             Text(name)
-                .font(prominent ? CKFont.button : CKFont.body.weight(.semibold))
+                .font(prominent ? CKFont.tile : CKFont.body.weight(.semibold))
                 .foregroundStyle(CKColor.textPrimary)
                 .fixedSize(horizontal: false, vertical: true)
             ORMeter(fraction: score, muted: muted)

@@ -35,6 +35,12 @@ final class ListenTests: QACase {
             XCTAssertFalse(app.staticTexts.matching(NSPredicate(format: "label == %@", score)).firstMatch.exists,
                            "score \(score) not printed")
         }
+        // The result is the largest text on the page (30 pt, DESIGN bound) and larger than a button label.
+        let top = app.staticTexts["Insect activity"].frame.height
+        let button = app.buttons["Record ambient"].staticTexts["Record ambient"].frame.height
+        print("QA_LISTEN_TOP class=\(top) button=\(button)")
+        XCTAssertGreaterThanOrEqual(top, 30, "top class name is the tab's verdict")
+        XCTAssertGreaterThan(top, button, "top class name larger than a button label")
         XCTAssertTrue(explain.isEnabled, "Explain enabled when idle")
         scrollTo(explain)
         shot("listen-confident")
@@ -48,6 +54,7 @@ final class ListenTests: QACase {
                        "no ranked rows when the model abstained")
         let texts = app.otherElements["Result"].staticTexts.allElementsBoundByIndex.map(\.label)
         print("QA_ABSTAIN_TEXTS \(texts)")
+        XCTAssertGreaterThanOrEqual(app.staticTexts["No call"].frame.height, 30, "No call carries the weight of a named class")
         XCTAssertTrue(explain.isEnabled)
         shot("listen-abstained")
     }

@@ -56,7 +56,7 @@ struct ListenResultBody: View {
 
     private var noCallLine: some View {
         Text("No call")
-            .font(CKFont.instruction).foregroundStyle(CKColor.textPrimary)
+            .font(CKFont.tile).foregroundStyle(CKColor.textPrimary)
             .accessibilityValue(spokenNoCall)
     }
 
