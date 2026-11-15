@@ -7,6 +7,51 @@ final class RobustnessTests: QACase {
         XCTAssertEqual(app.state, .runningForeground, "app not in foreground after \(context)", file: file, line: line)
     }
 
+    /// The Run pill tells the truth about the laptop link (needs link_schedule.py running on the Mac
+    /// with the same port, TEST_RUNNER_QA_LINK_PORT). Receiver down for 10 s after Start: never
+    /// "Laptop connected". Receiver up: connected within about 3 s. Receiver killed for 10 s:
+    /// not connected during the gap, connected again after it.
+    func testLaptopLinkTellsTheTruth() throws {
+        guard let port = ProcessInfo.processInfo.environment["QA_LINK_PORT"], !port.isEmpty else {
+            throw XCTSkip("start link_schedule.py and set TEST_RUNNER_QA_LINK_PORT")
+        }
+        launch(["--initial-tab", "run", "--auto-start-capture",
+                "-pocketnav.server_host", "127.0.0.1", "-pocketnav.server_port", port])
+        XCTAssertTrue(stopButton.waitForExistence(timeout: 10), "capture started")
+        // Align with the schedule: the capture's own elapsed time (capture bar), not the test's
+        // clock, which starts a few seconds late.
+        let t0 = Date().addingTimeInterval(-Double(captureCounts()?.seconds ?? 0))
+        let pill = app.buttons["laptopPill"]
+        func label() -> String { pill.exists ? pill.label : "none" }
+        func elapsed() -> Double { Date().timeIntervalSince(t0) }
+        func waitFor(_ want: Bool, until limit: Double) -> Double? {
+            while elapsed() < limit {
+                if (label() == "Laptop connected") == want { return elapsed() }
+                usleep(200_000)
+            }
+            return nil
+        }
+        // 1. Receiver down until about 10 s: sample to 9 s, never connected.
+        var early = Set<String>()
+        while elapsed() < 9 { early.insert(label()); usleep(200_000) }
+        XCTAssertFalse(early.isEmpty, "the pill was sampled while the receiver was down")
+        XCTAssertFalse(early.contains("Laptop connected"), "receiver down must not read connected: \(early)")
+        // 2. Receiver up at about 10 s: connected by about 13 s (3 s, DESIGN) plus slack.
+        let up = waitFor(true, until: 14)
+        // 3. Killed at about 20 s: not connected during the gap (by 27 s at the latest).
+        _ = waitFor(true, until: 20)
+        let gap = waitFor(false, until: 28)
+        // 4. Restarted at about 30 s: connected again by about 34 s.
+        let back = waitFor(true, until: 35)
+        print("QA_LINK early=\(early) connected_at=\(String(describing: up)) gap_at=\(String(describing: gap)) back_at=\(String(describing: back))")
+        shot("run-link-after-restart")
+        XCTAssertNotNil(up, "connected after the receiver came up")
+        XCTAssertNotNil(gap, "not connected while the receiver was down")
+        XCTAssertNotNil(back, "connected again after the restart")
+        while elapsed() < 38 { usleep(200_000) }
+        stopCapture()
+    }
+
     func testBackgroundAndForegroundWhileRecording() {
         launch()
         startCapture()

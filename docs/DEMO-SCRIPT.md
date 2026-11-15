@@ -1,5 +1,9 @@
 # BiteCount Auto demo script, 5 minutes, finals Sun Nov 15, 1pm
 
+**SUPERSEDED by `docs/DEMO-PLAN.md`. This script contains cut features
+(PocketGuard, the spray inhibit, the one-tap order, the laptop dashboard) and
+numbers that are not in `TRUTH.md`. Do not use it; it is kept for history.**
+
 Precision and Digital Agriculture Hackathon, UIUC. Automation track.
 Team: Aritro plus teammate. Hardware on stage: two iPhones (iPhone 17
 Pro Max as Phone 1, teammate phone as Phone 2), one tripod, one

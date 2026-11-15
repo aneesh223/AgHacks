@@ -121,6 +121,11 @@ final class DemoController: ObservableObject {
         arManager.onEvent = { [weak self] name, message in
             self?.handleEvent(name: name, message: message)
         }
+        // Session interrupted or failed: no frames follow, so VIO and LiDAR are invalid at once.
+        arManager.onSessionInterrupted = { [weak self] in
+            guard let self, self.isRecording else { return }
+            self.health.arSessionInterrupted(tMono: LocalLogger.nowMono())
+        }
         // GPS fixes (about 1 Hz).
         locationManager.onFix = { [weak self] fix in
             self?.handleGPSFix(fix)
@@ -192,6 +197,8 @@ final class DemoController: ObservableObject {
             note: (health.simulatedDead.isEmpty ? "" : Self.faultsMessage(health.simulatedDead) + " ")
                 + "ARKit is Apple's VIO. Team contribution is the fusion layer, health monitor, and evaluation harness. Phone accuracy, useful depth range and calibration are UNMEASURED for this run. Phone results do not establish robot accuracy or treatment authorization."
         )
+        // Sent first by every socket that opens (same seq), so the laptop's file opens with it.
+        stream.setBootstrap(startRecord)
         emit(startRecord)
         if !health.simulatedDead.isEmpty {
             handleEvent(name: "rehearsal_faults", message: Self.faultsMessage(health.simulatedDead))
@@ -211,8 +218,8 @@ final class DemoController: ObservableObject {
             uwb.start(relayHost: serverHost, arSession: arManager.session)
         }
 
-        // 1 Hz health tick: GPS staleness scoring plus a health
-        // snapshot on the stream and in the log.
+        // 1 Hz health tick: GPS, VIO and LiDAR staleness scoring plus a
+        // health snapshot on the stream and in the log.
         healthTimer?.invalidate()
         healthTimer = Timer.scheduledTimer(withTimeInterval: 1.0, repeats: true) { [weak self] _ in
             self?.healthTick()
@@ -376,6 +383,13 @@ final class DemoController: ObservableObject {
         logger.append(record)
         stream.send(record, completion: delivered)
         return true
+    }
+
+    /// The app became active: while recording, the laptop link reconnects now if it was waiting to
+    /// retry, or checks a connected socket is still alive.
+    func appBecameActive() {
+        guard isRecording else { return }
+        stream.appBecameActive()
     }
 
     private func handleEvent(name: String, message: String) {
