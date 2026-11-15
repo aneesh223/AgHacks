@@ -24,6 +24,17 @@ SYNTHETIC fake Mega today and against the real Mega with `--port`.
   same port at the same time.
 - Opening the port resets the Mega (DTR). The laptop waits up to 3 s
   (DESIGN) for the boot reply before it sends anything that matters.
+- A Mega that resets while the port stays open (reset button, a brownout
+  when the motors start) does not come back by itself while the laptop
+  keeps writing: the stock Mega 2560 bootloader (arduino:avr 1.8.8,
+  `stk500v2`; ASSUMED to be on the Elegoo board) waits about 1 s (source
+  comment, UNMEASURED) for a first byte, and once it has one it starts the
+  sketch only after 9.0 s without any byte (COMPUTED from the shipped
+  bootloader by two reviewers, UNTESTED on hardware). So when the Mega has
+  sent lines and then none for 2.0 s (`run.py`, the stale limit) or 1.0 s
+  (`drive_bench.py`), both DESIGN, the laptop closes and reopens the port,
+  which resets the board, and sends nothing for the boot wait above. It
+  repeats that once per boot wait for as long as the Mega stays silent.
 
 ### Laptop to Mega: fixed tokens, one per line
 

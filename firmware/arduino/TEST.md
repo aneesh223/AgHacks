@@ -218,6 +218,7 @@ again, and report both results.
 | Reply says `FWD` but no wheel turns | Battery switch off, ENA or ENB jumper wiring, grounds not joined, or a different driver board | Check the switch, the wiring table in README.md, and the joined grounds |
 | One side runs backward on `FWD` | That motor is wired the other way round | Set `LEFT_INVERT` or `RIGHT_INVERT` to true and upload again, or swap that motor's two wires |
 | Wheels twitch when the laptop opens the port | The Mega resets on port open and its pins float until `setup()` runs | Add the pulldown resistors in README.md safety note 8 |
+| The Mega worked, then sends no lines while a laptop tool is still running | The Mega reset (reset button, a brownout when the motors start) and the bytes the tool keeps sending hold its bootloader, so the sketch does not start and the motor pins float (README.md safety note 8; COMPUTED from the bootloader, UNTESTED) | `run.py` and `drive_bench.py` reopen the port by themselves after 2.0 s and 1.0 s (DESIGN) and print that they do. With any other tool, or if that does not help: battery switch off, quit the tool, start it again. Pressing reset while a tool keeps sending does not help. If it happens whenever the motors start, the Mega supply is sagging: fix the power, do not drive |
 | Motors run at full speed whatever the duty | ENA or ENB jumper still fitted | Remove both jumpers so pins 5 and 6 set the speed |
 
 ## What to bring to the pitch

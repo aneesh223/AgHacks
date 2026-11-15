@@ -67,7 +67,12 @@ class Runner:
     the affected inputs are treated as missing, and the tick is forced to
     HOLD (Mega command HOLD). The loop keeps running; when the transport
     failed and a reopen callable was given, the old transport is closed
-    and a new one opened, at most once per reopen_s. A failed event log write
+    and a new one opened, at most once per reopen_s. The same reopen runs
+    when the Mega has sent lines and then none for the machine's mega_stale_s
+    (DESIGN 2.0 s): a Mega that reset in the middle of a run is held in its
+    bootloader by the bytes this loop writes, and only a reset followed by a
+    silent laptop starts its sketch again (ASSUMED stock Mega 2560
+    bootloader, UNTESTED on hardware). A failed event log write
     is counted and reported; teleop additionally forces HOLD and HALT.
 
     Boot wait (DESIGN): opening the port resets the Mega, so after the
@@ -229,6 +234,19 @@ class Runner:
                 or now >= self.boot_deadline - 1e-9):
             self.boot_deadline = None
         booting = self.boot_deadline is not None
+        if (self.reopen is not None and not booting and "link_read" not in failed
+                and self.link.last_rx is not None
+                and now - self.link.last_rx > self.machine.cfg.mega_stale_s + 1e-9):
+            # The Mega sent lines and then went silent with the port still open. If it reset
+            # (brownout, reset button), the bytes this loop keeps writing hold the stock Mega
+            # 2560 bootloader, the sketch never starts again and the motor pins float. Opening
+            # the port again resets the board, and the boot wait keeps this side silent so the
+            # bootloader can start the sketch. Checked before anything is written on this
+            # tick, and only at the machine's own stale limit, where it holds anyway.
+            self.warner.warn("mega_silent", "no line from the Mega for %.1f s: reopening the "
+                             "port, which resets the Mega" % self.machine.cfg.mega_stale_s)
+            self._maybe_reopen(now)
+            booting = self.boot_deadline is not None
         released = None
         step_fired = fired
         if self.confirm is not None:

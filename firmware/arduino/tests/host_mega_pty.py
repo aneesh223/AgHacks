@@ -38,8 +38,13 @@ Limits, so nobody reads more into a pass than is there:
   to go on after its wait, as the laptop controller does after 3.0 s
   (DESIGN).
 - Host bytes that arrive while the command is down (the boot delay),
-  including the byte that caused a reset, are dropped. A real bootloader
-  also eats them.
+  including the byte that caused a reset, are dropped, and the command
+  still comes back after the boot delay. A real Mega 2560 bootloader also
+  eats them, but then it does NOT come back while bytes keep arriving: it
+  starts the sketch only after 9.0 s without any byte (COMPUTED from the
+  bootloader shipped with arduino:avr 1.8.8, UNTESTED on hardware). This
+  stand in is kinder than the board there; python/controller/tests/
+  test_mega_reset.py has a model of that rule.
 - A pyserial client that calls reset_input_buffer() in the middle of a
   session resets the stand in board. A real board would keep running.
 - With 2 on, a client that stays silent for the idle gap and then sends

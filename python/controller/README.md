@@ -34,7 +34,14 @@ backlog goes stale and HOLDs; see docs/INTERFACES.md section 3.
 Any component error in a tick (feed, audio, trigger, serial read or
 write) is counted, printed once per 5 s (DESIGN), and forces HOLD; the
 loop keeps running and a failed serial port is reopened at most once per
-1.0 s (DESIGN). SIGTERM and SIGHUP send HOLD before exit.
+1.0 s (DESIGN). A Mega that has sent lines and then goes silent for 2.0 s
+(DESIGN, the stale limit) with the port still open gets the same reopen, with
+one warning line: a Mega that reset in the middle of a run is otherwise held in
+its bootloader by the controller's own `PING` and never runs its sketch again
+(docs/INTERFACES.md section 1, Link). The reopen resets the board and the
+3 s boot wait keeps the laptop silent. SYNTHETIC tests only
+(`tests/test_mega_reset.py`, a model of the stock bootloader); UNTESTED on
+hardware. SIGTERM and SIGHUP send HOLD before exit.
 
 Security: the bearing and gate files are unauthenticated input. They
 must be owned by you and not writable by group or others (the
@@ -233,6 +240,15 @@ machine.
   (a boot reply mid run), 1.0 s without any line from the Mega, any keyboard or
   serial fault, `q`, Ctrl-C and the terminal closing. A sound, a stale phone
   feed or a controller HOLD do NOT stop it in this tool.
+- When a Mega that has sent lines goes silent for 1.0 s the bench also closes
+  and reopens the port and sends nothing for the 3.0 s boot wait. A Mega that reset in the
+  middle of a run (reset button, a brownout when the motors start) is otherwise
+  held in its bootloader by the tokens the bench keeps sending, `HALT`
+  included, and never prints a boot reply; the reopen resets it (ASSUMED stock
+  Mega 2560 bootloader; SYNTHETIC tests and one pseudo terminal run, UNTESTED on
+  hardware). Arm again with `r` after the boot reply. If the port cannot be
+  reopened the run ends as a serial fault. Pressing the reset button while a
+  tool is running does not bring the Mega back any sooner than that.
 - If the program is killed outright or the laptop dies, nothing here can send
   `HALT`: only the Mega's own 500 ms deadman stops the motors, and it exists
   only if the drive sketch is the one on the board. Check it before the base
@@ -262,8 +278,9 @@ switch (all UNTESTED on hardware until someone does it and records it):
 3. Hold `w` and release: the wheels stop. Hold `w` and press space: they stop
    and stay stopped until `r`.
 4. Hold `w` and pull the USB cable: the wheels stop within about 0.5 s (the
-   deadman). Plug it back: the bench says the Mega restarted or went silent and
-   is disarmed.
+   deadman). The bench either ends with a serial fault or says the Mega went
+   silent, is disarmed and tries to reopen the port; plug the cable back and
+   start the bench again if it ended.
 5. Hold `w` and, from a second terminal, `kill -9` the bench: the wheels stop
    within about 0.5 s. Only then put the base on the ground.
 

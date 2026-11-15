@@ -239,7 +239,20 @@ a reported state only.
    tri-stated during reset). What the driver does with floating
    inputs is UNTESTED. A 10 k (DESIGN) pulldown resistor from ENA to
    GND and from ENB to GND is the usual way to hold a driver off
-   through that window; it is UNTESTED here too.
+   through that window; it is UNTESTED here too. The window is about
+   1.5 s after a port open (COMPUTED estimate: about 1 s of bootloader
+   by its source comment plus the 500 ms in `setup()`, UNMEASURED). It
+   is much longer when the Mega resets while a laptop tool is running
+   (reset button, a brownout when the motors start): the bootloader
+   takes the tool's next byte as its own and then starts the sketch
+   only after 9.0 s without any byte (COMPUTED from the bootloader
+   shipped with arduino:avr 1.8.8, ASSUMED to be on this board,
+   UNTESTED). `run.py` and `drive_bench.py` therefore reopen the port,
+   which resets the Mega again, and stay silent once the Mega has
+   been quiet for 2.0 s and 1.0 s (DESIGN); any other program that
+   keeps writing holds the board in its bootloader, pins floating,
+   for as long as it writes. If a wheel twitches in any of these
+   windows, fit the pulldowns before the wheels touch the ground.
 9. If the Mega is powered only by USB, pulling the cable removes its
    power and the pins float again (same note as 8). If it is powered
    from the battery, pulling the cable leaves the deadman running
