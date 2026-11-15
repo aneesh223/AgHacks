@@ -325,7 +325,10 @@ No drive token is sent without `--teleop`.
 The original NO MOTOR BASE warning is retained for legacy `--enable-drive`.
 
 Sound triggers and all non-SEARCH states or component errors halt and latch
-out motion. Resume needs 1.0 s (DESIGN) without above-ratio frames meeting
+out motion. A Mega boot reply in the middle of a run (the board restarted, for
+example a brownout when the motors start) does the same and prints `the Mega
+restarted` once: a held key does not move the base again until `r`
+(SYNTHETIC test `test_mega_reset.py`, UNTESTED on hardware). Resume needs 1.0 s (DESIGN) without above-ratio frames meeting
 the trigger's configured persistence, and fresh
 inputs, after leaving HOLD. Then `r` abandons the sound target and requests
 SEARCH; a motion key in a later keyboard batch can drive. `rw` only resumes

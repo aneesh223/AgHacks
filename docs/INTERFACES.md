@@ -88,7 +88,8 @@ immediately on the control tick, and treats a motion key as released after
 `--teleop --enable-drive`, healthy SEARCH (no HOLD reason), and a fresh
 operator key. `w` forward, `s` back, `a` left, `d` right, space halt, `r` resume.
 Startup and every trigger, non-SEARCH state or component fault latch drive
-off. Resume requires 1.0 s (DESIGN) without above-ratio frames meeting the
+off. So does a Mega boot reply in the middle of a run (the board restarted):
+the laptop sends `HALT` and waits for `r`. Resume requires 1.0 s (DESIGN) without above-ratio frames meeting the
 trigger's configured persistence, fresh inputs,
 and the controller already out of HOLD. Press `r` to abandon the sound target
 and request SEARCH, then send a motion key in a later keyboard batch; `rw`

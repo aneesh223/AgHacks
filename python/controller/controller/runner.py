@@ -216,6 +216,14 @@ class Runner:
             fired = fired or still_on
         msgs, _ = self._guard("link_read", failed, self.link.poll)
         now = self.clock.now()
+        if (self.teleop is not None and self.boot_deadline is None
+                and any(m.cause == "boot" for m in msgs or ())):
+            # The Mega restarted mid run (brownout, reset button): its motors are off and
+            # stay off until the operator resumes, like every other stop.
+            if not self.teleop.latched:
+                self.warner.warn("mega_boot", "the Mega restarted (boot reply): drive "
+                                 "latched off; resume with r")
+            keys = " "
         if self.boot_deadline is not None and (
                 any(m.type == "decision" and m.cause == "boot" for m in msgs or ())
                 or now >= self.boot_deadline - 1e-9):
