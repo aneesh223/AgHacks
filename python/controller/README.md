@@ -241,7 +241,8 @@ machine.
   serial fault, `q`, Ctrl-C and the terminal closing. A sound, a stale phone
   feed or a controller HOLD do NOT stop it in this tool.
 - When a Mega that has sent lines goes silent for 1.0 s the bench also closes
-  and reopens the port and sends nothing for the 3.0 s boot wait. A Mega that reset in the
+  and reopens the port and sends nothing for the 3.0 s boot wait (both
+  DESIGN). A Mega that reset in the
   middle of a run (reset button, a brownout when the motors start) is otherwise
   held in its bootloader by the tokens the bench keeps sending, `HALT`
   included, and never prints a boot reply; the reopen resets it (ASSUMED stock

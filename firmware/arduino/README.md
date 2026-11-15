@@ -247,7 +247,8 @@ a reported state only.
    GND and from ENB to GND is the usual way to hold a driver off
    through that window; it is UNTESTED here too. The window is about
    1.5 s after a port open (COMPUTED estimate: about 1 s of bootloader
-   by its source comment plus the 500 ms in `setup()`, UNMEASURED). It
+   by its source comment plus the 500 ms (DESIGN) in `setup()`,
+   UNMEASURED). It
    is much longer when the Mega resets while a laptop tool is running
    (reset button, a brownout when the motors start): the bootloader
    takes the tool's next byte as its own and then starts the sketch
