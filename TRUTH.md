@@ -14,6 +14,7 @@
 
 Plan: `docs/DEMO-PLAN.md`, PROPOSED until the team accepts it. Nothing in this section is a hardware result on the phone, a field result, a treatment authorization or a validated accuracy claim.
 
+- Owner decision (Aneesh, Sat Nov 14 18:30 CT): the OpenCane-derived code stays in the app and is disclosed; no removal and no clean-room rewrite before the freeze. Reason given: the official rules, as summarized on the team's Notion rules page, bar only a fully pre-built project and ask that reuse of pre-event code be disclosed, and code or a repository is not part of the submission; removal would have cost an app change, a reinstall and a phone recheck for little gain. The disclosure statement is in `README.md` ("Reused pre-event work") and `docs/DEMO-PLAN.md` section 12. No organizer approval is recorded in writing, and no eligibility claim is made.
 - Owner statements (Aritro, Sat Nov 14 about 10:00; ASSUMED until a second person records the evidence): a motor base is in hand (make, driver and control method not recorded yet); the second phone for the shoot is an iPhone 16 Pro; the video is planned at about 2:30 with marked trims to the required 2:00; the filming site is a large lawn between ISR and the Armory, which may not be the Armory west lawn the simulation uses; the "ping" in the demo means the phone's identification is shown and stored on the laptop.
 - Owner decision (Aritro, Sat Nov 14): the two licensed demo clips are committed at `docs/demo/clips/` (cricket CC0, cicada CC BY 4.0 with its credit; about 0.7 and 0.9 MB, COMPUTED) so every teammate plays the same recording. This is a named exception to the no audio in git rule, like the check fixtures; the training recordings (about 33 GB on one Mac, COMPUTED, mixed licences) stay out of git and are fetched with the scripts and `python/pest_audio/multiclass/sources.json`.
 - The rover stays CUT until its written way back passes (`docs/THREE-PHONE-ARCHITECTURE.md`, cut rule): a stop command from our software that works 5 times in a row. No code drives motors today. Reinstating it, and the proposed USB serial wording of that rule, are team decisions not yet taken.
@@ -388,7 +389,8 @@ _Last updated: Sat Nov 14, 2026, 12:50 AM CT_
 
 ### Rules (from organizers and the rules PDF)
 - CitrusFarm must be the primary dataset.
-- All code must be written during the hackathon (after Fri 9 PM). Anything older gets rewritten, dropped, or cleared with an organizer.
+- ~~All code must be written during the hackathon (after Fri 9 PM). Anything older gets rewritten, dropped, or cleared with an organizer.~~ Struck Sat Nov 14 18:30 by the owner decision above: this was a team rule stricter than the official wording below, and the OpenCane-derived code is kept and disclosed instead.
+- Official development rule, taken from a summary of the Rules PDF on the team's Notion page "Rules: Track 3 Challenge 1 (official)", not checked against the PDF itself until a person confirms it: "Build the prototype during the event. Open-source libraries, APIs, pretrained models, frameworks, and permitted public datasets are allowed. No fully completed pre-built project. Teams must be able to explain what was built during the hackathon, how it works, and what a production version would need. Any reuse of pre-event code (e.g. OpenCane) should be disclosed."
 - Pretrained models, open-source libraries, APIs, and complementary public datasets are allowed.
 - Live hardware is allowed at the showcase.
 - Never call it a certified safety system.
