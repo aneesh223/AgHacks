@@ -42,7 +42,9 @@ final class RunTests: QACase {
     }
 
     func testRecordingLocksRoleAndShowsNoFakePosition() {
-        launch()
+        // A laptop address that nothing answers. 127.0.0.2, never 127.0.0.1, where another relay
+        // may listen on this Mac: no peer phone answers, so Run must show no UWB pill.
+        launch(["-pocketnav.server_host", "127.0.0.2", "-pocketnav.server_port", "8853"])
         XCTAssertTrue(waitFor(brain, "value == 'selected'", 5) || selected(anchor))
         let roleBefore = selected(brain) ? "Brain" : "Anchor"
         startCapture()
@@ -62,6 +64,7 @@ final class RunTests: QACase {
             XCTAssertEqual(badge.label, "Source guidance: stop", "guidance STOP before data (\(i))")
             XCTAssertFalse(app.staticTexts["GO"].exists, "GO never before data (\(i))")
             XCTAssertEqual(sourcesValue(), "GPS no data. VIO no data. LiDAR no data.", "source row (\(i))")
+            XCTAssertFalse(element("label BEGINSWITH %@", "UWB").exists, "no UWB pill before a peer phone answers (\(i))")
             sleep(1)
         }
         XCTAssertTrue(app.staticTexts["--"].exists, "hero number reads two hyphens")

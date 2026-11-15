@@ -55,6 +55,17 @@ struct RunPage: View {
 
 // MARK: - Shared wording
 
+extension CKStatusPill.Tone {
+    /// The pill tone for a RoverLogic status tone: good is green, caution amber, neutral grey.
+    init(_ tone: StatusTone) {
+        switch tone {
+        case .good: self = .trusted
+        case .caution: self = .warning
+        case .neutral: self = .neutral
+        }
+    }
+}
+
 /// Word and tone mappings used by Run (spec section 4.7 for UWB).
 enum RunWords {
     /// GPS readiness pill; nil fix means searching.
@@ -75,24 +86,14 @@ enum RunWords {
         return String(format: "±%.1f m", accuracy)
     }
 
-    /// UWB pill, or nil when it would only say idle, stopped or unsupported (nothing to act on).
+    /// UWB pill, only once a peer phone has answered: waiting for a first distance, ranging,
+    /// paused or lost (`UWBStatus.showsOnRun`). Before that there is nothing to act on from Run;
+    /// Tools > Diagnostics and the Sense No LiDAR card say No relay and what to do.
     static func uwbPill(_ state: String) -> CKStatusPill? {
-        switch state {
-        case "ranging":
-            return CKStatusPill(text: "UWB ranging", tone: .trusted, updatesFrequently: true)
-        case "posting token", "waiting for peer token", "session running, waiting for distance",
-             "resumed, waiting for distance":
-            return CKStatusPill(text: "UWB waiting", tone: .warning, updatesFrequently: true)
-        case "suspended":
-            return CKStatusPill(text: "UWB paused", tone: .warning, updatesFrequently: true)
-        case "no relay host", "relay unreachable":
-            return CKStatusPill(text: "UWB no relay", tone: .warning, updatesFrequently: true)
-        case "idle", "stopped", "unsupported: no UWB ranging":
-            return nil
-        default:
-            // Peer ended, peer lost or session invalidated: the operator may need to restart ranging.
-            return CKStatusPill(text: "UWB lost", tone: .warning, updatesFrequently: true)
-        }
+        let status = UWBStatus(state: state)
+        guard status.showsOnRun else { return nil }
+        return CKStatusPill(text: "UWB " + status.word.lowercased(), tone: CKStatusPill.Tone(status.tone),
+                            updatesFrequently: true)
     }
 
     /// The tracking problem in words plus what to do; nil while tracking is normal or not started.
