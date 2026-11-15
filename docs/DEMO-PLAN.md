@@ -84,7 +84,7 @@ so every time it was not sure."
 
 | Beat | What exists today | How to trigger | Evidence | Gap | Honest way to film it now |
 |---|---|---|---|---|---|
-| Move up and down rows | Mode (a) `run.py --teleop` and mode (b) `drive_bench.py` (section 4); Run tab (uncertainty, go/slow/stop), Sense tab (LiDAR lanes), pose and health to `apps/ios/receiver.py` | Keys on the laptop; Start capture on the phone | Mode (a) COMPUTED against a SYNTHETIC Mega: with no phone data it sends only HALT. Firmware on a board: EVIDENCE PENDING (coordinator fills Sat night). Phone records to laptop PROVED once indoors | No motor has turned under our software; drift STOP after 20 m (COMPUTED) | Driven, only after G7: "Driven from the laptop keyboard." Else "Pushed by hand." |
+| Move up and down rows | Mode (a) `run.py --teleop` and mode (b) `drive_bench.py` (section 4); Run tab (uncertainty, go/slow/stop), Sense tab (LiDAR lanes; out of the video since Sat 18:30, TRUTH.md), pose and health to `apps/ios/receiver.py` | Keys on the laptop; Start capture on the phone | Mode (a) COMPUTED against a SYNTHETIC Mega: with no phone data it sends only HALT. Firmware on a board: EVIDENCE PENDING (coordinator fills Sat night). Phone records to laptop PROVED once indoors | No motor has turned under our software; drift STOP after 20 m (COMPUTED) | Driven, only after G7: "Driven from the laptop keyboard." Else "Pushed by hand." |
 | Hear a noise | (a) Laptop mic energy trigger, 1.5 to 6 kHz, in `try_mic.py` and `run.py`. (b) Listen "Record ambient", `pest-sound-m3` | (a) A printed trigger line. (b) Tap Record ambient (10 s) | (a) Indoor G5 on a MacBook Air microphone: the clip fired at 1, 2 and 2.9 m and silence fired in 3 of 3 runs (COMPUTED). Outdoors UNTESTED. (b) Over-the-air bench, Python reference: cricket 0.992, 2 of 2 windows (COMPUTED); phone mic UNTESTED | Trigger is energy only and fires on room sound. Listen is a manual tap | Quiet set. Caption "energy in the insect band". Shorten the 10 s capture and say so |
 | Stop | State machine SEARCH to TRIGGERED; in mode (a) a trigger sends HALT and latches | Automatic on trigger | SYNTHETIC tests and contract checks pass on the FakeMega; live UNTESTED | Needs the new firmware and G7 step 9 | Driven: "The laptop hears energy in the insect band and halts the base." Pushed: a person stops it, captioned so |
 | Go to the noise | Nothing automatic | Mode (b) keys, or push | Not implemented | No bearing, no steering | "No direction finding yet. Driven by keyboard" or "pushed by hand" |
@@ -158,7 +158,9 @@ limit (section 6).
 |---|---|---|---|---|---|---|---|
 | 1 | 0:00 to 0:08 | Wide of lawn, cones, rover | "BiteCount Auto: OpenRover. UIUC campus lawn. Filmed <date of take>." | "This is OpenRover: an iPhone on a rover, listening between rows." | A | Parked (positioned with (b) beforehand). "Prototype." | keep |
 | 2 | 0:08 to 0:16 | Laptop QR, phone scans, "Laptop connected" | "The phone pairs with the laptop by scanning a code." | "It pairs with the laptop, which keeps the record of every run." | BR, LP | none. "Set up before the run" | T1: cut (minus 8 s) |
-| 3 | 0:16 to 0:46 | Aisle 1, turn past M1, aisle 2; Sense lanes; Run uncertainty | "A teammate drives it from the laptop keyboard. The phone tracks itself; LiDAR sees the cones." | "We drive it up and down the rows. The phone tracks where it is, says how unsure it is, and sees the row markers." | A, BR, LP | (a) after G7: "Driven from the laptop keyboard." Else pushed: "Pushed by hand." "Uncertainty is the phone's estimate, not a measured error." LiDAR caption only if G4 passed | T2: 20 s (minus 10 s) |
+| ~~3~~ | ~~0:16 to 0:46~~ | ~~Aisle 1, turn past M1, aisle 2; Sense lanes; Run uncertainty~~ | ~~"A teammate drives it from the laptop keyboard. The phone tracks itself; LiDAR sees the cones."~~ | ~~"We drive it up and down the rows. The phone tracks where it is, says how unsure it is, and sees the row markers."~~ | ~~A, BR, LP~~ | ~~(a) after G7: "Driven from the laptop keyboard." Else pushed: "Pushed by hand." "Uncertainty is the phone's estimate, not a measured error." LiDAR caption only if G4 passed~~ Struck Sat Nov 14 18:30 (owner decision, TRUTH.md): Sense lanes and the LiDAR caption leave the video; replaced by shots 3 and 3b below (PROPOSED) | ~~T2: 20 s (minus 10 s)~~ |
+| 3 | 0:16 to 0:34 | Aisle 1, turn past M1, aisle 2; Run tab: the uncertainty, the go/slow/stop word and the three source tiles | "A teammate drives it from the laptop keyboard. The phone tracks itself and says how unsure it is." | "We drive it up and down the rows. The phone tracks where it is, says how unsure it is, and shows which sensors it trusts." | A, BR, LP | PROPOSED. (a) after G7: "Driven from the laptop keyboard." Else pushed: "Pushed by hand." "Uncertainty is the phone's estimate, not a measured error." The Run word can read go, slow or stop in a take (indoors on Sat Nov 14 it read all three, PROVED once, TRUTH.md): the caption and voiceover hold for any of them, so never narrate it as go. In mode (a) a stop word is a HOLD, so the base does not drive during it | T2: 10 s (minus 8 s) |
+| 3b | 0:34 to 0:46 | LP: the CitrusFarm held-out result card (`python/pocketnav/CHALLENGE1-EVAL.md`, sequence 03) | "On an unseen run the gate treated 0 of 36 targets at a 5 m tolerance: it refuses rather than guesses." Second line: "Ground truth: CitrusFarm RTK-derived positions (MEASURED); GPS noise and fault injection SYNTHETIC. The evaluator picks the first sample at or after each scheduled time." | "On a public citrus-farm run it had never seen, the gate refused every target rather than guess." | edit | PROPOSED. Caption 1 of pull request 20 (not merged). "CitrusFarm local replay, SYNTHETIC GPS noise and faults, COMPUTED." 5 m tolerance DESIGN; 0 of 36 COMPUTED. Both caption lines restate `CHALLENGE1-EVAL.md`, "Current headline": the data labels (ground truth MEASURED, CitrusFarm RTK-derived positions; GPS noise and fault injection SYNTHETIC) and the timing rule "picks the first sample at or after each scheduled time" | T6: 10 s (minus 2 s) |
 | 4 | 0:46 to 0:56 | Hand covers the camera; Run word changes | "We cover the camera on purpose." | "When we blind a sensor, the phone stops trusting it." | B, BR | Parked. "Deliberate fault." Gated by G4; then fresh capture before shot 5 | keep |
 | 5 | 0:56 to 1:04 | Teammate starts the looped clip | Cricket: "A recorded cricket call, public CC0 recording, from a speaker." Cicada: "A recorded cicada call, public CC BY recording (credit at the end), from a speaker." | "A teammate plays a recorded [cricket or cicada] call at the end of the row." | B | "RECORDED CLIP" | keep |
 | 6 | 1:04 to 1:16 | Laptop trigger and HALT lines; the base stops | Driven: "The laptop hears energy in the insect band and halts the base." Pushed: "The laptop's bench tool hears energy in the insect band. A person stops the cart." | "It hears something in the insect band and stops." | LP, A | Hero shot, mode (a) only, after G7 step 9. "Energy in the band, not a species call. It also fired in 3 of 3 quiet indoor runs (COMPUTED). UNTESTED prototype." | keep |
@@ -168,7 +170,7 @@ limit (section 6).
 | 10 | 2:10 to 2:22 | Receiver prints `LISTEN RESULT`; the run file holds it. Fallback: AirDrop of the recording | B1: "The phone's result is stored on the laptop, in the run log." Fallback: "The recording is stored on the laptop. The result itself stays on the phone." | "The result is stored on the laptop with the log of the whole run." | LP, BR | none | keep |
 | 11 | 2:22 to 2:30 | End card, team, repo link, clip credit, reuse note | "Prototype. Public-data classifier. Not a pest diagnosis or a treatment decision. Reuses our pre-event OpenCane code (see description)." | "Hear it, stop, check it, log it. Thank you." | edit | the caption is the label | keep |
 
-Trims T1 to T5 remove 30 s and give the 2:00 cut. Never trim a label. A halt
+Trims T1 to T6 remove 30 s and give the 2:00 cut. Never trim a label. A halt
 caused by the drift STOP, a spurious trigger or the deadman is never shown as
 the sound stop. Mode (b) footage is never cut into shot 6.
 
@@ -199,9 +201,11 @@ is at the limit, so after shot 4 start a fresh capture. Print checkpoint markers
 per `apps/ios/MARKERS.md`, M1 at the north turn and M2 at S facing the
 camera's path; detection on this build is UNTESTED (G4).
 
-- Row markers 50 cm or taller: lane samples under 25 cm are dropped as ground
+- ~~Row markers 50 cm or taller: lane samples under 25 cm are dropped as ground
   (DESIGN, `floorMaxHeightCm` in `LaneMath.swift`). Enter the measured camera height on
-  Sense (the app starts at an ASSUMED 95 cm).
+  Sense (the app starts at an ASSUMED 95 cm).~~ Struck Sat Nov 14 18:30: the Sense
+  lanes are out of the video (owner decision, TRUTH.md); markers only need to be
+  visible to the camera (PROPOSED).
 - Cones or flags on grass. At least 5 m from paths and roads; avoid canopy.
 - Speaker at S about 0.5 m up; the second phone on a tripod at S.
 - The USB cable and the laptop move with the rover: the laptop carrier walks
@@ -349,7 +353,7 @@ Gates, each with its fallback:
 | G1 | Current build launches on the Brain (PROVED once today) | Done; a reinstall is barred after 22:00 |
 | G2 | Camera scan pairs on the shoot network; "Laptop connected"; records arrive | Type the address. Still failing: no controller states and no mode (a); Plan B line from `try_mic.py`, mode (b) or pushed; shot 10 by AirDrop |
 | G3 | Capture on, Record ambient beside the speaker gives a clean card; the receiver prints `LISTEN RESULT`; after Stop capture, Load model and Explain give a visible response | Assistant fails: shot 9 is the Listen card, narrated "the assistant is not shown". Listen fails: Plan D for shots 8 to 10 |
-| G4 | Camera height entered; lanes show the real markers at 1 m and 2 m; covering the camera changes the Run word; passing M1 resets the drift | No LiDAR caption; drop shot 4 |
+| G4 | ~~Camera height entered; lanes show the real markers at 1 m and 2 m;~~ covering the camera changes the Run word; passing M1 resets the drift (lane parts struck Sat Nov 14 18:30: Sense lanes are out of the video, owner decision in TRUTH.md; PROPOSED) | ~~No LiDAR caption;~~ Drop shot 4 |
 | G5 | `try_mic.py` fires on the looped clip at the stop distance and not in 20 s of on-site silence | Keep the laptop line only in takes whose first event is at the clip start, captioned "also fires on other sounds" |
 | G6 | With the new firmware: the live controller prints SEARCH, then TRIGGERED on the clip | Plan B |
 | G7 | The section 4 ladder | Pushed track, rover stays CUT |
@@ -394,11 +398,48 @@ one 5 s window at a time, it named a class on 3687 of 4812 windows (coverage
 its windows, and outdoor capture is UNMEASURED." Cuts stay cut: no PocketGuard
 or person tracking, no one-tap ordering, no rootworm story.
 
-Disclosure, in the submission description and on GATE 4's checklist: "The
+~~Disclosure, in the submission description and on GATE 4's checklist: "The
 app's design system and several phone modules reuse the team's pre-event
 OpenCane project (aritroBh/OpenCane, commit fe86e10, committed October 4,
 2026), edited here; the organizers ask that event code be written during the
-hackathon, so we disclose this reuse and make no eligibility claim." Add the
+hackathon, so we disclose this reuse and make no eligibility claim."~~ Struck Sat Nov 14 18:30: replaced by the owner decision's statement below (TRUTH.md).
+
+Disclosure, in the submission description and on GATE 4's checklist (same text as `README.md`, "Reused pre-event work"):
+
+> The app's visual styling and its obstacle-lane (Sense) tab with haptics reuse
+> a teammate's pre-event project, OpenCane by Aritro Bhattacharjee
+> (`aritroBh/OpenCane` at commit `fe86e10`, committed October 4, 2026), adapted
+> and edited here. The Challenge 1 localization filter, the TREAT / HOLD / STOP
+> gate, the CitrusFarm evaluation, the laptop controller, the laptop receiver
+> and the firmware were built at the event. The sound classifier was trained at
+> the event from public pretrained weights (EfficientAT), and the on-device
+> assistant is a pretrained Qwen model with no project fine tune; both are third
+> party starting points, not our pre-event work. We disclose this reuse and make
+> no eligibility claim.
+>
+> Reused files, each with its source named in its header:
+>
+> - Visual styling: `apps/ios/PocketNav/UI/Theme.swift`,
+>   `apps/ios/PocketNav/UI/TabBar.swift`,
+>   `apps/ios/PocketNav/UI/Components/ORLayout.swift`,
+>   `apps/ios/PocketNav/UI/Components/ORLaneGrid.swift`,
+>   `apps/ios/PocketNav/UI/Components/ORLaneTile.swift`,
+>   `apps/ios/PocketNav/UI/Components/ORSourceTile.swift`; the root screen
+>   `apps/ios/PocketNav/ContentView.swift` is new code composed the way
+>   OpenCane's root screen is.
+> - Sense tab lanes and haptics:
+>   `apps/ios/Logic/Sources/RoverLogic/LaneMath.swift`, `LaneReport.swift`,
+>   `DepthReadiness.swift`, `NearHold.swift`, `BlindShare.swift`,
+>   `CueDecider.swift`, `CuePatterns.swift`;
+>   `apps/ios/PocketNav/Depth/DepthLanes.swift`;
+>   `apps/ios/PocketNav/Haptics/ORHaptics.swift`.
+> - Their tests in `apps/ios/Logic/Tests/RoverLogicTests/`: `LaneMathTests.swift`,
+>   `LaneGeometryTests.swift`, `LaneReportTests.swift`,
+>   `DepthReadinessTests.swift`, `NearHoldTests.swift`, `CueDeciderTests.swift`,
+>   `CuePatternTests.swift`, `BlindShareTests.swift`; `ObstacleAdvisoryTests.swift`
+>   also exercises the OpenCane threshold preset.
+
+Add the
 clip credit and "classifier for non-commercial demo use only".
 
 ## 13. Risks and mitigations
@@ -426,12 +467,12 @@ clip credit and "classifier for non-commercial demo use only".
 3. Which lawn exactly? [A different lawn from the sim's; "UIUC campus lawn" in captions.]
 4. "How to get rid of it": the model will not say it. The only rule-safe form is a fixed, human-written, cited caption labelled DEMO, for example "Treatment decisions stay with a licensed applicator; see [cited extension source]." Cost: about 30 min for the citation, both leads approve it in TRUTH.md, caption only. [No line.]
 5. H2: which motor driver board? [L298N style, ASSUMED; the sketch changes if not.]
-6. Keep the camera-cover shot? [Yes, if G4 passes, with the base parked.]
+6. Keep the camera-cover shot? [Yes, if G4 (now without lanes) passes, with the base parked.]
 7. Voiceover, and who narrates? [Voiceover; Aritro.]
 8. YouTube or MediaSpace? [YouTube unlisted.]
 9. Sunday start: the schedule in section 10 (bench 07:00, lawn 08:15) is PROPOSED; record the accepted time in TRUTH.md. [As in section 10.]
 10. The planned stop distance from the speaker is not measured: indoors the trigger fired up to 2.9 m and 4 m is UNMEASURED (COMPUTED). Measure it in the lawn G5 repeat and write it into section 6 and the G5 row. [Stop within 2.9 m.]
-11. Pre-event code: TRUTH.md's rules say older code is rewritten, dropped or cleared with an organizer; the plan discloses the OpenCane reuse instead. Record the organizer's answer, or that none was sought. [Disclose in the description; ask an organizer before Sun 11:00.]
+11. ~~Pre-event code: TRUTH.md's rules say older code is rewritten, dropped or cleared with an organizer; the plan discloses the OpenCane reuse instead. Record the organizer's answer, or that none was sought. [Disclose in the description; ask an organizer before Sun 11:00.]~~ Closed Sat Nov 14 18:30 by the owner decision in TRUTH.md: keep the OpenCane-derived code and disclose it with the section 12 statement; no removal or rewrite; no organizer answer is recorded in writing and no eligibility claim is made.
 
 ## 15. Pre-flight checklist
 
@@ -443,7 +484,7 @@ clip credit and "classifier for non-commercial demo use only".
 - [ ] Sketch from `hardware/rover-drive` uploaded (`arduino-cli board list`, `compile`, `upload` in section 8); Serial Monitor closed
 - [ ] Blocks: G7 steps 1 to 6 passed today, with a hand on the battery switch
 - [ ] Ground: step 7 in mode (b): `.venv/bin/python python/controller/drive_bench.py --port <port from board list>`; quit it
-- [ ] Course measured; markers 50 cm or taller; M1 and M2 taped; camera height entered on Sense
+- [ ] Course measured; ~~markers 50 cm or taller;~~ M1 and M2 taped; ~~camera height entered on Sense~~ (lane parts struck Sat Nov 14 18:30, owner decision, PROPOSED)
 - [ ] Speaker at S; looped clip staged with its credit; 20 s on-site silence check passed
 - [ ] Brain screen recording on (microphone off), then Start capture, wait for records
 - [ ] Mode (a): `.venv/bin/python python/controller/run.py --teleop --enable-drive --port <port from board list> --run-id BRAIN_RUN_ID`, SEARCH shown, `r` arms; step 9 passed 5 of 5 before the hero take
