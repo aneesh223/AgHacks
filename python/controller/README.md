@@ -218,8 +218,8 @@ machine.
 .venv/bin/python python/controller/drive_bench.py --port DEVICE
 ```
 
-- Keys: `r` arm, then `w` forward, `a` left, `d` right (`s` back once the
-  contract has `BACK`), space halt (arm again with `r`), `q` quit. Hold a key
+- Keys: `r` arm, then `w` forward, `s` back, `a` left, `d` right, space halt
+  (arm again with `r`), `q` quit. Hold a key
   to keep moving: the terminal's key repeat feeds it. With a long repeat delay
   the motion pauses once, about 0.3 s after the key goes down, until the repeat
   starts (ASSUMED 0.45 s delay: 0.30 s run, 0.16 s halt, then continuous); set

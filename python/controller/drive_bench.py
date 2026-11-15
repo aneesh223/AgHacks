@@ -14,8 +14,8 @@ exists only if the drive sketch is the one on the board: check it first (README,
 on). Close every other program that reads the port (the Arduino Serial Monitor, bridge.py).
 
 First power on: wheels off the ground and a hand on the battery switch.
-Keys: r arm, then w forward, a left, d right (s back when the contract has BACK), space halt
-(arm again with r), q quit. Hold a key to keep moving; the terminal's key repeat keeps it fed.
+Keys: r arm, then w forward, s back, a left, d right, space halt (arm again with r), q quit.
+Hold a key to keep moving; the terminal's key repeat keeps it fed.
 """
 
 import argparse
