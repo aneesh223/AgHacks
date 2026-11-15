@@ -14,6 +14,41 @@ AgHack, Nov 13-15, 2026, Track 3, Challenge 1: localization under sensor degrada
 
 **Read [`TRUTH.md`](TRUTH.md) first.** It is the team's shared source of truth for decisions, rules, deadlines, and results.
 
+## Reused pre-event work
+
+The app's visual styling and its obstacle-lane (Sense) tab with haptics reuse
+a teammate's pre-event project, OpenCane by Aritro Bhattacharjee
+(`aritroBh/OpenCane` at commit `fe86e10`, committed October 4, 2026), adapted
+and edited here. The Challenge 1 localization filter, the TREAT / HOLD / STOP
+gate, the CitrusFarm evaluation, the laptop controller, the laptop receiver
+and the firmware were built at the event. The sound classifier was trained at
+the event from public pretrained weights (EfficientAT), and the on-device
+assistant is a pretrained Qwen model with no project fine tune; both are third
+party starting points, not our pre-event work. We disclose this reuse and make
+no eligibility claim.
+
+Reused files, each with its source named in its header:
+
+- Visual styling: `apps/ios/PocketNav/UI/Theme.swift`,
+  `apps/ios/PocketNav/UI/TabBar.swift`,
+  `apps/ios/PocketNav/UI/Components/ORLayout.swift`,
+  `apps/ios/PocketNav/UI/Components/ORLaneGrid.swift`,
+  `apps/ios/PocketNav/UI/Components/ORLaneTile.swift`,
+  `apps/ios/PocketNav/UI/Components/ORSourceTile.swift`; the root screen
+  `apps/ios/PocketNav/ContentView.swift` is new code composed the way
+  OpenCane's root screen is.
+- Sense tab lanes and haptics:
+  `apps/ios/Logic/Sources/RoverLogic/LaneMath.swift`, `LaneReport.swift`,
+  `DepthReadiness.swift`, `NearHold.swift`, `BlindShare.swift`,
+  `CueDecider.swift`, `CuePatterns.swift`;
+  `apps/ios/PocketNav/Depth/DepthLanes.swift`;
+  `apps/ios/PocketNav/Haptics/ORHaptics.swift`.
+- Their tests in `apps/ios/Logic/Tests/RoverLogicTests/`: `LaneMathTests.swift`,
+  `LaneGeometryTests.swift`, `LaneReportTests.swift`,
+  `DepthReadinessTests.swift`, `NearHoldTests.swift`, `CueDeciderTests.swift`,
+  `CuePatternTests.swift`, `BlindShareTests.swift`; `ObstacleAdvisoryTests.swift`
+  also exercises the OpenCane threshold preset.
+
 ## Setup
 
 ```bash

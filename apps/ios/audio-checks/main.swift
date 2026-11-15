@@ -35,4 +35,38 @@ check(AudioBenchPolicy.routeChangeStop(recorded: builtIn, current: builtIn) == n
 check(AudioBenchPolicy.routeChangeStop(recorded: builtIn, current: "in=BluetoothHFP:AirPods;out=BluetoothHFP:AirPods")
       == "route_changed", "different route stops with route_changed")
 check(AudioBenchPolicy.routeChangeStop(recorded: nil, current: builtIn) == "route_changed", "missing recorded route stops (fail safe)")
+// A recording that ended before its first sample must say why. On the first real phone run during
+// a capture (Sat Nov 14) Listen showed only "Stopped. No audio samples saved." within about 1.3 s
+// and the reason was lost, because nothing is saved in that case.
+let emptyDefault = "Stopped. No audio samples saved."
+check(AudioBenchPolicy.emptyStopStatus(reason: nil) == emptyDefault, "no reason keeps the plain line")
+check(AudioBenchPolicy.emptyStopStatus(reason: "operator_stop") == emptyDefault, "operator stop keeps the plain line")
+for reason in ["route_changed", "app_inactive", "audio_interrupted", "audio_services_reset", "capture_timeout"] {
+    let text = AudioBenchPolicy.emptyStopStatus(reason: reason)
+    check(text != emptyDefault && text.hasPrefix("Stopped: "), "\(reason) is named")
+    check(text.contains("No audio samples saved."), "\(reason) still says nothing was saved")
+    check(text.hasSuffix("Tap Record again."), "\(reason) says what to do")
+}
+check(Set(["route_changed", "app_inactive", "audio_interrupted", "audio_services_reset", "capture_timeout"]
+    .map { AudioBenchPolicy.emptyStopStatus(reason: $0) }).count == 5, "each reason reads differently")
+check(AudioBenchPolicy.emptyStopStatus(reason: "route_changed").contains("route"), "route change is called a route change")
+check(AudioBenchPolicy.emptyStopStatus(reason: "app_inactive").contains("focus"), "inactive is explained as lost focus")
+check(AudioBenchPolicy.emptyStopStatus(reason: "some_new_code").contains("some_new_code"), "an unknown reason is shown, not hidden")
+check(!["route_changed", "app_inactive", "audio_interrupted", "audio_services_reset", "capture_timeout", "x"]
+    .map { AudioBenchPolicy.emptyStopStatus(reason: $0) }.joined().unicodeScalars
+    .contains { $0.value == 0x2013 || $0.value == 0x2014 }, "no dashes in operator text")
+// What Listen shows of the status. Codex review: the page hid every status that began with
+// "Stopped" except the old no samples line, so the new reason lines were never displayed.
+for routine in ["Idle", "Saved.", "Saving", "Discarded unsaved audio samples.", "Recording ambient. DESIGN cap 10 s.",
+                "Requesting microphone", "Stopped"] {
+    check(AudioBenchPolicy.problemText(status: routine) == nil, "routine status stays off the page: \(routine)")
+}
+check(AudioBenchPolicy.problemText(status: emptyDefault) == emptyDefault, "the plain no samples line is shown")
+for reason in ["route_changed", "app_inactive", "audio_interrupted", "audio_services_reset", "capture_timeout", "new_code"] {
+    let text = AudioBenchPolicy.emptyStopStatus(reason: reason)
+    check(AudioBenchPolicy.problemText(status: text) == text, "the \(reason) line is shown on the page")
+}
+check(AudioBenchPolicy.problemText(status: "Error: x") == "Error: x", "errors are shown")
+check(AudioBenchPolicy.problemText(status: "Saved, INVALID: route_changed") != nil, "an invalid save is shown")
+check(AudioBenchPolicy.problemText(status: "Microphone denied. Enable in Settings to record.") != nil, "a denied microphone is shown")
 print("COMPUTED SYNTHETIC audio policy checks pass: \(checks)")
