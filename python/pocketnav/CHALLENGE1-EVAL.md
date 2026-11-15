@@ -208,6 +208,20 @@ cd datasets/citrusfarm && ../../.venv/bin/python convert_citrusfarm.py --gt ../.
 cd python/pocketnav && OUT=/private/tmp/c1-seqNN-$(date +%s) && mkdir -p $OUT && ../../.venv/bin/python run_challenge1.py --organizer-dir ../../datasets/citrusfarm/organizer_csv_NN --sequence citrusfarm_NN --output-dir $OUT > $OUT/run.log 2>&1; echo $? > $OUT/exit_code
 ```
 
+Correction, Sat Nov 14 22:55 Central (review finding on pull request 20;
+the block above is left as it was pre-registered): pasted into one shell as
+written, the first line leaves the shell in `datasets/citrusfarm`, so the
+second line's `cd python/pocketnav` fails. From the repo root, the same two
+commands with each in its own subshell, as the convention in `AGENTS.md`
+does it:
+
+```
+(cd datasets/citrusfarm && ../../.venv/bin/python convert_citrusfarm.py --gt ../../data/citrusfarm/NN_T_Jackal/gt.csv --odom ../../data/citrusfarm/NN_T_Jackal/B --out organizer_csv_NN --sequence citrusfarm_NN_T_Jackal)
+(cd python/pocketnav && OUT=/private/tmp/c1-seqNN-$(date +%s) && mkdir -p $OUT && ../../.venv/bin/python run_challenge1.py --organizer-dir ../../datasets/citrusfarm/organizer_csv_NN --sequence citrusfarm_NN --output-dir $OUT > $OUT/run.log 2>&1; echo $? > $OUT/exit_code)
+```
+
+The commands, their arguments and the recorded results are unchanged.
+
 Rules: one read per sequence; no reruns with different settings;
 a sequence that cannot be converted or run with frozen code is
 recorded as a failure (with its error text) and nothing is patched.
