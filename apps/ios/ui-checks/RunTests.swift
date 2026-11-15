@@ -33,6 +33,8 @@ final class RunTests: QACase {
         launch()
         let gps = element("label BEGINSWITH %@", "GPS")
         XCTAssertTrue(gps.exists, "GPS readiness pill"); print("QA_GPS_PILL \(gps.label)")
+        // Location runs only during a capture, so the idle pill never claims a search or a number.
+        XCTAssertEqual(gps.label, "GPS idle", "idle GPS pill says what is true")
         let laptop = app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Local log' OR label BEGINSWITH 'Laptop'")).firstMatch
         XCTAssertTrue(laptop.exists, "laptop pill is a button"); print("QA_LAPTOP_PILL \(laptop.label) \(laptop.frame)")
         shot("run-idle")

@@ -75,17 +75,14 @@ extension LaptopLinkStatus {
 
 /// Word and tone mappings used by Run (spec section 4.7 for UWB).
 enum RunWords {
-    /// GPS readiness pill; nil fix means searching.
-    static func gpsPill(fix: CLLocation?, status: CLAuthorizationStatus) -> CKStatusPill {
+    /// Idle GPS pill. Location runs only during a capture, so the idle screen measures nothing:
+    /// the pill says idle (or off without permission), never a search and never the last fix.
+    /// The live accuracy is the GPS tile while recording.
+    static func gpsPill(status: CLAuthorizationStatus) -> CKStatusPill {
         if status == .denied || status == .restricted {
             return CKStatusPill(text: "GPS off", tone: .neutral, spoken: "GPS off, location permission denied")
         }
-        guard let accuracy = fix?.horizontalAccuracy, accuracy >= 0 else {
-            return CKStatusPill(text: "GPS searching", tone: .neutral)
-        }
-        return CKStatusPill(text: "GPS ±\(Int(accuracy.rounded())) m",
-                            tone: accuracy <= 5 ? .trusted : .warning,
-                            spoken: "GPS plus or minus \(Int(accuracy.rounded())) meters")
+        return CKStatusPill(text: "GPS idle", tone: .neutral)
     }
 
     static func gpsValue(_ fix: CLLocation?) -> String? {
@@ -141,12 +138,12 @@ enum RunWords {
 
 // MARK: - Pills
 
-/// GPS accuracy as a pill; observes the location manager so a new fix redraws it.
+/// The idle GPS pill; observes the location manager so a permission change redraws it.
 private struct RunGPSPill: View {
     @ObservedObject var location: LocationManager
 
     var body: some View {
-        RunWords.gpsPill(fix: location.lastFix, status: location.authorizationStatus)
+        RunWords.gpsPill(status: location.authorizationStatus)
     }
 }
 
