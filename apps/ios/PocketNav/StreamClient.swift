@@ -49,6 +49,8 @@ final class StreamClient: NSObject, ObservableObject, URLSessionWebSocketDelegat
     /// Task number of each live socket, so a callback can be checked against the current one.
     private var taskNumbers: [ObjectIdentifier: Int] = [:]
     private var reconnectWorkItem: DispatchWorkItem?
+    /// The session bootstrap (session_start) sent first on every socket that opens.
+    private var bootstrapText: String?
     private var pingWorkItem: DispatchWorkItem?
     private let queue = DispatchQueue(label: "com.pocketnav.stream", qos: .userInitiated)
     private let encoder: JSONEncoder = {
@@ -74,11 +76,19 @@ final class StreamClient: NSObject, ObservableObject, URLSessionWebSocketDelegat
         }
     }
 
+    /// The record every socket sends first when it opens, before any other record (session_start,
+    /// same seq each time). Call right after `connect`; nil clears it.
+    func setBootstrap<T: Encodable>(_ record: T?) {
+        let text = record.flatMap { try? encoder.encode($0) }.flatMap { String(data: $0, encoding: .utf8) }
+        queue.async { [weak self] in self?.bootstrapText = text }
+    }
+
     /// Disconnect and stop reconnecting. Call from the Stop button.
     func disconnect() {
         queue.async { [weak self] in
             guard let self else { return }
             self.link.stop()
+            self.bootstrapText = nil
             self.tearDown()
             self.publish()
         }
@@ -138,6 +148,18 @@ final class StreamClient: NSObject, ObservableObject, URLSessionWebSocketDelegat
         queue.async { [weak self] in
             guard let self, let number = self.taskNumbers[ObjectIdentifier(webSocketTask)] else { return }
             guard self.link.opened(task: number) else { return }
+            // The bootstrap goes on the socket before the link accepts any other record, all on
+            // this queue, so the laptop's file always opens with session_start.
+            if let text = self.bootstrapText {
+                webSocketTask.send(.string(text)) { [weak self] error in
+                    guard let self else { return }
+                    self.queue.async {
+                        if let error { self.fail(number, error.localizedDescription) }
+                        else { DispatchQueue.main.async { self.messagesSent += 1 } }
+                    }
+                }
+            }
+            self.link.bootstrapHandedOff(task: number)
             DispatchQueue.main.async { self.lastError = nil }
             self.publish()
             self.receiveLoop(webSocketTask, number)
@@ -242,7 +264,7 @@ final class StreamClient: NSObject, ObservableObject, URLSessionWebSocketDelegat
                 answered = true
                 deadline.cancel()
                 if let error { self.fail(number, error.localizedDescription) }
-                else { self.schedulePing(number) }
+                else if self.link.pongArrived(task: number) { self.schedulePing(number) }
             }
         }
     }
