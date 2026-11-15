@@ -79,6 +79,15 @@ final class SenseTests: QACase {
         assertFixture(recording: true)
         XCTAssertTrue(stopButton.isHittable)
         shot("sense-lanes-recording")
+        // One size per role on both tabs: the state word and the tile name (17 pt, DESIGN bound).
+        let senseWord = app.staticTexts["NO DATA"].frame.height, senseName = app.staticTexts["Right"].frame.height
+        selectTab("Run")
+        let runWord = app.staticTexts["NO DATA"].firstMatch.frame.height, runName = app.staticTexts["GPS"].frame.height
+        selectTab("Sense")
+        print("QA_TILE_TEXT sense word=\(senseWord) name=\(senseName) run word=\(runWord) name=\(runName)")
+        XCTAssertLessThan(abs(senseWord - runWord), 1, "NO DATA is one size on Sense and Run")
+        XCTAssertLessThan(abs(senseName - runName), 1, "tile names are one size on Sense and Run")
+        XCTAssertGreaterThanOrEqual(senseName, 17, "tile name readable")
         stopCapture()
     }
 

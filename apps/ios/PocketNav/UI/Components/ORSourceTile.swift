@@ -79,7 +79,7 @@ struct ORSourceTile: View {
 
     private var nameText: some View {
         Text(source.name)
-            .font(.caption.weight(.semibold))
+            .font(CKFont.tileName)
             .foregroundStyle(source.state == .noData ? CKColor.textSecondary : CKColor.ink.opacity(0.85)) // 0.7 measured 4.0:1 on the red fill; 0.85 is 5.35:1
             .lineLimit(1)
             .minimumScaleFactor(0.8)
@@ -87,7 +87,7 @@ struct ORSourceTile: View {
 
     private var wordText: some View {
         Text(source.state.word)
-            .font(.system(.headline, design: .rounded).weight(.bold))
+            .font(CKFont.tileWord)
             .lineLimit(1)
             .minimumScaleFactor(0.7)
     }
