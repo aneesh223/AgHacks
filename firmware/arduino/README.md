@@ -69,6 +69,12 @@ sides, and stops them by itself when the laptop goes quiet. See
   check three times (default, left side inverted, right side
   inverted). Run from the repo root:
   `bash firmware/arduino/tests/run_native_checks.sh`
+- `tests/run_host_contract.sh` and the files it uses (`host_mega.cpp`,
+  `build_host_mega.sh`, `ino_prototypes.py`, `host_mega_pty.py`): the
+  sketch built for this computer, behind a pseudo terminal, checked in
+  real time by the laptop's `contract_check.py --port`. SYNTHETIC
+  evidence about the sketch logic; see the last section of TEST.md.
+  `bash firmware/arduino/tests/run_host_contract.sh`
 - `bridge.py`: the MacBook bridge. Serial reader (pyserial, or a
   stdlib stty fallback), JSONL log, HTTP API on port 8002,
   live console readout, SIMULATED mode for testing without

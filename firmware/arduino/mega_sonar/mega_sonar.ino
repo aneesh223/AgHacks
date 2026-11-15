@@ -118,8 +118,8 @@ const unsigned long WATCHDOG_MS = 1000;  // no decision token or PING: fall to H
 const unsigned long DEADMAN_MS = 500;    // no drive token while moving: HALT
 const uint8_t HOST_LINE_MAX = 16;        // bytes in one host line, LF included
 const uint8_t HOST_READ_MAX = 64;        // bytes read per call, one full AVR receive buffer
-// No ping starts this close to a watchdog or deadman limit: longer than one
-// ping with no echo (30 ms) plus its two sonar line prints.
+// No ping starts this close to a watchdog or deadman limit (DESIGN): longer
+// than one ping with no echo (30 ms) plus its two sonar line prints.
 const unsigned long PING_GUARD_MS = 40;
 
 const char *const DECISION_NAMES[] = {"TREAT", "HOLD", "STOP"};
