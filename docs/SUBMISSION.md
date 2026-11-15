@@ -64,7 +64,7 @@ flowchart TD
 
 The live prototype shows the same idea on a phone on a cart: the phone tracks
 itself, shows its position uncertainty, a go, slow or stop word and which
-sources it trusts, and sends that to a laptop. It can also record 10 s of
+sources it trusts, and sends that to a laptop. It can also record 10 s (DESIGN) of
 sound, name it with a confidence or say "No call", and store the result on
 the laptop. The prototype is supplementary; the scored evidence is the
 CitrusFarm evaluation.
@@ -79,12 +79,12 @@ CitrusFarm evaluation.
   wait and at most 2 holds (DESIGN).
 - **Data and preprocessing:** CitrusFarm ground truth and wheel odometry bags
   are converted to CSV by `datasets/citrusfarm/convert_citrusfarm.py`. The
-  first 200 s of a sequence are a calibration segment that sizes the
+  first 200 s (DESIGN) of a sequence are a calibration segment that sizes the
   propagation noise from measured odometry error; nothing is scored there.
 - **Split:** by sequence. Sequence 01 is tuning only. Sequence 03 is held
   out; the evaluator was frozen by hash before it was read.
-- **Schedule:** 36 targets, one every 30 s from 200 s to 1250 s. Faults are
-  injected from 500 s for 10, 30 or 60 s.
+- **Schedule (DESIGN):** 36 targets, one every 30 s from 200 s to 1250 s.
+  Faults are injected from 500 s for 10, 30 or 60 s.
 - **Timing and frame assumptions:** ground truth is the post-processed RTK
   trajectory. Wheel odometry is rotated into that frame using the calibration
   segment only. The GPS stream in the evaluation is SYNTHETIC phone-grade
@@ -170,7 +170,7 @@ and motor firmware whose stop has been tested on the machine.
 | Dataset | Source and licence | Role |
 |---|---|---|
 | CitrusFarm (Teng, Wang, Song, Karydis) | AWS Open Data, https://registry.opendata.aws/citrus-farm/ . CC BY-SA 4.0 | Primary. Sequence 01 for tuning, sequence 03 held out. Not redistributed |
-| Sound recordings for the classifier | Public recordings listed in `python/pest_audio/multiclass/sources.json`, mostly iNaturalist. Mixed Creative Commons licences, most of them non-commercial | Supplementary: trains the prototype's sound classifier. Non-commercial demo use only. Not in git |
+| Sound recordings for the classifier | Public recordings listed in `python/pest_audio/multiclass/sources.json`, iNaturalist among them. Mixed Creative Commons licences, most of them non-commercial | Supplementary: trains the prototype's sound classifier. Non-commercial demo use only. Not in git |
 | Two demo clips | iNaturalist observation 310379520 (CC0 1.0) and observation 388337544 ((c) Mary, CC BY 4.0), `docs/demo/clips/NOTICE.md` | Played from a speaker in the video and in bench tests |
 | EfficientAT pretrained weights | MIT repository, `docs/verification/OPENROVER-PORT.md` | Starting point for the sound classifier |
 | Qwen3.5-2B | Apache-2.0, `docs/verification/LOCAL-MODEL.md` | On-device assistant, used as published |
@@ -188,7 +188,7 @@ word.
   it has lost its place"; "OpenRover: treat the right tree, or say you cannot".
 - **Aritro signs off the position error table,** or it comes out of sections
   4 to 6.
-- **Which numbers go in the 12 s CitrusFarm shot.** The position error row for
+- **Which numbers go in the 12 s (DESIGN) CitrusFarm shot.** The position error row for
   GPS denial 60 s (6.826 against 12.149 and 127.454) says more in one line
   than the refusal count does.
 - **The KITTI licence line.**
