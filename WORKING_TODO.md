@@ -11,6 +11,19 @@ Read TRUTH.md and AGENTS.md first; FULL-CONTEXT.md is historical.
 
 Plan: `docs/DEMO-PLAN.md` (PROPOSED). Evidence and owner statements: the top section of `TRUTH.md`. Any agent picking this up: read `docs/DEMO-PLAN.md` section 2 first, then take only items in your track. Times are DESIGN targets from the plan. Nothing below has run on the phone or on a motor base unless it says so.
 
+### Saturday evening update: ESP32-CAM out, rover drive in progress (read before H1 to H7)
+
+- Owner decision (Aritro, Sat Nov 14 evening): the ESP32-CAM is out of the demo. It never took an upload or printed a boot message (Aarush's hand-off; cause not isolated between the camera module, the programmer and the jumpers). The two iPhones are the cameras and sensors and reach the laptop over Wi-Fi; the Mega reaches the laptop over USB. Nothing talks to the ESP32-CAM.
+- Finding (COMPUTED from source): the sketch on `main` only prints sonar and heartbeat lines and never reads a byte from the laptop, so no decision or drive token can have any effect on a real board yet.
+- [ ] H1 and H3 are being written now on the owner's order by Aritro's agents: branch `hardware/rover-drive` (not pushed yet, UNTESTED on hardware). It implements the whole host side of `docs/INTERFACES.md` in `firmware/arduino/mega_sonar/mega_sonar.ino` (decision tokens with the watchdog, drive tokens with the 500 ms deadman, boot replies), adds a drive token `BACK`, and drives an L298N style dual H bridge. Hardware owners: do not write a second drive sketch; review this one and upload it. Draft pull request 15 (boot reply only) is folded into it.
+- [ ] H2 is now the blocker: which motor driver board and which Mega pins. The sketch ASSUMES an L298N style board (a TB6612 takes the same six signals but also needs its STBY pin held high and its own logic supply; an L293D shield is different and needs a code change): left PWM (ENA) pin 5, IN1 22, IN2 23; right PWM (ENB) pin 6, IN3 24, IN4 25; grounds joined; ENA and ENB jumpers removed. All pins sit in one config block at the top of the sketch (DESIGN, UNTESTED). Sonar stays on TRIG 9 and ECHO 10.
+- [ ] H8, Aarush: unplug the ESP32-CAM and its programmer from the Mega and the breadboard power; leave Serial1 (pin 18) unconnected.
+- [ ] H9, both, once the branch is up: upload, wheels on blocks, then gate G7 with `BACK` included (H5). The first power on is with the wheels off the ground and a hand on the battery switch.
+- [x] S8, Aritro: first launch of the current build on the iPhone 17 Pro Max (PROVED once, see `TRUTH.md`). The ten step phone test is in progress; it needs the phone unlocked and awake.
+- [ ] S9: the phone's laptop link took about 7 s to deliver its first record on the real phone (PROVED once); a fix for the reconnect logic is in progress on `software/stream-connect-truth`.
+- [ ] S10: the phone keeps VIO and LiDAR healthy when ARKit stops delivering frames (COMPUTED from source); a fix is in progress on `software/health-expiry`.
+- [x] The live controller now prints a new status line when the hold reason changes (pull request 29). Display fixes for the Listen percent and the SIMULATED tag are merged (pull request 30).
+
 ### Hardware track (Aarush, Ansh)
 
 Start now; none of this waits on the software track.
