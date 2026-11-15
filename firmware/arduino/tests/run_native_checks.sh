@@ -1,8 +1,9 @@
 #!/usr/bin/env bash
-# Build and run every native check of the Mega sketch: the Serial1 mirror
+# Build and run every native check of the sketch: the Serial1 mirror
 # check, then the drive contract check five times (the sketch as it is, left
 # side inverted, right side inverted, the MOSFET variant, and a copy of the sketch with both
-# invert flags set to true in its config block). Needs a C++11 compiler, sed
+# invert flags set to true in its config block), then the ESP32-CAM board
+# block check (the sketch built as if for ARDUINO_ARCH_ESP32). Needs a C++11 compiler, sed
 # and grep and nothing else: no board, no network. Run from anywhere:
 #   bash firmware/arduino/tests/run_native_checks.sh
 # Exit 0 means every build was GREEN. It is not a hardware result.
@@ -43,8 +44,11 @@ else
   echo "RED: could not set both invert flags in a copy of the sketch"
   status=1
 fi
+# ESP32-CAM board block: gates GPIO13 and GPIO14 low before Serial.begin, forward
+# only, no sonar, no Serial1, no pin call outside the two gates.
+run esp32_drive_check esp32_drive_check.cpp || status=1
 if [ "$status" -eq 0 ]; then
-  echo "ALL GREEN: 6 native builds"
+  echo "ALL GREEN: 7 native builds"
 else
   echo "RED: at least one native build failed"
 fi

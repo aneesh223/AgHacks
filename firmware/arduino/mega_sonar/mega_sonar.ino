@@ -66,6 +66,16 @@
  * divider in ../../esp32cam/README.md, is REQUIRED. Never wire Mega TX1
  * straight into the ESP32-CAM.
  *
+ * ESP32-CAM board block (ARDUINO_ARCH_ESP32, DESIGN, UNTESTED on hardware):
+ *   the same parser, watchdog, deadman and replies drive two low side
+ *   N channel MOSFET gates, forward only (LOWSIDE_MOSFET forced on). Gate
+ *   pins: left GPIO13, right GPIO14, in the ESP32 gate pin block below. No
+ *   sonar ping, no Serial1 mirror, and no pin call on 22 to 25, 9 or 10 (on
+ *   this board they are camera or flash nets). Both gates are made outputs
+ *   and driven LOW first in setup(), before Serial.begin; the 10 kOhm gate
+ *   pulldowns hold them until then. Serial is UART0 at 115200 through the
+ *   programmer board. Heartbeat lines still go to Serial.
+ *
  * Numbers and labels:
  *   Range 2 cm to 400 cm: PROVED, HC-SR04 datasheet.
  *   Measuring angle 15 degrees: PROVED, HC-SR04 datasheet.
@@ -81,6 +91,24 @@
  *   docs/interfaces/serial_vectors.json.
  */
 
+#if defined(ARDUINO_ARCH_ESP32)
+#define ROVER_ESP32 1
+#else
+#define ROVER_ESP32 0
+#endif
+
+#if ROVER_ESP32
+// ================ ESP32-CAM GATE PINS: EDIT HERE ONLY (DESIGN) ================
+// One gate signal per motor side. If two MOSFETs share a side, both gates take
+// that side's pin, each through its own series resistor with its own 10 kOhm
+// pulldown. Never GPIO0 (flash mode at reset) and never a camera or flash pin.
+const int LEFT_PWM_PIN = 13;   // left motor gate(s)
+const int RIGHT_PWM_PIN = 14;  // right motor gate(s); free only while the microSD is unused
+// ================================================================================
+static const bool LEFT_INVERT = false;   // unused: forward only
+static const bool RIGHT_INVERT = false;  // unused: forward only
+const bool LOWSIDE_MOSFET = true; // this board drives low side MOSFETs, forward only
+#else
 // ===================== MOTOR DRIVER CONFIG: EDIT HERE ONLY =====================
 // ASSUMED driver: an L298N style dual H bridge, ENA and ENB jumpers removed.
 // A TB6612 takes the same six signals but also needs its STBY pin held high
@@ -109,12 +137,15 @@ const bool RIGHT_INVERT = false;  // true if the right side runs backward on FWD
 // invert flags above are meaningless in this mode and are ignored.
 const bool LOWSIDE_MOSFET = false;
 #endif
+#endif  // ROVER_ESP32
 const int DRIVE_PWM = 150;     // FWD and BACK duty, out of 255
 const int TURN_PWM = 140;      // LEFT and RIGHT duty, out of 255 (spin in place)
 // ================================================================================
 
+#if !ROVER_ESP32
 const int TRIG_PIN = 9;
 const int ECHO_PIN = 10;
+#endif
 
 const unsigned long MEASURE_INTERVAL_MS = 100;   // 10 Hz, DESIGN
 const unsigned long HEARTBEAT_INTERVAL_MS = 1000; // 1 Hz, DESIGN
@@ -182,10 +213,12 @@ void setDrive(uint8_t state) {
     left = LEFT_INVERT ? -left : left;
     right = RIGHT_INVERT ? -right : right;
   }
+#if !ROVER_ESP32  // the ESP32-CAM has no direction pins
   digitalWrite(LEFT_IN1_PIN, !LOWSIDE_MOSFET && left > 0 ? HIGH : LOW);
   digitalWrite(LEFT_IN2_PIN, !LOWSIDE_MOSFET && left < 0 ? HIGH : LOW);
   digitalWrite(RIGHT_IN3_PIN, !LOWSIDE_MOSFET && right > 0 ? HIGH : LOW);
   digitalWrite(RIGHT_IN4_PIN, !LOWSIDE_MOSFET && right < 0 ? HIGH : LOW);
+#endif
   driveState = state;
   if (state != DRIVE_HALT) {
     int pwm = (state == DRIVE_LEFT || state == DRIVE_RIGHT) ? TURN_PWM : DRIVE_PWM;
@@ -331,6 +364,15 @@ bool hostLimitSoon(unsigned long now) {
 }
 
 void setup() {
+#if ROVER_ESP32
+  // Gates first: outputs driven LOW before anything else, before Serial.begin.
+  pinMode(LEFT_PWM_PIN, OUTPUT);
+  digitalWrite(LEFT_PWM_PIN, LOW);
+  pinMode(RIGHT_PWM_PIN, OUTPUT);
+  digitalWrite(RIGHT_PWM_PIN, LOW);
+  setDrive(DRIVE_HALT);
+  Serial.begin(115200);  // UART0, through the programmer board
+#else
   // Motors off before anything else and before any delay: latch every motor
   // pin low, then make it an output, so no motor pin is ever driven high here.
   setDrive(DRIVE_HALT);
@@ -346,6 +388,7 @@ void setup() {
   digitalWrite(TRIG_PIN, LOW);
   Serial.begin(115200);
   Serial1.begin(115200);  // TX1 pin 18 to ESP32-CAM, through the divider
+#endif
   // Give the serial link a moment to settle before the first line.
   delay(500);
   // Host bytes that arrived before now were sent to a board that had not
@@ -365,11 +408,13 @@ void loop() {
   serviceHost();
   unsigned long now = millis();
 
+#if !ROVER_ESP32  // no sonar on the ESP32-CAM rover
   if (now - lastMeasureMs >= MEASURE_INTERVAL_MS && !hostLimitSoon(now)) {
     lastMeasureMs = now;
     measureOnce(now);
     serviceHost();  // the ping can block for 30 ms: read the host again now
   }
+#endif
 
   if (now - lastHeartbeatMs >= HEARTBEAT_INTERVAL_MS) {
     lastHeartbeatMs = now;
@@ -405,6 +450,7 @@ void printHeartbeatTo(Print &out, unsigned long nowMs) {
   out.println("}");
 }
 
+#if !ROVER_ESP32
 // One ping: 10 us trigger pulse, echo width to distance, one JSON line
 // to USB Serial and the same line to Serial1.
 void measureOnce(unsigned long nowMs) {
@@ -430,10 +476,13 @@ void measureOnce(unsigned long nowMs) {
   printReading(Serial, nowMs, valid, distanceCm);
   printReading(Serial1, nowMs, valid, distanceCm);
 }
+#endif
 
 // 1 Hz heartbeat so the bridge can tell a live board from a dead link.
 void printHeartbeat(unsigned long nowMs) {
   printHeartbeatTo(Serial, nowMs);
+#if !ROVER_ESP32
   serviceHost();  // a HALT that arrived during the first output acts before the second
   printHeartbeatTo(Serial1, nowMs);
+#endif
 }
