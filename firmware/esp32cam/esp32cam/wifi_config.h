@@ -25,9 +25,12 @@
 #error "wifi_secrets.h must define WIFI_AP_PASS."
 #endif
 
-static_assert(sizeof(WIFI_AP_PASS) - 1 >= 8,
+// __builtin_strlen (GCC and Clang) counts up to the first NUL, so a
+// literal with an embedded NUL cannot pass as a longer password, and
+// a non-literal is rejected because it is not a constant expression.
+static_assert(__builtin_strlen(WIFI_AP_PASS) >= 8,
               "WIFI_AP_PASS in wifi_secrets.h is too short: WPA2 needs 8 or more characters.");
-static_assert(sizeof(WIFI_AP_PASS) - 1 <= 63,
+static_assert(__builtin_strlen(WIFI_AP_PASS) <= 63,
               "WIFI_AP_PASS in wifi_secrets.h is too long: WPA2 allows 63 characters at most.");
 
 static const char* AP_SSID = "BiteCountAuto";  // DESIGN

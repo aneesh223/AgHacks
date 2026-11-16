@@ -313,17 +313,20 @@ cp wifi_secrets.example.h wifi_secrets.h
 ```
 
 Open `wifi_secrets.h` and put a password of 8 to 63 characters
-(PROVED, WPA2 passphrase length) between the quotes. Git ignores
-that file. Share the password with the team in person, never in a
-commit, a PR, an issue, or a doc.
+(PROVED, WPA2 passphrase length) between the quotes. Use a random
+one: nothing built from the project name, the tagline, or a
+teammate's name. Git ignores that file. Share the password with the
+team in person, never in a commit, a PR, an issue, or a doc. Do not
+commit a compiled sketch either: the binary holds the password in
+plain text.
 
 The password that was in this repo before Sun Nov 15, 2026 is
 retired. It is still in git history, so treat it as public and never
-use it again. A board flashed from any commit or branch that still
-has it (PR #45 head `778ded5` included) accepts that password until
-it is flashed again with a new one.
+use it again. A board flashed with `esp32cam.ino` from any commit or
+branch that still has it (PR #45 head `778ded5` included) accepts
+that password until it is flashed again with a new one.
 
-Host check, no board:
+Host check, no board, run from the repo root:
 
 ```
 python firmware/esp32cam/test_wifi_secret.py
@@ -335,8 +338,8 @@ The phones and the laptop join the robot network, not venue Wi-Fi.
 
 - SSID: `BiteCountAuto`
 - Password: the one in your local `esp32cam/wifi_secrets.h` (WPA2,
-  8 to 63 characters). It is not in the repo; see "Setting the AP
-  password" below.
+  length as set there). It is not in the repo; see "Setting the AP
+  password" above.
 - AP address: `http://192.168.4.1/` (PROVED, ESP32 softAP default,
   pinned explicitly in the sketch)
 - Phones get addresses automatically by DHCP (192.168.4.2 and up).
