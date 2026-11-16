@@ -150,6 +150,8 @@ jobs:
         run: (cd python/push && ../../.venv/bin/python uwb/token_relay.py --selftest)
       - name: Arduino Serial1 mirror check (native C++)
         run: c++ -std=c++11 -o "${RUNNER_TEMP:-/tmp}/serial1_mirror_check" firmware/arduino/tests/serial1_mirror_check.cpp && "${RUNNER_TEMP:-/tmp}/serial1_mirror_check"
+      - name: ESP32-CAM AP password stays out of the repo (host check)
+        run: .venv/bin/python firmware/esp32cam/test_wifi_secret.py
       - name: Codeindex
         run: .venv/bin/python tools/codeindex/test_codeindex.py
       - name: Map ingest (SYNTHETIC jar audio, m4a via ffmpeg)

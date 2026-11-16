@@ -830,8 +830,8 @@ open question 2 in the status section above.
 What it runs (DESIGN, firmware built in firmware/esp32cam/,
 review-only, UNTESTED on hardware):
 
-- Wi-Fi access point, SSID BiteCountAuto, password
-  hear-the-pest, AP IP 192.168.4.1 (DESIGN). The phones and the
+- Wi-Fi access point, SSID BiteCountAuto, password kept in the
+  local `wifi_secrets.h` and not in the repo, AP IP 192.168.4.1 (DESIGN). The phones and the
   laptop join the robot's own network. No venue Wi-Fi, no
   hotspot juggling, no router to die mid-demo. Client count is
   small by design: two phones plus one laptop.

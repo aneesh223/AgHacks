@@ -122,7 +122,8 @@ Repo map (after the merge):
 - apps/ios/ : PocketNav Xcode project, UWB plus acoustic Swift
 - firmware/arduino/ : Mega sonar sketch, bridge, fusion note, test
 - firmware/esp32cam/ : ESP32-CAM sketch (own Wi-Fi AP
-  "BiteCountAuto", password hear-the-pest, 192.168.4.1), MJPEG
+  "BiteCountAuto", password in the local `wifi_secrets.h` and not in
+  the repo, 192.168.4.1), MJPEG
   stream, sonar API
 - server/ : app server (port 8000), dispatch server (port 8001),
   integration bridge

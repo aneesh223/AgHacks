@@ -46,6 +46,13 @@ from its AP address while the ESP32-CAM serves port 80.
 - `esp32cam/esp32cam.ino`: the Arduino sketch. The inner folder name
   must match the sketch name; that is an Arduino IDE rule. Open the
   `.ino` inside the inner folder, not a copy elsewhere.
+- `esp32cam/wifi_config.h`: reads the AP password from
+  `wifi_secrets.h` and stops the build if it is missing or outside
+  8 to 63 characters.
+- `esp32cam/wifi_secrets.example.h`: template for `wifi_secrets.h`.
+  The real `wifi_secrets.h` is ignored by git and never committed.
+- `test_wifi_secret.py`: host check that the password stays out of
+  the repo and that the build guard works.
 - `README.md`: this file. Wiring, level shift, power, FTDI steps,
   AP join instructions, and the Mega side Serial1 mirror.
 - `TEST.md`: the Saturday bring-up protocol. Fill in the table.
@@ -288,18 +295,48 @@ power is applied, not after.
    recommendation). The sketch needs no OTA and no SPIFFS, and the
    large app partition leaves headroom for the camera + Wi-Fi code.
 4. Upload Speed: 115200.
-5. Open `esp32cam/esp32cam.ino` (the inner folder) and upload per
+5. Set the AP password once (see "Setting the AP password" below).
+   The build stops without it.
+6. Open `esp32cam/esp32cam.ino` (the inner folder) and upload per
    the FTDI steps above.
 
 No extra libraries are needed. The sketch uses only the ESP32 core
 and its bundled esp_camera driver.
+
+## Setting the AP password
+
+The password is not in the repo. Each checkout sets its own:
+
+```
+cd firmware/esp32cam/esp32cam
+cp wifi_secrets.example.h wifi_secrets.h
+```
+
+Open `wifi_secrets.h` and put a password of 8 to 63 characters
+(PROVED, WPA2 passphrase length) between the quotes. Git ignores
+that file. Share the password with the team in person, never in a
+commit, a PR, an issue, or a doc.
+
+The password that was in this repo before Sun Nov 15, 2026 is
+retired. It is still in git history, so treat it as public and never
+use it again. A board flashed from any commit or branch that still
+has it (PR #45 head `778ded5` included) accepts that password until
+it is flashed again with a new one.
+
+Host check, no board:
+
+```
+python firmware/esp32cam/test_wifi_secret.py
+```
 
 ## Joining the AP
 
 The phones and the laptop join the robot network, not venue Wi-Fi.
 
 - SSID: `BiteCountAuto`
-- Password: `hear-the-pest` (13 chars, WPA2)
+- Password: the one in your local `esp32cam/wifi_secrets.h` (WPA2,
+  8 to 63 characters). It is not in the repo; see "Setting the AP
+  password" below.
 - AP address: `http://192.168.4.1/` (PROVED, ESP32 softAP default,
   pinned explicitly in the sketch)
 - Phones get addresses automatically by DHCP (192.168.4.2 and up).

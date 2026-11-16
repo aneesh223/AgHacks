@@ -47,8 +47,10 @@
  * the camera as FAILED. A dead camera must never take down the radio.
  *
  * Numbers and labels:
- *   AP SSID BiteCountAuto, password hear-the-pest (13 chars, WPA2
- *   needs 8 or more): DESIGN.
+ *   AP SSID BiteCountAuto: DESIGN. The AP password is not in the
+ *   repo: it comes from wifi_secrets.h (ignored by git) through
+ *   wifi_config.h, which stops the build unless it is 8 to 63
+ *   characters (PROVED, WPA2 passphrase length).
  *   AP IP 192.168.4.1: PROVED, ESP32 softAP default, pinned explicitly.
  *   UART 115200 baud, 8N1: DESIGN, matches the Mega sketch.
  *   Stream 10 fps, max 2 simultaneous stream viewers: DESIGN.
@@ -63,12 +65,12 @@
 
 #include <WiFi.h>
 #include <esp_camera.h>
+#include "wifi_config.h"  // AP_SSID and AP_PASS; the password is in wifi_secrets.h
 
 // ------------------------------------------------------------------
 // Wi-Fi access point (DESIGN)
 // ------------------------------------------------------------------
-static const char* AP_SSID = "BiteCountAuto";
-static const char* AP_PASS = "hear-the-pest";  // 13 chars, WPA2 needs 8+
+// AP_SSID and AP_PASS come from wifi_config.h.
 static const int AP_CHANNEL = 1;               // DESIGN
 static const int AP_MAX_CLIENTS = 8;           // DESIGN, 2 phones + laptop + spare
 static const IPAddress AP_IP(192, 168, 4, 1);
