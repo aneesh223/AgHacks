@@ -71,7 +71,7 @@ supersede older schedule and done-at-noon wording.
 |---|---|
 | `apps/ios/` | Canonical iOS path. PocketNav Xcode project, display name OpenRover (UWB Swift sources are linked into the target), `receiver.py` (pose receiver) plus `test_receiver_trust.py`, `pairing_qr.py` plus `test_pairing_qr.py` (laptop pairing code), `Logic/` (RoverLogic Swift package: lane math, readiness, cues, pairing link), `Models/` (bundled Core ML packages), `uwb/`, `acoustic/` Swift, and the macOS-only checks `health-checks/`, `assistant-checks/`, `audio-checks/`, `pest-sound-checks/`, `pairing-checks/`, `ui-checks/`. Start with `docs/verification/OPENROVER-PORT.md`. |
 | `firmware/arduino/mega_sonar/mega_sonar.ino` | Canonical Mega sonar sketch. `firmware/arduino/bridge.py` is the Mac USB bridge. |
-| `firmware/esp32cam/esp32cam/esp32cam.ino` | ESP32-CAM sketch: Wi-Fi AP, MJPEG, sonar API. |
+| `firmware/esp32cam/esp32cam/esp32cam.ino` | ESP32-CAM sketch: Wi-Fi AP, MJPEG, sonar API. The AP password is never in the repo: it lives in the git-ignored `wifi_secrets.h` (copy `wifi_secrets.example.h`). |
 | `python/pocketnav/` | Package `pocketnav/`: `fusion` (filter), `health` (quarantine), `gate` (TREAT/HOLD/STOP), `faults`, `challenge1` (scored eval), `organizer` (CSV loader), `navigation`. Drivers: `run_challenge1.py`, `run.py`, `run_nav.py`. |
 | `python/controller/` | Laptop controller (PROPOSED contract in `docs/INTERFACES.md`): Mega serial link, phone file tail, bearing and audio trigger inputs, state machine, SYNTHETIC FakeMega, `contract_check.py`. UNTESTED on hardware. |
 | `python/jar/` | Jar impulse counter. Feeding activity only, never species. |
@@ -225,6 +225,7 @@ node web/showcase/test.mjs
 (cd web/sim && node test.mjs)
 .venv/bin/python web/sim/test_replays.py
 c++ -std=c++11 -o /tmp/bitecount-serial1-check firmware/arduino/tests/serial1_mirror_check.cpp && /tmp/bitecount-serial1-check
+.venv/bin/python firmware/esp32cam/test_wifi_secret.py
 (cd apps/ios && ../../.venv/bin/python -m unittest test_pairing_qr -v)
 (cd python/slm && ../../.venv/bin/python -m unittest test_scorer test_observation test_build_eval test_invariants test_guard test_pipeline test_composed test_fixtures_current)
 .venv/bin/python tools/web/test_build_static.py

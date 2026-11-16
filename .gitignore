@@ -43,6 +43,13 @@ DerivedData/
 *.cert
 *.crt
 secrets/
+# ESP32-CAM access point password. Copy wifi_secrets.example.h; never commit
+# the real file, a backup of it, or a compiled sketch (a binary holds the
+# password in plain text).
+wifi_secrets*
+!wifi_secrets.example.h
+firmware/esp32cam/**/*.bin
+firmware/esp32cam/**/*.elf
 
 # Raw data: never commit datasets, bags, audio, or downloads.
 # Fetch or regenerate them with the scripts in datasets/ and each

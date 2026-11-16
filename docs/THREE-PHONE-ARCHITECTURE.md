@@ -85,8 +85,8 @@ review-only, UNTESTED on hardware.
 
 What the node does (DESIGN):
 
-- Wi-Fi access point, SSID BiteCountAuto, password
-  hear-the-pest, AP IP 192.168.4.1. The phones and the laptop
+- Wi-Fi access point, SSID BiteCountAuto, password kept in the
+  local `wifi_secrets.h` and not in the repo, AP IP 192.168.4.1. The phones and the laptop
   join the robot's own network. No venue Wi-Fi, no hotspot
   juggling, no router to die mid-demo. Client count is small
   by design: two phones plus one laptop.

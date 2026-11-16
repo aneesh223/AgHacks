@@ -27,7 +27,7 @@ Pass: boot messages appear (UART2 line, camera status, AP address
 ### 2. AP join
 
 From each phone and the laptop, join SSID `BiteCountAuto` with
-password `hear-the-pest`. Expect the no-internet warning; stay
+the password from your local `wifi_secrets.h`. Expect the no-internet warning; stay
 connected. Open `http://192.168.4.1/` in a browser.
 
 Pass: the status page loads on all three devices and shows the
